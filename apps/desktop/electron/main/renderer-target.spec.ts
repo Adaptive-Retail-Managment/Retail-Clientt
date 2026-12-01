@@ -19,7 +19,7 @@ describe('getRendererTarget', () => {
       mainDir: '/app/apps/desktop/dist-electron/main',
     });
 
-    expect(target).toEqual({ kind: 'url', value: 'http://localhost:5173' });
+    expect(target).toEqual({ kind: 'url', value: 'http://localhost:5175' });
   });
 
   it('loads the shared web build when not in development', () => {

@@ -32,14 +32,55 @@ export interface SessionState {
 }
 
 /**
- * Planned permission keys. Enforcement is server-side; this map documents the
- * intended client-side route/UI gating and MUST be re-validated by the API.
- * It is not an authorization source of truth.
+ * Planned permission keys, aligned with the role boundaries in
+ * docs/requirements/MASTER_PROJECT_REQUIREMENTS_AND_DECISION_DOCUMENT.md §3.
+ *
+ * Enforcement is server-side; this map documents the intended client-side
+ * route/UI gating and MUST be re-validated by the API. It is not an
+ * authorization source of truth.
+ *
+ * Boundary notes:
+ * - Owner has business-wide authority but does NOT get pos.access by default —
+ *   POS access must be explicitly authorized.
+ * - Business Admin is digital-only: no inventory.physical, no pos.access.
+ * - Manager covers assigned-branch physical operations; branch-scope
+ *   enforcement is a future integration requirement.
+ * - Cashier gets pos.access only. pos.ownHistory and pos.refundRequest are
+ *   documented future capabilities and intentionally NOT activated yet.
+ * - Physical Seller has no AppRole — no digital account in MVP.
  */
 export const ROLE_PERMISSIONS: Record<AppRole, readonly string[]> = {
-  owner: ['subscription.manage', 'business.settings', 'branch.manage', 'pos.access'],
-  business_admin: ['business.settings.digital', 'catalog.manage', 'reports.view', 'pos.access'],
-  manager: ['branch.operations', 'inventory.physical', 'pos.access', 'reports.branch'],
+  owner: [
+    'subscription.manage',
+    'business.settings',
+    'branch.manage',
+    'catalog.manage',
+    'inventory.manage',
+    'purchasing.manage',
+    'suppliers.manage',
+    'employees.manage',
+    'reports.view',
+    'ai.insights',
+    'sales.view',
+  ],
+  business_admin: [
+    'business.settings.digital',
+    'catalog.manage',
+    'inventory.records',
+    'employees.manage',
+    'purchasing.records',
+    'suppliers.manage',
+    'reports.view',
+    'sales.view',
+  ],
+  manager: [
+    'branch.operations',
+    'inventory.physical',
+    'catalog.view',
+    'purchasing.prepare',
+    'reports.branch',
+    'sales.view',
+  ],
   cashier: ['pos.access'],
 };
 
@@ -52,16 +93,36 @@ interface SessionContextValue {
   /** Placeholder until the auth API contract exists; resolves unauthenticated. */
   refreshSession: () => Promise<void>;
   signOut: () => void;
+  /**
+   * DEV/DEMO ONLY: creates an in-memory authenticated session for a given
+   * role so role-based layouts can be exercised before the auth API exists.
+   * Nothing is persisted and no credentials are involved. Remove when real
+   * authentication lands.
+   */
+  signInDemo: (role: AppRole) => void;
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null);
 
+const UNAUTHENTICATED: SessionState = {
+  status: 'unauthenticated',
+  user: null,
+  memberships: [],
+};
+
+const DEMO_USER: SessionUser = { id: 'demo-user', displayName: 'Demo User' };
+
+/** Demo membership bound to the grocery demo business profile. */
+function demoMembership(role: AppRole): SessionMembership {
+  return {
+    businessId: 'biz-demo-grocery',
+    role,
+    branchIds: ['br-demo-grocery-main'],
+  };
+}
+
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [session] = useState<SessionState>({
-    status: 'unauthenticated',
-    user: null,
-    memberships: [],
-  });
+  const [session, setSession] = useState<SessionState>(UNAUTHENTICATED);
 
   const value = useMemo<SessionContextValue>(
     () => ({
@@ -69,9 +130,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       refreshSession: async () => {
         // Backend auth contract pending — nothing to refresh yet.
       },
-      signOut: () => {
-        // Backend auth contract pending.
-      },
+      signOut: () => setSession(UNAUTHENTICATED),
+      signInDemo: (role) =>
+        setSession({
+          status: 'authenticated',
+          user: DEMO_USER,
+          memberships: [demoMembership(role)],
+        }),
     }),
     [session],
   );

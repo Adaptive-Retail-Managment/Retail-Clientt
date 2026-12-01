@@ -1,44 +1,4 @@
-:root {
-  color-scheme: light dark;
-  --bg: #f6f7f9;
-  --surface: #ffffff;
-  --surface-muted: #eef1f5;
-  --border: #dfe4ea;
-  --text: #1b2430;
-  --text-muted: #5b6775;
-  --accent: #0f766e;
-  --accent-soft: #d7efec;
-  --danger: #b42318;
-  --danger-soft: #fde8e6;
-  --warning: #975a16;
-  --warning-soft: #fdf3d8;
-  --radius: 14px;
-  --shadow: 0 1px 2px rgb(16 24 40 / 6%), 0 8px 24px rgb(16 24 40 / 4%);
-  font-family:
-    'Segoe UI',
-    system-ui,
-    -apple-system,
-    sans-serif;
-  line-height: 1.5;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f141a;
-    --surface: #161d26;
-    --surface-muted: #1d2631;
-    --border: #2a3542;
-    --text: #e8edf3;
-    --text-muted: #9aa7b6;
-    --accent: #5eead4;
-    --accent-soft: #0f2f2b;
-    --danger: #fda29b;
-    --danger-soft: #3b1512;
-    --warning: #fec84b;
-    --warning-soft: #3a2a08;
-    --shadow: none;
-  }
-}
+/* Color/brand/spacing/type tokens live in tokens.css (imported first). */
 
 *,
 *::before,
@@ -234,4 +194,30 @@ button:disabled {
   .status-page {
     padding: 40px 18px;
   }
+}
+
+/* ---------- Login demo access ---------- */
+
+.login-demo {
+  margin: 20px 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.login-demo h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.login-demo__roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 12px 0;
+}
+
+.login-demo__hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
 }

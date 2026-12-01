@@ -76,7 +76,7 @@ export default defineConfig({
   // Single source of env values: the repository root .env.
   envDir: '../../',
   server: {
-    port: 5173,
+    port: 5175,
     strictPort: true,
     proxy: {
       '/api': { target: apiTarget, changeOrigin: true },

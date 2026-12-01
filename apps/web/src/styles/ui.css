@@ -1,57 +1,5 @@
-/* Design-system tokens and primitives (layered on top of global.css). */
-
-:root {
-  /* Spacing scale */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-
-  /* Typography scale */
-  --font-size-sm: 0.8125rem;
-  --font-size-md: 0.9375rem;
-  --font-size-lg: 1.125rem;
-  --font-size-xl: 1.375rem;
-  --font-size-2xl: 1.75rem;
-
-  /* Radius scale */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-pill: 999px;
-
-  /* Elevation */
-  --shadow-sm: 0 1px 2px rgb(16 24 40 / 6%);
-  --shadow-md: 0 4px 12px rgb(16 24 40 / 8%);
-  --shadow-lg: 0 12px 32px rgb(16 24 40 / 12%);
-
-  /* Amharic-capable font stack (Noto Sans Ethiopic covers Ethiopic glyphs). */
-  --font-family: 'Noto Sans Ethiopic', 'Segoe UI', system-ui, -apple-system, sans-serif;
-}
-
-/* Explicit theme override in addition to prefers-color-scheme. */
-:root[data-theme='dark'] {
-  --bg: #0f141a;
-  --surface: #161d26;
-  --surface-muted: #1d2631;
-  --border: #2a3542;
-  --text: #e8edf3;
-  --text-muted: #9aa7b6;
-  --accent: #5eead4;
-  --accent-soft: #0f2f2b;
-  --danger: #fda29b;
-  --danger-soft: #3b1512;
-  --warning: #fec84b;
-  --warning-soft: #3a2a08;
-  --shadow: none;
-}
-
-:root[data-theme='light'] {
-  color-scheme: light;
-}
+/* Design-system primitives. All tokens (color, spacing, type, radius,
+   elevation) are defined centrally in tokens.css. */
 
 body {
   font-family: var(--font-family);
@@ -89,10 +37,12 @@ body {
 }
 
 .btn--primary {
-  background: var(--accent);
-  /* surface is white in light theme and near-black in dark — readable on the
-     accent in both. */
-  color: var(--surface);
+  background: var(--brand-evergreen);
+  color: #fff;
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: var(--brand-teal);
 }
 
 .btn--secondary {
@@ -201,8 +151,8 @@ body {
 }
 
 .badge--success {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--success-soft);
+  color: var(--success);
 }
 
 .badge--warning {
@@ -211,13 +161,19 @@ body {
 }
 
 .badge--danger {
-  background: var(--danger-soft);
-  color: var(--danger);
+  background: var(--error-soft);
+  color: var(--error);
 }
 
 .badge--info {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--info-soft);
+  color: var(--info);
+}
+
+/* Industry accent badge — restrained contextual indicator. */
+.badge--industry {
+  background: color-mix(in srgb, var(--industry-accent, var(--brand-teal)) 14%, transparent);
+  color: var(--industry-accent, var(--brand-teal));
 }
 
 .empty-state {
@@ -322,5 +278,278 @@ body {
 
   .status-page__header h1 {
     font-size: var(--font-size-2xl);
+  }
+}
+
+/* ---------- Extended component kit ---------- */
+
+.btn--sm {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+/* Data table */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-md);
+}
+
+.data-table th,
+.data-table td {
+  padding: var(--space-3) var(--space-4);
+  text-align: start;
+  border-bottom: 1px solid var(--border);
+}
+
+.data-table thead th {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-muted);
+  white-space: nowrap;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table tbody tr:hover {
+  background: var(--surface-muted);
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.pagination__status {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+/* Dialog */
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(10 20 17 / 45%);
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  z-index: 100;
+}
+
+.dialog {
+  width: min(480px, 100%);
+  max-height: 85vh;
+  overflow: auto;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+
+.dialog__header h2 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.dialog__close {
+  border: 0;
+  background: transparent;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--text-muted);
+  padding: var(--space-1) var(--space-2);
+}
+
+.dialog__body {
+  padding: var(--space-5);
+}
+
+.dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--border);
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs__tab {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-weight: 600;
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+}
+
+.tabs__tab[data-active] {
+  color: var(--brand-teal);
+  border-bottom-color: var(--brand-teal);
+}
+
+/* Dropdown (details-based) */
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdown__trigger {
+  list-style: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dropdown__trigger::-webkit-details-marker {
+  display: none;
+}
+
+.dropdown__menu {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + var(--space-1));
+  min-width: 200px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-1);
+  z-index: 50;
+}
+
+.dropdown__menu > * {
+  display: block;
+  width: 100%;
+  text-align: start;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.dropdown__menu > *:hover {
+  background: var(--surface-muted);
+}
+
+details.dropdown[open] .dropdown__menu {
+  display: block;
+}
+
+/* Tooltip */
+.tooltip {
+  position: relative;
+  display: inline-flex;
+}
+
+.tooltip__bubble {
+  position: absolute;
+  bottom: calc(100% + var(--space-2));
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  background: var(--brand-evergreen);
+  color: #fff;
+  font-size: var(--font-size-xs);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-fast);
+}
+
+.tooltip:hover .tooltip__bubble,
+.tooltip:focus-within .tooltip__bubble {
+  opacity: 1;
+}
+
+/* Toasts */
+.toast-region {
+  position: fixed;
+  bottom: var(--space-5);
+  inset-inline-end: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  z-index: 200;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--info);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  min-width: 240px;
+}
+
+.toast--success {
+  border-inline-start-color: var(--success);
+}
+
+.toast--error {
+  border-inline-start-color: var(--error);
+}
+
+.toast__close {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  padding: 0 var(--space-1);
+}
+
+/* Skeleton */
+.skeleton {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--surface-muted) 25%,
+    var(--border) 50%,
+    var(--surface-muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease infinite;
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    background-position: -200% 0;
   }
 }

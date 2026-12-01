@@ -5,7 +5,7 @@ import { IPC_CHANNELS } from '../contracts';
 import { isTrustedFrameUrl } from '../../main/security';
 
 export interface TrustedOriginOptions {
-  /** Dev server origin (e.g. http://localhost:5173) when running --dev. */
+  /** Dev server origin (e.g. http://localhost:5175) when running --dev. */
   devServerUrl?: string;
   /** file:// URL of the packaged renderer entry point. */
   prodFileUrl?: string;

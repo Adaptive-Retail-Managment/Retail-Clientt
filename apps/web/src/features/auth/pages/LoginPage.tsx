@@ -1,13 +1,32 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
+import { useSession, type AppRole } from '../../../app/contexts/session';
+import { Button } from '../../../components/ui';
+
+const DEMO_ROLES: {
+  role: AppRole;
+  labelKey: 'auth.demo.owner' | 'auth.demo.admin' | 'auth.demo.manager' | 'auth.demo.cashier';
+}[] = [
+  { role: 'owner', labelKey: 'auth.demo.owner' },
+  { role: 'business_admin', labelKey: 'auth.demo.admin' },
+  { role: 'manager', labelKey: 'auth.demo.manager' },
+  { role: 'cashier', labelKey: 'auth.demo.cashier' },
+];
 
 /**
- * Honest placeholder: the backend authentication contract does not exist yet,
- * so this page performs no login and collects no credentials. It exists so
- * protected-route redirects have a truthful destination.
+ * Sign-in page. Real authentication is pending the backend contract, so the
+ * form collects nothing — instead it offers clearly-labeled DEMO role access
+ * so each role-based workspace can be previewed. Nothing is persisted.
  */
 export function LoginPage() {
   const { t } = useTranslation();
+  const { signInDemo } = useSession();
+  const navigate = useNavigate();
+
+  const enter = (role: AppRole) => {
+    signInDemo(role);
+    navigate(role === 'cashier' ? '/pos' : '/app', { replace: true });
+  };
 
   return (
     <main className="status-page">
@@ -17,6 +36,18 @@ export function LoginPage() {
       </header>
       <section className="card">
         <p className="lede">{t('auth.login.pending')}</p>
+        <section className="login-demo" aria-label={t('auth.demo.title')}>
+          <h2>{t('auth.demo.title')}</h2>
+          <p className="lede">{t('auth.demo.body')}</p>
+          <div className="login-demo__roles">
+            {DEMO_ROLES.map(({ role, labelKey }) => (
+              <Button key={role} variant="secondary" onClick={() => enter(role)}>
+                {t(labelKey)}
+              </Button>
+            ))}
+          </div>
+          <p className="login-demo__hint">{t('auth.demo.cashierHint')}</p>
+        </section>
         <p>
           <Link to="/">{t('auth.login.backToStatus')}</Link>
         </p>
