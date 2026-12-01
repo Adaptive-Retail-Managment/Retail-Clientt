@@ -1,0 +1,144 @@
+/* ==========================================================================
+   Adaptive Retail Management — centralized design tokens.
+   Single source of truth for color, typography, spacing, radius, elevation.
+   Light-first; dark theme via prefers-color-scheme and [data-theme].
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* --- Brand palette ---------------------------------------------------- */
+  --brand-evergreen: #123f3a; /* deep evergreen — primary brand, dark sidebar */
+  --brand-teal: #1b766a; /* primary teal — interactive accent */
+  --brand-lime: #c7ef83; /* electric lime — sparse emphasis/selection only */
+
+  /* --- Surfaces & text -------------------------------------------------- */
+  --bg: #f5f7f4; /* warm neutral app background */
+  --surface: #ffffff; /* cards, panels */
+  --surface-muted: #eef2ee; /* subtle fills, hover */
+  --border: #e2e9e4;
+  --text: #172521;
+  --text-muted: #687871;
+
+  /* --- Semantic colors --------------------------------------------------- */
+  --success: #16845b;
+  --success-soft: #e2f3ea;
+  --warning: #d99525;
+  --warning-soft: #fdf3da;
+  --error: #d84b4b;
+  --error-soft: #fbe7e7;
+  --info: #3478c7;
+  --info-soft: #e6effa;
+
+  /* --- Industry accents (contextual indicators only) -------------------- */
+  --industry-grocery: #26945c;
+  --industry-fashion: #8763c5;
+  --industry-pharmacy: #397dc8;
+  --industry-cosmetics: #d66b91;
+
+  /* --- Sidebar (dark evergreen workspace chrome) ------------------------ */
+  --sidebar-bg: #123f3a;
+  --sidebar-bg-raised: #1a4f48;
+  --sidebar-text: #cfe4de;
+  --sidebar-text-muted: #8fb5ad;
+  --sidebar-border: #1f544d;
+  --sidebar-active-bg: rgb(199 239 131 / 14%);
+  --sidebar-active-text: #eaf7d4;
+  --sidebar-active-indicator: #c7ef83;
+
+  /* --- Topbar ------------------------------------------------------------ */
+  --topbar-height: 64px;
+  --sidebar-width: 250px;
+
+  /* --- Legacy aliases (kept so existing components keep working) --------- */
+  --accent: var(--brand-teal);
+  --accent-soft: #d9efe9;
+  --danger: var(--error);
+  --danger-soft: var(--error-soft);
+
+  /* --- Spacing scale ------------------------------------------------------ */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* --- Typography ---------------------------------------------------------- */
+  /* Inter for Latin, Noto Sans Ethiopic for Ethiopic glyphs (auto-fallback
+     per-glyph via unicode-range in the loaded font faces). */
+  --font-family: 'Inter', 'Noto Sans Ethiopic', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.8125rem;
+  --font-size-md: 0.9375rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.375rem;
+  --font-size-2xl: 1.75rem;
+  --font-size-3xl: 2.25rem;
+
+  /* --- Radius --------------------------------------------------------------
+     Cards: 14px. Standard components: 10–12px. Pills for badges. */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --radius: var(--radius-lg);
+
+  /* --- Elevation ------------------------------------------------------------ */
+  --shadow-sm: 0 1px 2px rgb(18 63 58 / 6%);
+  --shadow-md: 0 4px 12px rgb(18 63 58 / 8%);
+  --shadow-lg: 0 12px 32px rgb(18 63 58 / 12%);
+  --shadow: var(--shadow-md);
+
+  /* --- Motion --------------------------------------------------------------- */
+  --motion-fast: 120ms ease;
+}
+
+/* --- Dark theme ---------------------------------------------------------- */
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0e1513;
+    --surface: #16211e;
+    --surface-muted: #1d2b27;
+    --border: #2a3a36;
+    --text: #e6efec;
+    --text-muted: #93a8a2;
+    --accent-soft: #14332e;
+    --success-soft: #12301f;
+    --warning-soft: #33270f;
+    --error-soft: #3a1717;
+    --info-soft: #16283c;
+    --sidebar-bg: #0c1412;
+    --sidebar-bg-raised: #12201d;
+    --sidebar-border: #1d2d29;
+    --sidebar-active-bg: rgb(199 239 131 / 10%);
+    --shadow: none;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0e1513;
+  --surface: #16211e;
+  --surface-muted: #1d2b27;
+  --border: #2a3a36;
+  --text: #e6efec;
+  --text-muted: #93a8a2;
+  --accent-soft: #14332e;
+  --success-soft: #12301f;
+  --warning-soft: #33270f;
+  --error-soft: #3a1717;
+  --info-soft: #16283c;
+  --sidebar-bg: #0c1412;
+  --sidebar-bg-raised: #12201d;
+  --sidebar-border: #1d2d29;
+  --sidebar-active-bg: rgb(199 239 131 / 10%);
+  --shadow: none;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}

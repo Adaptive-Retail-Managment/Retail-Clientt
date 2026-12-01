@@ -1,12 +1,32 @@
 import { useMemo } from 'react';
-import { createBrowserRouter, createHashRouter, RouterProvider } from 'react-router-dom';
+import { createBrowserRouter, createHashRouter, Navigate, RouterProvider } from 'react-router-dom';
 import type { RouterProviderProps } from 'react-router-dom';
 import { SystemStatusPage } from '../features/system-status/pages/SystemStatusPage';
 import { LoginPage } from '../features/auth/pages/LoginPage';
-import { AppShellPage } from '../features/shell/AppShellPage';
 import { OnboardingPage } from '../features/onboarding/pages/OnboardingPage';
 import { DashboardPage } from '../features/dashboard/pages/DashboardPage';
-import { RequireAuth } from './guards';
+import { AppLayout } from '../features/shell/AppLayout';
+import { ModulePlaceholderPage } from '../features/shell/ModulePlaceholderPage';
+import { PosPage } from '../features/pos/PosPage';
+import type { TranslationKey } from '../lib/i18n/en';
+
+interface ModuleRoute {
+  path: string;
+  titleKey: TranslationKey;
+}
+
+/** Management modules rendered as honest placeholders inside the shell. */
+const MODULE_ROUTES: ModuleRoute[] = [
+  { path: 'products', titleKey: 'nav.products' },
+  { path: 'inventory', titleKey: 'nav.inventory' },
+  { path: 'stock-operations', titleKey: 'nav.stockOps' },
+  { path: 'sales', titleKey: 'nav.sales' },
+  { path: 'purchasing', titleKey: 'nav.purchasing' },
+  { path: 'employees', titleKey: 'nav.employees' },
+  { path: 'reports', titleKey: 'nav.reports' },
+  { path: 'ai-insights', titleKey: 'nav.aiInsights' },
+  { path: 'settings', titleKey: 'nav.settings' },
+];
 
 const routes = [
   {
@@ -25,18 +45,27 @@ const routes = [
     element: <OnboardingPage />,
   },
   {
-    // Public for now: authentication is not yet wired, so the dashboard demo
-    // uses mock business profiles. Move behind RequireAuth when auth lands.
-    path: '/dashboard',
-    element: <DashboardPage />,
+    // Management workspace shell. Public for now for the same reason;
+    // navigation inside is already permission-filtered by role.
+    path: '/app',
+    element: <AppLayout />,
+    children: [
+      { index: true, element: <DashboardPage /> },
+      ...MODULE_ROUTES.map((m) => ({
+        path: m.path,
+        element: <ModulePlaceholderPage titleKey={m.titleKey} />,
+      })),
+    ],
   },
   {
-    path: '/app',
-    element: (
-      <RequireAuth>
-        <AppShellPage />
-      </RequireAuth>
-    ),
+    // POS workspace — dedicated till chrome, no management sidebar.
+    path: '/pos',
+    element: <PosPage />,
+  },
+  {
+    // Backwards-compatible redirect: the dashboard now lives inside /app.
+    path: '/dashboard',
+    element: <Navigate to="/app" replace />,
   },
 ];
 

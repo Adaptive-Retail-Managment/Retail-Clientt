@@ -20,14 +20,14 @@ Frontend and desktop project for the **Adaptive Retail Intelligence Platform** â
 
 ```bash
 pnpm install
-pnpm dev                      # Web dev server on :5173
+pnpm dev                      # Web dev server on :5175
 ```
 
 For desktop development:
 
 ```bash
 pnpm dev                      # Start web dev server first
-pnpm dev:desktop              # Launch Electron (loads :5173)
+pnpm dev:desktop              # Launch Electron (loads :5175)
 ```
 
 ## Commands

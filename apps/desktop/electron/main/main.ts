@@ -8,7 +8,7 @@ import { getRendererTarget } from './renderer-target';
 import { hardenSession, hardenWindowContents } from './security';
 
 const isDev = process.argv.includes('--dev');
-const devServerUrl = isDev ? (process.env.WEB_DEV_URL ?? 'http://localhost:5173') : undefined;
+const devServerUrl = isDev ? (process.env.WEB_DEV_URL ?? 'http://localhost:5175') : undefined;
 const apiBaseUrl = process.env.ARP_API_BASE_URL?.trim() || null;
 
 function rendererFileUrl(mainDir: string): string {

@@ -98,4 +98,14 @@ describe('SystemStatusPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/could not be reached/i);
     expect(screen.getByRole('status')).toHaveTextContent(/unreachable/i);
   });
+
+  it('links to the demo sign-in page', async () => {
+    mockProbes({ '/health': jsonResponse(liveness), '/ready': jsonResponse(readinessUp) });
+
+    renderPage();
+    await screen.findByText('Live');
+
+    const link = screen.getByRole('link', { name: /sign in \/ choose demo role/i });
+    expect(link).toHaveAttribute('href', '/login');
+  });
 });

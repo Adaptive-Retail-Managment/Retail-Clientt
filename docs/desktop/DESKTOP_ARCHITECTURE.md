@@ -72,7 +72,7 @@ Design rules for everything added later:
 
 ## 4. Shared renderer and desktop detection
 
-- Development: `WEB_DEV_URL` (default `http://localhost:5173`). Production: the built
+- Development: `WEB_DEV_URL` (default `http://localhost:5175`). Production: the built
   `apps/web/dist/index.html` (`renderer-target.ts`, covered by a unit test).
 - There is no second React application. Desktop-only UI is rendered when `window.desktop` exists and
   the capability is present, for example `desktop.offline` or `desktop.print`.

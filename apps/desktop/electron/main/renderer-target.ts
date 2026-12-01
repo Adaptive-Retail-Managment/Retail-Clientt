@@ -18,7 +18,7 @@ export function getRendererTarget({
   mainDir,
 }: RendererTargetOptions): RendererTarget {
   if (isDev) {
-    return { kind: 'url', value: devServerUrl ?? 'http://localhost:5173' };
+    return { kind: 'url', value: devServerUrl ?? 'http://localhost:5175' };
   }
 
   return { kind: 'file', value: path.resolve(mainDir, '../../../web/dist/index.html') };

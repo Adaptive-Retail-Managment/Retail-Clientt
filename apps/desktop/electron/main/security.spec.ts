@@ -18,7 +18,7 @@ const PROD = {
   prodFileUrl: 'file:///C:/app/apps/web/dist/index.html',
   apiBaseUrl: 'https://api.example.com',
 };
-const DEV = { devServerUrl: 'http://localhost:5173' };
+const DEV = { devServerUrl: 'http://localhost:5175' };
 
 describe('isTrustedNavigationUrl', () => {
   it('allows only the exact packaged file URL in production', () => {
@@ -29,7 +29,7 @@ describe('isTrustedNavigationUrl', () => {
   });
 
   it('allows only the dev origin in development', () => {
-    expect(isTrustedNavigationUrl('http://localhost:5173/src/main.tsx', DEV)).toBe(true);
+    expect(isTrustedNavigationUrl('http://localhost:5175/src/main.tsx', DEV)).toBe(true);
     expect(isTrustedNavigationUrl('http://localhost:9999/', DEV)).toBe(false);
     expect(isTrustedNavigationUrl('https://evil.example.com', DEV)).toBe(false);
     expect(isTrustedNavigationUrl('file:///etc/passwd', DEV)).toBe(false);
@@ -44,8 +44,8 @@ describe('isTrustedFrameUrl', () => {
   });
 
   it('accepts only the dev origin frames in development', () => {
-    expect(isTrustedFrameUrl('http://localhost:5173/', DEV)).toBe(true);
-    expect(isTrustedFrameUrl('https://localhost:5173/', DEV)).toBe(false);
+    expect(isTrustedFrameUrl('http://localhost:5175/', DEV)).toBe(true);
+    expect(isTrustedFrameUrl('https://localhost:5175/', DEV)).toBe(false);
     expect(isTrustedFrameUrl('file:///C:/app/index.html', DEV)).toBe(false);
   });
 });

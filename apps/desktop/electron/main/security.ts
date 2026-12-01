@@ -1,7 +1,7 @@
 import { session, shell, type Session, type WebContents } from 'electron';
 
 export interface SecurityOptions {
-  /** Dev server URL (e.g. http://localhost:5173) when running --dev. */
+  /** Dev server URL (e.g. http://localhost:5175) when running --dev. */
   devServerUrl?: string;
   /** file:// URL of the packaged renderer entry point (production only). */
   prodFileUrl?: string;
