@@ -18,11 +18,11 @@ pnpm dev
 ```
 
 - API: http://localhost:4000 — `GET /health`, `GET /ready`
-- Web: http://localhost:5173
+- Web: http://localhost:5175
 - PostgreSQL: `localhost:5432`, database/user `adaptive_retail`/`arp` by default
 
 `pnpm dev` runs the API and web in parallel. The desktop shell is separate:
-`pnpm dev:desktop` (loads http://localhost:5173, so the web dev server must be running).
+`pnpm dev:desktop` (loads http://localhost:5175, so the web dev server must be running).
 
 ## Database lifecycle
 

@@ -123,6 +123,7 @@ export function SystemStatusPage() {
         ) : null}
         <Link to="/onboarding">{t('onboarding.nav')}</Link>
         <Link to="/dashboard">{t('nav.dashboard')}</Link>
+        <Link to="/login">{t('auth.signIn')}</Link>
       </footer>
     </main>
   );

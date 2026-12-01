@@ -132,7 +132,18 @@ export function DashboardPage({
           <p className="dashboard-header__eyebrow">{t('dashboard.welcome')}</p>
           <h1 className="dashboard-header__business">{profile.businessName}</h1>
           <div className="dashboard-header__meta">
-            {industryNameKey ? <Badge tone="info">{t(industryNameKey)}</Badge> : null}
+            {industryNameKey ? (
+              <Badge
+                tone="industry"
+                style={
+                  {
+                    '--industry-accent': `var(--industry-${profile.industry})`,
+                  } as React.CSSProperties
+                }
+              >
+                {t(industryNameKey)}
+              </Badge>
+            ) : null}
             <span className="dashboard-header__branch">{profile.branchName}</span>
             <time
               className="dashboard-header__date"
