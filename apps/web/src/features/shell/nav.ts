@@ -1,3 +1,4 @@
+
 import type { TranslationKey } from '../../lib/i18n/en';
 
 /**

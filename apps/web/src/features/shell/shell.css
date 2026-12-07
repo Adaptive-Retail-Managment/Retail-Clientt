@@ -1,3 +1,4 @@
+
 /* Management application shell — dark evergreen sidebar + light workspace. */
 
 .app-shell {
@@ -312,7 +313,8 @@
   }
 }
 
-/* Demo-mode indicator in the topbar */
+/* ---------- Demo-mode indicator ---------- */
+
 .app-topbar__demo {
   display: inline-flex;
   align-items: center;
@@ -328,7 +330,8 @@
   cursor: help;
 }
 
-/* Coming-soon module pages */
+/* ---------- Coming-soon module pages ---------- */
+
 .module-placeholder__head {
   display: flex;
   align-items: flex-start;

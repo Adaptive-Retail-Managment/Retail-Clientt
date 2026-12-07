@@ -1,3 +1,4 @@
+
 import { Link } from 'react-router-dom';
 import { useTranslation } from '../../lib/i18n/i18n';
 import type { TranslationKey } from '../../lib/i18n/en';
@@ -16,6 +17,7 @@ export function ModulePlaceholderPage({
   descKey: TranslationKey;
 }) {
   const { t } = useTranslation();
+
   return (
     <div className="module-placeholder">
       <div className="ui-card">

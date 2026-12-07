@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { useWorkspace } from '../../../app/contexts/workspace';
@@ -31,9 +32,11 @@ export function BusinessContextSwitcher() {
 
   // Auto-select the demo business tied to the demo membership, if none chosen.
   const membership = session.memberships[0];
+
   useEffect(() => {
     if (!workspace.activeBusinessId && membership && profiles.length > 0) {
       const match = profiles.find((p) => p.businessId === membership.businessId);
+
       if (match) {
         setActiveBusiness(match.businessId);
         setActiveBranch(match.branchId);
@@ -49,6 +52,7 @@ export function BusinessContextSwitcher() {
       <label className="visually-hidden" htmlFor="business-select">
         {t('shell.context.business')}
       </label>
+
       <select
         id="business-select"
         className="context-switcher__select"
@@ -60,12 +64,14 @@ export function BusinessContextSwitcher() {
         }}
       >
         {profiles.length === 0 ? <option value="">{t('shell.context.none')}</option> : null}
+
         {profiles.map((p) => (
           <option key={p.businessId} value={p.businessId}>
             {p.businessName}
           </option>
         ))}
       </select>
+
       {branches.length > 1 ? (
         <select
           className="context-switcher__select context-switcher__select--branch"

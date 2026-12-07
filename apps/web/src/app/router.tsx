@@ -1,3 +1,4 @@
+
 import { useMemo } from 'react';
 import { createBrowserRouter, createHashRouter, Navigate, RouterProvider } from 'react-router-dom';
 import type { RouterProviderProps } from 'react-router-dom';
@@ -10,10 +11,12 @@ import { DashboardPage } from '../features/dashboard/pages/DashboardPage';
 import { AppLayout } from '../features/shell/AppLayout';
 import { ModulePlaceholderPage } from '../features/shell/ModulePlaceholderPage';
 import { PosPage } from '../features/pos/PosPage';
+
 import { ProductsPage } from '../features/catalog/pages/ProductsPage';
 import { ProductFormPage } from '../features/catalog/pages/ProductFormPage';
 import { ProductDetailPage } from '../features/catalog/pages/ProductDetailPage';
 import { CategoriesPage } from '../features/catalog/pages/CategoriesPage';
+
 import { InventoryLayout } from '../features/inventory/pages/InventoryLayout';
 import { InventoryOverviewPage } from '../features/inventory/pages/InventoryOverviewPage';
 import { StockPage } from '../features/inventory/pages/StockPage';
@@ -24,8 +27,10 @@ import { TransfersPage } from '../features/inventory/pages/TransfersPage';
 import { TransferDetailPage } from '../features/inventory/pages/TransferDetailPage';
 import { ReceivingPage } from '../features/inventory/pages/ReceivingPage';
 import { ExpiryPage } from '../features/inventory/pages/ExpiryPage';
+
 import { SalesPage } from '../features/pos/pages/SalesPage';
 import { SaleDetailPage } from '../features/pos/pages/SaleDetailPage';
+
 import { PurchasingLayout } from '../features/purchasing/pages/PurchasingLayout';
 import { PurchasingOverviewPage } from '../features/purchasing/pages/PurchasingOverviewPage';
 import { PurchaseOrdersPage } from '../features/purchasing/pages/PurchaseOrdersPage';
@@ -33,6 +38,7 @@ import { PurchaseOrderFormPage } from '../features/purchasing/pages/PurchaseOrde
 import { PurchaseOrderDetailPage } from '../features/purchasing/pages/PurchaseOrderDetailPage';
 import { SuppliersPage } from '../features/purchasing/pages/SuppliersPage';
 import { SupplierDetailPage } from '../features/purchasing/pages/SupplierDetailPage';
+
 import { ReportsLayout } from '../features/reports/pages/ReportsLayout';
 import { ReportsOverviewPage } from '../features/reports/pages/ReportsOverviewPage';
 import { SalesReportPage } from '../features/reports/pages/SalesReportPage';
@@ -41,6 +47,7 @@ import { ProductReportPage } from '../features/reports/pages/ProductReportPage';
 import { PurchasingReportPage } from '../features/reports/pages/PurchasingReportPage';
 import { BranchComparisonPage } from '../features/reports/pages/BranchComparisonPage';
 import { ActivityReportPage } from '../features/reports/pages/ActivityReportPage';
+
 import type { TranslationKey } from '../lib/i18n/en';
 
 interface ModuleRoute {
@@ -51,9 +58,21 @@ interface ModuleRoute {
 
 /** Management modules rendered as honest placeholders inside the shell. */
 const MODULE_ROUTES: ModuleRoute[] = [
-  { path: 'employees', titleKey: 'nav.employees', descKey: 'placeholder.employees.desc' },
-  { path: 'ai-insights', titleKey: 'nav.aiInsights', descKey: 'placeholder.ai.desc' },
-  { path: 'settings', titleKey: 'nav.settings', descKey: 'placeholder.settings.desc' },
+  {
+    path: 'employees',
+    titleKey: 'nav.employees',
+    descKey: 'placeholder.employees.desc',
+  },
+  {
+    path: 'ai-insights',
+    titleKey: 'nav.aiInsights',
+    descKey: 'placeholder.ai.desc',
+  },
+  {
+    path: 'settings',
+    titleKey: 'nav.settings',
+    descKey: 'placeholder.settings.desc',
+  },
   {
     path: 'subscription',
     titleKey: 'nav.subscription',
@@ -101,6 +120,7 @@ const routes = [
     element: <AppLayout />,
     children: [
       { index: true, element: <DashboardPage /> },
+
       // Product catalog — real module (demo service until the API exists).
       // Static segments must precede ':productId' for correct matching.
       { path: 'products', element: <ProductsPage /> },
@@ -108,6 +128,7 @@ const routes = [
       { path: 'products/categories', element: <CategoriesPage /> },
       { path: 'products/:productId', element: <ProductDetailPage /> },
       { path: 'products/:productId/edit', element: <ProductFormPage /> },
+
       // Inventory management — real module (demo service until the API
       // exists). Nested under InventoryLayout for the sub-tab navigation.
       {
@@ -125,10 +146,11 @@ const routes = [
           { path: 'expiry', element: <ExpiryPage /> },
         ],
       },
+
       // Sales management — real module (demo service until the API exists).
-      // Static 'sales' segments must precede nothing dynamic here.
       { path: 'sales', element: <SalesPage /> },
       { path: 'sales/:saleId', element: <SaleDetailPage /> },
+
       // Suppliers & purchasing — real module (demo service until the API
       // exists). Nested under PurchasingLayout for the sub-tab navigation.
       {
@@ -144,6 +166,7 @@ const routes = [
           { path: 'suppliers/:supplierId', element: <SupplierDetailPage /> },
         ],
       },
+
       // Reports & BI — real module aggregating catalog/inventory/sales/
       // purchasing data (demo service until the API exists).
       {
@@ -159,6 +182,7 @@ const routes = [
           { path: 'activity', element: <ActivityReportPage /> },
         ],
       },
+
       ...MODULE_ROUTES.map((m) => ({
         path: m.path,
         element: <ModulePlaceholderPage titleKey={m.titleKey} descKey={m.descKey} />,

@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from '../../lib/i18n/i18n';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
@@ -84,13 +85,18 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
       setCategories([]);
       return;
     }
+
     let cancelled = false;
+
     void getCatalogService()
       .listCategories(businessId)
       .then((list) => {
-        if (!cancelled) setCategories(list.filter((c) => c.status === 'active'));
+        if (!cancelled) {
+          setCategories(list.filter((c) => c.status === 'active'));
+        }
       })
       .catch(() => {});
+
     return () => {
       cancelled = true;
     };
@@ -99,8 +105,10 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
   useEffect(() => {
     const up = () => setOnline(true);
     const down = () => setOnline(false);
+
     window.addEventListener('online', up);
     window.addEventListener('offline', down);
+
     return () => {
       window.removeEventListener('online', up);
       window.removeEventListener('offline', down);
@@ -116,7 +124,9 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [branchId]);
 
-  const profileForBusiness = profiles.find((p) => p.businessId === businessId) ?? null;
+  const profileForBusiness =
+    profiles.find((p) => p.businessId === businessId) ?? null;
+
   const branchName =
     profileForBusiness?.branches.find((b) => b.branchId === branchId)?.branchName ??
     profileForBusiness?.branchName ??
@@ -125,9 +135,11 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
   const filtered = useMemo(() => {
     const items = sellable.data ?? [];
     const q = query.trim().toLowerCase();
+
     return items.filter((i) => {
       if (categoryId && i.categoryId !== categoryId) return false;
       if (!q) return true;
+
       return (
         i.name.toLowerCase().includes(q) ||
         i.sku.toLowerCase().includes(q) ||
@@ -138,13 +150,19 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
 
   const addItem = useCallback((item: (typeof filtered)[number]) => {
     if (item.outOfStock) return;
+
     setCart((lines) => {
       const key = `${item.productId}|${item.variantId ?? ''}`;
       const existing = lines.find((l) => l.key === key);
+
       if (existing) {
         if (existing.qty >= item.available) return lines;
-        return lines.map((l) => (l.key === key ? { ...l, qty: l.qty + 1 } : l));
+
+        return lines.map((l) =>
+          l.key === key ? { ...l, qty: l.qty + 1 } : l,
+        );
       }
+
       return [
         ...lines,
         {
@@ -167,8 +185,13 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
       lines
         .map((l) => {
           if (l.key !== key) return l;
+
           const next = l.qty + delta;
-          return { ...l, qty: Math.max(0, Math.min(next, l.available)) };
+
+          return {
+            ...l,
+            qty: Math.max(0, Math.min(next, l.available)),
+          };
         })
         .filter((l) => l.qty > 0),
     );
@@ -177,6 +200,7 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
   const totals = useMemo(() => {
     const subtotal = cart.reduce((s, l) => s + l.price * l.qty, 0);
     const { tax, total } = computeSaleTotals(subtotal);
+
     return { subtotal, tax, total };
   }, [cart]);
 
@@ -196,61 +220,84 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
     discount?: number;
   }) => {
     if (!businessId || !branchId) return;
+
     try {
       const result = await service.checkout(businessId, {
         branchId,
         registerSessionId: openSession.data?.id,
-        lines: cart.map((l) => ({ productId: l.productId, variantId: l.variantId, qty: l.qty })),
+        lines: cart.map((l) => ({
+          productId: l.productId,
+          variantId: l.variantId,
+          qty: l.qty,
+        })),
         payment: input,
       });
+
       setCart([]);
       setCheckoutOpen(false);
       setReceiptSale(result.sale);
       refreshAll();
+
       if (result.queuedOffline) {
         toast(t('pos.queuedOffline'), 'info');
       }
     } catch (e) {
-      toast(e instanceof Error ? e.message : t('pos.checkoutFailed'), 'error');
+      toast(
+        e instanceof Error ? e.message : t('pos.checkoutFailed'),
+        'error',
+      );
     }
   };
 
   const handleOpenRegister = async () => {
     if (!businessId || !branchId) return;
+
     try {
       await service.openSession(businessId, {
         branchId,
         openingFloat: Number(openingFloat) || 0,
       });
+
       setRegisterOpen(false);
       openSession.refresh();
       toast(t('pos.registerOpened'), 'success');
     } catch (e) {
-      toast(e instanceof Error ? e.message : t('pos.registerOpenFailed'), 'error');
+      toast(
+        e instanceof Error ? e.message : t('pos.registerOpenFailed'),
+        'error',
+      );
     }
   };
 
   const handleCloseRegister = async () => {
-    const session = openSession.data;
-    if (!businessId || !session) return;
+    const currentSession = openSession.data;
+
+    if (!businessId || !currentSession) return;
+
     try {
-      await service.closeSession(businessId, session.id, {
+      await service.closeSession(businessId, currentSession.id, {
         actualCash: Number(closingCash) || 0,
       });
+
       setCloseOpen(false);
       setClosingCash('');
       openSession.refresh();
       toast(t('pos.registerClosed'), 'success');
     } catch (e) {
-      toast(e instanceof Error ? e.message : t('pos.registerCloseFailed'), 'error');
+      toast(
+        e instanceof Error ? e.message : t('pos.registerCloseFailed'),
+        'error',
+      );
     }
   };
 
   const handleSync = async () => {
     try {
       const result = await service.syncPending();
+
       pending.refresh();
       sellable.refresh();
+
       toast(
         t('pos.syncDone', {
           synced: result.synced,
@@ -260,7 +307,10 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
         result.rejected > 0 ? 'info' : 'success',
       );
     } catch (e) {
-      toast(e instanceof Error ? e.message : t('pos.syncFailed'), 'error');
+      toast(
+        e instanceof Error ? e.message : t('pos.syncFailed'),
+        'error',
+      );
     }
   };
 
@@ -273,14 +323,18 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
           <span className="pos-header__logo" aria-hidden="true">
             AR
           </span>
+
           <div>
             <strong>{profile?.data?.businessName ?? t('app.name')}</strong>
             <small>
               {branchName || t('pos.noBusiness')}
-              {profile?.data?.businessName ? ` · ${profile.data.businessName}` : ''}
+              {profile?.data?.businessName
+                ? ` · ${profile.data.businessName}`
+                : ''}
             </small>
           </div>
         </div>
+
         <div className="pos-header__context">
           <select
             className="pos-context__select"
@@ -298,6 +352,7 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
               </option>
             ))}
           </select>
+
           <select
             className="pos-context__select"
             aria-label={t('pos.selectBranch')}
@@ -313,16 +368,26 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
             ))}
           </select>
         </div>
+
         <div className="pos-header__tools">
           {pendingCount > 0 ? (
-            <Badge tone="warning">{t('pos.pendingCount', { count: pendingCount })}</Badge>
+            <Badge tone="warning">
+              {t('pos.pendingCount', { count: pendingCount })}
+            </Badge>
           ) : null}
+
           <Badge tone={online ? 'success' : 'danger'}>
             {online ? t('pos.online') : t('pos.offline')}
           </Badge>
+
           <LanguageSwitcher />
+
           {session.status === 'authenticated' ? (
-            <button type="button" className="pos-header__user" onClick={signOut}>
+            <button
+              type="button"
+              className="pos-header__user"
+              onClick={signOut}
+            >
               {session.user?.displayName ?? t('shell.user')}
             </button>
           ) : null}
@@ -338,10 +403,13 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
           <div className="pos-gate__card">
             <h2>{t('pos.registerRequired')}</h2>
             <p className="muted">{t('pos.registerRequiredHint')}</p>
+
             {ctx.canSell ? (
               <div className="inv-form">
                 <label className="field">
-                  <span className="field__label">{t('pos.openingFloat')}</span>
+                  <span className="field__label">
+                    {t('pos.openingFloat')}
+                  </span>
                   <input
                     className="field__input"
                     type="number"
@@ -351,7 +419,10 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
                     onChange={(e) => setOpeningFloat(e.target.value)}
                   />
                 </label>
-                <Button onClick={() => void handleOpenRegister()}>{t('pos.openRegister')}</Button>
+
+                <Button onClick={() => void handleOpenRegister()}>
+                  {t('pos.openRegister')}
+                </Button>
               </div>
             ) : (
               <p className="muted">{t('pos.noTillAccess')}</p>
@@ -360,7 +431,10 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
         </div>
       ) : (
         <div className="pos-body">
-          <section className="pos-products" aria-label={t('pos.products')}>
+          <section
+            className="pos-products"
+            aria-label={t('pos.products')}
+          >
             <div className="pos-products__bar">
               <input
                 type="search"
@@ -370,6 +444,7 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
+
               {categories.length > 1 ? (
                 <select
                   className="pos-context__select"
@@ -386,7 +461,9 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
                 </select>
               ) : null}
             </div>
-            {sellable.status === 'loading' || sellable.status === 'idle' ? (
+
+            {sellable.status === 'loading' ||
+            sellable.status === 'idle' ? (
               <div className="pos-grid">
                 {Array.from({ length: 8 }, (_, i) => (
                   <Skeleton key={i} height="120px" />
@@ -398,7 +475,9 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
               <ul className="pos-grid">
                 {filtered.map((item) => {
                   const key = `${item.productId}|${item.variantId ?? ''}`;
-                  const inCart = cart.find((l) => l.key === key)?.qty ?? 0;
+                  const inCart =
+                    cart.find((l) => l.key === key)?.qty ?? 0;
+
                   return (
                     <li key={key}>
                       <button
@@ -409,21 +488,36 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
                       >
                         <span className="pos-card__name">
                           {item.name}
-                          {item.variantName ? ` — ${item.variantName}` : ''}
+                          {item.variantName
+                            ? ` — ${item.variantName}`
+                            : ''}
                         </span>
+
                         <span className="pos-card__meta">
                           {item.variantSku ?? item.sku}
-                          {inCart > 0 ? ` · ${t('pos.inCart', { qty: inCart })}` : ''}
+                          {inCart > 0
+                            ? ` · ${t('pos.inCart', { qty: inCart })}`
+                            : ''}
                         </span>
+
                         <span className="pos-card__foot">
-                          <span className="pos-card__price">{formatETB(item.price)}</span>
+                          <span className="pos-card__price">
+                            {formatETB(item.price)}
+                          </span>
+
                           {item.outOfStock ? (
-                            <Badge tone="danger">{t('pos.outOfStock')}</Badge>
+                            <Badge tone="danger">
+                              {t('pos.outOfStock')}
+                            </Badge>
                           ) : item.lowStock ? (
-                            <Badge tone="warning">{t('pos.lowStock')}</Badge>
+                            <Badge tone="warning">
+                              {t('pos.lowStock')}
+                            </Badge>
                           ) : (
                             <Badge tone="success">
-                              {t('pos.stockCount', { count: item.available })}
+                              {t('pos.stockCount', {
+                                count: item.available,
+                              })}
                             </Badge>
                           )}
                         </span>
@@ -435,37 +529,52 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
             )}
           </section>
 
-          <aside className="pos-cart" aria-label={t('pos.cart')}>
+          <aside
+            className="pos-cart"
+            aria-label={t('pos.cart')}
+          >
             <div className="pos-cart__head">
               <h2 className="pos-cart__title">
-                {t('pos.cart')} <span className="pos-cart__count">{itemCount}</span>
+                {t('pos.cart')}{' '}
+                <span className="pos-cart__count">{itemCount}</span>
               </h2>
+
               <div className="pos-cart__session">
                 {ctx.canSell ? (
                   <>
                     <Button
                       variant="secondary"
-
                       onClick={() => setRegisterOpen(true)}
                     >
                       {t('pos.openRegister')}
                     </Button>
-                    <Button variant="ghost" onClick={() => setCloseOpen(true)}>
+
+                    <Button
+                      variant="ghost"
+                      onClick={() => setCloseOpen(true)}
+                    >
                       {t('pos.closeRegister')}
                     </Button>
                   </>
                 ) : null}
+
                 {pendingCount > 0 ? (
-                  <Button variant="secondary" onClick={() => void handleSync()}>
+                  <Button
+                    variant="secondary"
+                    onClick={() => void handleSync()}
+                  >
                     {t('pos.syncNow')}
                   </Button>
                 ) : null}
               </div>
             </div>
+
             {openSession.data ? (
               <p className="pos-session muted">
                 {openSession.data.registerName} ·{' '}
-                {t('pos.openedBy', { name: openSession.data.openedByName })}
+                {t('pos.openedBy', {
+                  name: openSession.data.openedByName,
+                })}
               </p>
             ) : null}
 
@@ -479,10 +588,16 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
                       <div className="pos-line__info">
                         <span className="pos-line__name">
                           {line.name}
-                          {line.variantName ? ` — ${line.variantName}` : ''}
+                          {line.variantName
+                            ? ` — ${line.variantName}`
+                            : ''}
                         </span>
-                        <span className="pos-line__price">{formatETB(line.price)}</span>
+
+                        <span className="pos-line__price">
+                          {formatETB(line.price)}
+                        </span>
                       </div>
+
                       <div className="pos-line__controls">
                         <button
                           type="button"
@@ -492,7 +607,11 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
                         >
                           −
                         </button>
-                        <span className="pos-line__qty">{line.qty}</span>
+
+                        <span className="pos-line__qty">
+                          {line.qty}
+                        </span>
+
                         <button
                           type="button"
                           className="pos-qty"
@@ -502,27 +621,35 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
                         >
                           +
                         </button>
+
                         <button
                           type="button"
                           className="pos-line__remove"
                           aria-label={t('pos.remove')}
                           onClick={() =>
-                            setCart((lines) => lines.filter((l) => l.key !== line.key))
+                            setCart((lines) =>
+                              lines.filter((l) => l.key !== line.key),
+                            )
                           }
                         >
                           ×
                         </button>
                       </div>
-                      <span className="pos-line__total">{formatETB(line.price * line.qty)}</span>
+
+                      <span className="pos-line__total">
+                        {formatETB(line.price * line.qty)}
+                      </span>
                     </li>
                   ))}
                 </ul>
+
                 <div className="pos-cart__actions">
                   <Button
                     variant="ghost"
-
                     onClick={() => {
-                      if (window.confirm(t('pos.clearCartConfirm'))) setCart([]);
+                      if (window.confirm(t('pos.clearCartConfirm'))) {
+                        setCart([]);
+                      }
                     }}
                   >
                     {t('pos.clearCart')}
@@ -536,10 +663,12 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
                 <span>{t('pos.subtotal')}</span>
                 <span>{formatETB(totals.subtotal)}</span>
               </div>
+
               <div className="pos-totals__row">
                 <span>{t('pos.tax')}</span>
                 <span>{formatETB(totals.tax)}</span>
               </div>
+
               <div className="pos-totals__row pos-totals__row--total">
                 <span>{t('pos.total')}</span>
                 <span>{formatETB(totals.total)}</span>
@@ -552,9 +681,14 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
               disabled={cart.length === 0 || !ctx.canSell}
               onClick={() => setCheckoutOpen(true)}
             >
-              {t('pos.charge', { amount: formatETB(totals.total) })}
+              {t('pos.charge', {
+                amount: formatETB(totals.total),
+              })}
             </Button>
-            {!ctx.canSell ? <p className="pos-empty">{t('pos.noTillAccess')}</p> : null}
+
+            {!ctx.canSell ? (
+              <p className="pos-empty">{t('pos.noTillAccess')}</p>
+            ) : null}
           </aside>
         </div>
       )}
@@ -587,7 +721,9 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
       >
         <div className="inv-form">
           <label className="field">
-            <span className="field__label">{t('pos.openingFloat')}</span>
+            <span className="field__label">
+              {t('pos.openingFloat')}
+            </span>
             <input
               className="field__input"
               type="number"
@@ -597,23 +733,37 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
               onChange={(e) => setOpeningFloat(e.target.value)}
             />
           </label>
+
           <div className="dialog__actions">
-            <Button variant="secondary" onClick={() => setRegisterOpen(false)}>
+            <Button
+              variant="secondary"
+              onClick={() => setRegisterOpen(false)}
+            >
               {t('inventory.common.cancel')}
             </Button>
-            <Button onClick={() => void handleOpenRegister()}>{t('pos.openRegister')}</Button>
+
+            <Button onClick={() => void handleOpenRegister()}>
+              {t('pos.openRegister')}
+            </Button>
           </div>
         </div>
       </Dialog>
 
       {/* Close register dialog — expected vs counted cash. */}
-      <Dialog open={closeOpen} onClose={() => setCloseOpen(false)} title={t('pos.closeRegister')}>
+      <Dialog
+        open={closeOpen}
+        onClose={() => setCloseOpen(false)}
+        title={t('pos.closeRegister')}
+      >
         <div className="inv-form">
           <p className="muted">
             {t('pos.expectedCashHint')} — {openSession.data?.registerName}
           </p>
+
           <label className="field">
-            <span className="field__label">{t('pos.actualCash')}</span>
+            <span className="field__label">
+              {t('pos.actualCash')}
+            </span>
             <input
               className="field__input"
               type="number"
@@ -623,11 +773,18 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
               onChange={(e) => setClosingCash(e.target.value)}
             />
           </label>
+
           <div className="dialog__actions">
-            <Button variant="secondary" onClick={() => setCloseOpen(false)}>
+            <Button
+              variant="secondary"
+              onClick={() => setCloseOpen(false)}
+            >
               {t('inventory.common.cancel')}
             </Button>
-            <Button onClick={() => void handleCloseRegister()}>{t('pos.closeRegister')}</Button>
+
+            <Button onClick={() => void handleCloseRegister()}>
+              {t('pos.closeRegister')}
+            </Button>
           </div>
         </div>
       </Dialog>
@@ -639,6 +796,7 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
         title={t('pos.branchChanged')}
       >
         <p>{t('pos.branchChangedHint')}</p>
+
         <div className="dialog__actions">
           <Button
             variant="primary"
@@ -683,15 +841,19 @@ function CheckoutDialog({
   const tenderedNum = Number(tendered);
   const discountNum = Math.min(Number(discount) || 0, subtotal);
   const discountedTotal = computeSaleTotals(subtotal, discountNum).total;
+
   const change =
     method === 'cash' && Number.isFinite(tenderedNum)
       ? Math.round((tenderedNum - discountedTotal) * 100) / 100
       : null;
+
   const insufficient =
-    method === 'cash' && (!Number.isFinite(tenderedNum) || tenderedNum < discountedTotal);
+    method === 'cash' &&
+    (!Number.isFinite(tenderedNum) || tenderedNum < discountedTotal);
 
   const confirm = async () => {
     setBusy(true);
+
     try {
       onConfirm({
         method,
@@ -704,10 +866,21 @@ function CheckoutDialog({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} title={t('pos.checkoutTitle')}>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title={t('pos.checkoutTitle')}
+    >
       <div className="inv-form">
-        {!online ? <Alert tone="warning">{t('pos.willQueueOffline')}</Alert> : null}
-        <div className="pos-pay" role="group" aria-label={t('pos.paymentMethod')}>
+        {!online ? (
+          <Alert tone="warning">{t('pos.willQueueOffline')}</Alert>
+        ) : null}
+
+        <div
+          className="pos-pay"
+          role="group"
+          aria-label={t('pos.paymentMethod')}
+        >
           <button
             type="button"
             className="pos-pay__option"
@@ -716,6 +889,7 @@ function CheckoutDialog({
           >
             {t('pos.cash')}
           </button>
+
           <button
             type="button"
             className="pos-pay__option"
@@ -725,7 +899,11 @@ function CheckoutDialog({
             {t('pos.cardSimulated')}
           </button>
         </div>
-        {method === 'card' ? <p className="muted">{t('pos.cardSimulatedHint')}</p> : null}
+
+        {method === 'card' ? (
+          <p className="muted">{t('pos.cardSimulatedHint')}</p>
+        ) : null}
+
         <label className="field">
           <span className="field__label">{t('pos.discount')}</span>
           <input
@@ -738,10 +916,13 @@ function CheckoutDialog({
             onChange={(e) => setDiscount(e.target.value)}
           />
         </label>
+
         {method === 'cash' ? (
           <>
             <label className="field">
-              <span className="field__label">{t('pos.amountTendered')}</span>
+              <span className="field__label">
+                {t('pos.amountTendered')}
+              </span>
               <input
                 className="field__input"
                 type="number"
@@ -752,11 +933,21 @@ function CheckoutDialog({
                 placeholder={t('pos.amountTenderedHint')}
               />
             </label>
+
             <p className="pos-totals__row">
               <span>{t('pos.changeDue')}</span>
-              <strong>{change !== null ? formatETB(Math.max(0, change)) : '—'}</strong>
+              <strong>
+                {change !== null
+                  ? formatETB(Math.max(0, change))
+                  : '—'}
+              </strong>
             </p>
-            {insufficient ? <Alert tone="danger">{t('pos.insufficientPayment')}</Alert> : null}
+
+            {insufficient ? (
+              <Alert tone="danger">
+                {t('pos.insufficientPayment')}
+              </Alert>
+            ) : null}
           </>
         ) : (
           <p className="pos-totals__row pos-totals__row--total">
@@ -764,12 +955,24 @@ function CheckoutDialog({
             <strong>{formatETB(discountedTotal)}</strong>
           </p>
         )}
+
         <div className="dialog__actions">
-          <Button variant="secondary" onClick={onClose} disabled={busy}>
+          <Button
+            variant="secondary"
+            onClick={onClose}
+            disabled={busy}
+          >
             {t('inventory.common.cancel')}
           </Button>
-          <Button onClick={() => void confirm()} disabled={busy || insufficient} loading={busy}>
-            {t('pos.confirmPayment', { amount: formatETB(discountedTotal) })}
+
+          <Button
+            onClick={() => void confirm()}
+            disabled={busy || insufficient}
+            loading={busy}
+          >
+            {t('pos.confirmPayment', {
+              amount: formatETB(discountedTotal),
+            })}
           </Button>
         </div>
       </div>
@@ -797,7 +1000,9 @@ function ReceiptDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+
   if (!sale) return null;
+
   const pending = sale.syncStatus === 'pending_sync';
 
   return (
@@ -809,25 +1014,32 @@ function ReceiptDialog({
           {phone ? <span>{phone}</span> : null}
           {email ? <span>{email}</span> : null}
         </div>
+
         <div className="pos-receipt__meta">
           <div>
             <span>{t('pos.receiptNo')}</span>
             <strong>{sale.receiptNo}</strong>
           </div>
+
           <div>
             <span>{t('pos.receiptDate')}</span>
             <strong>{new Date(sale.createdAt).toLocaleString()}</strong>
           </div>
+
           <div>
             <span>{t('pos.cashier')}</span>
             <strong>{sale.cashierName || cashierName}</strong>
           </div>
+
           {pending ? (
             <div>
-              <Badge tone="warning">{t('pos.pendingSyncBadge')}</Badge>
+              <Badge tone="warning">
+                {t('pos.pendingSyncBadge')}
+              </Badge>
             </div>
           ) : null}
         </div>
+
         <table className="pos-receipt__table">
           <thead>
             <tr>
@@ -837,12 +1049,15 @@ function ReceiptDialog({
               <th>{t('pos.lineTotal')}</th>
             </tr>
           </thead>
+
           <tbody>
             {sale.items.map((item, i) => (
               <tr key={i}>
                 <td>
                   {item.productName}
-                  {item.variantName ? ` — ${item.variantName}` : ''}
+                  {item.variantName
+                    ? ` — ${item.variantName}`
+                    : ''}
                 </td>
                 <td>{item.qty}</td>
                 <td>{formatETB(item.unitPrice)}</td>
@@ -851,52 +1066,75 @@ function ReceiptDialog({
             ))}
           </tbody>
         </table>
+
         <div className="pos-receipt__totals">
           <div>
             <span>{t('pos.subtotal')}</span>
             <span>{formatETB(sale.subtotal)}</span>
           </div>
+
           {sale.discount > 0 ? (
             <div>
               <span>{t('pos.discount')}</span>
               <span>-{formatETB(sale.discount)}</span>
             </div>
           ) : null}
+
           <div>
             <span>{t('pos.tax')}</span>
             <span>{formatETB(sale.tax)}</span>
           </div>
+
           <div className="pos-receipt__grand">
             <span>{t('pos.total')}</span>
             <strong>{formatETB(sale.total)}</strong>
           </div>
+
           <div>
             <span>{t('pos.paymentMethod')}</span>
             <span>
-              {sale.payment.method === 'cash' ? t('pos.cash') : t('pos.card')}
-              {sale.payment.cardReference ? ` (${sale.payment.cardReference})` : ''}
+              {sale.payment.method === 'cash'
+                ? t('pos.cash')
+                : t('pos.card')}
+              {sale.payment.cardReference
+                ? ` (${sale.payment.cardReference})`
+                : ''}
             </span>
           </div>
+
           {sale.payment.method === 'cash' ? (
             <>
               <div>
                 <span>{t('pos.amountTendered')}</span>
-                <span>{formatETB(sale.payment.amountTendered ?? 0)}</span>
+                <span>
+                  {formatETB(sale.payment.amountTendered ?? 0)}
+                </span>
               </div>
+
               <div>
                 <span>{t('pos.changeDue')}</span>
-                <span>{formatETB(sale.payment.changeGiven ?? 0)}</span>
+                <span>
+                  {formatETB(sale.payment.changeGiven ?? 0)}
+                </span>
               </div>
             </>
           ) : null}
         </div>
+
         <p className="pos-receipt__thanks">{t('pos.thankYou')}</p>
       </div>
+
       <div className="dialog__actions">
-        <Button variant="secondary" onClick={() => window.print()}>
+        <Button
+          variant="secondary"
+          onClick={() => window.print()}
+        >
           {t('pos.print')}
         </Button>
-        <Button onClick={onClose}>{t('pos.close')}</Button>
+
+        <Button onClick={onClose}>
+          {t('pos.close')}
+        </Button>
       </div>
     </Dialog>
   );

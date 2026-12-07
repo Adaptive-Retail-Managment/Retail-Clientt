@@ -1,3 +1,4 @@
+
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -124,6 +125,7 @@ describe('AppLayout navigation', () => {
       expect(screen.getByRole('link', { name: 'Inventory' })).toBeInTheDocument();
       unmount();
     }
+
     mockSession = authenticated('cashier');
     const { unmount } = renderShell();
     await screen.findByRole('link', { name: 'Overview' });
