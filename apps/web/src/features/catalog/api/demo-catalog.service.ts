@@ -1,0 +1,520 @@
+import {
+  DEMO_ENVIRONMENT,
+  DEMO_STORES,
+  getDemoDatabase,
+  type DemoDatabase,
+} from '../../../lib/demo/idb';
+import type { BusinessBranch } from '../../dashboard/api/business-context.service';
+import { defaultBusinessContextService } from '../../dashboard/api/mock-business-context.service';
+import {
+  DemoInventoryService,
+  type InventoryActor,
+} from '../../inventory/api/demo-inventory.service';
+import type { StockBalance } from '../../inventory/api/inventory.types';
+import { allCatalogSeeds } from './catalog.seed';
+import type { CatalogService } from './catalog.service';
+import type {
+  BranchStock,
+  CatalogPage,
+  CatalogQuery,
+  CatalogSummary,
+  CategoryInput,
+  Product,
+  ProductCategory,
+  ProductInput,
+  ProductStatus,
+  ProductVariant,
+} from './catalog.types';
+
+const META_SEED_KEY = 'catalog.seedVersion';
+const DEFAULT_PAGE_SIZE = 10;
+const MAX_PAGE_SIZE = 50;
+
+/** Read-only actor for the internal stock overlay — never used for writes. */
+const SYSTEM_INVENTORY_ACTOR: InventoryActor = {
+  userId: 'system',
+  displayName: 'System',
+  permissions: ['inventory.manage', 'inventory.records', 'inventory.physical'],
+  branchIds: [],
+};
+
+export class DemoCatalogError extends Error {
+  constructor(
+    message: string,
+    readonly code: 'NOT_FOUND' | 'VALIDATION' | 'DUPLICATE_SKU' | 'DEMO_ONLY',
+  ) {
+    super(message);
+    this.name = 'DemoCatalogError';
+  }
+}
+
+type BranchResolver = (businessId: string) => Promise<BusinessBranch[]>;
+
+/**
+ * IndexedDB-backed CatalogService — the demo implementation.
+ *
+ * All records live in the `arp-demo-data` database, namespaced by
+ * `businessId`, and are seeded from catalog.seed.ts on first use. Writes
+ * (create/update/archive) persist across refresh; `resetDemoData()` restores
+ * the seed fixtures. Filtering/sorting/pagination happen in memory because
+ * demo volumes are small — the same CatalogQuery maps cleanly onto API query
+ * params when ApiCatalogService replaces this class.
+ */
+export class DemoCatalogService implements CatalogService {
+  private readonly db: DemoDatabase;
+  private readonly resolveBranches: BranchResolver;
+  private readonly inventory: DemoInventoryService;
+  private seeded: Promise<void> | null = null;
+
+  constructor(db: DemoDatabase = getDemoDatabase(), resolveBranches?: BranchResolver) {
+    this.db = db;
+    // Shares the same DemoDatabase so the stock overlay reads the exact
+    // balances the inventory service writes. System actor = read-only usage.
+    this.inventory = new DemoInventoryService(db, SYSTEM_INVENTORY_ACTOR);
+    this.resolveBranches =
+      resolveBranches ??
+      (async (businessId) => {
+        const profile = await defaultBusinessContextService.getContext(businessId);
+        return profile.branches;
+      });
+  }
+
+  /** Seed on first use; re-seed when DEMO_ENVIRONMENT.seedVersion changes. */
+  private ensureSeeded(): Promise<void> {
+    this.seeded ??= this.db
+      .getMeta<number>(META_SEED_KEY)
+      .then(async (version) => {
+        if (version === DEMO_ENVIRONMENT.seedVersion) return;
+        await this.reseed();
+      })
+      .catch((error) => {
+        this.seeded = null;
+        throw error;
+      });
+    return this.seeded;
+  }
+
+  private async reseed(): Promise<void> {
+    // Scoped reset: only catalog stores — inventory balances/movements and
+    // other domains' data must survive a catalog reseed.
+    await this.db.clearStores([DEMO_STORES.products, DEMO_STORES.categories]);
+    const seeds = allCatalogSeeds();
+    await this.db.bulkPut(
+      DEMO_STORES.categories,
+      seeds.flatMap((s) => s.categories),
+    );
+    await this.db.bulkPut(
+      DEMO_STORES.products,
+      seeds.flatMap((s) => s.products),
+    );
+    await this.db.setMeta(META_SEED_KEY, DEMO_ENVIRONMENT.seedVersion);
+  }
+
+  async resetDemoData(): Promise<void> {
+    await this.reseed();
+    this.seeded = Promise.resolve();
+  }
+
+  // -- Products -----------------------------------------------------------
+
+  async listProducts(businessId: string, query: CatalogQuery = {}): Promise<CatalogPage> {
+    await this.ensureSeeded();
+    const all = await this.db.getAll<Product>(DEMO_STORES.products, businessId);
+    const filtered = this.applyQuery(all, query);
+    const page = Math.max(1, query.page ?? 1);
+    const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, query.pageSize ?? DEFAULT_PAGE_SIZE));
+    const start = (page - 1) * pageSize;
+    const items = await this.overlayStock(businessId, filtered.slice(start, start + pageSize));
+    return {
+      items,
+      total: filtered.length,
+      page,
+      pageSize,
+    };
+  }
+
+  async getProduct(businessId: string, productId: string): Promise<Product | null> {
+    await this.ensureSeeded();
+    const product = await this.db.get<Product>(DEMO_STORES.products, productId);
+    // Tenant guard: a product from another business is invisible.
+    if (!product || product.businessId !== businessId) return null;
+    const overlaid = (await this.overlayStock(businessId, [product]))[0]!;
+    return overlaid;
+  }
+
+  async createProduct(businessId: string, input: ProductInput): Promise<Product> {
+    await this.ensureSeeded();
+    this.validateInput(input);
+    await this.assertSkuUnique(businessId, input.sku);
+    const branches = await this.resolveBranches(businessId);
+    const now = new Date().toISOString();
+    const product: Product = {
+      id: `prod-demo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      businessId,
+      industry: (await this.industryFor(businessId)) ?? 'grocery',
+      status: 'active',
+      currency: 'ETB',
+      images: [],
+      stockByBranch: branches.map((b) => ({ branchId: b.branchId, onHand: 0 })),
+      createdAt: now,
+      updatedAt: now,
+      ...this.inputToFields(input),
+      variants: input.variants.map((v) => this.variantFromInput(v, branches)),
+    };
+    await this.db.put(DEMO_STORES.products, product);
+    const overlaid = (await this.overlayStock(businessId, [product]))[0]!;
+    return overlaid;
+  }
+
+  async updateProduct(
+    businessId: string,
+    productId: string,
+    input: ProductInput,
+  ): Promise<Product> {
+    await this.ensureSeeded();
+    this.validateInput(input);
+    const existing = await this.getProduct(businessId, productId);
+    if (!existing) throw new DemoCatalogError('Product not found', 'NOT_FOUND');
+    if (existing.sku !== input.sku) await this.assertSkuUnique(businessId, input.sku, productId);
+
+    const branches = await this.resolveBranches(businessId);
+    const previousVariants = new Map(existing.variants.map((v) => [v.id, v]));
+    const updated: Product = {
+      ...existing,
+      ...this.inputToFields(input),
+      variants: input.variants.map((v) => {
+        const prev = v.id ? previousVariants.get(v.id) : undefined;
+        return this.variantFromInput(v, branches, prev);
+      }),
+      updatedAt: new Date().toISOString(),
+    };
+    await this.db.put(DEMO_STORES.products, updated);
+    const overlaid = (await this.overlayStock(businessId, [updated]))[0]!;
+    return overlaid;
+  }
+
+  async setProductStatus(
+    businessId: string,
+    productId: string,
+    status: Exclude<ProductStatus, 'draft'>,
+  ): Promise<Product> {
+    await this.ensureSeeded();
+    const existing = await this.getProduct(businessId, productId);
+    if (!existing) throw new DemoCatalogError('Product not found', 'NOT_FOUND');
+    const updated: Product = {
+      ...existing,
+      status,
+      archivedAt: status === 'archived' ? new Date().toISOString() : undefined,
+      updatedAt: new Date().toISOString(),
+    };
+    await this.db.put(DEMO_STORES.products, updated);
+    const overlaid = (await this.overlayStock(businessId, [updated]))[0]!;
+    return overlaid;
+  }
+
+  // -- Categories ---------------------------------------------------------
+
+  async listCategories(businessId: string): Promise<ProductCategory[]> {
+    await this.ensureSeeded();
+    const all = await this.db.getAll<ProductCategory>(DEMO_STORES.categories, businessId);
+    return all.sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
+  }
+
+  async createCategory(businessId: string, input: CategoryInput): Promise<ProductCategory> {
+    await this.ensureSeeded();
+    const name = input.name.trim();
+    if (!name) throw new DemoCatalogError('Category name is required', 'VALIDATION');
+    const existing = await this.listCategories(businessId);
+    if (existing.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
+      throw new DemoCatalogError('A category with this name already exists', 'DUPLICATE_SKU');
+    }
+    const category: ProductCategory = {
+      id: `cat-demo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      businessId,
+      parentId: input.parentId,
+      name,
+      slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      sortOrder: input.sortOrder ?? existing.length + 1,
+      status: 'active',
+    };
+    await this.db.put(DEMO_STORES.categories, category);
+    return category;
+  }
+
+  async setCategoryArchived(
+    businessId: string,
+    categoryId: string,
+    archived: boolean,
+  ): Promise<void> {
+    await this.ensureSeeded();
+    const category = await this.db.get<ProductCategory>(DEMO_STORES.categories, categoryId);
+    if (!category || category.businessId !== businessId) {
+      throw new DemoCatalogError('Category not found', 'NOT_FOUND');
+    }
+    await this.db.put(DEMO_STORES.categories, {
+      ...category,
+      status: archived ? 'archived' : 'active',
+      archivedAt: archived ? new Date().toISOString() : undefined,
+    });
+  }
+
+  // -- Summary ------------------------------------------------------------
+
+  async getSummary(businessId: string): Promise<CatalogSummary> {
+    await this.ensureSeeded();
+    const [rawProducts, categories] = await Promise.all([
+      this.db.getAll<Product>(DEMO_STORES.products, businessId),
+      this.db.getAll<ProductCategory>(DEMO_STORES.categories, businessId),
+    ]);
+    const products = await this.overlayStock(businessId, rawProducts);
+    const stockOf = (p: Product) => totalOnHand(p);
+    return {
+      totalProducts: products.length,
+      activeProducts: products.filter((p) => p.status === 'active').length,
+      draftProducts: products.filter((p) => p.status === 'draft').length,
+      archivedProducts: products.filter((p) => p.status === 'archived').length,
+      lowStockProducts: products.filter(
+        (p) => p.status === 'active' && stockOf(p) > 0 && stockOf(p) <= reorderLevelOf(p),
+      ).length,
+      outOfStockProducts: products.filter((p) => p.status === 'active' && stockOf(p) === 0).length,
+      totalCategories: categories.filter((c) => c.status === 'active').length,
+    };
+  }
+
+  // -- internals ----------------------------------------------------------
+
+  /**
+   * Rewrite products' stockByBranch from authoritative inventory balances.
+   * Returns the input untouched when inventory has no data for the business
+   * (e.g. inventory not yet seeded or a catalog-only test database).
+   */
+  private async overlayStock(businessId: string, products: Product[]): Promise<Product[]> {
+    if (products.length === 0) return products;
+    let balances: StockBalance[];
+    try {
+      balances = await this.inventory.allBalances(businessId);
+    } catch {
+      return products;
+    }
+    if (balances.length === 0) return products;
+    const byProduct = new Map<string, StockBalance[]>();
+    for (const b of balances) {
+      const arr = byProduct.get(b.productId) ?? [];
+      arr.push(b);
+      byProduct.set(b.productId, arr);
+    }
+    return products.map((p) => {
+      const rows = byProduct.get(p.id);
+      return rows ? overlayProductStock(p, rows) : p;
+    });
+  }
+
+  private applyQuery(products: Product[], query: CatalogQuery): Product[] {
+    let result = products;
+
+    const q = query.q?.trim().toLowerCase();
+    if (q) {
+      result = result.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.sku.toLowerCase().includes(q) ||
+          (p.barcode ?? '').includes(q),
+      );
+    }
+    if (query.categoryId) {
+      result = result.filter((p) => p.categoryId === query.categoryId);
+    }
+    if (query.status && query.status !== 'all') {
+      result = result.filter((p) => p.status === query.status);
+    }
+
+    const dir = query.sort?.startsWith('-') ? -1 : 1;
+    const sortKey = (query.sort ?? 'name').replace(/^-/, '');
+    result = [...result].sort((a, b) => compareProducts(a, b, sortKey) * dir);
+    return result;
+  }
+
+  private validateInput(input: ProductInput): void {
+    if (!input.name.trim()) {
+      throw new DemoCatalogError('Product name is required', 'VALIDATION');
+    }
+    if (!input.sku.trim()) {
+      throw new DemoCatalogError('SKU is required', 'VALIDATION');
+    }
+    if (!Number.isFinite(input.costPrice) || input.costPrice < 0) {
+      throw new DemoCatalogError('Cost price must be a non-negative number', 'VALIDATION');
+    }
+    if (!Number.isFinite(input.sellingPrice) || input.sellingPrice < 0) {
+      throw new DemoCatalogError('Selling price must be a non-negative number', 'VALIDATION');
+    }
+    if (
+      input.compareAtPrice !== undefined &&
+      (!Number.isFinite(input.compareAtPrice) || input.compareAtPrice < 0)
+    ) {
+      throw new DemoCatalogError('Compare-at price must be a non-negative number', 'VALIDATION');
+    }
+    if (input.shelfLifeDays !== undefined && input.shelfLifeDays < 0) {
+      throw new DemoCatalogError('Shelf life must be non-negative', 'VALIDATION');
+    }
+  }
+
+  private async assertSkuUnique(
+    businessId: string,
+    sku: string,
+    excludeId?: string,
+  ): Promise<void> {
+    const all = await this.db.getAll<Product>(DEMO_STORES.products, businessId);
+    const clash = all.find(
+      (p) => p.sku.toLowerCase() === sku.trim().toLowerCase() && p.id !== excludeId,
+    );
+    if (clash) throw new DemoCatalogError(`SKU "${sku}" is already in use`, 'DUPLICATE_SKU');
+  }
+
+  private async industryFor(businessId: string): Promise<Product['industry'] | null> {
+    try {
+      const profile = await defaultBusinessContextService.getContext(businessId);
+      return profile.industry;
+    } catch {
+      return null;
+    }
+  }
+
+  private inputToFields(input: ProductInput) {
+    return {
+      name: input.name.trim(),
+      description: input.description?.trim() || undefined,
+      sku: input.sku.trim(),
+      barcode: input.barcode?.trim() || undefined,
+      categoryId: input.categoryId || undefined,
+      brand: input.brand?.trim() || undefined,
+      productType: input.productType,
+      costPrice: input.costPrice,
+      sellingPrice: input.sellingPrice,
+      compareAtPrice: input.compareAtPrice,
+      unit: input.unit.trim() || 'piece',
+      isPerishable: input.isPerishable,
+      shelfLifeDays: input.shelfLifeDays,
+      reorderLevel: input.reorderLevel,
+      attributes: input.attributes,
+    };
+  }
+
+  private variantFromInput(
+    input: ProductVariantInputT,
+    branches: BusinessBranch[],
+    previous?: ProductVariant,
+  ): ProductVariant {
+    const stockByBranch: BranchStock[] =
+      previous?.stockByBranch ?? branches.map((b) => ({ branchId: b.branchId, onHand: 0 }));
+    return {
+      id:
+        input.id ?? `var-demo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      sku: input.sku.trim(),
+      name: input.name.trim(),
+      barcode: input.barcode?.trim() || undefined,
+      unit: input.unit?.trim() || undefined,
+      attributes: input.attributes,
+      costPrice: input.costPrice,
+      sellingPrice: input.sellingPrice,
+      stockByBranch,
+    };
+  }
+}
+
+type ProductVariantInputT = ProductInput['variants'][number];
+
+function reorderLevelOf(p: Product): number {
+  return p.reorderLevel ?? 5;
+}
+
+/** Total units on hand across all branches. */
+export function totalOnHand(p: Pick<Product, 'stockByBranch'>): number {
+  return p.stockByBranch.reduce((sum, s) => sum + s.onHand, 0);
+}
+
+/** On-hand units at one branch (0 when the branch has no stock row). */
+export function stockAtBranch(
+  p: Pick<Product, 'stockByBranch'>,
+  branchId: string | null | undefined,
+): number {
+  if (!branchId) return totalOnHand(p);
+  return p.stockByBranch.find((s) => s.branchId === branchId)?.onHand ?? 0;
+}
+
+export function isOutOfStock(p: Product, branchId?: string | null): boolean {
+  return stockAtBranch(p, branchId) === 0;
+}
+
+export function isLowStock(p: Product, branchId?: string | null): boolean {
+  const qty = stockAtBranch(p, branchId);
+  return qty > 0 && qty <= (p.reorderLevel ?? 5);
+}
+
+// -- Stock overlay ---------------------------------------------------------
+//
+// Inventory balances are the single authority for stock quantities. The
+// catalog's embedded `stockByBranch` values are seed/opening figures only;
+// every read path rewrites them from StockBalance rows so catalog badges,
+// detail pages and summaries always reflect live inventory. Products with
+// no balance rows (e.g. newly created) keep their embedded values.
+
+function mergeBranchStock(
+  existing: BranchStock[],
+  rows: { branchId: string; onHand: number }[],
+): BranchStock[] {
+  const byBranch = new Map(rows.map((b) => [b.branchId, b.onHand]));
+  const seen = new Set<string>();
+  const out = existing.map((s) => {
+    seen.add(s.branchId);
+    return { branchId: s.branchId, onHand: byBranch.get(s.branchId) ?? 0 };
+  });
+  for (const [branchId, onHand] of byBranch) {
+    if (!seen.has(branchId)) out.push({ branchId, onHand });
+  }
+  return out;
+}
+
+function overlayProductStock(p: Product, rows: StockBalance[]): Product {
+  const variantRows = rows.filter((b) => b.variantId);
+  const productRows = rows.filter((b) => !b.variantId);
+
+  if (p.variants.length > 0) {
+    // Variant products hold stock at variant level; the product-level view
+    // is the per-branch sum across its variants.
+    const variants = p.variants.map((v) => ({
+      ...v,
+      stockByBranch: mergeBranchStock(
+        v.stockByBranch,
+        variantRows.filter((b) => b.variantId === v.id),
+      ),
+    }));
+    const totals = new Map<string, number>();
+    for (const b of variantRows) {
+      totals.set(b.branchId, (totals.get(b.branchId) ?? 0) + b.onHand);
+    }
+    const productLevel = mergeBranchStock(
+      p.stockByBranch,
+      [...totals.entries()].map(([branchId, onHand]) => ({ branchId, onHand })),
+    );
+    return { ...p, stockByBranch: productLevel, variants };
+  }
+
+  return { ...p, stockByBranch: mergeBranchStock(p.stockByBranch, productRows) };
+}
+
+function compareProducts(a: Product, b: Product, sort: string): number {
+  switch (sort) {
+    case 'name':
+      return a.name.localeCompare(b.name);
+    case 'sku':
+      return a.sku.localeCompare(b.sku);
+    case 'price':
+      return a.sellingPrice - b.sellingPrice;
+    case 'created':
+      return a.createdAt.localeCompare(b.createdAt);
+    default:
+      return 0;
+  }
+}
+
+export const defaultCatalogService: CatalogService = new DemoCatalogService();

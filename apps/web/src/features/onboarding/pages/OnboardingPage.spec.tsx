@@ -23,7 +23,7 @@ function fill(label: RegExp | string, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }
 
-/** Walk intro → business → industry → branch → review with valid data. */
+/** Walk intro → business → industry → branch → preferences → review. */
 async function reachReview(service?: MockOnboardingService) {
   renderPage(service);
 
@@ -36,9 +36,15 @@ async function reachReview(service?: MockOnboardingService) {
 
   fill(/branch name/i, 'Main Store');
   fireEvent.click(continueButton());
+
+  // Preferences step — language defaults are fine, just continue.
+  fireEvent.click(continueButton());
 }
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  window.localStorage.clear();
+});
 
 describe('OnboardingPage', () => {
   it('requires a business name before advancing', async () => {
@@ -106,8 +112,8 @@ describe('OnboardingPage', () => {
     fill(/branch name/i, 'Summit Branch');
     fireEvent.click(continueButton());
 
-    // Now on review; go Back to the business step (review → branch →
-    // industry → business) and confirm values survived.
+    // Now on preferences; go Back to the business step (preferences →
+    // branch → industry → business) and confirm values survived.
     fireEvent.click(screen.getByRole('button', { name: /back/i }));
     fireEvent.click(screen.getByRole('button', { name: /back/i }));
     fireEvent.click(screen.getByRole('button', { name: /back/i }));

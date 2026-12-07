@@ -27,6 +27,42 @@ export class ApiUnreachableError extends ApiRequestError {
   }
 }
 
+export type ApiHttpErrorKind =
+  | 'unauthorized' // 401
+  | 'forbidden' // 403
+  | 'not_found' // 404
+  | 'conflict' // 409
+  | 'validation' // 422 (and other 4xx)
+  | 'server' // 5xx
+  | 'http'; // any other non-2xx
+
+/** Typed failure for responses that DID arrive but were not successful. */
+export class ApiHttpError extends Error {
+  readonly status: number;
+  readonly kind: ApiHttpErrorKind;
+  /** Parsed error body when the server returned one (shape is contract-defined). */
+  readonly body: unknown;
+
+  constructor(status: number, kind: ApiHttpErrorKind, message: string, body?: unknown) {
+    super(message);
+    this.name = 'ApiHttpError';
+    this.status = status;
+    this.kind = kind;
+    this.body = body;
+  }
+}
+
+/** Map an HTTP status to a stable error kind for consistent handling. */
+export function httpErrorKind(status: number): ApiHttpErrorKind {
+  if (status === 401) return 'unauthorized';
+  if (status === 403) return 'forbidden';
+  if (status === 404) return 'not_found';
+  if (status === 409) return 'conflict';
+  if (status === 422 || (status >= 400 && status < 500)) return 'validation';
+  if (status >= 500) return 'server';
+  return 'http';
+}
+
 export { ApiConfigError } from './api-config';
 
 /**
@@ -57,12 +93,22 @@ function requestId(): string {
 export async function apiRequest<T>(
   path: string,
   options: {
+    method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+    body?: unknown;
+    headers?: Record<string, string>;
     timeoutMs?: number;
     signal?: AbortSignal;
     validate?: (body: unknown) => T | null;
   } = {},
 ): Promise<ApiResult<T>> {
-  const { timeoutMs = 5000, signal: externalSignal, validate } = options;
+  const {
+    method = 'GET',
+    body,
+    headers: extraHeaders,
+    timeoutMs = 5000,
+    signal: externalSignal,
+    validate,
+  } = options;
 
   let baseUrl: string;
   try {
@@ -91,13 +137,21 @@ export async function apiRequest<T>(
   const headers: Record<string, string> = {
     Accept: 'application/json',
     'X-Request-Id': requestId(),
+    ...extraHeaders,
   };
   const token = authTokenProvider?.();
   if (token) headers['Authorization'] = `Bearer ${token}`;
+  let payload: string | undefined;
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    payload = JSON.stringify(body);
+  }
 
   try {
     const response = await fetch(`${baseUrl}${path}`, {
+      method,
       headers,
+      body: payload,
       signal: controller.signal,
     });
     const raw: unknown = await response.json().catch(() => null);

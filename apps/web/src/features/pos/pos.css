@@ -355,3 +355,243 @@
     max-height: 45vh;
   }
 }
+
+/* ---------- POS v2: context bar, gates, receipt ---------- */
+
+.pos-header__context {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.pos-context__select {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--font-size-sm);
+  max-width: 12rem;
+}
+
+.pos-gate {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: var(--space-8);
+}
+
+.pos-gate__card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  max-width: 26rem;
+  width: 100%;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.pos-gate__card h2 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.pos-products__bar {
+  display: flex;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.pos-products__bar .pos-search {
+  flex: 1;
+}
+
+.pos-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.pos-card:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pos-cart__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.pos-cart__session {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.pos-session {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-xs);
+}
+
+.pos-cart__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-2);
+}
+
+/* ---------- Receipt ---------- */
+
+.pos-receipt {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  max-width: 34rem;
+  margin: 0 auto;
+  font-family: var(--font-family, inherit);
+}
+
+.pos-receipt--page {
+  margin-bottom: var(--space-4);
+}
+
+.pos-receipt__head {
+  text-align: center;
+  display: grid;
+  gap: 2px;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px dashed var(--border);
+}
+
+.pos-receipt__meta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  font-size: var(--font-size-sm);
+}
+
+.pos-receipt__meta > div {
+  display: grid;
+  gap: 2px;
+}
+
+.pos-receipt__meta span {
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.pos-receipt__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.pos-receipt__table th,
+.pos-receipt__table td {
+  text-align: left;
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.pos-receipt__table th {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.pos-receipt__table td:last-child,
+.pos-receipt__table th:last-child {
+  text-align: right;
+}
+
+.pos-receipt__totals {
+  margin-top: var(--space-3);
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+}
+
+.pos-receipt__totals > div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.pos-receipt__grand {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-2);
+  font-size: var(--font-size-md);
+}
+
+.pos-receipt__thanks {
+  text-align: center;
+  margin-top: var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* ---------- Return lines ---------- */
+
+.inv-return {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.inv-return-line {
+  display: grid;
+  grid-template-columns: 1fr 5rem 1fr auto;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.inv-return-line:last-child {
+  border-bottom: none;
+}
+
+.inv-return-line__info {
+  display: grid;
+  gap: 2px;
+}
+
+.inv-return-line__qty {
+  width: 5rem;
+}
+
+.inv-return-line__resell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+/* ---------- Print: receipt only ---------- */
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #pos-receipt,
+  #pos-receipt * {
+    visibility: visible;
+  }
+  #pos-receipt {
+    position: absolute;
+    inset: 0;
+    max-width: none;
+    border: none;
+  }
+}

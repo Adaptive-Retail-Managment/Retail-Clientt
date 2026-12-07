@@ -1,0 +1,227 @@
+import 'fake-indexeddb/auto';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { DemoDatabase } from '../../../lib/demo/idb';
+import { allCatalogSeeds } from './catalog.seed';
+import { DemoCatalogError, DemoCatalogService } from './demo-catalog.service';
+import type { ProductInput } from './catalog.types';
+
+const GROCERY = 'biz-demo-grocery';
+const FASHION = 'biz-demo-fashion';
+
+const BRANCHES: Record<string, { branchId: string; branchName: string }[]> = {
+  [GROCERY]: [
+    { branchId: 'br-demo-grocery-main', branchName: 'Main Branch' },
+    { branchId: 'br-demo-grocery-bole', branchName: 'Bole Branch' },
+  ],
+  [FASHION]: [
+    { branchId: 'br-demo-fashion-main', branchName: 'Bole Branch' },
+    { branchId: 'br-demo-fashion-merkato', branchName: 'Merkato Branch' },
+  ],
+  'biz-demo-pharmacy': [{ branchId: 'br-demo-pharmacy-main', branchName: 'Central Branch' }],
+  'biz-demo-cosmetics': [
+    { branchId: 'br-demo-cosmetics-main', branchName: 'Mexico Branch' },
+    { branchId: 'br-demo-cosmetics-bole', branchName: 'Bole Branch' },
+  ],
+};
+
+let dbCounter = 0;
+let service: DemoCatalogService;
+let dbName: string;
+
+beforeEach(() => {
+  dbName = `arp-catalog-test-${++dbCounter}`;
+  const db = new DemoDatabase(undefined, dbName);
+  service = new DemoCatalogService(db, async (businessId) => BRANCHES[businessId] ?? []);
+});
+
+function validInput(overrides: Partial<ProductInput> = {}): ProductInput {
+  return {
+    name: 'Test Product',
+    sku: 'TEST-001',
+    costPrice: 100,
+    sellingPrice: 150,
+    unit: 'piece',
+    productType: 'standard',
+    variants: [],
+    ...overrides,
+  };
+}
+
+describe('seeding', () => {
+  it('seeds every demo business with products and categories', async () => {
+    const seeds = allCatalogSeeds();
+    for (const seed of seeds) {
+      const businessId = seed.categories[0]?.businessId;
+      expect(businessId).toBeTruthy();
+      const page = await service.listProducts(businessId!, { pageSize: 50 });
+      expect(page.total).toBe(seed.products.length);
+      const cats = await service.listCategories(businessId!);
+      expect(cats.length).toBe(seed.categories.length);
+    }
+  });
+
+  it('never mixes records across businesses', async () => {
+    const grocery = await service.listProducts(GROCERY, { pageSize: 50 });
+    const fashion = await service.listProducts(FASHION, { pageSize: 50 });
+    expect(grocery.items.every((p) => p.businessId === GROCERY)).toBe(true);
+    expect(fashion.items.every((p) => p.businessId === FASHION)).toBe(true);
+    // Same SKU space is per-business: fashion SKUs must not appear in grocery.
+    const grocerySkus = new Set(grocery.items.map((p) => p.sku));
+    expect(fashion.items.some((p) => grocerySkus.has(p.sku))).toBe(false);
+  });
+});
+
+describe('listProducts query', () => {
+  it('searches by name, SKU and barcode', async () => {
+    const byName = await service.listProducts(GROCERY, { q: 'teff' });
+    expect(byName.total).toBeGreaterThanOrEqual(2);
+    expect(byName.items.every((p) => p.name.toLowerCase().includes('teff'))).toBe(true);
+
+    const bySku = await service.listProducts(GROCERY, { q: 'GR-RICE' });
+    expect(bySku.items.map((p) => p.sku)).toContain('GR-RICE-5KG');
+
+    const byBarcode = await service.listProducts(GROCERY, { q: '6281000000017' });
+    expect(byBarcode.items.map((p) => p.sku)).toContain('GR-TEFF-1KG');
+  });
+
+  it('filters by category and status', async () => {
+    const staples = await service.listProducts(GROCERY, { categoryId: 'cat-g-staples' });
+    expect(staples.items.every((p) => p.categoryId === 'cat-g-staples')).toBe(true);
+    expect(staples.total).toBeGreaterThan(0);
+
+    const archived = await service.listProducts(GROCERY, { status: 'archived' });
+    expect(archived.items.every((p) => p.status === 'archived')).toBe(true);
+  });
+
+  it('sorts and paginates', async () => {
+    const page1 = await service.listProducts(GROCERY, { sort: 'name', page: 1, pageSize: 5 });
+    const page2 = await service.listProducts(GROCERY, { sort: 'name', page: 2, pageSize: 5 });
+    expect(page1.items).toHaveLength(5);
+    expect(page2.items.length).toBeGreaterThan(0);
+    expect(page1.items[0]!.id).not.toBe(page2.items[0]!.id);
+
+    const desc = await service.listProducts(GROCERY, { sort: '-price', pageSize: 50 });
+    const prices = desc.items.map((p) => p.sellingPrice);
+    expect([...prices].sort((a, b) => b - a)).toEqual(prices);
+  });
+});
+
+describe('mutations', () => {
+  it('creates a product that persists across service instances', async () => {
+    const created = await service.createProduct(GROCERY, validInput({ name: 'Adae Honey 500g' }));
+    expect(created.id).toMatch(/^prod-demo-/);
+    expect(created.businessId).toBe(GROCERY);
+    expect(created.status).toBe('active');
+    expect(created.stockByBranch.map((s) => s.branchId)).toEqual([
+      'br-demo-grocery-main',
+      'br-demo-grocery-bole',
+    ]);
+
+    // A new service on the same DB sees the record — refresh durability.
+    const reopened = new DemoCatalogService(new DemoDatabase(undefined, dbName), async () => []);
+    const found = await reopened.getProduct(GROCERY, created.id);
+    expect(found?.name).toBe('Adae Honey 500g');
+  });
+
+  it('rejects duplicate SKUs within the same business only', async () => {
+    await expect(
+      service.createProduct(GROCERY, validInput({ sku: 'GR-TEFF-1KG' })),
+    ).rejects.toThrow(DemoCatalogError);
+    // Same SKU in a different business is allowed.
+    const ok = await service.createProduct(FASHION, validInput({ sku: 'GR-TEFF-1KG' }));
+    expect(ok.businessId).toBe(FASHION);
+  });
+
+  it('rejects invalid prices', async () => {
+    await expect(service.createProduct(GROCERY, validInput({ sellingPrice: -5 }))).rejects.toThrow(
+      DemoCatalogError,
+    );
+    await expect(service.createProduct(GROCERY, validInput({ name: '   ' }))).rejects.toThrow(
+      DemoCatalogError,
+    );
+  });
+
+  it('updates a product and bumps updatedAt', async () => {
+    const page = await service.listProducts(GROCERY, { q: 'teff', pageSize: 10 });
+    const target = page.items.find((p) => p.sku === 'GR-TEFF-1KG')!;
+    const updated = await service.updateProduct(GROCERY, target.id, {
+      ...validInput({
+        name: 'Teff (ዳጉሳ) 1kg — premium',
+        sku: target.sku,
+        costPrice: 65,
+        sellingPrice: 90,
+      }),
+      variants: [],
+    });
+    expect(updated.name).toContain('premium');
+    expect(updated.sellingPrice).toBe(90);
+    expect(updated.updatedAt >= target.updatedAt).toBe(true);
+  });
+
+  it('archives and restores without deleting history', async () => {
+    const created = await service.createProduct(GROCERY, validInput());
+    const archived = await service.setProductStatus(GROCERY, created.id, 'archived');
+    expect(archived.status).toBe('archived');
+    expect(archived.archivedAt).toBeTruthy();
+
+    // Still retrievable — archive is not delete.
+    const stillThere = await service.getProduct(GROCERY, created.id);
+    expect(stillThere?.status).toBe('archived');
+
+    const restored = await service.setProductStatus(GROCERY, created.id, 'active');
+    expect(restored.status).toBe('active');
+    expect(restored.archivedAt).toBeUndefined();
+  });
+
+  it('hides other businesses products from getProduct', async () => {
+    const fashion = await service.listProducts(FASHION, { pageSize: 1 });
+    const foreign = fashion.items[0]!;
+    expect(await service.getProduct(GROCERY, foreign.id)).toBeNull();
+  });
+});
+
+describe('categories', () => {
+  it('creates, lists and archives categories', async () => {
+    const created = await service.createCategory(GROCERY, { name: 'Organic Foods' });
+    expect(created.businessId).toBe(GROCERY);
+    expect(created.slug).toBe('organic-foods');
+
+    const cats = await service.listCategories(GROCERY);
+    expect(cats.some((c) => c.id === created.id)).toBe(true);
+
+    await service.setCategoryArchived(GROCERY, created.id, true);
+    const after = await service.listCategories(GROCERY);
+    expect(after.find((c) => c.id === created.id)?.status).toBe('archived');
+  });
+});
+
+describe('summary', () => {
+  it('derives metrics from actual data', async () => {
+    const summary = await service.getSummary(GROCERY);
+    const seeds = allCatalogSeeds().find((s) =>
+      s.categories.some((c) => c.businessId === GROCERY),
+    )!;
+    expect(summary.totalProducts).toBe(seeds.products.length);
+    expect(summary.activeProducts + summary.draftProducts + summary.archivedProducts).toBe(
+      summary.totalProducts,
+    );
+    expect(summary.outOfStockProducts).toBeGreaterThan(0);
+    expect(summary.totalCategories).toBeGreaterThan(0);
+  });
+});
+
+describe('resetDemoData', () => {
+  it('restores seed state after mutations', async () => {
+    const before = await service.getSummary(GROCERY);
+    await service.createProduct(GROCERY, validInput({ name: 'Temporary Item' }));
+    const grown = await service.getSummary(GROCERY);
+    expect(grown.totalProducts).toBe(before.totalProducts + 1);
+
+    await service.resetDemoData();
+    const after = await service.getSummary(GROCERY);
+    expect(after.totalProducts).toBe(before.totalProducts);
+
+    const page = await service.listProducts(GROCERY, { q: 'Temporary Item' });
+    expect(page.total).toBe(0);
+  });
+});

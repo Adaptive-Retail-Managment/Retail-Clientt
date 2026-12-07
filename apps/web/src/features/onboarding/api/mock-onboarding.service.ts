@@ -42,9 +42,12 @@ export class MockOnboardingService implements OnboardingService {
       throw new OnboardingSubmitError('Mock submission failed');
     }
 
+    // Unique-per-submission ids: the counter alone would collide across
+    // reloads (the service is in-memory), so suffix a random component.
+    const suffix = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
     return {
-      businessId: `biz-mock-${this.calls.length}`,
-      branchId: `br-mock-${this.calls.length}`,
+      businessId: `biz-mock-${this.calls.length}-${suffix}`,
+      branchId: `br-mock-${this.calls.length}-${suffix}`,
       industry: input.industry,
       submittedAt: new Date().toISOString(),
       persistedRemotely: false,

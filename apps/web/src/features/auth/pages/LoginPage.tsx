@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { useSession, type AppRole } from '../../../app/contexts/session';
 import { Button } from '../../../components/ui';
@@ -17,15 +17,20 @@ const DEMO_ROLES: {
  * Sign-in page. Real authentication is pending the backend contract, so the
  * form collects nothing — instead it offers clearly-labeled DEMO role access
  * so each role-based workspace can be previewed. Nothing is persisted.
+ * Honors `location.state.from` so guarded/redirected visitors return to the
+ * page they were trying to reach.
  */
 export function LoginPage() {
   const { t } = useTranslation();
   const { signInDemo } = useSession();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from;
 
   const enter = (role: AppRole) => {
     signInDemo(role);
-    navigate(role === 'cashier' ? '/pos' : '/app', { replace: true });
+    const target = from ?? (role === 'cashier' ? '/pos' : '/app');
+    navigate(target, { replace: true });
   };
 
   return (
@@ -49,7 +54,7 @@ export function LoginPage() {
           <p className="login-demo__hint">{t('auth.demo.cashierHint')}</p>
         </section>
         <p>
-          <Link to="/">{t('auth.login.backToStatus')}</Link>
+          <Link to="/">{t('auth.login.backHome')}</Link>
         </p>
       </section>
     </main>

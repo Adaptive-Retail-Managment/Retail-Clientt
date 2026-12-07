@@ -7,8 +7,10 @@ import type { TranslationKey } from '../../../lib/i18n/en';
 import type { BusinessContextService } from '../api/business-context.service';
 import { defaultBusinessContextService } from '../api/mock-business-context.service';
 import type { DashboardService } from '../api/dashboard.service';
-import { defaultDashboardService } from '../api/mock-dashboard.service';
 import { useDashboard } from '../hooks/use-dashboard';
+import { useDashboardService } from '../hooks/use-dashboard-service';
+import { useActivePermissions } from '../../../app/hooks/use-permissions';
+import { SetupChecklist } from '../components/SetupChecklist';
 import { formatETB } from '../lib/format';
 import { DashboardSection, SummaryCard } from '../components/SummaryCard';
 import { SalesChart } from '../components/SalesChart';
@@ -73,14 +75,18 @@ function MetricIcon({ kind }: { kind: 'sales' | 'transactions' | 'inventory' | '
 
 export function DashboardPage({
   businessContext = defaultBusinessContextService,
-  dashboard = defaultDashboardService,
+  dashboard,
 }: DashboardPageProps) {
   const { t, locale } = useTranslation();
+  const { role } = useActivePermissions();
+  // Live service aggregates real demo data; injectable prop still wins for tests.
+  const liveDashboard = useDashboardService();
+  const dashboardService = dashboard ?? liveDashboard;
   const [selectedBusinessId, setSelectedBusinessId] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
   const data = useDashboard({
     businessContext,
-    dashboard,
+    dashboard: dashboardService,
     businessId: selectedBusinessId,
     reloadToken,
   });
@@ -125,6 +131,22 @@ export function DashboardPage({
   const { summary } = data;
   const lowStockCount = summary?.inventory.lowStock ?? 0;
 
+  // Cashier role: the dashboard collapses to a POS-focused landing — no
+  // management metrics the role cannot act on.
+  if (role === 'cashier') {
+    return (
+      <main className="dashboard-page">
+        <section className="ui-card dashboard-cashier">
+          <h1>{t('dashboard.cashier.title')}</h1>
+          <p className="lede">{t('dashboard.cashier.body')}</p>
+          <Link to="/pos" className="btn btn--primary">
+            {t('dashboard.cashier.openPos')}
+          </Link>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <main className="dashboard-page">
       <header className="dashboard-header">
@@ -163,6 +185,14 @@ export function DashboardPage({
         </div>
       </header>
 
+      {role === 'owner' || role === 'business_admin' ? (
+        <SetupChecklist
+          businessId={profile.businessId}
+          hasBusiness
+          hasBranch={profile.branches.length > 0}
+        />
+      ) : null}
+
       {data.hasEmptySections ? (
         <section className="ui-card dashboard-empty-state">
           <h2>{t('dashboard.empty.title')}</h2>
@@ -171,6 +201,20 @@ export function DashboardPage({
             {t('onboarding.title')}
           </Link>
         </section>
+      ) : null}
+
+      {role === 'manager' ? (
+        <DashboardSection titleKey="dashboard.ops.title">
+          <p className="dashboard-section__subtitle">{t('dashboard.ops.subtitle')}</p>
+          <div className="ops-links">
+            <Link to="/app/inventory/receiving">{t('dashboard.ops.receiving')}</Link>
+            <Link to="/app/inventory/stocktakes">{t('dashboard.ops.stocktakes')}</Link>
+            <Link to="/app/inventory/transfers">{t('dashboard.ops.transfers')}</Link>
+            <Link to="/app/inventory/expiry">{t('dashboard.ops.expiry')}</Link>
+            <Link to="/app/sales">{t('dashboard.ops.sales')}</Link>
+            <Link to="/app/purchasing/orders/new">{t('dashboard.ops.orders')}</Link>
+          </div>
+        </DashboardSection>
       ) : null}
 
       <DashboardSection titleKey="dashboard.context.title">

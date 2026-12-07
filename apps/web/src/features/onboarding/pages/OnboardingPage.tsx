@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type {
   BranchInfo,
@@ -18,16 +18,20 @@ import { IntroStep } from '../steps/IntroStep';
 import { BusinessInfoStep } from '../steps/BusinessInfoStep';
 import { IndustryStep } from '../steps/IndustryStep';
 import { BranchStep } from '../steps/BranchStep';
+import { PreferencesStep } from '../steps/PreferencesStep';
 import { ReviewStep, CompleteStep } from '../steps/ReviewStep';
+import { clearOnboardingDraft, loadOnboardingDraft, saveOnboardingDraft } from '../lib/draft';
+import { registerDemoBusiness } from '../../dashboard/api/demo-business-registry';
 import '../../../styles/onboarding.css';
 
-type StepId = 'intro' | 'business' | 'industry' | 'branch' | 'review' | 'complete';
+type StepId = 'intro' | 'business' | 'industry' | 'branch' | 'preferences' | 'review' | 'complete';
 
 const STEP_ORDER: readonly StepId[] = [
   'intro',
   'business',
   'industry',
   'branch',
+  'preferences',
   'review',
   'complete',
 ];
@@ -37,12 +41,13 @@ const STEP_LABEL_KEY = {
   business: 'onboarding.step.business',
   industry: 'onboarding.step.industry',
   branch: 'onboarding.step.branch',
+  preferences: 'onboarding.step.preferences',
   review: 'onboarding.step.review',
   complete: 'onboarding.step.complete',
 } as const;
 
 /** Steps that show the Back/Continue footer (intro and complete have their own CTAs). */
-const NAV_STEPS = new Set<StepId>(['business', 'industry', 'branch', 'review']);
+const NAV_STEPS = new Set<StepId>(['business', 'industry', 'branch', 'preferences', 'review']);
 
 const EMPTY_BUSINESS: BusinessInfo = {
   name: '',
@@ -79,6 +84,9 @@ export function OnboardingPage({ service = defaultOnboardingService }: Onboardin
   // Synchronous guard: state updates are async, a double-click could fire two
   // submits before `submitting` renders.
   const inFlight = useRef(false);
+  // A persisted draft offers resume on the intro step — it never auto-jumps
+  // the user forward, so a fresh visitor always sees the welcome screen.
+  const [draft, setDraft] = useState(loadOnboardingDraft);
 
   const businessErrors: FieldErrors<BusinessField> = businessAttempted
     ? validateBusinessInfo(business)
@@ -90,6 +98,27 @@ export function OnboardingPage({ service = defaultOnboardingService }: Onboardin
   const goTo = (next: StepId) => {
     setStep(next);
     setSubmitError(false);
+  };
+
+  // Persist the draft whenever editable state changes (skipped on the intro
+  // and complete screens — there is nothing meaningful to resume from).
+  useEffect(() => {
+    if (step === 'intro' || step === 'complete') return;
+    saveOnboardingDraft({ step, business, industry, branch });
+  }, [step, business, industry, branch]);
+
+  const resumeDraft = () => {
+    if (!draft) return;
+    setBusiness(draft.business);
+    setIndustry(draft.industry);
+    setBranch(draft.branch);
+    setDraft(null);
+    goTo(draft.step);
+  };
+
+  const discardDraft = () => {
+    clearOnboardingDraft();
+    setDraft(null);
   };
 
   const handleContinue = () => {
@@ -107,7 +136,10 @@ export function OnboardingPage({ service = defaultOnboardingService }: Onboardin
         break;
       case 'branch':
         setBranchAttempted(true);
-        if (Object.keys(validateBranchInfo(branch)).length === 0) goTo('review');
+        if (Object.keys(validateBranchInfo(branch)).length === 0) goTo('preferences');
+        break;
+      case 'preferences':
+        goTo('review');
         break;
       case 'review':
         void handleSubmit();
@@ -136,6 +168,20 @@ export function OnboardingPage({ service = defaultOnboardingService }: Onboardin
 
     try {
       const outcome = await service.submit(submission);
+      clearOnboardingDraft();
+      setDraft(null);
+      // Register the new business in the demo context registry so it appears
+      // in the business/branch switcher and dashboard profile picker.
+      registerDemoBusiness({
+        businessId: outcome.businessId,
+        businessName: submission.business.name,
+        industry,
+        branchId: outcome.branchId,
+        branchName: submission.defaultBranch.name,
+        contactPhone: submission.business.phone || undefined,
+        contactEmail: submission.business.email || undefined,
+        createdAt: outcome.submittedAt,
+      });
       setResult(outcome);
       goTo('complete');
     } catch {
@@ -168,7 +214,7 @@ export function OnboardingPage({ service = defaultOnboardingService }: Onboardin
         {step !== 'complete' ? (
           <>
             <ol className="onboarding-steps" aria-label={t('onboarding.title')}>
-              {STEP_ORDER.slice(0, 5).map((s, i) => (
+              {STEP_ORDER.slice(0, 6).map((s, i) => (
                 <li
                   key={s}
                   className="onboarding-steps__item"
@@ -184,14 +230,32 @@ export function OnboardingPage({ service = defaultOnboardingService }: Onboardin
               ))}
             </ol>
             <p className="onboarding-progress">
-              {t('onboarding.progress', { current: stepIndex + 1, total: 5 })}
+              {t('onboarding.progress', { current: stepIndex + 1, total: 6 })}
             </p>
           </>
         ) : null}
       </header>
 
       <section className="onboarding-card ui-card" aria-live="polite">
-        {step === 'intro' ? <IntroStep onStart={handleContinue} /> : null}
+        {step === 'intro' ? (
+          <>
+            {draft ? (
+              <div className="ui-card onboarding-resume">
+                <h2>{t('onboarding.resume.title')}</h2>
+                <p>{t('onboarding.resume.body')}</p>
+                <div className="onboarding-actions">
+                  <Button variant="primary" onClick={resumeDraft}>
+                    {t('onboarding.resume.continue')}
+                  </Button>
+                  <Button variant="secondary" onClick={discardDraft}>
+                    {t('onboarding.resume.restart')}
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+            <IntroStep onStart={handleContinue} />
+          </>
+        ) : null}
         {step === 'business' ? (
           <BusinessInfoStep value={business} errors={businessErrors} onChange={patchBusiness} />
         ) : null}
@@ -208,6 +272,7 @@ export function OnboardingPage({ service = defaultOnboardingService }: Onboardin
         {step === 'branch' ? (
           <BranchStep value={branch} errors={branchErrors} onChange={patchBranch} />
         ) : null}
+        {step === 'preferences' ? <PreferencesStep /> : null}
         {step === 'review' && industry ? (
           <ReviewStep
             data={{ business, industry, defaultBranch: branch }}

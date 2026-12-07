@@ -127,7 +127,7 @@ export function CompleteStep({ result, businessName, industry, branchName }: Com
       <p className="onboarding-complete__id">
         {result.businessId} · {result.branchId}
       </p>
-      <Link to="/" className="btn btn--secondary">
+      <Link to="/app" className="btn btn--secondary">
         {t('onboarding.complete.next')}
       </Link>
     </div>

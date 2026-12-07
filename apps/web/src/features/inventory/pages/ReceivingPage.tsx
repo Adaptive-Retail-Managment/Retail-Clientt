@@ -1,0 +1,488 @@
+import { useState } from 'react';
+import { useTranslation } from '../../../lib/i18n/i18n';
+import type { TranslationKey } from '../../../lib/i18n/en';
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Dialog,
+  EmptyState,
+  Skeleton,
+  Table,
+  TBody,
+  TD,
+  TH,
+  THead,
+  TR,
+  TextField,
+  useToast,
+} from '../../../components/ui';
+import { useWorkspace } from '../../../app/contexts/workspace';
+import {
+  useActiveProducts,
+  useBusinessProfile,
+  useInventoryService,
+  useReceivingRecords,
+} from '../hooks/use-inventory';
+import type { ReceivingRecord, ReceivingStatus } from '../api/inventory.types';
+import { DemoInventoryError } from '../api/demo-inventory.service';
+import type { Product } from '../../catalog/api/catalog.types';
+
+export function receivingTone(status: ReceivingStatus) {
+  return status === 'completed'
+    ? ('success' as const)
+    : status === 'inspected'
+      ? ('info' as const)
+      : ('warning' as const);
+}
+
+interface DraftLine {
+  productId: string; // "productId" or "productId|variantId"
+  expectedQty: string;
+  deliveredQty: string;
+}
+
+function NewReceivingDialog({
+  businessId,
+  branches,
+  defaultBranchId,
+  products,
+  onClose,
+  onCreated,
+}: {
+  businessId: string;
+  branches: { branchId: string; branchName: string }[];
+  defaultBranchId: string | null;
+  products: Product[];
+  onClose: () => void;
+  onCreated: () => void;
+}) {
+  const { t } = useTranslation();
+  const ctx = useInventoryService();
+  const { push } = useToast();
+  const [branchId, setBranchId] = useState(defaultBranchId ?? branches[0]?.branchId ?? '');
+  const [reference, setReference] = useState('');
+  const [notes, setNotes] = useState('');
+  const [lines, setLines] = useState<DraftLine[]>([
+    { productId: '', expectedQty: '', deliveredQty: '' },
+  ]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const productOptions = products.flatMap((p) =>
+    p.variants.length > 0
+      ? p.variants.map((v) => ({
+          value: `${p.id}|${v.id}`,
+          label: `${p.name} — ${v.name} (${v.sku})`,
+        }))
+      : [{ value: p.id, label: `${p.name} (${p.sku})` }],
+  );
+
+  const setLine = (i: number, patch: Partial<DraftLine>) =>
+    setLines((ls) => ls.map((l, idx) => (idx === i ? { ...l, ...patch } : l)));
+
+  const submit = async () => {
+    setError(null);
+    const payload = lines
+      .filter((l) => l.productId)
+      .map((l) => {
+        const [productId, variantId] = l.productId.split('|');
+        return {
+          productId: productId!,
+          variantId: variantId || undefined,
+          expectedQty: Number(l.expectedQty),
+          deliveredQty: Number(l.deliveredQty),
+        };
+      });
+    if (!branchId || payload.length === 0) {
+      setError(t('inventory.receiving.error.lines'));
+      return;
+    }
+    if (
+      payload.some(
+        (l) =>
+          !Number.isInteger(l.expectedQty) ||
+          !Number.isInteger(l.deliveredQty) ||
+          l.expectedQty < 0 ||
+          l.deliveredQty < 0,
+      )
+    ) {
+      setError(t('inventory.receiving.error.qty'));
+      return;
+    }
+    setBusy(true);
+    try {
+      await ctx.service.createReceiving(businessId, {
+        branchId,
+        reference: reference.trim() || undefined,
+        notes: notes.trim() || undefined,
+        lines: payload,
+      });
+      push(t('inventory.receiving.toast.created'), 'success');
+      onCreated();
+    } catch (e) {
+      setError(e instanceof DemoInventoryError ? e.message : t('inventory.error.body'));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Dialog open onClose={onClose} title={t('inventory.receiving.newTitle')}>
+      <div className="inv-form">
+        {error ? <Alert tone="danger">{error}</Alert> : null}
+        <div className="inv-form-row">
+          <label className="field">
+            <span className="field__label">{t('inventory.stocktake.branch')}</span>
+            <select
+              className="field__input"
+              value={branchId}
+              onChange={(e) => setBranchId(e.target.value)}
+            >
+              {branches.map((b) => (
+                <option key={b.branchId} value={b.branchId}>
+                  {b.branchName}
+                </option>
+              ))}
+            </select>
+          </label>
+          <TextField
+            label={t('inventory.receiving.reference')}
+            value={reference}
+            onChange={(e) => setReference(e.target.value)}
+          />
+        </div>
+
+        <div className="inv-lines-editor">
+          {lines.map((line, i) => (
+            <div key={i} className="inv-line-row inv-line-row--wide">
+              <select
+                className="field__input"
+                value={line.productId}
+                onChange={(e) => setLine(i, { productId: e.target.value })}
+                aria-label={t('inventory.transfer.pickProduct')}
+              >
+                <option value="">{t('inventory.transfer.pickProduct')}</option>
+                {productOptions.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+              <input
+                className="field__input inv-qty-input"
+                type="number"
+                min={0}
+                step={1}
+                value={line.expectedQty}
+                onChange={(e) => setLine(i, { expectedQty: e.target.value })}
+                placeholder={t('inventory.receiving.expected')}
+                aria-label={t('inventory.receiving.expected')}
+              />
+              <input
+                className="field__input inv-qty-input"
+                type="number"
+                min={0}
+                step={1}
+                value={line.deliveredQty}
+                onChange={(e) => setLine(i, { deliveredQty: e.target.value })}
+                placeholder={t('inventory.receiving.delivered')}
+                aria-label={t('inventory.receiving.delivered')}
+              />
+              <Button
+                variant="ghost"
+                className="btn--sm"
+                onClick={() => setLines((ls) => ls.filter((_, idx) => idx !== i))}
+                disabled={lines.length === 1}
+              >
+                ×
+              </Button>
+            </div>
+          ))}
+          <Button
+            variant="secondary"
+            className="btn--sm"
+            onClick={() =>
+              setLines((ls) => [...ls, { productId: '', expectedQty: '', deliveredQty: '' }])
+            }
+          >
+            {t('inventory.transfer.addLine')}
+          </Button>
+        </div>
+
+        <TextField
+          label={t('inventory.transfer.notes')}
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+        />
+        <div className="dialog__actions">
+          <Button variant="secondary" onClick={onClose} disabled={busy}>
+            {t('inventory.common.cancel')}
+          </Button>
+          <Button onClick={() => void submit()} disabled={busy} loading={busy}>
+            {t('inventory.receiving.create')}
+          </Button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
+/** Inspection dialog — accepted + rejected must equal delivered per line. */
+function InspectDialog({
+  record,
+  onClose,
+  onDone,
+}: {
+  record: ReceivingRecord;
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const { t } = useTranslation();
+  const ctx = useInventoryService();
+  const { workspace } = useWorkspace();
+  const { push } = useToast();
+  const [accepted, setAccepted] = useState<Record<string, string>>({});
+  const [rejected, setRejected] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async () => {
+    setError(null);
+    const lines = record.lines.map((l) => {
+      const key = `${l.productId}|${l.variantId ?? '-'}`;
+      return {
+        productId: l.productId,
+        variantId: l.variantId,
+        acceptedQty: Number(accepted[key] ?? l.deliveredQty),
+        rejectedQty: Number(rejected[key] ?? 0),
+      };
+    });
+    setBusy(true);
+    try {
+      await ctx.service.inspectReceiving(workspace.activeBusinessId!, record.id, { lines });
+      push(t('inventory.receiving.toast.inspected'), 'success');
+      onDone();
+    } catch (e) {
+      setError(e instanceof DemoInventoryError ? e.message : t('inventory.error.body'));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Dialog open onClose={onClose} title={t('inventory.receiving.inspectTitle')}>
+      <div className="inv-form">
+        {error ? <Alert tone="danger">{error}</Alert> : null}
+        <p className="muted">{t('inventory.receiving.inspectHint')}</p>
+        <Table>
+          <THead>
+            <TR>
+              <TH>{t('inventory.receiving.col.product')}</TH>
+              <TH>{t('inventory.receiving.col.delivered')}</TH>
+              <TH>{t('inventory.receiving.col.accepted')}</TH>
+              <TH>{t('inventory.receiving.col.rejected')}</TH>
+            </TR>
+          </THead>
+          <TBody>
+            {record.lines.map((l) => {
+              const key = `${l.productId}|${l.variantId ?? '-'}`;
+              return (
+                <TR key={key}>
+                  <TD>
+                    {l.productName}
+                    {l.variantName ? <span className="muted"> — {l.variantName}</span> : null}
+                  </TD>
+                  <TD>{l.deliveredQty}</TD>
+                  <TD>
+                    <input
+                      className="field__input inv-qty-input"
+                      type="number"
+                      min={0}
+                      step={1}
+                      value={accepted[key] ?? String(l.deliveredQty)}
+                      onChange={(e) => setAccepted((a) => ({ ...a, [key]: e.target.value }))}
+                      aria-label={t('inventory.receiving.col.accepted')}
+                    />
+                  </TD>
+                  <TD>
+                    <input
+                      className="field__input inv-qty-input"
+                      type="number"
+                      min={0}
+                      step={1}
+                      value={rejected[key] ?? '0'}
+                      onChange={(e) => setRejected((r) => ({ ...r, [key]: e.target.value }))}
+                      aria-label={t('inventory.receiving.col.rejected')}
+                    />
+                  </TD>
+                </TR>
+              );
+            })}
+          </TBody>
+        </Table>
+        <div className="dialog__actions">
+          <Button variant="secondary" onClick={onClose} disabled={busy}>
+            {t('inventory.common.cancel')}
+          </Button>
+          <Button onClick={() => void submit()} disabled={busy} loading={busy}>
+            {t('inventory.receiving.completeInspection')}
+          </Button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
+/** Receiving & inspection — pending deliveries await manager inspection. */
+export function ReceivingPage({
+  service: serviceProp,
+}: {
+  service?: ReturnType<typeof useInventoryService>['service'];
+}) {
+  const { t } = useTranslation();
+  const { workspace } = useWorkspace();
+  const ctx = useInventoryService();
+  const service = serviceProp ?? ctx.service;
+  const businessId = workspace.activeBusinessId;
+
+  const profile = useBusinessProfile(businessId);
+  const records = useReceivingRecords(service, businessId);
+  const products = useActiveProducts(businessId);
+  const [creating, setCreating] = useState(false);
+  const [inspecting, setInspecting] = useState<ReceivingRecord | null>(null);
+
+  const branchName = (id: string) =>
+    profile.data?.branches.find((b) => b.branchId === id)?.branchName ?? id;
+
+  const items = records.data ?? [];
+  const pending = items.filter((r) => r.status === 'pending');
+  const done = items.filter((r) => r.status !== 'pending');
+
+  return (
+    <div className="page-stack">
+      <header className="page-header">
+        <div>
+          <h1>{t('inventory.receiving.title')}</h1>
+          <p className="page-header__sub">{t('inventory.receiving.subtitle')}</p>
+        </div>
+        {ctx.canPhysical && businessId ? (
+          <Button onClick={() => setCreating(true)}>{t('inventory.receiving.new')}</Button>
+        ) : null}
+      </header>
+
+      <Card>
+        <h2 className="inv-card-title">{t('inventory.receiving.pendingTitle')}</h2>
+        {records.status === 'loading' || records.status === 'idle' ? (
+          <Skeleton height="20rem" />
+        ) : records.status === 'error' ? (
+          <EmptyState title={t('inventory.error.title')} description={t('inventory.error.body')} />
+        ) : pending.length === 0 ? (
+          <p className="muted">{t('inventory.receiving.noPending')}</p>
+        ) : (
+          <Table>
+            <THead>
+              <TR>
+                <TH>{t('inventory.receiving.col.reference')}</TH>
+                <TH>{t('inventory.receiving.col.branch')}</TH>
+                <TH>{t('inventory.receiving.col.lines')}</TH>
+                <TH>{t('inventory.receiving.col.status')}</TH>
+                <TH>{t('inventory.receiving.col.created')}</TH>
+                <TH />
+              </TR>
+            </THead>
+            <TBody>
+              {pending.map((r) => (
+                <TR key={r.id}>
+                  <TD>
+                    {r.reference ?? r.id}
+                    {r.notes ? <div className="muted">{r.notes}</div> : null}
+                  </TD>
+                  <TD>{branchName(r.branchId)}</TD>
+                  <TD>{r.lines.length}</TD>
+                  <TD>
+                    <Badge tone="warning">{t('inventory.receiving.status.pending')}</Badge>
+                  </TD>
+                  <TD>{new Date(r.createdAt).toLocaleDateString()}</TD>
+                  <TD>
+                    {ctx.canPhysical ? (
+                      <Button
+                        variant="secondary"
+                        className="btn--sm"
+                        onClick={() => setInspecting(r)}
+                      >
+                        {t('inventory.receiving.inspect')}
+                      </Button>
+                    ) : null}
+                  </TD>
+                </TR>
+              ))}
+            </TBody>
+          </Table>
+        )}
+      </Card>
+
+      <Card>
+        <h2 className="inv-card-title">{t('inventory.receiving.historyTitle')}</h2>
+        {done.length === 0 ? (
+          <p className="muted">{t('inventory.receiving.noHistory')}</p>
+        ) : (
+          <Table>
+            <THead>
+              <TR>
+                <TH>{t('inventory.receiving.col.reference')}</TH>
+                <TH>{t('inventory.receiving.col.branch')}</TH>
+                <TH>{t('inventory.receiving.col.lines')}</TH>
+                <TH>{t('inventory.receiving.col.accepted')}</TH>
+                <TH>{t('inventory.receiving.col.rejected')}</TH>
+                <TH>{t('inventory.receiving.col.status')}</TH>
+                <TH>{t('inventory.receiving.col.inspected')}</TH>
+              </TR>
+            </THead>
+            <TBody>
+              {done.map((r) => (
+                <TR key={r.id}>
+                  <TD>{r.reference ?? r.id}</TD>
+                  <TD>{branchName(r.branchId)}</TD>
+                  <TD>{r.lines.length}</TD>
+                  <TD>{r.lines.reduce((s, l) => s + l.acceptedQty, 0)}</TD>
+                  <TD>{r.lines.reduce((s, l) => s + l.rejectedQty, 0)}</TD>
+                  <TD>
+                    <Badge tone={receivingTone(r.status)}>
+                      {t(`inventory.receiving.status.${r.status}` as TranslationKey)}
+                    </Badge>
+                  </TD>
+                  <TD>{r.inspectedAt ? new Date(r.inspectedAt).toLocaleDateString() : '—'}</TD>
+                </TR>
+              ))}
+            </TBody>
+          </Table>
+        )}
+      </Card>
+
+      {creating && businessId && profile.data && products.data ? (
+        <NewReceivingDialog
+          businessId={businessId}
+          branches={profile.data.branches}
+          defaultBranchId={workspace.activeBranchId}
+          products={products.data}
+          onClose={() => setCreating(false)}
+          onCreated={() => {
+            setCreating(false);
+            records.refresh();
+          }}
+        />
+      ) : null}
+
+      {inspecting ? (
+        <InspectDialog
+          record={inspecting}
+          onClose={() => setInspecting(null)}
+          onDone={() => {
+            setInspecting(null);
+            records.refresh();
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}

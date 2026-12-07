@@ -10,7 +10,8 @@ import type { BusinessProfile } from '../../dashboard/api/business-context.servi
  *
  * Options come from the business-context service (currently the four demo
  * profiles — clearly mock data until the backend contract exists). Selecting
- * a business also selects its default branch.
+ * a business also selects its default branch; businesses with multiple demo
+ * branches get a branch selector so branch-scoped data can be exercised.
  */
 export function BusinessContextSwitcher() {
   const { t } = useTranslation();
@@ -41,6 +42,7 @@ export function BusinessContextSwitcher() {
   }, [workspace.activeBusinessId, membership, profiles, setActiveBusiness, setActiveBranch]);
 
   const current = profiles.find((p) => p.businessId === workspace.activeBusinessId) ?? null;
+  const branches = current?.branches ?? [];
 
   return (
     <div className="context-switcher">
@@ -64,7 +66,22 @@ export function BusinessContextSwitcher() {
           </option>
         ))}
       </select>
-      {current ? <span className="context-switcher__branch">{current.branchName}</span> : null}
+      {branches.length > 1 ? (
+        <select
+          className="context-switcher__select context-switcher__select--branch"
+          aria-label={t('shell.context.branch')}
+          value={workspace.activeBranchId ?? current?.branchId ?? ''}
+          onChange={(e) => setActiveBranch(e.target.value || null)}
+        >
+          {branches.map((b) => (
+            <option key={b.branchId} value={b.branchId}>
+              {b.branchName}
+            </option>
+          ))}
+        </select>
+      ) : current ? (
+        <span className="context-switcher__branch">{current.branchName}</span>
+      ) : null}
     </div>
   );
 }

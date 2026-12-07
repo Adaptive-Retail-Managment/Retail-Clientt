@@ -1,0 +1,106 @@
+import { getServiceMode, unavailableService } from './service-mode';
+import type { CatalogService } from '../features/catalog/api/catalog.service';
+import { defaultCatalogService } from '../features/catalog/api/demo-catalog.service';
+import type { InventoryService } from '../features/inventory/api/inventory.service';
+import {
+  DemoInventoryService,
+  type InventoryActor,
+} from '../features/inventory/api/demo-inventory.service';
+import { getDemoDatabase } from './demo/idb';
+import { getOfflineStore, OfflineQueue } from './offline';
+import type { SalesService } from '../features/pos/api/sales.service';
+import { DemoSalesService, type SalesActor } from '../features/pos/api/demo-sales.service';
+import type { PurchasingService } from '../features/purchasing/api/purchasing.service';
+import {
+  DemoPurchasingService,
+  type PurchasingActor,
+} from '../features/purchasing/api/demo-purchasing.service';
+import type { ReportsService } from '../features/reports/api/reports.types';
+import {
+  DemoReportsService,
+  type ReportsActor,
+} from '../features/reports/api/demo-reports.service';
+import type { DashboardService } from '../features/dashboard/api/dashboard.service';
+import { LiveDashboardService } from '../features/dashboard/api/live-dashboard.service';
+import { defaultDashboardService } from '../features/dashboard/api/mock-dashboard.service';
+
+/**
+ * Centralized service factories — the ONLY place demo/API implementations
+ * are selected. Hooks and pages call these; they never instantiate Demo*
+ * services directly.
+ *
+ * Demo mode (default) returns the working IndexedDB implementations.
+ * API mode returns unavailable-service proxies until Api*Service adapters
+ * exist — calls reject with ServiceModeError instead of silently using demo
+ * data. Actor-bound services (inventory, sales) still receive the session
+ * actor so permission checks behave identically once API adapters land.
+ */
+
+export function getCatalogService(): CatalogService {
+  if (getServiceMode() === 'api') return unavailableService<CatalogService>('ApiCatalogService');
+  return defaultCatalogService;
+}
+
+export function createInventoryService(actor: InventoryActor): InventoryService {
+  if (getServiceMode() === 'api')
+    return unavailableService<InventoryService>('ApiInventoryService');
+  return new DemoInventoryService(getDemoDatabase(), actor);
+}
+
+export function createSalesService(actor: SalesActor): SalesService {
+  if (getServiceMode() === 'api') return unavailableService<SalesService>('ApiSalesService');
+  return new DemoSalesService(getDemoDatabase(), actor, new OfflineQueue(getOfflineStore()));
+}
+
+/**
+ * Purchasing shares the session actor with inventory — receiving
+ * permissions are enforced by the injected InventoryService itself.
+ */
+export function createPurchasingService(actor: PurchasingActor): PurchasingService {
+  if (getServiceMode() === 'api')
+    return unavailableService<PurchasingService>('ApiPurchasingService');
+  const db = getDemoDatabase();
+  return new DemoPurchasingService(db, actor, {
+    catalog: defaultCatalogService,
+    inventory: new DemoInventoryService(db, actor),
+  });
+}
+
+/**
+ * Reports aggregate the four operational services — the actor is bound once
+ * so permission and branch-scope checks apply identically to every report.
+ */
+export function createReportsService(actor: ReportsActor): ReportsService {
+  if (getServiceMode() === 'api') return unavailableService<ReportsService>('ApiReportsService');
+  const db = getDemoDatabase();
+  const inv = new DemoInventoryService(db, actor);
+  return new DemoReportsService(
+    {
+      catalog: defaultCatalogService,
+      inventory: inv,
+      sales: new DemoSalesService(db, actor, new OfflineQueue(getOfflineStore())),
+      purchasing: new DemoPurchasingService(db, actor, {
+        catalog: defaultCatalogService,
+        inventory: inv,
+      }),
+    },
+    actor,
+  );
+}
+
+/**
+ * Dashboard reads real operational data (sales/inventory/catalog) in demo
+ * mode; module navigation descriptors still come from the static mock list.
+ */
+export function createDashboardService(actor: ReportsActor): DashboardService {
+  if (getServiceMode() === 'api')
+    return unavailableService<DashboardService>('ApiDashboardService');
+  const db = getDemoDatabase();
+  const inv = new DemoInventoryService(db, actor);
+  return new LiveDashboardService({
+    sales: new DemoSalesService(db, actor, new OfflineQueue(getOfflineStore())),
+    inventory: inv,
+    catalog: defaultCatalogService,
+    modules: defaultDashboardService,
+  });
+}

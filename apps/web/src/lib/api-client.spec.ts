@@ -129,3 +129,34 @@ describe('apiRequest', () => {
     expect(result.body).toBeNull();
   });
 });
+
+describe('write support & error kinds', () => {
+  it('sends method, JSON body and custom headers', async () => {
+    const fetchMock = vi.fn(() => Promise.resolve(jsonResponse({ id: 'x' })));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await apiRequest('/sales', {
+      method: 'POST',
+      body: { a: 1 },
+      headers: { 'Idempotency-Key': 'ctx-1' },
+    });
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toContain('/sales');
+    expect(init.method).toBe('POST');
+    expect(init.body).toBe(JSON.stringify({ a: 1 }));
+    expect((init.headers as Record<string, string>)['Content-Type']).toBe('application/json');
+    expect((init.headers as Record<string, string>)['Idempotency-Key']).toBe('ctx-1');
+    expect((init.headers as Record<string, string>)['X-Request-Id']).toBeTruthy();
+  });
+
+  it('httpErrorKind maps statuses consistently', async () => {
+    const { httpErrorKind } = await import('./api-client');
+    expect(httpErrorKind(401)).toBe('unauthorized');
+    expect(httpErrorKind(403)).toBe('forbidden');
+    expect(httpErrorKind(404)).toBe('not_found');
+    expect(httpErrorKind(409)).toBe('conflict');
+    expect(httpErrorKind(422)).toBe('validation');
+    expect(httpErrorKind(500)).toBe('server');
+    expect(httpErrorKind(302)).toBe('http');
+  });
+});

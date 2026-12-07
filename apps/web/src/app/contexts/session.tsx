@@ -117,7 +117,7 @@ function demoMembership(role: AppRole): SessionMembership {
   return {
     businessId: 'biz-demo-grocery',
     role,
-    branchIds: ['br-demo-grocery-main'],
+    branchIds: ['br-demo-grocery-main', 'br-demo-grocery-bole'],
   };
 }
 

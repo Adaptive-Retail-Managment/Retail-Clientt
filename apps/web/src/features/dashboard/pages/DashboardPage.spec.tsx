@@ -1,7 +1,10 @@
+import 'fake-indexeddb/auto';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { I18nProvider } from '../../../lib/i18n/i18n';
+import { SessionProvider } from '../../../app/contexts/session';
+import { WorkspaceProvider } from '../../../app/contexts/workspace';
 import { MockBusinessContextService } from '../api/mock-business-context.service';
 import { MockDashboardService } from '../api/mock-dashboard.service';
 import type { DashboardService } from '../api/dashboard.service';
@@ -14,7 +17,11 @@ function renderPage(
   return render(
     <MemoryRouter>
       <I18nProvider>
-        <DashboardPage businessContext={businessContext} dashboard={dashboard} />
+        <SessionProvider>
+          <WorkspaceProvider>
+            <DashboardPage businessContext={businessContext} dashboard={dashboard} />
+          </WorkspaceProvider>
+        </SessionProvider>
       </I18nProvider>
     </MemoryRouter>,
   );

@@ -1,4 +1,5 @@
 import type { BusinessContextService, BusinessProfile } from './business-context.service';
+import { demoBusinessToProfile, listDemoBusinesses } from './demo-business-registry';
 
 export interface MockBusinessContextOptions {
   delayMs?: number;
@@ -11,6 +12,10 @@ export interface MockBusinessContextOptions {
  * ids). They exist so every industry can be exercised before the backend
  * onboarding/business APIs exist. They are not real businesses and their ids
  * must never be treated as database identifiers.
+ *
+ * Each profile lists every demo branch so branch-scoped demo data (stock,
+ * prices) can be exercised per branch. `branchId`/`branchName` remains the
+ * default branch.
  */
 const DEMO_PROFILES: readonly BusinessProfile[] = [
   {
@@ -19,6 +24,10 @@ const DEMO_PROFILES: readonly BusinessProfile[] = [
     industry: 'grocery',
     branchId: 'br-demo-grocery-main',
     branchName: 'Main Branch',
+    branches: [
+      { branchId: 'br-demo-grocery-main', branchName: 'Main Branch' },
+      { branchId: 'br-demo-grocery-bole', branchName: 'Bole Branch' },
+    ],
     contactPhone: '+251 11 000 0001',
     contactEmail: 'hello@demogrocery.example',
     isDemo: true,
@@ -29,6 +38,10 @@ const DEMO_PROFILES: readonly BusinessProfile[] = [
     industry: 'fashion',
     branchId: 'br-demo-fashion-main',
     branchName: 'Bole Branch',
+    branches: [
+      { branchId: 'br-demo-fashion-main', branchName: 'Bole Branch' },
+      { branchId: 'br-demo-fashion-merkato', branchName: 'Merkato Branch' },
+    ],
     contactPhone: '+251 11 000 0002',
     contactEmail: 'hello@demofashion.example',
     isDemo: true,
@@ -39,6 +52,7 @@ const DEMO_PROFILES: readonly BusinessProfile[] = [
     industry: 'pharmacy',
     branchId: 'br-demo-pharmacy-main',
     branchName: 'Central Branch',
+    branches: [{ branchId: 'br-demo-pharmacy-main', branchName: 'Central Branch' }],
     contactPhone: '+251 11 000 0003',
     contactEmail: 'hello@demopharmacy.example',
     isDemo: true,
@@ -49,11 +63,28 @@ const DEMO_PROFILES: readonly BusinessProfile[] = [
     industry: 'cosmetics',
     branchId: 'br-demo-cosmetics-main',
     branchName: 'Mexico Branch',
+    branches: [
+      { branchId: 'br-demo-cosmetics-main', branchName: 'Mexico Branch' },
+      { branchId: 'br-demo-cosmetics-bole', branchName: 'Bole Branch' },
+    ],
     contactPhone: '+251 11 000 0004',
     contactEmail: 'hello@democosmetics.example',
     isDemo: true,
   },
 ];
+
+/**
+ * Static demo profiles plus any businesses created through the demo
+ * onboarding flow (persisted in the demo business registry). Registry
+ * entries are appended after the seeded profiles and deduplicated by id.
+ */
+function allProfiles(): BusinessProfile[] {
+  const seeded = new Set(DEMO_PROFILES.map((p) => p.businessId));
+  const custom = listDemoBusinesses()
+    .filter((b) => !seeded.has(b.businessId))
+    .map(demoBusinessToProfile);
+  return [...DEMO_PROFILES, ...custom];
+}
 
 export class MockBusinessContextService implements BusinessContextService {
   private readonly delayMs: number;
@@ -64,12 +95,12 @@ export class MockBusinessContextService implements BusinessContextService {
 
   async listProfiles(): Promise<BusinessProfile[]> {
     await this.delay(this.delayMs);
-    return [...DEMO_PROFILES];
+    return allProfiles();
   }
 
   async getContext(businessId: string): Promise<BusinessProfile> {
     await this.delay(this.delayMs);
-    const profile = DEMO_PROFILES.find((p) => p.businessId === businessId);
+    const profile = allProfiles().find((p) => p.businessId === businessId);
     if (!profile) {
       throw new Error(`Unknown demo business profile: ${businessId}`);
     }
