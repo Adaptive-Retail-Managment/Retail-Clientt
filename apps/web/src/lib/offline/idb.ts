@@ -140,6 +140,19 @@ export class IdbTransactionStore implements TransactionStore {
       request.onerror = () => reject(request.error ?? new Error('Offline store index read failed'));
     });
   }
+
+  async clear(): Promise<void> {
+    const db = await this.db();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(STORE_NAME, 'readwrite');
+      transaction.objectStore(STORE_NAME).clear();
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () =>
+        reject(transaction.error ?? new Error('Offline store clear failed'));
+      transaction.onabort = () =>
+        reject(transaction.error ?? new Error('Offline store clear aborted'));
+    });
+  }
 }
 
 /** Shared singleton for the renderer process. */

@@ -2,18 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSession, ROLE_PERMISSIONS } from '../../../app/contexts/session';
 import { useWorkspace } from '../../../app/contexts/workspace';
 import { useActivePermissions } from '../../../app/hooks/use-permissions';
-import { isDemoEnvironment } from '../../../lib/demo/mode';
 import { createReportsService } from '../../../lib/service-factories';
 import type { ReportsActor } from '../api/demo-reports.service';
 import type { ReportsService, ReportQuery } from '../api/reports.types';
 
-const DEMO_OWNER_ACTOR: ReportsActor = {
-  userId: 'demo-owner',
-  displayName: 'Demo Owner',
-  permissions: ROLE_PERMISSIONS.owner,
-  branchIds: [],
-};
-
+/**
+ * Fail-closed actor: no valid session membership means no permissions, so
+ * every service call is rejected. There is deliberately no implicit
+ * owner/cashier fallback — an invalid or missing membership must never
+ * silently gain access.
+ */
 const DENIED_ACTOR: ReportsActor = {
   userId: 'anonymous',
   displayName: 'Anonymous',
@@ -47,7 +45,7 @@ export function useReportsService(): ReportsContext {
     const membership = businessId
       ? session.memberships.find((m) => m.businessId === businessId)
       : session.memberships[0];
-    if (!membership) return isDemoEnvironment() ? DEMO_OWNER_ACTOR : DENIED_ACTOR;
+    if (!membership) return DENIED_ACTOR;
     return {
       userId: session.user?.id ?? 'demo-user',
       displayName: session.user?.displayName ?? 'Demo User',

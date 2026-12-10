@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSession, ROLE_PERMISSIONS } from '../../../app/contexts/session';
-import { isDemoEnvironment } from '../../../lib/demo/mode';
 import {
   getCatalogService,
   createInventoryService,
@@ -34,13 +33,11 @@ interface ChecklistState {
   dismiss: () => void;
 }
 
-const DEMO_OWNER_ACTOR: InventoryActor = {
-  userId: 'demo-owner',
-  displayName: 'Demo Owner',
-  permissions: ROLE_PERMISSIONS.owner,
-  branchIds: [],
-};
-
+/**
+ * Fail-closed actor: no valid session membership means no permissions, so
+ * the checklist cannot read operational data. There is deliberately no
+ * implicit owner fallback.
+ */
 const DENIED_ACTOR: InventoryActor = {
   userId: 'anonymous',
   displayName: 'Anonymous',
@@ -66,7 +63,7 @@ export function useSetupChecklist(
     const membership = businessId
       ? session.memberships.find((m) => m.businessId === businessId)
       : session.memberships[0];
-    if (!membership) return isDemoEnvironment() ? DEMO_OWNER_ACTOR : DENIED_ACTOR;
+    if (!membership) return DENIED_ACTOR;
     return {
       userId: session.user?.id ?? 'demo-user',
       displayName: session.user?.displayName ?? 'Demo User',

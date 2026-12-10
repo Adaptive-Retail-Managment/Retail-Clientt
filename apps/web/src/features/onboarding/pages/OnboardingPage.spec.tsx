@@ -4,12 +4,18 @@ import { MemoryRouter } from 'react-router-dom';
 import { I18nProvider } from '../../../lib/i18n/i18n';
 import { MockOnboardingService } from '../api/mock-onboarding.service';
 import { OnboardingPage } from './OnboardingPage';
+import { SessionProvider } from '../../../app/contexts/session';
+import { WorkspaceProvider } from '../../../app/contexts/workspace';
 
 function renderPage(service = new MockOnboardingService({ delayMs: 10 })) {
   return render(
     <MemoryRouter>
       <I18nProvider>
-        <OnboardingPage service={service} />
+        <SessionProvider>
+          <WorkspaceProvider>
+            <OnboardingPage service={service} />
+          </WorkspaceProvider>
+        </SessionProvider>
       </I18nProvider>
     </MemoryRouter>,
   );

@@ -1,6 +1,7 @@
 import type { CatalogService } from '../../catalog/api/catalog.service';
 import type { InventoryService } from '../../inventory/api/inventory.service';
 import type { SalesService } from '../../pos/api/sales.service';
+import type { PurchasingService } from '../../purchasing/api/purchasing.service';
 import type { Sale } from '../../pos/api/sales.types';
 import type { StockBalance, StockMovement } from '../../inventory/api/inventory.types';
 import type {
@@ -16,6 +17,7 @@ interface LiveDeps {
   sales: SalesService;
   inventory: InventoryService;
   catalog: CatalogService;
+  purchasing: PurchasingService;
   /** Module navigation descriptors stay static — reuse the mock's list. */
   modules: DashboardService;
 }
@@ -55,7 +57,7 @@ export class LiveDashboardService implements DashboardService {
     const to = new Date(today);
     to.setHours(23, 59, 59, 999);
 
-    const [sales, catSummary, lowBalances, products] = await Promise.all([
+    const [sales, catSummary, lowBalances, products, pendingPos] = await Promise.all([
       fetchAll<Sale>((page) =>
         this.deps.sales.listSales(businessId, {
           branchId: profile.branchId,
@@ -73,6 +75,16 @@ export class LiveDashboardService implements DashboardService {
       fetchAll((page) =>
         this.deps.catalog.listProducts(businessId, { status: 'active', page, pageSize: PAGE_SIZE }),
       ).catch(() => []),
+      // Purchase orders awaiting approval — branch-scoped like the other
+      // metrics; null when the actor lacks purchasing visibility.
+      this.deps.purchasing
+        .listOrders(businessId, {
+          branchId: profile.branchId,
+          status: 'pending_approval',
+          pageSize: 1,
+        })
+        .then((p) => p.total)
+        .catch(() => null),
     ]);
 
     const revenue = sales.filter((s) => s.status === 'completed' && s.syncStatus === 'synced');
@@ -95,6 +107,7 @@ export class LiveDashboardService implements DashboardService {
         quantity: b.onHand - b.reserved,
         unit: unitOf.get(b.productId) ?? 'pcs',
       })),
+      pendingPurchaseOrders: pendingPos,
     };
   }
 

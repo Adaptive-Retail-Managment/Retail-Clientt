@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSession, ROLE_PERMISSIONS } from '../../../app/contexts/session';
 import { useWorkspace } from '../../../app/contexts/workspace';
 import { useActivePermissions } from '../../../app/hooks/use-permissions';
-import { isDemoEnvironment } from '../../../lib/demo/mode';
 import { createPurchasingService } from '../../../lib/service-factories';
 import type { PurchasingActor } from '../api/demo-purchasing.service';
 import type { PurchasingService } from '../api/purchasing.service';
@@ -19,18 +18,11 @@ import type {
 import type { ReceivingRecord } from '../../inventory/api/inventory.types';
 
 /**
- * Until the auth contract lands, an unauthenticated session resolves to the
- * demo owner actor SOLELY inside the explicit demo environment — outside demo
- * mode the fallback carries no permissions and every service call fails
- * closed (same pattern as use-inventory / use-sales).
+ * Fail-closed actor: no valid session membership means no permissions, so
+ * every service call is rejected. There is deliberately no implicit
+ * owner/cashier fallback — an invalid or missing membership must never
+ * silently gain access.
  */
-const DEMO_OWNER_ACTOR: PurchasingActor = {
-  userId: 'demo-owner',
-  displayName: 'Demo Owner',
-  permissions: ROLE_PERMISSIONS.owner,
-  branchIds: [],
-};
-
 const DENIED_ACTOR: PurchasingActor = {
   userId: 'anonymous',
   displayName: 'Anonymous',
@@ -62,7 +54,7 @@ export function usePurchasingService(): PurchasingContext {
     const membership = businessId
       ? session.memberships.find((m) => m.businessId === businessId)
       : session.memberships[0];
-    if (!membership) return isDemoEnvironment() ? DEMO_OWNER_ACTOR : DENIED_ACTOR;
+    if (!membership) return DENIED_ACTOR;
     return {
       userId: session.user?.id ?? 'demo-user',
       displayName: session.user?.displayName ?? 'Demo User',

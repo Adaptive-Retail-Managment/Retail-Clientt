@@ -253,6 +253,45 @@ export class DemoInventoryService implements InventoryService {
     return bal && bal.businessId === businessId ? bal : null;
   }
 
+  /**
+   * Catalog-internal hook: create zero-stock balances for every branch a
+   * product covers — one base balance plus one per variant, mirroring the
+   * seed shape. Idempotent (existing balances are never overwritten) and
+   * records NO movement, because initialization is not a stock event.
+   *
+   * Not part of the InventoryService interface: only the catalog service
+   * calls this, right after writing a product, so the item is visible in
+   * inventory and POS stock checks immediately.
+   */
+  async ensureBalancesForProduct(businessId: string, product: Product): Promise<void> {
+    await this.ensureSeeded();
+    const now = nowIso();
+    const targets: { branchId: string; variantId?: string }[] = [];
+    for (const s of product.stockByBranch) targets.push({ branchId: s.branchId });
+    for (const v of product.variants) {
+      for (const s of v.stockByBranch) targets.push({ branchId: s.branchId, variantId: v.id });
+    }
+    for (const t of targets) {
+      const id = balanceId(businessId, t.branchId, product.id, t.variantId);
+      const existing = await this.db.get<StockBalance>(DEMO_STORES.stockBalances, id);
+      if (existing) continue;
+      const info = await this.productInfo(null, businessId, product.id, t.variantId);
+      await this.db.put<StockBalance>(DEMO_STORES.stockBalances, {
+        id,
+        businessId,
+        branchId: t.branchId,
+        productId: product.id,
+        variantId: t.variantId,
+        ...info,
+        onHand: 0,
+        reserved: 0,
+        quarantined: 0,
+        reorderLevel: info.reorderLevel,
+        updatedAt: now,
+      });
+    }
+  }
+
   // -- adjustments & movements -------------------------------------------------
 
   async adjustStock(businessId: string, input: AdjustmentInput): Promise<StockMovement> {

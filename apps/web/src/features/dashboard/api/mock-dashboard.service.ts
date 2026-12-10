@@ -15,55 +15,90 @@ export interface MockDashboardServiceOptions {
   failNext?: number;
 }
 
-/** Platform modules — none have real routes yet, so all are "coming soon". */
+/**
+ * Platform modules. `available`/`to` reflect REAL routes; `anyOf` mirrors
+ * the sidebar permission gates so the page can hide modules the active
+ * role cannot use. Employees remains an honest "coming soon" — there is no
+ * employee service yet.
+ */
 const MODULES: readonly ModuleDescriptor[] = [
   {
     id: 'products',
     nameKey: 'dashboard.module.products',
     descKey: 'dashboard.module.products.desc',
-    available: false,
+    available: true,
+    to: '/app/products',
+    anyOf: ['catalog.manage', 'catalog.view'],
   },
   {
     id: 'inventory',
     nameKey: 'dashboard.module.inventory',
     descKey: 'dashboard.module.inventory.desc',
-    available: false,
+    available: true,
+    to: '/app/inventory',
+    anyOf: ['inventory.manage', 'inventory.records', 'inventory.physical'],
+  },
+  {
+    id: 'sales',
+    nameKey: 'dashboard.module.sales',
+    descKey: 'dashboard.module.sales.desc',
+    available: true,
+    to: '/app/sales',
+    anyOf: ['sales.view'],
   },
   {
     id: 'pos',
     nameKey: 'dashboard.module.pos',
     descKey: 'dashboard.module.pos.desc',
-    available: false,
+    available: true,
+    to: '/pos',
+    anyOf: ['pos.access'],
   },
   {
     id: 'purchasing',
     nameKey: 'dashboard.module.purchasing',
     descKey: 'dashboard.module.purchasing.desc',
-    available: false,
+    available: true,
+    to: '/app/purchasing',
+    anyOf: ['purchasing.manage', 'purchasing.records', 'purchasing.prepare'],
   },
   {
     id: 'suppliers',
     nameKey: 'dashboard.module.suppliers',
     descKey: 'dashboard.module.suppliers.desc',
-    available: false,
+    available: true,
+    to: '/app/purchasing/suppliers',
+    anyOf: ['suppliers.manage', 'purchasing.records', 'purchasing.manage'],
   },
   {
     id: 'reports',
     nameKey: 'dashboard.module.reports',
     descKey: 'dashboard.module.reports.desc',
-    available: false,
+    available: true,
+    to: '/app/reports',
+    anyOf: ['reports.view', 'reports.branch'],
+  },
+  {
+    id: 'notifications',
+    nameKey: 'dashboard.module.notifications',
+    descKey: 'dashboard.module.notifications.desc',
+    available: true,
+    to: '/app/notifications',
+  },
+  {
+    id: 'settings',
+    nameKey: 'dashboard.module.settings',
+    descKey: 'dashboard.module.settings.desc',
+    available: true,
+    to: '/app/settings',
+    anyOf: ['business.settings', 'business.settings.digital'],
   },
   {
     id: 'employees',
     nameKey: 'dashboard.module.employees',
     descKey: 'dashboard.module.employees.desc',
     available: false,
-  },
-  {
-    id: 'settings',
-    nameKey: 'dashboard.module.settings',
-    descKey: 'dashboard.module.settings.desc',
-    available: false,
+    anyOf: ['employees.manage'],
   },
 ];
 
@@ -112,6 +147,7 @@ function buildSummary(profile: BusinessProfile): DashboardSummary {
       outOfStock: Math.floor(rand() * 6),
     },
     lowStockItems,
+    pendingPurchaseOrders: Math.floor(rand() * 4),
   };
 }
 

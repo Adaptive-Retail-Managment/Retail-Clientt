@@ -356,6 +356,37 @@
   }
 }
 
+@media (max-width: 640px) {
+  /* Till header must wrap on phones: brand + two context selects + tools
+     cannot fit one 390px row. Context selects take a full second row. */
+  .pos-header {
+    height: auto;
+    flex-wrap: wrap;
+    padding: var(--space-2) var(--space-3);
+    row-gap: var(--space-2);
+  }
+
+  .pos-header__brand small {
+    display: none;
+  }
+
+  .pos-header__context {
+    order: 3;
+    width: 100%;
+  }
+
+  .pos-context__select {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .pos-header__tools {
+    margin-inline-start: auto;
+    gap: var(--space-2);
+  }
+}
+
 /* ---------- POS v2: context bar, gates, receipt ---------- */
 
 .pos-header__context {

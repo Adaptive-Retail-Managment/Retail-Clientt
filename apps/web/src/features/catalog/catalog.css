@@ -8,30 +8,7 @@
   gap: var(--space-4);
 }
 
-.page-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-}
-
-.page-header h1 {
-  margin: 0;
-  font-size: var(--font-size-xl);
-}
-
-.page-header__sub {
-  margin: var(--space-1) 0 0;
-  color: var(--text-muted);
-  font-size: var(--font-size-sm);
-}
-
-.page-header__actions {
-  display: flex;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-}
+/* .page-header* lives in styles/ui.css — shared by every module page. */
 
 /* Summary cards */
 .catalog-summary {

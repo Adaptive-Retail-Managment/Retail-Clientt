@@ -122,6 +122,11 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
     profileForBusiness?.branchName ??
     '';
 
+  // Only businesses the session actually has a membership for are
+  // switchable — the same filter the management BusinessContextSwitcher uses.
+  const memberIds = new Set(session.memberships.map((m) => m.businessId));
+  const memberProfiles = profiles.filter((p) => memberIds.has(p.businessId));
+
   const filtered = useMemo(() => {
     const items = sellable.data ?? [];
     const q = query.trim().toLowerCase();
@@ -292,7 +297,7 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
             }}
           >
             <option value="">{t('pos.selectBusiness')}</option>
-            {profiles.map((p) => (
+            {memberProfiles.map((p) => (
               <option key={p.businessId} value={p.businessId}>
                 {p.businessName}
               </option>

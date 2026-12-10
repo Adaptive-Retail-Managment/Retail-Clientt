@@ -23,6 +23,8 @@ import {
 import type { DashboardService } from '../features/dashboard/api/dashboard.service';
 import { LiveDashboardService } from '../features/dashboard/api/live-dashboard.service';
 import { defaultDashboardService } from '../features/dashboard/api/mock-dashboard.service';
+import type { NotificationsService } from '../features/notifications/api/notifications.types';
+import { DemoNotificationsService } from '../features/notifications/api/demo-notifications.service';
 
 /**
  * Centralized service factories — the ONLY place demo/API implementations
@@ -101,6 +103,29 @@ export function createDashboardService(actor: ReportsActor): DashboardService {
     sales: new DemoSalesService(db, actor, new OfflineQueue(getOfflineStore())),
     inventory: inv,
     catalog: defaultCatalogService,
+    purchasing: createPurchasingService(actor),
     modules: defaultDashboardService,
   });
+}
+
+/**
+ * Notifications aggregate inventory/sales/purchasing signals — the actor is
+ * bound once so per-kind permission gating applies uniformly.
+ */
+export function createNotificationsService(actor: ReportsActor): NotificationsService {
+  if (getServiceMode() === 'api')
+    return unavailableService<NotificationsService>('ApiNotificationsService');
+  const db = getDemoDatabase();
+  const inv = new DemoInventoryService(db, actor);
+  return new DemoNotificationsService(
+    {
+      inventory: inv,
+      sales: new DemoSalesService(db, actor, new OfflineQueue(getOfflineStore())),
+      purchasing: new DemoPurchasingService(db, actor, {
+        catalog: defaultCatalogService,
+        inventory: inv,
+      }),
+    },
+    actor,
+  );
 }

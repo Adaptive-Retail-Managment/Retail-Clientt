@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
 import { Badge, Button, Spinner } from '../../../components/ui';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
@@ -10,13 +9,15 @@ import type { DashboardService } from '../api/dashboard.service';
 import { useDashboard } from '../hooks/use-dashboard';
 import { useDashboardService } from '../hooks/use-dashboard-service';
 import { useActivePermissions } from '../../../app/hooks/use-permissions';
+import { useWorkspace } from '../../../app/contexts/workspace';
+import { useSession } from '../../../app/contexts/session';
+import { useNotifications } from '../../notifications/hooks/use-notifications';
 import { SetupChecklist } from '../components/SetupChecklist';
 import { formatETB } from '../lib/format';
 import { DashboardSection, SummaryCard } from '../components/SummaryCard';
 import { SalesChart } from '../components/SalesChart';
 import { ActivityList } from '../components/ActivityList';
 import { ModuleGrid } from '../components/ModuleGrid';
-import { ProfileSwitcher } from '../components/ProfileSwitcher';
 import { INDUSTRY_WIDGETS } from '../components/industry-widgets';
 import '../dashboard.css';
 
@@ -27,8 +28,13 @@ interface DashboardPageProps {
 }
 
 const SALES_DAYS = 14;
+const ATTENTION_LIMIT = 4;
 
-function MetricIcon({ kind }: { kind: 'sales' | 'transactions' | 'inventory' | 'lowstock' }) {
+function MetricIcon({
+  kind,
+}: {
+  kind: 'sales' | 'transactions' | 'inventory' | 'lowstock' | 'orders';
+}) {
   const common = {
     viewBox: '0 0 24 24',
     fill: 'none',
@@ -70,6 +76,14 @@ function MetricIcon({ kind }: { kind: 'sales' | 'transactions' | 'inventory' | '
           <path d="M12 17h.01" />
         </svg>
       );
+    case 'orders':
+      return (
+        <svg {...common}>
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4H6z" />
+          <path d="M3 6h18" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
+        </svg>
+      );
   }
 }
 
@@ -78,18 +92,23 @@ export function DashboardPage({
   dashboard,
 }: DashboardPageProps) {
   const { t, locale } = useTranslation();
-  const { role } = useActivePermissions();
+  const { role, can } = useActivePermissions();
+  const { workspace } = useWorkspace();
+  const { session } = useSession();
   // Live service aggregates real demo data; injectable prop still wins for tests.
   const liveDashboard = useDashboardService();
   const dashboardService = dashboard ?? liveDashboard;
-  const [selectedBusinessId, setSelectedBusinessId] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
   const data = useDashboard({
     businessContext,
     dashboard: dashboardService,
-    businessId: selectedBusinessId,
+    businessId: workspace.activeBusinessId,
+    branchId: workspace.activeBranchId,
     reloadToken,
   });
+  // Real, permission-scoped attention feed — same service the
+  // notifications center uses; never fabricated counts.
+  const notifications = useNotifications();
 
   const profile = data.profile;
   const industryNameKey = profile
@@ -101,6 +120,16 @@ export function DashboardPage({
     [profile],
   );
 
+  const visibleModules = useMemo(
+    () => data.modules.filter((m) => !m.anyOf || m.anyOf.some((p) => can(p))),
+    [data.modules, can],
+  );
+
+  const attentionItems = useMemo(
+    () => notifications.items.slice(0, ATTENTION_LIMIT),
+    [notifications.items],
+  );
+
   const today = new Date().toLocaleDateString(locale === 'am' ? 'am-ET' : 'en-ET', {
     weekday: 'long',
     year: 'numeric',
@@ -108,10 +137,26 @@ export function DashboardPage({
     day: 'numeric',
   });
 
-  if (data.status === 'loading') {
+  if (session.status === 'loading' || data.status === 'loading') {
     return (
       <main className="dashboard-page" aria-busy="true">
         <Spinner label={t('dashboard.loading')} />
+      </main>
+    );
+  }
+
+  // No active workspace (unauthenticated or no memberships): fail closed
+  // with an honest prompt instead of silently showing an arbitrary business.
+  if (!workspace.activeBusinessId) {
+    return (
+      <main className="dashboard-page">
+        <section className="ui-card dashboard-error">
+          <h1>{t('dashboard.noWorkspace.title')}</h1>
+          <p>{t('dashboard.noWorkspace.body')}</p>
+          <Link to="/demo" className="btn btn--primary">
+            {t('dashboard.noWorkspace.action')}
+          </Link>
+        </section>
       </main>
     );
   }
@@ -174,14 +219,6 @@ export function DashboardPage({
               {today}
             </time>
           </div>
-        </div>
-        <div className="dashboard-header__tools">
-          <ProfileSwitcher
-            profiles={data.profiles}
-            selectedId={profile.businessId}
-            onSelect={setSelectedBusinessId}
-          />
-          <LanguageSwitcher />
         </div>
       </header>
 
@@ -270,7 +307,45 @@ export function DashboardPage({
           value={summary ? String(lowStockCount) : '—'}
           hint={summary ? t('dashboard.summary.lowStockHint', { count: lowStockCount }) : undefined}
         />
+        {summary && summary.pendingPurchaseOrders !== null ? (
+          <SummaryCard
+            icon={<MetricIcon kind="orders" />}
+            labelKey="dashboard.summary.pendingPos"
+            value={String(summary.pendingPurchaseOrders)}
+            hint={t('dashboard.summary.pendingPosHint')}
+          />
+        ) : null}
       </section>
+
+      {attentionItems.length > 0 ? (
+        <DashboardSection titleKey="dashboard.attention.title">
+          <ul className="attention-list">
+            {attentionItems.map((n) => (
+              <li key={n.id} className="attention-item">
+                <span className={`attention-dot attention-dot--${n.severity}`} aria-hidden="true" />
+                <div className="attention-item__main">
+                  <p className="attention-item__title">
+                    {t(n.titleKey as TranslationKey, n.params)}
+                  </p>
+                  {n.detailKey ? (
+                    <p className="attention-item__detail">
+                      {t(n.detailKey as TranslationKey, n.detailParams)}
+                    </p>
+                  ) : null}
+                </div>
+                {n.href ? (
+                  <Link to={n.href} className="attention-item__link">
+                    {t('dashboard.attention.open')}
+                  </Link>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+          <Link to="/app/notifications" className="attention-view-all">
+            {t('dashboard.attention.viewAll')}
+          </Link>
+        </DashboardSection>
+      ) : null}
 
       {summary && summary.lowStockItems.length > 0 ? (
         <DashboardSection titleKey="dashboard.lowStock.title" badgeKey="dashboard.demoBadge">
@@ -299,7 +374,7 @@ export function DashboardPage({
           <ActivityList items={data.activity} />
         </DashboardSection>
         <DashboardSection titleKey="dashboard.modules.title">
-          <ModuleGrid modules={data.modules} />
+          <ModuleGrid modules={visibleModules} />
         </DashboardSection>
       </div>
 

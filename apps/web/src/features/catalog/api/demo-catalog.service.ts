@@ -162,6 +162,9 @@ export class DemoCatalogService implements CatalogService {
       variants: input.variants.map((v) => this.variantFromInput(v, branches)),
     };
     await this.db.put(DEMO_STORES.products, product);
+    // Zero-stock balances per branch (base + variants) so the product is
+    // visible in inventory and POS stock checks immediately.
+    await this.inventory.ensureBalancesForProduct(businessId, product);
     const overlaid = (await this.overlayStock(businessId, [product]))[0]!;
     return overlaid;
   }
@@ -189,6 +192,8 @@ export class DemoCatalogService implements CatalogService {
       updatedAt: new Date().toISOString(),
     };
     await this.db.put(DEMO_STORES.products, updated);
+    // New variants/branches may need zero-stock balances initialized.
+    await this.inventory.ensureBalancesForProduct(businessId, updated);
     const overlaid = (await this.overlayStock(businessId, [updated]))[0]!;
     return overlaid;
   }

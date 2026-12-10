@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { useTranslation } from '../../lib/i18n/i18n';
 
 export type ToastTone = 'success' | 'error' | 'info';
 
@@ -18,6 +19,7 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 
 /** Lightweight toast notifications — no dependency needed. */
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   const dismiss = useCallback((id: number) => {
@@ -39,14 +41,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={value}>
       {children}
       <div className="toast-region" role="status" aria-live="polite">
-        {toasts.map((t) => (
-          <div key={t.id} className={`toast toast--${t.tone}`}>
-            <span>{t.message}</span>
+        {toasts.map((toast) => (
+          <div key={toast.id} className={`toast toast--${toast.tone}`}>
+            <span>{toast.message}</span>
             <button
               type="button"
               className="toast__close"
-              onClick={() => dismiss(t.id)}
-              aria-label="Dismiss"
+              onClick={() => dismiss(toast.id)}
+              aria-label={t('ui.dismiss')}
             >
               ×
             </button>

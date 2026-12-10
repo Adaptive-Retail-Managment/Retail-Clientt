@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSession, ROLE_PERMISSIONS } from '../../../app/contexts/session';
 import { useWorkspace } from '../../../app/contexts/workspace';
 import { useActivePermissions } from '../../../app/hooks/use-permissions';
-import { isDemoEnvironment } from '../../../lib/demo/mode';
 import { createSalesService } from '../../../lib/service-factories';
 import type { OfflineTransaction } from '../../../lib/offline';
 import { defaultBusinessContextService } from '../../dashboard/api/mock-business-context.service';
@@ -20,18 +19,11 @@ import type {
 } from '../api/sales.types';
 
 /**
- * Until the auth contract lands, an unauthenticated demo session resolves to
- * the demo cashier actor so the till stays explorable — POS access is the
- * cashier role per ROLE_PERMISSIONS (owner deliberately lacks pos.access).
+ * Fail-closed actor: no valid session membership means no permissions, so
+ * every service call is rejected. There is deliberately no implicit
+ * cashier/owner fallback — an invalid or missing membership must never
+ * silently gain access.
  */
-const DEMO_CASHIER_ACTOR: SalesActor = {
-  userId: 'demo-cashier',
-  displayName: 'Demo Cashier',
-  permissions: ROLE_PERMISSIONS.cashier,
-  branchIds: [],
-};
-
-/** Fail-closed actor for non-demo environments without a session membership. */
 const DENIED_ACTOR: SalesActor = {
   userId: 'anonymous',
   displayName: 'Anonymous',
@@ -65,9 +57,7 @@ export function useSalesService(): SalesContext {
     const membership = businessId
       ? session.memberships.find((m) => m.businessId === businessId)
       : session.memberships[0];
-    // Demo cashier fallback exists only inside the explicit demo environment;
-    // outside demo mode a missing membership fails closed with no permissions.
-    if (!membership) return isDemoEnvironment() ? DEMO_CASHIER_ACTOR : DENIED_ACTOR;
+    if (!membership) return DENIED_ACTOR;
     return {
       userId: session.user?.id ?? 'demo-user',
       displayName: session.user?.displayName ?? 'Demo User',

@@ -8,10 +8,13 @@ import type { BusinessProfile } from '../../dashboard/api/business-context.servi
 /**
  * Business/branch context selector for the management topbar.
  *
- * Options come from the business-context service (currently the four demo
- * profiles — clearly mock data until the backend contract exists). Selecting
- * a business also selects its default branch; businesses with multiple demo
- * branches get a branch selector so branch-scoped data can be exercised.
+ * Options are the business-context service profiles FILTERED by the
+ * session's memberships — the demo user can only switch between businesses
+ * they are a member of (all seeded demo businesses plus any business they
+ * created through onboarding, per the session's membership model). Selecting
+ * a business selects its default branch; multi-branch businesses get a
+ * branch selector. The workspace context persists and revalidates the
+ * selection, so the initial value is already resolved on mount.
  */
 export function BusinessContextSwitcher() {
   const { t } = useTranslation();
@@ -29,19 +32,22 @@ export function BusinessContextSwitcher() {
     };
   }, []);
 
-  // Auto-select the demo business tied to the demo membership, if none chosen.
-  const membership = session.memberships[0];
+  // Re-resolve profiles when memberships change (e.g. a business was just
+  // created through onboarding and registered as a membership).
   useEffect(() => {
-    if (!workspace.activeBusinessId && membership && profiles.length > 0) {
-      const match = profiles.find((p) => p.businessId === membership.businessId);
-      if (match) {
-        setActiveBusiness(match.businessId);
-        setActiveBranch(match.branchId);
-      }
-    }
-  }, [workspace.activeBusinessId, membership, profiles, setActiveBusiness, setActiveBranch]);
+    let cancelled = false;
+    void defaultBusinessContextService.listProfiles().then((list) => {
+      if (!cancelled) setProfiles(list);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [session.memberships]);
 
-  const current = profiles.find((p) => p.businessId === workspace.activeBusinessId) ?? null;
+  const memberIds = new Set(session.memberships.map((m) => m.businessId));
+  const selectable = profiles.filter((p) => memberIds.has(p.businessId));
+
+  const current = selectable.find((p) => p.businessId === workspace.activeBusinessId) ?? null;
   const branches = current?.branches ?? [];
 
   return (
@@ -54,13 +60,13 @@ export function BusinessContextSwitcher() {
         className="context-switcher__select"
         value={workspace.activeBusinessId ?? ''}
         onChange={(e) => {
-          const p = profiles.find((x) => x.businessId === e.target.value);
+          const p = selectable.find((x) => x.businessId === e.target.value);
           setActiveBusiness(e.target.value || null);
           setActiveBranch(p?.branchId ?? null);
         }}
       >
-        {profiles.length === 0 ? <option value="">{t('shell.context.none')}</option> : null}
-        {profiles.map((p) => (
+        {selectable.length === 0 ? <option value="">{t('shell.context.none')}</option> : null}
+        {selectable.map((p) => (
           <option key={p.businessId} value={p.businessId}>
             {p.businessName}
           </option>

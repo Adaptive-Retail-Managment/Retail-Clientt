@@ -49,6 +49,20 @@ const MODULE_ICONS: Record<string, (p: IconProps) => ReactNode> = {
         <path d="M7 20h10" />
       </>,
     ),
+  sales: () =>
+    svg(
+      <>
+        <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z" />
+        <path d="M8 7h8M8 11h8M8 15h5" />
+      </>,
+    ),
+  notifications: () =>
+    svg(
+      <>
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+        <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+      </>,
+    ),
   purchasing: () =>
     svg(
       <>

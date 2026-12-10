@@ -225,3 +225,66 @@ describe('resetDemoData', () => {
     expect(page.total).toBe(0);
   });
 });
+
+describe('stock balance initialization', () => {
+  const READ_ACTOR = {
+    userId: 'u',
+    displayName: 'Reader',
+    permissions: ['inventory.manage'],
+    branchIds: [],
+  };
+
+  it('creates zero-stock balances for every branch on product create', async () => {
+    const { DemoInventoryService } = await import('../../inventory/api/demo-inventory.service');
+    const inv = new DemoInventoryService(new DemoDatabase(undefined, dbName), READ_ACTOR);
+
+    const created = await service.createProduct(GROCERY, validInput({ name: 'Balance Test' }));
+    const page = await inv.listBalances(GROCERY, { q: 'Balance Test', pageSize: 50 });
+    const rows = page.items.filter((b) => b.productId === created.id);
+    expect(rows.map((r) => r.branchId).sort()).toEqual([
+      'br-demo-grocery-bole',
+      'br-demo-grocery-main',
+    ]);
+    for (const r of rows) {
+      expect(r.onHand).toBe(0);
+      expect(r.reserved).toBe(0);
+      expect(r.quarantined).toBe(0);
+      expect(r.variantId).toBeUndefined();
+    }
+  });
+
+  it('creates per-variant balances and is idempotent across updates', async () => {
+    const { DemoInventoryService } = await import('../../inventory/api/demo-inventory.service');
+    const inv = new DemoInventoryService(new DemoDatabase(undefined, dbName), READ_ACTOR);
+
+    const created = await service.createProduct(
+      GROCERY,
+      validInput({
+        name: 'Variant Product',
+        variants: [
+          { sku: 'VP-S', name: 'Small' },
+          { sku: 'VP-L', name: 'Large' },
+        ],
+      }),
+    );
+    const variantIds = created.variants.map((v) => v.id);
+    expect(variantIds).toHaveLength(2);
+
+    const page = await inv.listBalances(GROCERY, { q: 'Variant Product', pageSize: 50 });
+    const rows = page.items.filter((b) => b.productId === created.id);
+    // 2 base (one per branch) + 2 variants × 2 branches = 6 balances.
+    expect(rows).toHaveLength(6);
+    expect(new Set(rows.filter((r) => r.variantId).map((r) => r.variantId))).toEqual(
+      new Set(variantIds),
+    );
+
+    // Re-saving the product must not duplicate or overwrite balances.
+    const updated = await service.updateProduct(GROCERY, created.id, {
+      ...validInput({ name: 'Variant Product Renamed' }),
+      variants: created.variants.map((v) => ({ id: v.id, sku: v.sku, name: v.name })),
+    });
+    expect(updated.id).toBe(created.id);
+    const again = await inv.listBalances(GROCERY, { q: 'Variant Product', pageSize: 50 });
+    expect(again.items.filter((b) => b.productId === created.id)).toHaveLength(6);
+  });
+});

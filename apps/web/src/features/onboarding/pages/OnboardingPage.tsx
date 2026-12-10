@@ -22,6 +22,8 @@ import { PreferencesStep } from '../steps/PreferencesStep';
 import { ReviewStep, CompleteStep } from '../steps/ReviewStep';
 import { clearOnboardingDraft, loadOnboardingDraft, saveOnboardingDraft } from '../lib/draft';
 import { registerDemoBusiness } from '../../dashboard/api/demo-business-registry';
+import { useSession } from '../../../app/contexts/session';
+import { useWorkspace } from '../../../app/contexts/workspace';
 import '../../../styles/onboarding.css';
 
 type StepId = 'intro' | 'business' | 'industry' | 'branch' | 'preferences' | 'review' | 'complete';
@@ -66,6 +68,8 @@ export interface OnboardingPageProps {
 
 export function OnboardingPage({ service = defaultOnboardingService }: OnboardingPageProps) {
   const { t } = useTranslation();
+  const { session, signInDemo, registerMembershipForNewBusiness } = useSession();
+  const { setActiveBusiness, setActiveBranch } = useWorkspace();
 
   const [step, setStep] = useState<StepId>('intro');
   const [business, setBusiness] = useState<BusinessInfo>(EMPTY_BUSINESS);
@@ -182,6 +186,14 @@ export function OnboardingPage({ service = defaultOnboardingService }: Onboardin
         contactEmail: submission.business.email || undefined,
         createdAt: outcome.submittedAt,
       });
+      // The creator must be able to operate the new business immediately:
+      // demo-sign-in as owner when unauthenticated (the only role a business
+      // creator can hold), then attach a membership carrying the session's
+      // role and select the new workspace.
+      if (session.status !== 'authenticated') signInDemo('owner');
+      registerMembershipForNewBusiness(outcome.businessId, outcome.branchId);
+      setActiveBusiness(outcome.businessId);
+      setActiveBranch(outcome.branchId);
       setResult(outcome);
       goTo('complete');
     } catch {

@@ -21,6 +21,12 @@ export interface DashboardSummary {
   };
   /** Low-stock sample entries for the overview card. */
   lowStockItems: { name: string; quantity: number; unit: string }[];
+  /**
+   * Purchase orders awaiting approval in the active scope.
+   * `null` means the data is unavailable to this actor (no permission or
+   * the purchasing service failed) — never render it as zero.
+   */
+  pendingPurchaseOrders: number | null;
 }
 
 export interface SalesPoint {
@@ -51,6 +57,11 @@ export interface ModuleDescriptor {
   available: boolean;
   /** Route to navigate to when available. */
   to?: string;
+  /**
+   * Optional permission gate — the card is hidden entirely when the active
+   * role holds none of these permissions (same semantics as nav `anyOf`).
+   */
+  anyOf?: readonly string[];
 }
 
 export interface DashboardService {

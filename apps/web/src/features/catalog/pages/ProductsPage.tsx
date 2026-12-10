@@ -20,7 +20,10 @@ import {
   useToast,
 } from '../../../components/ui';
 import { useWorkspace } from '../../../app/contexts/workspace';
+import { useSession, ROLE_PERMISSIONS } from '../../../app/contexts/session';
 import { useActivePermissions } from '../../../app/hooks/use-permissions';
+import { restoreAllDemoData } from '../../../lib/demo/restore';
+import type { InventoryActor } from '../../inventory/api/demo-inventory.service';
 import { formatETB } from '../../dashboard/lib/format';
 import { isLowStock, stockAtBranch } from '../api/demo-catalog.service';
 import { getCatalogService } from '../../../lib/service-factories';
@@ -64,12 +67,32 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { workspace } = useWorkspace();
+  const { session } = useSession();
   const { can } = useActivePermissions();
   const { push } = useToast();
 
   const canManage = can('catalog.manage');
   const businessId = workspace.activeBusinessId;
   const branchId = workspace.activeBranchId;
+
+  // Actor for the coordinated demo restore — same membership resolution as
+  // the feature hooks; fails closed (empty permissions) without a membership.
+  const restoreActor = useMemo<InventoryActor>(() => {
+    const membership = businessId
+      ? session.memberships.find((m) => m.businessId === businessId)
+      : session.memberships[0];
+    if (!membership) {
+      return { userId: 'anonymous', displayName: 'Anonymous', permissions: [], branchIds: [] };
+    }
+    return {
+      userId: session.user?.id ?? 'demo-user',
+      displayName: session.user?.displayName ?? 'Demo User',
+      permissions: ROLE_PERMISSIONS[membership.role],
+      branchIds: membership.branchIds,
+    };
+  }, [session, businessId]);
+  // Only roles that can reset EVERY domain see the control (owner today).
+  const canRestoreDemo = can('purchasing.manage') && can('inventory.manage');
 
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -131,7 +154,10 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
   const runReset = async () => {
     setActionBusy(true);
     try {
-      await catalog.resetDemoData();
+      // One coordinated restore: catalog + inventory + sales + purchasing +
+      // offline queue — never a catalog-only wipe that orphans balances.
+      await restoreAllDemoData(restoreActor);
+      catalog.refresh();
       push(t('catalog.toast.reset'), 'success');
     } catch {
       push(t('catalog.toast.error'), 'error');
@@ -383,7 +409,7 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
         )}
       </Card>
 
-      {canManage ? (
+      {canManage && canRestoreDemo ? (
         <div className="catalog-demo-tools">
           <Button variant="ghost" className="btn--sm" onClick={() => setConfirmReset(true)}>
             {t('catalog.demo.reset')}

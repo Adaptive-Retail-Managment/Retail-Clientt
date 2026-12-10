@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSession, ROLE_PERMISSIONS } from '../../../app/contexts/session';
 import { useWorkspace } from '../../../app/contexts/workspace';
 import { useActivePermissions } from '../../../app/hooks/use-permissions';
-import { isDemoEnvironment } from '../../../lib/demo/mode';
 import { createInventoryService, getCatalogService } from '../../../lib/service-factories';
 import { defaultBusinessContextService } from '../../dashboard/api/mock-business-context.service';
 import type { BusinessProfile } from '../../dashboard/api/business-context.service';
@@ -22,20 +21,11 @@ import type {
 } from '../api/inventory.types';
 
 /**
- * Until the auth contract lands, an unauthenticated session resolves to the
- * demo owner actor SOLELY inside the explicit demo environment — outside demo
- * mode the fallback carries no permissions and every service call fails
- * closed. Once a real membership exists, its role permissions and branch
- * assignments drive every service-level check.
+ * Fail-closed actor: no valid session membership means no permissions, so
+ * every service call is rejected. There is deliberately no implicit
+ * owner/cashier fallback — an invalid or missing membership must never
+ * silently gain access.
  */
-const DEMO_OWNER_ACTOR: InventoryActor = {
-  userId: 'demo-owner',
-  displayName: 'Demo Owner',
-  permissions: ROLE_PERMISSIONS.owner,
-  branchIds: [],
-};
-
-/** Fail-closed actor for non-demo environments without a session membership. */
 const DENIED_ACTOR: InventoryActor = {
   userId: 'anonymous',
   displayName: 'Anonymous',
@@ -72,7 +62,7 @@ export function useInventoryService(): InventoryContext {
     const membership = businessId
       ? session.memberships.find((m) => m.businessId === businessId)
       : session.memberships[0];
-    if (!membership) return isDemoEnvironment() ? DEMO_OWNER_ACTOR : DENIED_ACTOR;
+    if (!membership) return DENIED_ACTOR;
     return {
       userId: session.user?.id ?? 'demo-user',
       displayName: session.user?.displayName ?? 'Demo User',

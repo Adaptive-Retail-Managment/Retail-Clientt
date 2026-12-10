@@ -1,5 +1,11 @@
 import { useMemo } from 'react';
-import { createBrowserRouter, createHashRouter, Navigate, RouterProvider } from 'react-router-dom';
+import {
+  createBrowserRouter,
+  createHashRouter,
+  Navigate,
+  Outlet,
+  RouterProvider,
+} from 'react-router-dom';
 import type { RouterProviderProps } from 'react-router-dom';
 import { LandingPage } from '../features/landing/LandingPage';
 import { DemoEntryPage } from '../features/demo-entry/DemoEntryPage';
@@ -41,7 +47,11 @@ import { ProductReportPage } from '../features/reports/pages/ProductReportPage';
 import { PurchasingReportPage } from '../features/reports/pages/PurchasingReportPage';
 import { BranchComparisonPage } from '../features/reports/pages/BranchComparisonPage';
 import { ActivityReportPage } from '../features/reports/pages/ActivityReportPage';
+import { NotificationsPage } from '../features/notifications/pages/NotificationsPage';
+import { SettingsPage } from '../features/settings/pages/SettingsPage';
 import type { TranslationKey } from '../lib/i18n/en';
+import { RequireAuth, RequireModuleAccess, RequirePermission } from './guards';
+import { POS_PERMISSION } from '../features/shell/nav';
 
 interface ModuleRoute {
   path: string;
@@ -51,18 +61,12 @@ interface ModuleRoute {
 
 /** Management modules rendered as honest placeholders inside the shell. */
 const MODULE_ROUTES: ModuleRoute[] = [
-  { path: 'employees', titleKey: 'nav.employees', descKey: 'placeholder.employees.desc' },
   { path: 'ai-insights', titleKey: 'nav.aiInsights', descKey: 'placeholder.ai.desc' },
-  { path: 'settings', titleKey: 'nav.settings', descKey: 'placeholder.settings.desc' },
+  { path: 'employees', titleKey: 'nav.employees', descKey: 'placeholder.employees.desc' },
   {
     path: 'subscription',
     titleKey: 'nav.subscription',
     descKey: 'placeholder.subscription.desc',
-  },
-  {
-    path: 'notifications',
-    titleKey: 'nav.notifications',
-    descKey: 'placeholder.notifications.desc',
   },
 ];
 
@@ -88,87 +92,111 @@ const routes = [
     element: <LoginPage />,
   },
   {
-    // Public for now: authentication is not yet wired to the backend, so the
-    // onboarding demo must be reachable without a session. Move behind
-    // RequireAuth once the auth contract exists.
+    // Onboarding stays public: it is the entry point for creating a first
+    // demo business and signs in as owner when no session exists.
     path: '/onboarding',
     element: <OnboardingPage />,
   },
   {
-    // Management workspace shell. Public for now for the same reason;
-    // navigation inside is already permission-filtered by role.
+    // Management workspace shell — requires a demo session. Module-level
+    // routes are additionally gated by RequireModuleAccess using the same
+    // permission map as the sidebar (see app/guards.tsx).
     path: '/app',
-    element: <AppLayout />,
+    element: (
+      <RequireAuth>
+        <AppLayout />
+      </RequireAuth>
+    ),
     children: [
-      { index: true, element: <DashboardPage /> },
-      // Product catalog — real module (demo service until the API exists).
-      // Static segments must precede ':productId' for correct matching.
-      { path: 'products', element: <ProductsPage /> },
-      { path: 'products/new', element: <ProductFormPage /> },
-      { path: 'products/categories', element: <CategoriesPage /> },
-      { path: 'products/:productId', element: <ProductDetailPage /> },
-      { path: 'products/:productId/edit', element: <ProductFormPage /> },
-      // Inventory management — real module (demo service until the API
-      // exists). Nested under InventoryLayout for the sub-tab navigation.
       {
-        path: 'inventory',
-        element: <InventoryLayout />,
+        element: (
+          <RequireModuleAccess>
+            <Outlet />
+          </RequireModuleAccess>
+        ),
         children: [
-          { index: true, element: <InventoryOverviewPage /> },
-          { path: 'stock', element: <StockPage /> },
-          { path: 'movements', element: <MovementsPage /> },
-          { path: 'stocktakes', element: <StocktakesPage /> },
-          { path: 'stocktakes/:stocktakeId', element: <StocktakeDetailPage /> },
-          { path: 'transfers', element: <TransfersPage /> },
-          { path: 'transfers/:transferId', element: <TransferDetailPage /> },
-          { path: 'receiving', element: <ReceivingPage /> },
-          { path: 'expiry', element: <ExpiryPage /> },
+          { index: true, element: <DashboardPage /> },
+          // Product catalog — real module (demo service until the API exists).
+          // Static segments must precede ':productId' for correct matching.
+          { path: 'products', element: <ProductsPage /> },
+          { path: 'products/new', element: <ProductFormPage /> },
+          { path: 'products/categories', element: <CategoriesPage /> },
+          { path: 'products/:productId', element: <ProductDetailPage /> },
+          { path: 'products/:productId/edit', element: <ProductFormPage /> },
+          // Inventory management — real module (demo service until the API
+          // exists). Nested under InventoryLayout for the sub-tab navigation.
+          {
+            path: 'inventory',
+            element: <InventoryLayout />,
+            children: [
+              { index: true, element: <InventoryOverviewPage /> },
+              { path: 'stock', element: <StockPage /> },
+              { path: 'movements', element: <MovementsPage /> },
+              { path: 'stocktakes', element: <StocktakesPage /> },
+              { path: 'stocktakes/:stocktakeId', element: <StocktakeDetailPage /> },
+              { path: 'transfers', element: <TransfersPage /> },
+              { path: 'transfers/:transferId', element: <TransferDetailPage /> },
+              { path: 'receiving', element: <ReceivingPage /> },
+              { path: 'expiry', element: <ExpiryPage /> },
+            ],
+          },
+          // Sales management — real module (demo service until the API exists).
+          // Static 'sales' segments must precede nothing dynamic here.
+          { path: 'sales', element: <SalesPage /> },
+          { path: 'sales/:saleId', element: <SaleDetailPage /> },
+          // Suppliers & purchasing — real module (demo service until the API
+          // exists). Nested under PurchasingLayout for the sub-tab navigation.
+          {
+            path: 'purchasing',
+            element: <PurchasingLayout />,
+            children: [
+              { index: true, element: <PurchasingOverviewPage /> },
+              { path: 'orders', element: <PurchaseOrdersPage /> },
+              { path: 'orders/new', element: <PurchaseOrderFormPage /> },
+              { path: 'orders/:orderId', element: <PurchaseOrderDetailPage /> },
+              { path: 'orders/:orderId/edit', element: <PurchaseOrderFormPage /> },
+              { path: 'suppliers', element: <SuppliersPage /> },
+              { path: 'suppliers/:supplierId', element: <SupplierDetailPage /> },
+            ],
+          },
+          // Reports & BI — real module aggregating catalog/inventory/sales/
+          // purchasing data (demo service until the API exists).
+          {
+            path: 'reports',
+            element: <ReportsLayout />,
+            children: [
+              { index: true, element: <ReportsOverviewPage /> },
+              { path: 'sales', element: <SalesReportPage /> },
+              { path: 'inventory', element: <InventoryReportPage /> },
+              { path: 'products', element: <ProductReportPage /> },
+              { path: 'purchasing', element: <PurchasingReportPage /> },
+              { path: 'branches', element: <BranchComparisonPage /> },
+              { path: 'activity', element: <ActivityReportPage /> },
+            ],
+          },
+          // Notifications center — real read-only alert feed.
+          { path: 'notifications', element: <NotificationsPage /> },
+          // Settings — real page: language preference + business/branch info.
+          { path: 'settings', element: <SettingsPage /> },
+          ...MODULE_ROUTES.map((m) => ({
+            path: m.path,
+            element: <ModulePlaceholderPage titleKey={m.titleKey} descKey={m.descKey} />,
+          })),
         ],
       },
-      // Sales management — real module (demo service until the API exists).
-      // Static 'sales' segments must precede nothing dynamic here.
-      { path: 'sales', element: <SalesPage /> },
-      { path: 'sales/:saleId', element: <SaleDetailPage /> },
-      // Suppliers & purchasing — real module (demo service until the API
-      // exists). Nested under PurchasingLayout for the sub-tab navigation.
-      {
-        path: 'purchasing',
-        element: <PurchasingLayout />,
-        children: [
-          { index: true, element: <PurchasingOverviewPage /> },
-          { path: 'orders', element: <PurchaseOrdersPage /> },
-          { path: 'orders/new', element: <PurchaseOrderFormPage /> },
-          { path: 'orders/:orderId', element: <PurchaseOrderDetailPage /> },
-          { path: 'orders/:orderId/edit', element: <PurchaseOrderFormPage /> },
-          { path: 'suppliers', element: <SuppliersPage /> },
-          { path: 'suppliers/:supplierId', element: <SupplierDetailPage /> },
-        ],
-      },
-      // Reports & BI — real module aggregating catalog/inventory/sales/
-      // purchasing data (demo service until the API exists).
-      {
-        path: 'reports',
-        element: <ReportsLayout />,
-        children: [
-          { index: true, element: <ReportsOverviewPage /> },
-          { path: 'sales', element: <SalesReportPage /> },
-          { path: 'inventory', element: <InventoryReportPage /> },
-          { path: 'products', element: <ProductReportPage /> },
-          { path: 'purchasing', element: <PurchasingReportPage /> },
-          { path: 'branches', element: <BranchComparisonPage /> },
-          { path: 'activity', element: <ActivityReportPage /> },
-        ],
-      },
-      ...MODULE_ROUTES.map((m) => ({
-        path: m.path,
-        element: <ModulePlaceholderPage titleKey={m.titleKey} descKey={m.descKey} />,
-      })),
     ],
   },
   {
     // POS workspace — dedicated till chrome, no management sidebar.
+    // Requires a session AND pos.access (cashier-only by default).
     path: '/pos',
-    element: <PosPage />,
+    element: (
+      <RequireAuth>
+        <RequirePermission permission={POS_PERMISSION}>
+          <PosPage />
+        </RequirePermission>
+      </RequireAuth>
+    ),
   },
   {
     // Backwards-compatible redirect: the dashboard now lives inside /app.

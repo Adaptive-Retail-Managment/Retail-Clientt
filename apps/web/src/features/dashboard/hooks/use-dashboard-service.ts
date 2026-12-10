@@ -1,19 +1,16 @@
 import { useMemo } from 'react';
 import { useSession, ROLE_PERMISSIONS } from '../../../app/contexts/session';
 import { useWorkspace } from '../../../app/contexts/workspace';
-import { isDemoEnvironment } from '../../../lib/demo/mode';
 import { createDashboardService } from '../../../lib/service-factories';
 import { defaultDashboardService } from '../api/mock-dashboard.service';
 import type { ReportsActor } from '../../reports/api/demo-reports.service';
 import type { DashboardService } from '../api/dashboard.service';
 
-const DEMO_OWNER_ACTOR: ReportsActor = {
-  userId: 'demo-owner',
-  displayName: 'Demo Owner',
-  permissions: ROLE_PERMISSIONS.owner,
-  branchIds: [],
-};
-
+/**
+ * Fail-closed actor: no valid session membership means no permissions, so
+ * the live dashboard stays empty. There is deliberately no implicit
+ * owner/cashier fallback.
+ */
 const DENIED_ACTOR: ReportsActor = {
   userId: 'anonymous',
   displayName: 'Anonymous',
@@ -35,7 +32,7 @@ export function useDashboardService(): DashboardService {
     const membership = businessId
       ? session.memberships.find((m) => m.businessId === businessId)
       : session.memberships[0];
-    if (!membership) return isDemoEnvironment() ? DEMO_OWNER_ACTOR : DENIED_ACTOR;
+    if (!membership) return DENIED_ACTOR;
     return {
       userId: session.user?.id ?? 'demo-user',
       displayName: session.user?.displayName ?? 'Demo User',

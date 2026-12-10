@@ -52,6 +52,9 @@ export function LoginPage() {
             ))}
           </div>
           <p className="login-demo__hint">{t('auth.demo.cashierHint')}</p>
+          <p className="login-demo__hint">
+            <Link to="/demo">{t('auth.demo.explore')}</Link>
+          </p>
         </section>
         <p>
           <Link to="/">{t('auth.login.backHome')}</Link>

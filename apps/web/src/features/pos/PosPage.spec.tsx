@@ -118,6 +118,9 @@ afterEach(() => {
 describe('PosPage', () => {
   it('prompts for business/branch context before selling', async () => {
     await setup();
+    // No session membership → workspace stays empty → POS must gate on
+    // explicit context selection rather than auto-resolving one.
+    mockSession = { status: 'unauthenticated', user: null, memberships: [] };
     renderPos();
     expect(
       await screen.findByText('Choose a business and branch to start selling.'),
