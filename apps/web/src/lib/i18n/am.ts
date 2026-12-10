@@ -1403,7 +1403,8 @@ export const am: Record<TranslationKey, string> = {
   'pos.checkoutTitle': 'Checkout',
   'pos.willQueueOffline': 'You are offline — this sale will be queued and synced later.',
   'pos.cardSimulated': 'Card (simulated)',
-  'pos.cardSimulatedHint': 'Demo only — no real card is charged and no payment processor is contacted.',
+  'pos.cardSimulatedHint':
+    'Demo only — no real card is charged and no payment processor is contacted.',
   'pos.discount': 'Discount',
   'pos.amountTendered': 'Amount tendered',
   'pos.amountTenderedHint': 'Cash received from customer',
@@ -1431,7 +1432,8 @@ export const am: Record<TranslationKey, string> = {
   'pos.print': 'Print',
   'pos.close': 'Done',
   'pos.branchChanged': 'Branch changed',
-  'pos.branchChangedHint': 'Your cart contains items from the previous branch. Clear it to continue safely.',
+  'pos.branchChangedHint':
+    'Your cart contains items from the previous branch. Clear it to continue safely.',
   'pos.openedBy': 'Opened by {name}',
   'sales.title': 'Sales',
   'sales.subtitle': 'Receipts, register sessions, offline sync and reconciliation.',
@@ -1473,14 +1475,16 @@ export const am: Record<TranslationKey, string> = {
   'sales.session.closed': 'Closed',
   'sales.noSessions': 'No register sessions yet.',
   'sales.noPending': 'No pending offline transactions.',
-  'sales.pendingHint': 'Offline sales wait here until they are validated and synced. Rejected transactions stay visible for reconciliation.',
+  'sales.pendingHint':
+    'Offline sales wait here until they are validated and synced. Rejected transactions stay visible for reconciliation.',
   'sales.txId': 'Transaction',
   'sales.created': 'Created',
   'sales.attempts': 'Attempts',
   'sales.state': 'State',
   'sales.lastError': 'Last error',
   'sales.noExceptions': 'No reconciliation exceptions.',
-  'sales.exceptionsHint': 'Offline sales rejected during sync appear here. Resolution is restricted to authorized roles and never changes the original quantities.',
+  'sales.exceptionsHint':
+    'Offline sales rejected during sync appear here. Resolution is restricted to authorized roles and never changes the original quantities.',
   'sales.summary': 'Summary',
   'sales.requested': 'Requested',
   'sales.availableNow': 'Available now',
@@ -1500,7 +1504,8 @@ export const am: Record<TranslationKey, string> = {
   'sales.notFound': 'Sale not found',
   'sales.back': 'Back to sales',
   'sales.processReturn': 'Process return',
-  'sales.returnPolicyHint': 'Inspection required. Only resellable items return to stock; pharmacy items are routed to quarantine verification.',
+  'sales.returnPolicyHint':
+    'Inspection required. Only resellable items return to stock; pharmacy items are routed to quarantine verification.',
   'sales.soldQty': 'Sold',
   'sales.returnQty': 'Return qty',
   'sales.returnReason': 'Reason',
