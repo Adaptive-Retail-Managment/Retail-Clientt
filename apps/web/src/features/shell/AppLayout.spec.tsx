@@ -124,6 +124,7 @@ describe('AppLayout navigation', () => {
       expect(screen.getByRole('link', { name: 'Inventory' })).toBeInTheDocument();
       unmount();
     }
+
     mockSession = authenticated('cashier');
     const { unmount } = renderShell();
     await screen.findByRole('link', { name: 'Overview' });

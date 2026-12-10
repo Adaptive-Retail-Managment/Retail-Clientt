@@ -16,6 +16,7 @@ export function ModulePlaceholderPage({
   descKey: TranslationKey;
 }) {
   const { t } = useTranslation();
+
   return (
     <div className="module-placeholder">
       <div className="ui-card">

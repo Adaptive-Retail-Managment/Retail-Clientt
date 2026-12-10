@@ -1,3 +1,4 @@
+HEAD
 /* POS workspace — dedicated full-screen till chrome, no management sidebar. */
 
 .pos-shell {
@@ -568,6 +569,8 @@
   font-size: var(--font-size-sm);
 }
 
+
+
 /* ---------- Return lines ---------- */
 
 .inv-return {
@@ -615,10 +618,12 @@
   body * {
     visibility: hidden;
   }
+
   #pos-receipt,
   #pos-receipt * {
     visibility: visible;
   }
+
   #pos-receipt {
     position: absolute;
     inset: 0;
