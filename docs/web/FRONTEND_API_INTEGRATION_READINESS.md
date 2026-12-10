@@ -44,12 +44,23 @@ point:
   same-origin (Vite proxy in dev). `file://` without config → `ApiConfigError`.
 - `apiRequest(path, { method, body, headers, timeoutMs, signal, validate })` —
   JSON in/out, `X-Request-Id` correlation header, injectable
-  `setAuthTokenProvider()` (Bearer — mechanism TBD by auth contract), timeout +
-  abort. Throws `ApiRequestError` (`timeout|network|aborted|config`) when no
-  HTTP response arrives; returns `{ ok, status, body }` otherwise.
+  `setAuthTokenProvider()` (Bearer), timeout + abort. Throws `ApiRequestError`
+  (`timeout|network|aborted|config`) when no HTTP response arrives; returns
+  `{ ok, status, body }` otherwise.
+- `apiRequestOrThrow` — business-endpoint variant: non-2xx throws
+  `ApiHttpError` (`kind` + problem-details `code`/`correlationId` attached).
+- `parseProblemDetails` / `apiHttpErrorFromResponse` — RFC 9457 problem
+  documents per contract §6; `unwrapData` enforces the `{ data }` envelope.
 - `ApiHttpError` + `httpErrorKind(status)` classify responses:
   401→unauthorized, 403→forbidden, 404→not_found, 409→conflict,
   4xx→validation, 5xx→server.
+- `lib/api-auth.ts` — typed, tested client for the documented auth/context
+  endpoints (`/api/v1/auth/*`, `/api/v1/me/businesses`,
+  `/api/v1/businesses/{id}/context`, `POST /api/v1/businesses`) plus
+  `bindApiAuthTokenProvider`. Prepared only — server unimplemented, demo
+  session untouched.
+- `lib/workspace-context.ts` — `requireWorkspaceContext` fails closed when
+  business/branch selection is missing; for future Api*Service adapters.
 
 ## Business & branch context
 
@@ -76,5 +87,6 @@ frontend checks are UX, not security.
 - `defaultBusinessContextService` (business profiles) and dashboard/onboarding
   mocks are separate from the three domain ports — still demo-only.
 - Catalog service performs no permission checks (M1 design).
-- Auth mechanism is intentionally undefined — only the injectable token
-  provider hook exists.
+- Auth mechanism is contract-decided (Bearer + cookie refresh) and the typed
+  client exists in `lib/api-auth.ts`, but SessionProvider still runs the demo
+  session — wiring real login/refresh is future work pending the server.

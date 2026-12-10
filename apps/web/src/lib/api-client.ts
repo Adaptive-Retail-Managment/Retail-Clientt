@@ -42,13 +42,25 @@ export class ApiHttpError extends Error {
   readonly kind: ApiHttpErrorKind;
   /** Parsed error body when the server returned one (shape is contract-defined). */
   readonly body: unknown;
+  /** Stable machine code from the RFC 9457 problem document, when present. */
+  readonly code?: string;
+  /** Correlation id for support/tracing, when the server provides one. */
+  readonly correlationId?: string;
 
-  constructor(status: number, kind: ApiHttpErrorKind, message: string, body?: unknown) {
+  constructor(
+    status: number,
+    kind: ApiHttpErrorKind,
+    message: string,
+    body?: unknown,
+    problem?: Pick<ApiProblemDetails, 'code' | 'correlationId'>,
+  ) {
     super(message);
     this.name = 'ApiHttpError';
     this.status = status;
     this.kind = kind;
     this.body = body;
+    this.code = problem?.code;
+    this.correlationId = problem?.correlationId;
   }
 }
 
@@ -61,6 +73,81 @@ export function httpErrorKind(status: number): ApiHttpErrorKind {
   if (status === 422 || (status >= 400 && status < 500)) return 'validation';
   if (status >= 500) return 'server';
   return 'http';
+}
+
+/**
+ * RFC 9457 problem-details fields the API contract defines
+ * (Retail-Server docs/api/API_ARCHITECTURE.md §6). `code` is the stable
+ * branch key; `title`/`detail` are human-facing and may be localized.
+ */
+export interface ApiProblemDetails {
+  type?: string;
+  title?: string;
+  status?: number;
+  detail?: string;
+  code?: string;
+  correlationId?: string;
+  errors?: { field?: string; code?: string; message?: string }[];
+}
+
+/** Extract problem-details fields from an error response body, if present. */
+export function parseProblemDetails(body: unknown): ApiProblemDetails | null {
+  if (!body || typeof body !== 'object') return null;
+  const b = body as Record<string, unknown>;
+  // Problem docs always carry `status` or `code`; a bare `{data: ...}` success
+  // envelope is not a problem document.
+  if (typeof b.code !== 'string' && typeof b.status !== 'number' && !b.title) return null;
+  return {
+    type: typeof b.type === 'string' ? b.type : undefined,
+    title: typeof b.title === 'string' ? b.title : undefined,
+    status: typeof b.status === 'number' ? b.status : undefined,
+    detail: typeof b.detail === 'string' ? b.detail : undefined,
+    code: typeof b.code === 'string' ? b.code : undefined,
+    correlationId: typeof b.correlationId === 'string' ? b.correlationId : undefined,
+    errors: Array.isArray(b.errors) ? (b.errors as ApiProblemDetails['errors']) : undefined,
+  };
+}
+
+/** Build an ApiHttpError from a non-2xx response, attaching problem details. */
+export function apiHttpErrorFromResponse(status: number, body: unknown): ApiHttpError {
+  const problem = parseProblemDetails(body);
+  const message = problem?.detail ?? problem?.title ?? `Request failed with status ${status}`;
+  return new ApiHttpError(status, httpErrorKind(status), message, body, problem ?? undefined);
+}
+
+/**
+ * Successful API responses use a `data` envelope (contract §5). This unwraps
+ * it; a body without a `data` member is a contract violation, not data.
+ */
+export function unwrapData<T>(body: unknown): T {
+  if (body && typeof body === 'object' && 'data' in (body as Record<string, unknown>)) {
+    return (body as { data: T }).data;
+  }
+  throw new ApiContractError('Response did not match the { data } envelope contract');
+}
+
+/** Thrown when a response body violates the documented envelope/problem shape. */
+export class ApiContractError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ApiContractError';
+  }
+}
+
+/**
+ * apiRequest variant for business endpoints: throws ApiHttpError (with
+ * problem-details `code`/`correlationId` attached) on any non-2xx status
+ * instead of returning `{ ok: false }`. Returns the parsed body on success —
+ * callers unwrap the `data` envelope with unwrapData() or their own mapper.
+ * Transport failures still surface as ApiRequestError.
+ */
+export async function apiRequestOrThrow<T>(
+  path: string,
+  options: Parameters<typeof apiRequest<T>>[1] = {},
+): Promise<T | null> {
+  const result = await apiRequest<T>(path, options);
+  if (!result.ok) throw apiHttpErrorFromResponse(result.status, result.body);
+  return result.body;
 }
 
 export { ApiConfigError } from './api-config';

@@ -1,5 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { apiRequest, setAuthTokenProvider } from './api-client';
+import {
+  apiRequest,
+  apiRequestOrThrow,
+  apiHttpErrorFromResponse,
+  parseProblemDetails,
+  setAuthTokenProvider,
+  unwrapData,
+  ApiContractError,
+  ApiHttpError,
+} from './api-client';
 import { resetApiConfigCache } from './api-config';
 import type { DesktopApi } from '@arp/contracts';
 
@@ -158,5 +167,99 @@ describe('write support & error kinds', () => {
     expect(httpErrorKind(422)).toBe('validation');
     expect(httpErrorKind(500)).toBe('server');
     expect(httpErrorKind(302)).toBe('http');
+  });
+});
+
+describe('problem details & envelope helpers', () => {
+  const problem = {
+    type: 'https://errors.arp.example/insufficient-stock',
+    title: 'Insufficient stock',
+    status: 422,
+    detail: 'Branch stock is 1.000 and requested is 2.000.',
+    code: 'INSUFFICIENT_STOCK',
+    correlationId: 'corr-1',
+    errors: [{ field: 'items[0].quantity', code: 'insufficient', message: 'Too many' }],
+  };
+
+  it('parseProblemDetails extracts RFC 9457 fields', () => {
+    expect(parseProblemDetails(problem)).toMatchObject({
+      code: 'INSUFFICIENT_STOCK',
+      correlationId: 'corr-1',
+      status: 422,
+    });
+  });
+
+  it('parseProblemDetails rejects non-problem bodies', () => {
+    expect(parseProblemDetails({ data: { id: 1 } })).toBeNull();
+    expect(parseProblemDetails(null)).toBeNull();
+    expect(parseProblemDetails('oops')).toBeNull();
+  });
+
+  it('apiHttpErrorFromResponse attaches kind, code and correlationId', () => {
+    const err = apiHttpErrorFromResponse(422, problem);
+    expect(err).toBeInstanceOf(ApiHttpError);
+    expect(err.kind).toBe('validation');
+    expect(err.code).toBe('INSUFFICIENT_STOCK');
+    expect(err.correlationId).toBe('corr-1');
+    expect(err.message).toContain('Branch stock');
+  });
+
+  it('apiHttpErrorFromResponse falls back to a generic message', () => {
+    const err = apiHttpErrorFromResponse(503, null);
+    expect(err.kind).toBe('server');
+    expect(err.message).toContain('503');
+    expect(err.code).toBeUndefined();
+  });
+
+  it('unwrapData returns the envelope payload', () => {
+    expect(unwrapData<{ id: string }>({ data: { id: 'x' }, page: { page: 1 } })).toEqual({
+      id: 'x',
+    });
+  });
+
+  it('unwrapData throws ApiContractError on a non-envelope body', () => {
+    expect(() => unwrapData({ id: 'x' })).toThrow(ApiContractError);
+    expect(() => unwrapData(null)).toThrow(ApiContractError);
+  });
+});
+
+describe('apiRequestOrThrow', () => {
+  it('returns the body on 2xx', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(jsonResponse({ data: { ok: 1 } }))),
+    );
+    await expect(apiRequestOrThrow('/v1/things')).resolves.toEqual({ data: { ok: 1 } });
+  });
+
+  it('throws ApiHttpError with problem code on 4xx', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          jsonResponse(
+            {
+              type: 'https://errors.arp.example/forbidden',
+              title: 'Forbidden',
+              status: 403,
+              code: 'PERMISSION_DENIED',
+            },
+            403,
+          ),
+        ),
+      ),
+    );
+    const err = await apiRequestOrThrow('/v1/things').catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApiHttpError);
+    expect((err as ApiHttpError).kind).toBe('forbidden');
+    expect((err as ApiHttpError).code).toBe('PERMISSION_DENIED');
+  });
+
+  it('still throws ApiRequestError on transport failure', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.reject(new TypeError('down'))),
+    );
+    await expect(apiRequestOrThrow('/v1/things')).rejects.toMatchObject({ kind: 'network' });
   });
 });

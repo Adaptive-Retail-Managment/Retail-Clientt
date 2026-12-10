@@ -7,48 +7,66 @@ contracts exist.
 
 ## 1. Authentication (blocks login, session, all protected routes)
 
-Needed:
+Needed (contract now designed — `API_ARCHITECTURE.md` §12.1, §12.3):
 
-- Sign-in endpoint (credentials → session/token), token refresh, sign-out.
-- Current-user endpoint returning memberships: `businessId`, `role`
-  (`owner | business_admin | manager | cashier`), and authorized branches.
-- Token transport decision (Bearer header vs cookie) and expiry semantics.
+- `POST /v1/auth/login` (credentials → `{accessToken, expiresIn, user}`),
+  `POST /v1/auth/refresh` (rotation, cookie-based), `POST /v1/auth/logout`.
+- `GET /v1/me/businesses` → memberships: `businessId`, `role`,
+  `branchAccess` (all | branch-id list).
+- `GET /v1/businesses/{id}/context` → branches, capabilities, permissions.
+- Token transport is DECIDED: short-lived Bearer access token in memory;
+  refresh via httpOnly Secure SameSite cookie (web) or OS credential vault
+  through the main process (desktop). No localStorage tokens.
 
-Frontend already supports: `setAuthTokenProvider()` in `api-client.ts` attaches
-`Authorization: Bearer <token>` once a provider is registered; `SessionProvider`
+Frontend already supports: `setAuthTokenProvider()` / `bindApiAuthTokenProvider()`
+in `api-client.ts`/`api-auth.ts`; typed `apiLogin`/`apiRefresh`/`apiLogout`/
+`apiListMyBusinesses`/`apiGetBusinessContext`/`apiCreateBusiness` in
+`lib/api-auth.ts` (unverified — server unimplemented); `SessionProvider`
 models `unauthenticated | loading | authenticated` honestly.
 
 ## 2. Offline sale synchronization (blocks `OfflineQueue.processPending`)
 
-The queue is fully implemented locally (`apps/web/src/lib/offline/`). To enable
-sync, the server must provide an endpoint accepting:
+The queue is fully implemented locally (`apps/web/src/lib/offline/`). The sync
+endpoint is now **contract-designed** (Retail-Server
+`docs/api/API_ARCHITECTURE.md` §12.11) though still unimplemented:
 
 ```
-POST /api/offline/sales/sync   (path TBD by backend)
+POST /api/v1/businesses/{businessId}/sync/operations
+Device-Authorization: <device credential>   // issuance flow undesigned
 {
-  "clientTransactionId": "uuid",   // REQUIRED idempotency key
-  "businessId": "...",
-  "branchId": "...",
-  "payload": { ...original sale... }
+  "deviceId": "uuid",
+  "branchId": "uuid",
+  "operations": [
+    {
+      "operationId": "uuid",      // == clientTransactionId; effective
+n      "type": "sale.completed",   //   idempotency key is (deviceId, operationId)
+      "occurredAt": "ISO-8601",
+      "payload": { ...same shape as the sale command... }
+    }
+  ]
 }
 ```
 
-Required server semantics:
+Per-operation outcomes: `accepted` | `duplicate` | `conflicted` |
+`rejected`. A stock shortfall returns `conflicted` + `code:
+INSUFFICIENT_STOCK` + `reconciliationExceptionId` — **no sale or movement is
+committed** (D-025); the device keeps the transaction for manual resolution.
 
-- **Idempotency**: a repeated `clientTransactionId` returns the original
-  result, never a duplicate sale. This is mandatory for crash recovery —
+Required server semantics (unchanged):
+
+- **Idempotency**: a repeated `operationId` returns the original
+  result (`duplicate`), never a second sale. Mandatory for crash recovery —
   `recoverInterrupted()` resubmits `syncing` records that may already have
   been accepted.
-- **Stock authority**: the server validates stock and rejects the whole sale
-  if available stock would go negative. **No partial fulfillment.**
-- **Response outcomes** mapping to the client `SyncSubmission` union:
-  - `accepted` (+ `serverTransactionId`) → client marks `synced`
+- **Stock authority**: the server validates stock atomically. **No partial
+  fulfillment** — insufficient stock conflicts the whole operation.
+- **Outcome mapping** to the client `SyncSubmission` union:
+  - `accepted`/`duplicate` (+ server id) → client marks `synced`
   - `rejected` (definitive, with reason) → client marks `rejected`
-  - `conflict` (e.g. stock/business-state mismatch needing human review) → `conflict`
-  - `retryable` (transient) → back to `pending`
-- Reconciliation endpoint(s) listing `conflict`/`rejected` records with
-  resolution actions restricted server-side to Owner/Manager (Business Admin
-  read-only).
+  - `conflicted` (stock/state mismatch needing review) → `conflict`
+  - transport failure / 5xx / 429 → `retryable` → back to `pending`
+- Reconciliation: `conflict`/`rejected` records stay visible on-device;
+  resolution actions restricted server-side to Owner/Manager.
 
 ## 3. Health probes (already consumed)
 
