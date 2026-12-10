@@ -1,0 +1,221 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  apiCreateBusiness,
+  apiGetBusinessContext,
+  apiListMyBusinesses,
+  apiLogin,
+  apiLogout,
+  apiRefresh,
+  bindApiAuthTokenProvider,
+} from './api-auth';
+import { ApiHttpError, setAuthTokenProvider } from './api-client';
+import { resetApiConfigCache } from './api-config';
+
+/**
+ * Contract-shape tests for the documented-but-unimplemented auth endpoints.
+ * These verify request construction and response mapping ONLY — they do not
+ * imply the server exists. All fetch calls are mocked.
+ */
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+function envelope(data: unknown): unknown {
+  return { data };
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  setAuthTokenProvider(undefined);
+  resetApiConfigCache();
+});
+
+describe('apiLogin', () => {
+  it('POSTs credentials to /api/v1/auth/login and unwraps the envelope', async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(
+        jsonResponse(
+          envelope({
+            accessToken: 'at-1',
+            expiresIn: 900,
+            user: { id: 'u1', email: 'o@x.example', displayName: 'Owner' },
+          }),
+        ),
+      ),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await apiLogin({ email: 'o@x.example', password: 'secret' });
+
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('/api/v1/auth/login');
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body as string)).toEqual({
+      email: 'o@x.example',
+      password: 'secret',
+    });
+    expect(result.accessToken).toBe('at-1');
+    expect(result.user.displayName).toBe('Owner');
+  });
+
+  it('surfaces 401 INVALID_CREDENTIALS as a typed ApiHttpError', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          jsonResponse(
+            {
+              title: 'Unauthorized',
+              status: 401,
+              code: 'INVALID_CREDENTIALS',
+              correlationId: 'c-9',
+            },
+            401,
+          ),
+        ),
+      ),
+    );
+    const err = (await apiLogin({ email: 'a@b.c', password: 'x' }).catch(
+      (e: unknown) => e,
+    )) as ApiHttpError;
+    expect(err).toBeInstanceOf(ApiHttpError);
+    expect(err.kind).toBe('unauthorized');
+    expect(err.code).toBe('INVALID_CREDENTIALS');
+    expect(err.correlationId).toBe('c-9');
+  });
+});
+
+describe('session lifecycle endpoints', () => {
+  it('apiRefresh POSTs with no body (cookie carries the refresh token)', async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(jsonResponse(envelope({ accessToken: 'at-2', expiresIn: 900 }))),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const result = await apiRefresh();
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('/api/v1/auth/refresh');
+    expect(init.method).toBe('POST');
+    expect(init.body).toBeUndefined();
+    expect(result.accessToken).toBe('at-2');
+  });
+
+  it('apiLogout POSTs to /api/v1/auth/logout', async () => {
+    const fetchMock = vi.fn(() => Promise.resolve(jsonResponse(envelope({ revoked: true }))));
+    vi.stubGlobal('fetch', fetchMock);
+    await apiLogout();
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('/api/v1/auth/logout');
+    expect(init.method).toBe('POST');
+  });
+});
+
+describe('workspace context endpoints', () => {
+  it('apiListMyBusinesses GETs /api/v1/me/businesses', async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(
+        jsonResponse(
+          envelope([
+            {
+              businessId: 'b1',
+              name: 'Selam Mart',
+              businessType: 'grocery',
+              role: 'owner',
+              branchAccess: 'all',
+            },
+          ]),
+        ),
+      ),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const list = await apiListMyBusinesses();
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('/api/v1/me/businesses');
+    expect(init.method ?? 'GET').toBe('GET');
+    expect(list[0]?.businessId).toBe('b1');
+  });
+
+  it('apiGetBusinessContext puts the business id in the URL path, not headers', async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(
+        jsonResponse(
+          envelope({
+            business: { id: 'b/1', name: 'X', businessType: 'grocery' },
+            membership: { role: 'owner', branchAccess: 'all' },
+            branches: [],
+            capabilities: [],
+            permissions: [],
+          }),
+        ),
+      ),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    await apiGetBusinessContext('b/1');
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('/api/v1/businesses/b%2F1/context');
+    const headers = init.headers as Record<string, string>;
+    expect(headers['X-Business-Id']).toBeUndefined();
+    expect(headers['X-Branch-Id']).toBeUndefined();
+  });
+
+  it('apiCreateBusiness POSTs the documented payload', async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(
+        jsonResponse(
+          envelope({
+            business: { id: 'b9', name: 'New', businessType: 'grocery', status: 'active' },
+            membership: { id: 'm1', role: 'owner', branchAccess: 'all' },
+            branch: { id: 'br1', name: 'Main', code: 'M-01' },
+          }),
+          201,
+        ),
+      ),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const result = await apiCreateBusiness({
+      name: 'New',
+      businessType: 'grocery',
+      currency: 'ETB',
+      timezone: 'Africa/Addis_Ababa',
+      firstBranch: { name: 'Main', code: 'M-01' },
+    });
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('/api/v1/businesses');
+    expect(JSON.parse(init.body as string).firstBranch.code).toBe('M-01');
+    expect(result.membership.role).toBe('owner');
+  });
+});
+
+describe('bindApiAuthTokenProvider', () => {
+  it('registers the token provider and restores on unbind', async () => {
+    const fetchMock = vi.fn(() => Promise.resolve(jsonResponse(envelope({ ok: true }))));
+    vi.stubGlobal('fetch', fetchMock);
+
+    let token: string | null = 'at-1';
+    const unbind = bindApiAuthTokenProvider(() => token);
+    await apiListMyBusinesses();
+    let headers = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1]
+      .headers as Record<string, string>;
+    expect(headers.Authorization).toBe('Bearer at-1');
+
+    token = null;
+    await apiListMyBusinesses();
+    headers = (fetchMock.mock.calls[1] as unknown as [string, RequestInit])[1].headers as Record<
+      string,
+      string
+    >;
+    expect(headers.Authorization).toBeUndefined();
+
+    unbind();
+    token = 'at-2';
+    await apiListMyBusinesses();
+    headers = (fetchMock.mock.calls[2] as unknown as [string, RequestInit])[1].headers as Record<
+      string,
+      string
+    >;
+    expect(headers.Authorization).toBeUndefined();
+  });
+});

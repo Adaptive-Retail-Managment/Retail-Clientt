@@ -5,6 +5,7 @@ import { DesktopProvider } from './app/contexts/desktop';
 import { SessionProvider } from './app/contexts/session';
 import { WorkspaceProvider } from './app/contexts/workspace';
 import { I18nProvider } from './lib/i18n/i18n';
+import { ToastProvider } from './components/ui';
 import './styles/tokens.css';
 import './styles/global.css';
 import './styles/ui.css';
@@ -21,7 +22,9 @@ createRoot(container).render(
       <I18nProvider>
         <SessionProvider>
           <WorkspaceProvider>
-            <App />
+            <ToastProvider>
+              <App />
+            </ToastProvider>
           </WorkspaceProvider>
         </SessionProvider>
       </I18nProvider>

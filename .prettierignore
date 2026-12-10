@@ -4,3 +4,4 @@ dist-electron
 coverage
 pnpm-lock.yaml
 PROJECT_STRUCTURE.md
+apps/web/viewport-audit/

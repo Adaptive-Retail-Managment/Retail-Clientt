@@ -102,27 +102,34 @@ describe('AppLayout navigation', () => {
 
     expect(await screen.findByRole('link', { name: 'Overview' })).toBeInTheDocument();
     // catalog.view + sales.view + purchasing.prepare + reports.branch
-    // + inventory.physical → dedicated stock-operations destination.
-    for (const name of ['Products', 'Stock operations', 'Sales', 'Purchasing', 'Reports']) {
+    // + inventory.physical → the unified inventory module.
+    for (const name of ['Products', 'Inventory', 'Sales', 'Purchasing', 'Reports']) {
       expect(screen.getByRole('link', { name })).toBeInTheDocument();
     }
     // No digital-records, employee, ownership, or POS access.
-    for (const name of ['Inventory', 'Employees', 'AI Insights', 'Settings']) {
+    for (const name of ['Employees', 'AI Insights', 'Settings']) {
       expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
     }
     expect(screen.queryByRole('link', { name: 'Open POS' })).not.toBeInTheDocument();
   });
 
-  it('only the manager role sees the stock-operations destination', async () => {
-    // Owner/admin have digital inventory.manage|records but not
-    // inventory.physical; cashier has pos.access only.
-    for (const role of ['owner', 'business_admin', 'cashier'] as const) {
+  it('every inventory role sees the unified inventory destination', async () => {
+    // inventory.manage (owner), inventory.records (admin) and
+    // inventory.physical (manager) all resolve to /app/inventory;
+    // cashier has pos.access only.
+    for (const role of ['owner', 'business_admin', 'manager'] as const) {
       mockSession = authenticated(role);
       const { unmount } = renderShell();
       await screen.findByRole('link', { name: 'Overview' });
-      expect(screen.queryByRole('link', { name: 'Stock operations' })).not.toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Inventory' })).toBeInTheDocument();
       unmount();
     }
+
+    mockSession = authenticated('cashier');
+    const { unmount } = renderShell();
+    await screen.findByRole('link', { name: 'Overview' });
+    expect(screen.queryByRole('link', { name: 'Inventory' })).not.toBeInTheDocument();
+    unmount();
   });
 
   it('cashier sees only overview in the management shell plus POS entry', async () => {

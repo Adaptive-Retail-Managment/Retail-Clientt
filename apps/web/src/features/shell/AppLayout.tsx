@@ -3,6 +3,7 @@ import { Link, Outlet } from 'react-router-dom';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 import { useTranslation } from '../../lib/i18n/i18n';
 import { useSession } from '../../app/contexts/session';
+import { getServiceMode } from '../../lib/service-mode';
 import { Sidebar } from './components/Sidebar';
 import { Breadcrumbs } from './components/Breadcrumbs';
 import { BusinessContextSwitcher } from './components/BusinessContextSwitcher';
@@ -43,6 +44,11 @@ export function AppLayout() {
           </button>
           <Breadcrumbs />
           <div className="app-topbar__tools">
+            {getServiceMode() === 'demo' ? (
+              <span className="app-topbar__demo" title={t('shell.demo.title')}>
+                {t('shell.demo.badge')}
+              </span>
+            ) : null}
             <BusinessContextSwitcher />
             <LanguageSwitcher />
             {session.status === 'authenticated' ? (

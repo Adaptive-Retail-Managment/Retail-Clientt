@@ -13,7 +13,6 @@ export type DashboardStatus = 'loading' | 'ready' | 'error';
 export interface DashboardData {
   status: DashboardStatus;
   profile: BusinessProfile | null;
-  profiles: BusinessProfile[];
   summary: DashboardSummary | null;
   salesSeries: SalesPoint[];
   activity: ActivityItem[];
@@ -25,25 +24,30 @@ export interface DashboardData {
 interface UseDashboardOptions {
   businessContext: BusinessContextService;
   dashboard: DashboardService;
-  /** Currently selected business profile id (demo switching). */
+  /** Active workspace business — null means no valid workspace (fail closed). */
   businessId: string | null;
+  /** Active workspace branch — overrides the profile's default branch. */
+  branchId?: string | null;
   /** Increment to force a reload (retry button). */
   reloadToken?: number;
 }
 
 /**
- * Loads the full dashboard for the selected business context. All data comes
- * from the injected services — components never see hardcoded figures.
- * Sections load independently so one failure doesn't blank the page; a total
- * failure surfaces as status 'error'.
+ * Loads the dashboard for the ACTIVE WORKSPACE business/branch — the same
+ * selection the topbar switcher and every other module use. There is no
+ * fallback to an arbitrary business: a null businessId yields an empty,
+ * ready state so the page can show an honest "no workspace" prompt.
+ *
+ * Sections load independently so one failure doesn't blank the page; a
+ * total failure surfaces as status 'error'.
  */
 export function useDashboard({
   businessContext,
   dashboard,
   businessId,
+  branchId = null,
   reloadToken = 0,
 }: UseDashboardOptions): DashboardData {
-  const [profiles, setProfiles] = useState<BusinessProfile[]>([]);
   const [profile, setProfile] = useState<BusinessProfile | null>(null);
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [salesSeries, setSalesSeries] = useState<SalesPoint[]>([]);
@@ -55,21 +59,35 @@ export function useDashboard({
     let cancelled = false;
 
     async function load() {
+      if (!businessId) {
+        setProfile(null);
+        setSummary(null);
+        setSalesSeries([]);
+        setActivity([]);
+        setModules([]);
+        setStatus('ready');
+        return;
+      }
       setStatus('loading');
       try {
-        const list = await businessContext.listProfiles();
+        const base = await businessContext.getContext(businessId);
         if (cancelled) return;
-        setProfiles(list);
 
-        const selectedId = businessId ?? list[0]?.businessId ?? null;
-        const ctx = selectedId ? await businessContext.getContext(selectedId) : null;
-        if (cancelled) return;
+        // Apply the workspace branch selection: the profile's branchId is
+        // only the DEFAULT — the active branch comes from the workspace.
+        const active =
+          (branchId ? base.branches.find((b) => b.branchId === branchId) : undefined) ??
+          base.branches.find((b) => b.branchId === base.branchId) ??
+          base.branches[0];
+        const ctx: BusinessProfile = active
+          ? { ...base, branchId: active.branchId, branchName: active.branchName }
+          : base;
         setProfile(ctx);
 
         const [sum, series, acts, mods] = await Promise.allSettled([
-          ctx ? dashboard.getSummary(ctx) : Promise.resolve(null),
-          ctx ? dashboard.getSalesSeries(ctx, 14) : Promise.resolve([]),
-          ctx ? dashboard.getRecentActivity(ctx) : Promise.resolve([]),
+          dashboard.getSummary(ctx),
+          dashboard.getSalesSeries(ctx, 14),
+          dashboard.getRecentActivity(ctx),
           dashboard.getModules(),
         ]);
         if (cancelled) return;
@@ -90,11 +108,12 @@ export function useDashboard({
     return () => {
       cancelled = true;
     };
-  }, [businessContext, dashboard, businessId, reloadToken]);
+  }, [businessContext, dashboard, businessId, branchId, reloadToken]);
 
   const hasEmptySections =
     status === 'ready' &&
+    businessId !== null &&
     (summary === null || salesSeries.length === 0 || activity.length === 0 || modules.length === 0);
 
-  return { status, profile, profiles, summary, salesSeries, activity, modules, hasEmptySections };
+  return { status, profile, summary, salesSeries, activity, modules, hasEmptySections };
 }

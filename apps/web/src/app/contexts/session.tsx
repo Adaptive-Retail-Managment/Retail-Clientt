@@ -1,12 +1,28 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { listDemoBusinesses } from '../../features/dashboard/api/demo-business-registry';
 
 /**
  * Authentication/session state.
  *
- * The backend auth contract is a pending Retail-Server dependency, so the
- * provider currently reports 'unauthenticated' and exposes no sign-in. The
- * shape is final enough for feature code to consume; wiring to real
- * endpoints happens when the API contract lands (see docs/web/BACKEND_DEPENDENCIES.md).
+ * The backend auth contract is a pending Retail-Server dependency. Until it
+ * exists the session is a clearly-labeled DEMO session: the user picks a
+ * role on /login or /demo, and the session — including the demo user,
+ * their memberships and the selected role — is persisted to localStorage so
+ * it survives refreshes and navigation. Nothing here involves credentials.
+ *
+ * Membership model: the demo user holds one membership per demo business —
+ * the four seeded industry profiles plus every business created through
+ * onboarding — each carrying the same selected role. This mirrors the real
+ * "one account, many memberships" model without inventing an auth backend.
  */
 
 export type AppRole = 'owner' | 'business_admin' | 'manager' | 'cashier';
@@ -43,11 +59,8 @@ export interface SessionState {
  * - Owner has business-wide authority but does NOT get pos.access by default —
  *   POS access must be explicitly authorized.
  * - Business Admin is digital-only: no inventory.physical, no pos.access.
- * - Manager covers assigned-branch physical operations; branch-scope
- *   enforcement is a future integration requirement.
- * - Cashier gets pos.access only. pos.ownHistory and pos.refundRequest are
- *   documented future capabilities and intentionally NOT activated yet.
- * - Physical Seller has no AppRole — no digital account in MVP.
+ * - Manager covers assigned-branch physical operations.
+ * - Cashier gets pos.access only.
  */
 export const ROLE_PERMISSIONS: Record<AppRole, readonly string[]> = {
   owner: [
@@ -88,18 +101,138 @@ export function roleHasPermission(role: AppRole, permission: string): boolean {
   return ROLE_PERMISSIONS[role].includes(permission);
 }
 
+const SESSION_STORAGE_KEY = 'arp.demo.session.v1';
+
+/** The four seeded demo business ids (mirrors mock-business-context.service). */
+const SEEDED_DEMO_BUSINESSES: { businessId: string; branchIds: string[] }[] = [
+  {
+    businessId: 'biz-demo-grocery',
+    branchIds: ['br-demo-grocery-main', 'br-demo-grocery-bole'],
+  },
+  {
+    businessId: 'biz-demo-fashion',
+    branchIds: ['br-demo-fashion-main', 'br-demo-fashion-merkato'],
+  },
+  {
+    businessId: 'biz-demo-pharmacy',
+    branchIds: ['br-demo-pharmacy-main'],
+  },
+  {
+    businessId: 'biz-demo-cosmetics',
+    branchIds: ['br-demo-cosmetics-main', 'br-demo-cosmetics-bole'],
+  },
+];
+
+const DEMO_USER: SessionUser = {
+  id: 'demo-user',
+  displayName: 'Demo User',
+  email: 'demo@adaptive-retail.example',
+};
+
+export class SessionPersistenceError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'SessionPersistenceError';
+  }
+}
+
+/** Persisted demo session shape (localStorage). */
+interface PersistedSession {
+  user: SessionUser;
+  memberships: SessionMembership[];
+  /** Set when the session was created; refreshed on rehydration. */
+  signedInAt: string;
+}
+
+function buildMemberships(role: AppRole): SessionMembership[] {
+  const seeded = SEEDED_DEMO_BUSINESSES.map((b) => ({
+    businessId: b.businessId,
+    role,
+    branchIds: [...b.branchIds],
+  }));
+  // Onboarding-created businesses join the membership set so the demo user
+  // can switch to them with the same role.
+  const known = new Set(seeded.map((m) => m.businessId));
+  const custom = listDemoBusinesses()
+    .filter((b) => !known.has(b.businessId))
+    .map((b) => ({
+      businessId: b.businessId,
+      role,
+      branchIds: [b.branchId],
+    }));
+  return [...seeded, ...custom];
+}
+
+function persistSession(session: PersistedSession): void {
+  try {
+    window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+  } catch {
+    // Storage blocked (private mode/quota): the session stays in memory for
+    // this tab only; refresh will land unauthenticated. Honest degradation.
+  }
+}
+
+function readPersistedSession(): PersistedSession | null {
+  try {
+    const raw = window.localStorage.getItem(SESSION_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as PersistedSession;
+    if (
+      !parsed ||
+      !parsed.user ||
+      !Array.isArray(parsed.memberships) ||
+      parsed.memberships.length === 0
+    ) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function clearPersistedSession(): void {
+  try {
+    window.localStorage.removeItem(SESSION_STORAGE_KEY);
+  } catch {
+    // Ignore — nothing to clear.
+  }
+}
+
+/**
+ * Revalidates a persisted session against the CURRENT business registry.
+ * Memberships whose business no longer exists are dropped. A session whose
+ * memberships are all gone is treated as stale and cleared — the user must
+ * sign in again. This prevents zombie memberships referencing removed demo
+ * businesses while keeping sign-in durable across refresh.
+ */
+function revalidatePersisted(persisted: PersistedSession): PersistedSession | null {
+  const known = new Set([
+    ...SEEDED_DEMO_BUSINESSES.map((b) => b.businessId),
+    ...listDemoBusinesses().map((b) => b.businessId),
+  ]);
+  const memberships = persisted.memberships.filter((m) => known.has(m.businessId));
+  if (memberships.length === 0) return null;
+  return { ...persisted, memberships };
+}
+
 interface SessionContextValue {
   session: SessionState;
-  /** Placeholder until the auth API contract exists; resolves unauthenticated. */
+  /** Rehydrate from storage (used on mount and after business registry changes). */
   refreshSession: () => Promise<void>;
   signOut: () => void;
   /**
-   * DEV/DEMO ONLY: creates an in-memory authenticated session for a given
-   * role so role-based layouts can be exercised before the auth API exists.
-   * Nothing is persisted and no credentials are involved. Remove when real
-   * authentication lands.
+   * DEMO ONLY: creates a persisted authenticated session for a given role.
+   * The demo user receives a membership (same role) for every seeded demo
+   * business and every onboarding-created business. No credentials.
    */
   signInDemo: (role: AppRole) => void;
+  /**
+   * DEMO ONLY: ensures a membership exists for a business created through
+   * onboarding (owner-style default). Called by the onboarding flow so the
+   * new business is immediately selectable with the active session's role.
+   */
+  registerMembershipForNewBusiness: (businessId: string, branchId: string) => void;
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null);
@@ -110,35 +243,92 @@ const UNAUTHENTICATED: SessionState = {
   memberships: [],
 };
 
-const DEMO_USER: SessionUser = { id: 'demo-user', displayName: 'Demo User' };
-
-/** Demo membership bound to the grocery demo business profile. */
-function demoMembership(role: AppRole): SessionMembership {
-  return {
-    businessId: 'biz-demo-grocery',
-    role,
-    branchIds: ['br-demo-grocery-main'],
-  };
-}
-
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<SessionState>(UNAUTHENTICATED);
+  const [session, setSession] = useState<SessionState>(() => ({
+    status: 'loading',
+    user: null,
+    memberships: [],
+  }));
+  const hydrated = useRef(false);
+
+  // One-time hydration from localStorage on mount.
+  useEffect(() => {
+    if (hydrated.current) return;
+    hydrated.current = true;
+    const persisted = readPersistedSession();
+    const valid = persisted ? revalidatePersisted(persisted) : null;
+    if (valid) {
+      setSession({
+        status: 'authenticated',
+        user: valid.user,
+        memberships: valid.memberships,
+      });
+    } else {
+      if (persisted) clearPersistedSession();
+      setSession(UNAUTHENTICATED);
+    }
+  }, []);
+
+  const refreshSession = useCallback(async () => {
+    const persisted = readPersistedSession();
+    const valid = persisted ? revalidatePersisted(persisted) : null;
+    if (valid) {
+      persistSession(valid);
+      setSession({
+        status: 'authenticated',
+        user: valid.user,
+        memberships: valid.memberships,
+      });
+    } else {
+      clearPersistedSession();
+      setSession(UNAUTHENTICATED);
+    }
+  }, []);
 
   const value = useMemo<SessionContextValue>(
     () => ({
       session,
-      refreshSession: async () => {
-        // Backend auth contract pending — nothing to refresh yet.
+      refreshSession,
+      signOut: () => {
+        clearPersistedSession();
+        setSession(UNAUTHENTICATED);
       },
-      signOut: () => setSession(UNAUTHENTICATED),
-      signInDemo: (role) =>
+      signInDemo: (role) => {
+        const next: PersistedSession = {
+          user: DEMO_USER,
+          memberships: buildMemberships(role),
+          signedInAt: new Date().toISOString(),
+        };
+        persistSession(next);
         setSession({
           status: 'authenticated',
-          user: DEMO_USER,
-          memberships: [demoMembership(role)],
-        }),
+          user: next.user,
+          memberships: next.memberships,
+        });
+      },
+      registerMembershipForNewBusiness: (businessId, branchId) => {
+        // Attach the new business to the CURRENT session (any role) so the
+        // creator can operate it immediately; if there is no session the
+        // onboarding flow signs in as owner afterwards.
+        setSession((prev) => {
+          if (prev.status !== 'authenticated' || !prev.user) return prev;
+          const role = prev.memberships[0]?.role ?? 'owner';
+          if (prev.memberships.some((m) => m.businessId === businessId)) return prev;
+          const next: PersistedSession = {
+            user: prev.user,
+            memberships: [...prev.memberships, { businessId, role, branchIds: [branchId] }],
+            signedInAt: new Date().toISOString(),
+          };
+          persistSession(next);
+          return {
+            status: 'authenticated',
+            user: next.user,
+            memberships: next.memberships,
+          };
+        });
+      },
     }),
-    [session],
+    [session, refreshSession],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

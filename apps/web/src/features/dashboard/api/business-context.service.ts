@@ -10,6 +10,12 @@ import type { IndustryId } from '../../onboarding/api/onboarding.service';
  * the backend once that contract exists.
  */
 
+export interface BusinessBranch {
+  /** Mock-only identifier — NOT a database id. */
+  branchId: string;
+  branchName: string;
+}
+
 export interface BusinessProfile {
   /** Mock-only identifier — NOT a database id. */
   businessId: string;
@@ -18,6 +24,8 @@ export interface BusinessProfile {
   /** Mock-only identifier — NOT a database id. */
   branchId: string;
   branchName: string;
+  /** All demo branches for this business; branchId/branchName is the default. */
+  branches: BusinessBranch[];
   contactPhone?: string;
   contactEmail?: string;
   /** Marks the profile as demonstration data for the UI. */

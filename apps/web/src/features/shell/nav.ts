@@ -24,16 +24,11 @@ export const NAV_ITEMS: readonly NavItem[] = [
     anyOf: ['catalog.manage', 'catalog.view'],
   },
   {
+    // Inventory covers both digital records (owner/admin) and physical
+    // branch operations (manager) — one module, role-gated inside.
     to: '/app/inventory',
     labelKey: 'nav.inventory',
-    anyOf: ['inventory.manage', 'inventory.records'],
-  },
-  {
-    // Physical stock workflows (stocktake, transfers, expiry/quarantine)
-    // belong to branch operations, not the digital inventory records module.
-    to: '/app/stock-operations',
-    labelKey: 'nav.stockOps',
-    permission: 'inventory.physical',
+    anyOf: ['inventory.manage', 'inventory.records', 'inventory.physical'],
   },
   { to: '/app/sales', labelKey: 'nav.sales', permission: 'sales.view' },
   {
@@ -53,6 +48,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
     labelKey: 'nav.settings',
     anyOf: ['business.settings', 'business.settings.digital'],
   },
+  {
+    to: '/app/subscription',
+    labelKey: 'nav.subscription',
+    permission: 'subscription.manage',
+  },
+  { to: '/app/notifications', labelKey: 'nav.notifications' },
 ];
 
 /** POS is a separate full-screen workspace for till operators. */

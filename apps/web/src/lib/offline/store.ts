@@ -38,4 +38,10 @@ export interface TransactionStore {
   getAll(): Promise<OfflineTransaction[]>;
   /** Returns records in the given sync state, via the state index. */
   getByState(state: SyncState): Promise<OfflineTransaction[]>;
+  /**
+   * Removes ALL records atomically. Demo-reset only — production sync must
+   * never call this; it exists so a coordinated demo restore can clear the
+   * offline POS queue without orphaned pending transactions.
+   */
+  clear(): Promise<void>;
 }
