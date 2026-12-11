@@ -39,18 +39,23 @@ describe('LandingPage', () => {
     expect(screen.getByText('Cosmetics & Beauty')).toBeInTheDocument();
   });
 
-  it('labels available vs planned features honestly', () => {
+  it('shows the four core feature cards', () => {
     renderPage();
-    // Available demo features.
-    expect(screen.getAllByText('Available in demo').length).toBeGreaterThanOrEqual(7);
-    // Planned capabilities are marked, not oversold.
-    expect(screen.getAllByText('Planned').length).toBeGreaterThanOrEqual(3);
+    expect(screen.getByText('Point of Sale')).toBeInTheDocument();
+    expect(screen.getByText('Inventory & stock operations')).toBeInTheDocument();
+    expect(screen.getByText('Suppliers & purchasing')).toBeInTheDocument();
+    expect(screen.getByText('Reports & business intelligence')).toBeInTheDocument();
   });
 
-  it('shows the seven-step how-it-works journey', () => {
+  it('ends with a final call-to-action linking to the demo', () => {
     renderPage();
-    expect(screen.getByText('Create or access a business')).toBeInTheDocument();
-    expect(screen.getByText('Monitor performance')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /ready to simplify your retail operations/i }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Get Started' })[0]).toHaveAttribute(
+      'href',
+      '/demo',
+    );
   });
 
   it('marks pricing as illustrative demo information', () => {

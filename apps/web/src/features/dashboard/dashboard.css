@@ -117,6 +117,14 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-4);
+  transition:
+    box-shadow var(--motion-base),
+    transform var(--motion-base);
+}
+
+.summary-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .summary-card__icon {
@@ -125,8 +133,8 @@
   height: 44px;
   display: grid;
   place-items: center;
-  border-radius: 12px;
-  background: var(--accent-soft);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
   color: var(--accent);
 }
 
@@ -248,10 +256,16 @@
   color: var(--text);
   text-decoration: none;
   min-height: 100%;
+  transition:
+    box-shadow var(--motion-base),
+    border-color var(--motion-base),
+    transform var(--motion-base);
 }
 
 .module-card--link:hover {
   border-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-2px);
 }
 
 .module-card--disabled {

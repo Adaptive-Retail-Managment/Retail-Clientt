@@ -1,7 +1,8 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { useSession, type AppRole } from '../../../app/contexts/session';
-import { Button } from '../../../components/ui';
+import { BrandMark } from '../../../components/BrandMark';
+import '../auth.css';
 
 const DEMO_ROLES: {
   role: AppRole;
@@ -12,6 +13,8 @@ const DEMO_ROLES: {
   { role: 'manager', labelKey: 'auth.demo.manager' },
   { role: 'cashier', labelKey: 'auth.demo.cashier' },
 ];
+
+const PROMO_POINTS = ['auth.split.point1', 'auth.split.point2', 'auth.split.point3'] as const;
 
 /**
  * Sign-in page. Real authentication is pending the backend contract, so the
@@ -38,37 +41,101 @@ export function LoginPage() {
   };
 
   return (
-    <main className="status-page">
-      <header className="status-page__header">
-        <p className="eyebrow">{t('app.name')}</p>
-        <h1>{t('auth.login.title')}</h1>
-      </header>
+    <main className="auth">
+      <div className="auth__frame">
+        {/* Promotional panel */}
+        <section className="auth__promo">
+          <Link to="/" className="auth__brand">
+            <span className="auth__brand-logo" aria-hidden="true">
+              <BrandMark />
+            </span>
+            <span>{t('app.name')}</span>
+          </Link>
 
-      <section className="card">
-        <p className="lede">{t('auth.login.pending')}</p>
-
-        <section className="login-demo" aria-label={t('auth.demo.title')}>
-          <h2>{t('auth.demo.title')}</h2>
-          <p className="lede">{t('auth.demo.body')}</p>
-
-          <div className="login-demo__roles">
-            {DEMO_ROLES.map(({ role, labelKey }) => (
-              <Button key={role} variant="secondary" onClick={() => enter(role)}>
-                {t(labelKey)}
-              </Button>
-            ))}
+          <div className="auth__promo-body">
+            <h1>{t('auth.split.headline')}</h1>
+            <p>{t('auth.split.lede')}</p>
+            <ul className="auth__promo-points">
+              {PROMO_POINTS.map((key) => (
+                <li key={key}>
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                  {t(key)}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <p className="login-demo__hint">{t('auth.demo.cashierHint')}</p>
-          <p className="login-demo__hint">
-            <Link to="/demo">{t('auth.demo.explore')}</Link>
-          </p>
+          {/* Decorative abstract retail/dashboard visual */}
+          <div className="auth__visual" aria-hidden="true">
+            <div className="auth__visual-card auth__visual-card--kpi">
+              <span className="auth__visual-bar" />
+              <span className="auth__visual-bar auth__visual-bar--short" />
+            </div>
+            <div className="auth__visual-card auth__visual-card--chart">
+              <svg viewBox="0 0 200 80" preserveAspectRatio="none">
+                <polyline
+                  points="0,64 30,50 55,58 85,32 115,42 145,18 175,26 200,8"
+                  fill="none"
+                  stroke="var(--brand-lime)"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+            <div className="auth__visual-card auth__visual-card--rows">
+              <span className="auth__visual-row" />
+              <span className="auth__visual-row auth__visual-row--mid" />
+              <span className="auth__visual-row auth__visual-row--long" />
+            </div>
+          </div>
         </section>
 
-        <p>
-          <Link to="/">{t('auth.login.backHome')}</Link>
-        </p>
-      </section>
+        {/* Sign-in / demo access panel */}
+        <section className="auth__panel">
+          <header className="auth__panel-head">
+            <h2>{t('auth.login.title')}</h2>
+            <p className="auth__pending">{t('auth.login.pending')}</p>
+          </header>
+
+          <section className="auth__roles" aria-label={t('auth.demo.title')}>
+            <h3>{t('auth.demo.title')}</h3>
+            <p className="auth__roles-lede">{t('auth.demo.body')}</p>
+
+            <div className="auth__role-grid">
+              {DEMO_ROLES.map(({ role, labelKey }) => (
+                <button key={role} type="button" className="auth__role" onClick={() => enter(role)}>
+                  <span className="auth__role-name">{t(labelKey)}</span>
+                  <span className="auth__role-tag" aria-hidden="true">
+                    {t('auth.demo.tag')}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <p className="auth__hint">{t('auth.demo.cashierHint')}</p>
+            <p className="auth__hint">
+              <Link to="/demo">{t('auth.demo.explore')}</Link>
+            </p>
+          </section>
+
+          <footer className="auth__panel-foot">
+            <Link to="/">{t('auth.login.backHome')}</Link>
+          </footer>
+        </section>
+      </div>
     </main>
   );
 }
