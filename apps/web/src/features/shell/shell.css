@@ -37,8 +37,11 @@
   border-radius: var(--radius-md);
   background: var(--brand-lime);
   color: var(--brand-evergreen);
-  font-weight: 800;
-  font-size: 0.85rem;
+}
+
+.app-sidebar__logo svg {
+  width: 22px;
+  height: 22px;
 }
 
 .app-sidebar__brand strong {
@@ -71,6 +74,7 @@
 .app-sidebar__link {
   display: flex;
   align-items: center;
+  gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   color: var(--sidebar-text);
@@ -78,7 +82,16 @@
   font-size: var(--font-size-md);
   font-weight: 500;
   position: relative;
-  transition: background var(--motion-fast);
+  transition:
+    background var(--motion-fast),
+    color var(--motion-fast);
+}
+
+.app-sidebar__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--sidebar-text-muted);
+  transition: color var(--motion-fast);
 }
 
 .app-sidebar__link:hover {
@@ -86,10 +99,18 @@
   color: #fff;
 }
 
+.app-sidebar__link:hover .app-sidebar__icon {
+  color: var(--sidebar-text);
+}
+
 .app-sidebar__link--active {
   background: var(--sidebar-active-bg);
   color: var(--sidebar-active-text);
   font-weight: 600;
+}
+
+.app-sidebar__link--active .app-sidebar__icon {
+  color: var(--sidebar-active-indicator);
 }
 
 .app-sidebar__link--active::before {
@@ -109,7 +130,10 @@
 }
 
 .app-sidebar__pos {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   text-align: center;
   padding: var(--space-3);
   border-radius: var(--radius-md);
@@ -117,6 +141,11 @@
   color: var(--brand-evergreen);
   font-weight: 700;
   text-decoration: none;
+  transition: filter var(--motion-fast);
+}
+
+.app-sidebar__pos .app-sidebar__icon {
+  color: var(--brand-evergreen);
 }
 
 .app-sidebar__pos:hover {
@@ -213,20 +242,55 @@
   white-space: nowrap;
 }
 
+.app-topbar__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-muted);
+  text-decoration: none;
+  transition:
+    color var(--motion-fast),
+    border-color var(--motion-fast);
+}
+
+.app-topbar__icon-btn:hover {
+  color: var(--brand-teal);
+  border-color: var(--brand-teal);
+}
+
 .app-topbar__user {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-2);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
   font: inherit;
   font-size: var(--font-size-sm);
   font-weight: 600;
-  padding: var(--space-1) var(--space-3);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
   border-radius: var(--radius-pill);
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
+}
+
+.app-topbar__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--brand-evergreen);
+  color: var(--brand-lime);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
 }
 
 .app-topbar__user:hover {

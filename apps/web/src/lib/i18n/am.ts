@@ -52,6 +52,12 @@ export const am: Record<TranslationKey, string> = {
   'auth.login.pending':
     'ማረጋገጫ ገና አልተዘጋጀም። የመጀመሪያ-ገፅ የመግቢያ ውል እስካሁን እየተዘጋጀ ነው፣ ስለዚህ ይህ ገጽ በክብር መግቢያ አያከናውንም። የንግድ ሞጁሎች ከAPIው ሲሰጡ እዚህ ይታያሉ።',
   'auth.login.backToStatus': 'ወደ የመድረክ ሁኔታ ተመለስ',
+  'auth.split.headline': 'ሙሉ የሽያጭ እንቅስቃሴዎን ከአንድ አስተዋሂ የስራ ቦታ ያስተዳድሩ።',
+  'auth.split.lede':
+    'ካታሎግ፣ እቃ ክምችት፣ የሽያጭ ቦታ፣ ግዢ እና ሪፖርት — ለምግብ፣ ልብስ፣ ፋርማሲ እና የውበት ምርት ንግዶች በአንድ መድረክ።',
+  'auth.split.point1': 'የእቃዎች እና ሽያጭ ትክክለኛ ክትትል',
+  'auth.split.point2': 'በሽያጭ ቦታ መስመር ላይም ከማይስመር በላይም ይሰራል',
+  'auth.split.point3': 'ለእያንዳንዱ የቡድን አባል በሚከተል ሚና መዳረሻ',
   'auth.signIn': 'ግባ / የማሳያ ሚና ይምረጡ',
   'guard.loading': 'ክፍለ ጊዜዎን በመመርመር ላይ…',
   'guard.denied.title': 'መዳረሻ ተከልክሏል',
@@ -241,6 +247,7 @@ export const am: Record<TranslationKey, string> = {
   'auth.demo.manager': 'ሥራ አስኪያጅ',
   'auth.demo.cashier': 'ሰራተኛ',
   'auth.demo.cashierHint': 'ሰራተኞች ወደ POS የስራ ቦታ ይደርሳሉ።',
+  'auth.demo.tag': 'ማሳያ',
   'auth.demo.explore': 'አዲስ ነዎት? ከመግባትዎ በፊት ማሳያው ምን እንደሚያካትት ያንብቡ።',
 
   // Product catalog
@@ -892,12 +899,15 @@ export const am: Record<TranslationKey, string> = {
   'purchasing.error.hasDeliveries': 'ይህ ትዕዛዝ አስቀድሞ የዕቃ መግቢያዎች አሉት እና መሰረዝ አይቻልም።',
   'purchasing.error.productInactive': 'ንቁ አይደለም እና ሊታዘዝ አይችልም።',
   'landing.nav.home': 'መነሻ',
+  'landing.nav.product': 'ምርት',
+  'landing.nav.solutions': 'መፍትሄዎች',
   'landing.nav.features': 'ባህሪያት',
   'landing.nav.industries': 'ዘርፎች',
   'landing.nav.how': 'እንዴት እንደሚሰራ',
   'landing.nav.pricing': 'ዋጋ',
   'landing.nav.about': 'ስለ እኛ',
   'landing.nav.signIn': 'ግባ',
+  'landing.nav.getStarted': 'ይጀምሩ',
   'landing.nav.demo': 'ዲሞ ያስሱ',
   'landing.hero.eyebrow': 'Adaptive Retail Platform',
   'landing.hero.title': 'ንግድዎን ሙሉ በሙሉ ለማስተዳደር አንድ ስማርት መድረክ።',
@@ -1004,6 +1014,8 @@ export const am: Record<TranslationKey, string> = {
   'landing.faq.5.q': 'የኦፍላይን POS ሽያጮች በኋላ ይመሳሰላሉ?',
   'landing.faq.5.a':
     'አዎ — የኦፍላይን ሽያጮች በአካባቢያዊ ገደብ ይጠባበቃሉ እና ተገናኘነት ሲመለስ ይሳሰላሉ፣ እስከሚገመገሙ ስንል ባዶ የሚወድቁ ከመሆን ይልቅ የዳሰሳ ልዩነቶች ለግምገማ ይታያሉ።',
+  'landing.cta.title': 'የሽያጭ እንቅስቃሴዎን ለማቀላለል ዝግጁ ነዎት?',
+  'landing.cta.body': 'የማሳያ የስራ ቦታን ያስሱ እና ካታሎግ፣ እቃ ክምችት፣ ሽያጭ እና ሪፖርት እንዴት እንደሚሰሩ ይመልከቱ።',
   'landing.footer.tagline': 'ለዘመናዊ ሱቆች የንግድ አስተዳደር።',
   'landing.footer.demo': 'የዲሞ ስሪት — የተመሰሉ ውሂቦች፣ እውነተኛ ክፍያዎች ወይም የባክንድ አገልግሎቶች የሉም።',
   'landing.footer.status': 'የስርዓት ሁኔታ',

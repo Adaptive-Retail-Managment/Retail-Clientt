@@ -48,6 +48,12 @@ export const en = {
   'auth.login.pending':
     'Authentication is not available yet. The backend sign-in contract is still being defined, so this page intentionally performs no login. Business modules will appear here once the API provides them.',
   'auth.login.backToStatus': 'Back to platform status',
+  'auth.split.headline': 'Run your entire retail operation from one intelligent workspace.',
+  'auth.split.lede':
+    'Catalog, inventory, point of sale, purchasing and reporting — unified for grocery, fashion, pharmacy and cosmetics businesses.',
+  'auth.split.point1': 'Real-time stock and sales visibility',
+  'auth.split.point2': 'Works online and offline at the till',
+  'auth.split.point3': 'Role-based access for every team member',
   'auth.signIn': 'Sign in / Choose demo role',
   'guard.loading': 'Checking your session…',
   'guard.denied.title': 'Access denied',
@@ -388,6 +394,7 @@ export const en = {
   'auth.demo.manager': 'Manager',
   'auth.demo.cashier': 'Cashier',
   'auth.demo.cashierHint': 'Cashiers land on the POS workspace.',
+  'auth.demo.tag': 'Demo',
   'auth.demo.explore': 'New here? Read what the demo includes before entering.',
 
   // Product catalog
@@ -1053,12 +1060,15 @@ export const en = {
   'purchasing.error.hasDeliveries': 'This order already has deliveries and cannot be cancelled.',
   'purchasing.error.productInactive': 'is not active and cannot be ordered.',
   'landing.nav.home': 'Home',
+  'landing.nav.product': 'Product',
+  'landing.nav.solutions': 'Solutions',
   'landing.nav.features': 'Features',
   'landing.nav.industries': 'Industries',
   'landing.nav.how': 'How It Works',
   'landing.nav.pricing': 'Pricing',
   'landing.nav.about': 'About',
   'landing.nav.signIn': 'Sign In',
+  'landing.nav.getStarted': 'Get Started',
   'landing.nav.demo': 'Explore Demo',
   'landing.hero.eyebrow': 'Adaptive Retail Platform',
   'landing.hero.title': 'One intelligent platform to manage every part of your retail business.',
@@ -1178,6 +1188,9 @@ export const en = {
   'landing.faq.5.q': 'Will offline POS sales sync later?',
   'landing.faq.5.a':
     'Yes — offline sales queue locally and reconcile when connectivity returns, with exceptions flagged for review rather than silently dropped.',
+  'landing.cta.title': 'Ready to simplify your retail operations?',
+  'landing.cta.body':
+    'Explore the demo workspace and see how catalog, stock, sales and reporting fit together.',
   'landing.footer.tagline': 'Retail management for modern stores.',
   'landing.footer.demo': 'Demo build — simulated data, no real payments or backend services.',
   'landing.footer.status': 'System status',

@@ -26,9 +26,10 @@ body {
   font-weight: 600;
   cursor: pointer;
   transition:
-    background-color 120ms ease,
-    border-color 120ms ease,
-    opacity 120ms ease;
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    box-shadow var(--motion-fast),
+    opacity var(--motion-fast);
 }
 
 .btn:disabled {
@@ -39,16 +40,23 @@ body {
 .btn--primary {
   background: var(--brand-evergreen);
   color: #fff;
+  box-shadow: var(--shadow-sm);
 }
 
 .btn--primary:hover:not(:disabled) {
   background: var(--brand-teal);
+  box-shadow: var(--shadow-md);
 }
 
 .btn--secondary {
   background: var(--surface);
   border-color: var(--border);
   color: var(--text);
+}
+
+.btn--secondary:hover:not(:disabled) {
+  border-color: var(--brand-teal);
+  color: var(--brand-teal);
 }
 
 .btn--ghost {
@@ -111,10 +119,27 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
+  transition:
+    border-color var(--motion-fast),
+    box-shadow var(--motion-fast);
+}
+
+.field__input:hover:not(:disabled) {
+  border-color: var(--text-muted);
+}
+
+.field__input:focus {
+  outline: none;
+  border-color: var(--brand-teal);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-teal) 18%, transparent);
 }
 
 .field__input[aria-invalid='true'] {
   border-color: var(--danger);
+}
+
+.field__input[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 18%, transparent);
 }
 
 .field__hint {
@@ -137,11 +162,13 @@ body {
   justify-content: space-between;
   gap: var(--space-4);
   flex-wrap: wrap;
+  margin-bottom: var(--space-5);
 }
 
 .page-header h1 {
   margin: 0;
   font-size: var(--font-size-xl);
+  letter-spacing: -0.01em;
 }
 
 .page-header__sub {
@@ -163,7 +190,7 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: var(--space-5);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-sm);
 }
 
 .badge {
@@ -337,8 +364,10 @@ body {
 }
 
 .data-table thead th {
-  font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--text-muted);
   background: var(--surface-muted);
   white-space: nowrap;
@@ -437,6 +466,13 @@ body {
   font-weight: 600;
   padding: var(--space-2) var(--space-3);
   cursor: pointer;
+  transition:
+    color var(--motion-fast),
+    border-color var(--motion-fast);
+}
+
+.tabs__tab:hover {
+  color: var(--text);
 }
 
 .tabs__tab[data-active] {
@@ -544,7 +580,7 @@ details.dropdown[open] .dropdown__menu {
   border: 1px solid var(--border);
   border-inline-start: 4px solid var(--info);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
   min-width: 240px;
 }
 
