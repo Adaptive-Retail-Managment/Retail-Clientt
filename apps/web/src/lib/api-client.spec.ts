@@ -156,6 +156,8 @@ describe('write support & error kinds', () => {
     expect((init.headers as Record<string, string>)['Content-Type']).toBe('application/json');
     expect((init.headers as Record<string, string>)['Idempotency-Key']).toBe('ctx-1');
     expect((init.headers as Record<string, string>)['X-Request-Id']).toBeTruthy();
+    // httpOnly refresh cookie transport requires credentials on every request.
+    expect(init.credentials).toBe('include');
   });
 
   it('httpErrorKind maps statuses consistently', async () => {

@@ -1,30 +1,31 @@
-import {
-  apiRequestOrThrow,
-  setAuthTokenProvider,
-  unwrapData,
-  type ApiRequestError,
-} from './api-client';
+import { apiRequestOrThrow, setAuthTokenProvider, type ApiRequestError } from './api-client';
 
 /**
  * Typed client for the authentication and workspace-context endpoints
- * documented in Retail-Server `docs/api/API_ARCHITECTURE.md` §12.1–12.3.
+ * (Retail-Server `apps/api/src/identity` + `src/business`).
  *
- * STATUS: contract documented, server NOT implemented — every call here will
- * currently fail with a transport or HTTP error. This module is the prepared
- * integration boundary only; nothing wires it into SessionProvider or the
- * demo login flow. Do not treat it as working authentication.
- *
- * Contract notes honored here:
- * - All business paths live under `/api/v1` (global `api` prefix + version).
- * - Success bodies use the `{ data }` envelope — unwrapped via unwrapData().
- * - Business/branch context travels in the URL path, never in headers.
- * - The refresh token is an httpOnly cookie (web) — the client never sees or
- *   stores it; only the short-lived access token stays in memory.
- * - Errors are RFC 9457 problem documents; apiRequestOrThrow surfaces them as
+ * Transport notes (aligned with the implemented backend):
+ * - Access token: short-lived Bearer JWT kept in memory only — registered via
+ *   `bindApiAuthTokenProvider`. Never persisted to localStorage.
+ * - Refresh token: httpOnly `arp_rt` cookie set by the server on login/refresh
+ *   (web). The desktop main process may pass it in the request body instead.
+ * - Backend success bodies are currently BARE payloads (no `{data}` envelope
+ *   yet — a global envelope interceptor is a pending backend change). The
+ *   tolerant `unwrap` below accepts both shapes so this client keeps working
+ *   when the envelope lands.
+ * - Errors are problem-details documents; apiRequestOrThrow surfaces them as
  *   ApiHttpError with `kind`, `code` and `correlationId`.
  */
 
 const API_V1 = '/api/v1';
+
+/** Accept `{data: T}` envelope or a bare `T` body (backend transition period). */
+function unwrap<T>(body: unknown): T {
+  if (body && typeof body === 'object' && 'data' in (body as Record<string, unknown>)) {
+    return (body as { data: T }).data;
+  }
+  return body as T;
+}
 
 export interface ApiSessionUser {
   id: string;
@@ -32,9 +33,15 @@ export interface ApiSessionUser {
   displayName: string;
 }
 
+interface ApiLoginWireUser {
+  id: string;
+  email: string;
+  fullName: string;
+}
+
 export interface ApiLoginResponse {
   accessToken: string;
-  /** Seconds until the access token expires (contract example: 900). */
+  /** Seconds until the access token expires (JWT_ACCESS_EXPIRY, default 900). */
   expiresIn: number;
   user: ApiSessionUser;
 }
@@ -43,17 +50,33 @@ export interface ApiMyBusiness {
   businessId: string;
   name: string;
   businessType: string;
+  /** System role code: OWNER | BUSINESS_ADMIN | MANAGER | CASHIER. */
   role: string;
   /** 'all' or an explicit list of authorized branch ids. */
   branchAccess: 'all' | string[];
-  lastUsedAt?: string;
+  lastUsedAt?: string | null;
 }
 
+/** Mirrors GET /v1/businesses/{id}/context (business module BusinessContextDto). */
 export interface ApiBusinessContext {
-  business: { id: string; name: string; businessType: string };
-  membership: { role: string; branchAccess: 'all' | string[] };
-  branches: { id: string; name: string; code?: string }[];
-  capabilities: string[];
+  business: {
+    id: string;
+    name: string;
+    slug: string;
+    type: string;
+    status: string;
+    defaultCurrency: string;
+    timezone: string;
+  };
+  membership: {
+    id: string;
+    roleCode: string;
+    roleName: string;
+    isOwner: boolean;
+    status: string;
+    joinedAt?: string | null;
+  };
+  branches: { id: string; businessId: string; name: string; code: string; isActive: boolean }[];
   /** Navigation-shaping only — the server re-checks every request. */
   permissions: string[];
 }
@@ -68,7 +91,7 @@ export interface ApiCreateBusinessInput {
 
 export interface ApiCreateBusinessResponse {
   business: { id: string; name: string; businessType: string; status: string };
-  membership: { id: string; role: string; branchAccess: string };
+  membership: { id: string; role: string; branchAccess: 'all' | string[] };
   branch: { id: string; name: string; code: string };
 }
 
@@ -77,45 +100,71 @@ export async function apiLogin(credentials: {
   email: string;
   password: string;
 }): Promise<ApiLoginResponse> {
-  const body = await apiRequestOrThrow<unknown>(`${API_V1}/auth/login`, {
+  const body = await apiRequestOrThrow<{
+    accessToken: string;
+    expiresIn?: number;
+    user: ApiLoginWireUser;
+  }>(`${API_V1}/auth/login`, {
     method: 'POST',
     body: credentials,
   });
-  return unwrapData<ApiLoginResponse>(body);
+  const data = unwrap<{
+    accessToken: string;
+    expiresIn?: number;
+    user: ApiLoginWireUser;
+  }>(body);
+  return {
+    accessToken: data.accessToken,
+    expiresIn: data.expiresIn ?? 900,
+    user: { id: data.user.id, email: data.user.email, displayName: data.user.fullName },
+  };
 }
 
 /**
- * POST /v1/auth/refresh — the refresh token travels via httpOnly cookie, so
- * this call needs no body and no stored secret. Rotates the session.
+ * POST /v1/auth/refresh — rotation-based. Web clients authenticate via the
+ * httpOnly `arp_rt` cookie (credentials included by the browser); the
+ * optional body token supports the desktop main-process flow.
  */
-export async function apiRefresh(): Promise<{ accessToken: string; expiresIn: number }> {
-  const body = await apiRequestOrThrow<unknown>(`${API_V1}/auth/refresh`, {
+export async function apiRefresh(refreshToken?: string): Promise<{
+  accessToken: string;
+  expiresIn: number;
+}> {
+  const body = await apiRequestOrThrow<{
+    accessToken: string;
+    expiresIn?: number;
+    refreshToken?: string;
+  }>(`${API_V1}/auth/refresh`, {
     method: 'POST',
+    body: refreshToken ? { refreshToken } : undefined,
   });
-  return unwrapData<{ accessToken: string; expiresIn: number }>(body);
+  const data = unwrap<{ accessToken: string; expiresIn?: number }>(body);
+  return { accessToken: data.accessToken, expiresIn: data.expiresIn ?? 900 };
 }
 
-/** POST /v1/auth/logout — revokes the current session family server-side. */
-export async function apiLogout(): Promise<void> {
-  await apiRequestOrThrow<unknown>(`${API_V1}/auth/logout`, { method: 'POST' });
+/** POST /v1/auth/logout — revokes the session (cookie or body transport). */
+export async function apiLogout(refreshToken?: string): Promise<void> {
+  await apiRequestOrThrow<unknown>(`${API_V1}/auth/logout`, {
+    method: 'POST',
+    body: refreshToken ? { refreshToken } : undefined,
+  });
 }
 
 /** GET /v1/me/businesses — memberships for the signed-in user. */
 export async function apiListMyBusinesses(): Promise<ApiMyBusiness[]> {
   const body = await apiRequestOrThrow<unknown>(`${API_V1}/me/businesses`);
-  return unwrapData<ApiMyBusiness[]>(body);
+  return unwrap<ApiMyBusiness[]>(body);
 }
 
 /**
- * GET /v1/businesses/{businessId}/context — branches, capabilities and
- * navigation permissions for the selected workspace. A revoked membership
- * returns 404 on the next business call.
+ * GET /v1/businesses/{businessId}/context — branches, permissions and
+ * membership for the selected workspace. A revoked membership returns 403/404
+ * on the next business call.
  */
 export async function apiGetBusinessContext(businessId: string): Promise<ApiBusinessContext> {
   const body = await apiRequestOrThrow<unknown>(
     `${API_V1}/businesses/${encodeURIComponent(businessId)}/context`,
   );
-  return unwrapData<ApiBusinessContext>(body);
+  return unwrap<ApiBusinessContext>(body);
 }
 
 /** POST /v1/businesses — creates a business; creator becomes Owner. */
@@ -126,14 +175,13 @@ export async function apiCreateBusiness(
     method: 'POST',
     body: input,
   });
-  return unwrapData<ApiCreateBusinessResponse>(body);
+  return unwrap<ApiCreateBusinessResponse>(body);
 }
 
 /**
- * Bridge between a future real session and the API client: registers a
- * provider that returns the current in-memory access token (or null). The
- * token must NEVER be persisted to localStorage — the contract keeps it in
- * memory and the refresh token in an httpOnly cookie / OS vault.
+ * Bridge between a real session and the API client: registers a provider that
+ * returns the current in-memory access token (or null). The token must NEVER
+ * be persisted to localStorage — refresh rides the httpOnly cookie / OS vault.
  */
 export function bindApiAuthTokenProvider(getAccessToken: () => string | null): () => void {
   setAuthTokenProvider(getAccessToken);

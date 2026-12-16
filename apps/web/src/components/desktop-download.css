@@ -1,0 +1,99 @@
+.desktop-download {
+  color: var(--text);
+}
+
+.desktop-download__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4, 1rem);
+}
+
+.desktop-download__icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-lg, 14px);
+  background: color-mix(in srgb, var(--brand-evergreen, #123f3a) 10%, transparent);
+  color: var(--brand-evergreen, #123f3a);
+  flex-shrink: 0;
+}
+
+.desktop-download__icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.desktop-download__head h3 {
+  margin: 0;
+  font-size: var(--font-size-xl, 1.35rem);
+}
+
+.desktop-download__sub {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm, 0.875rem);
+}
+
+.desktop-download__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6, 2rem);
+  margin: var(--space-5, 1.25rem) 0;
+}
+
+.desktop-download__meta dt {
+  font-size: var(--font-size-xs, 0.75rem);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.desktop-download__meta dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+
+.desktop-download__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2, 0.5rem);
+}
+
+.desktop-download__note {
+  margin: var(--space-4, 1rem) 0 0;
+  padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface-muted, #eef2ee);
+  border: 1px dashed var(--border, #d8ded9);
+  color: var(--text-muted);
+  font-size: var(--font-size-sm, 0.875rem);
+}
+
+.desktop-download__hint {
+  margin: var(--space-3, 0.75rem) 0 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-xs, 0.75rem);
+}
+
+.desktop-download--section {
+  max-width: 720px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.desktop-download--section .desktop-download__head {
+  justify-content: center;
+}
+
+.desktop-download--section .desktop-download__meta {
+  justify-content: center;
+}
+
+.desktop-download--section .desktop-download__note {
+  text-align: center;
+}
+
+.desktop-download--card {
+  margin-top: var(--space-4, 1rem);
+}

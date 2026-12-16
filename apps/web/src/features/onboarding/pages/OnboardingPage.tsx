@@ -8,7 +8,7 @@ import type {
   OnboardingService,
   OnboardingSubmission,
 } from '../api/onboarding.service';
-import { defaultOnboardingService } from '../api/mock-onboarding.service';
+import { getOnboardingService } from '../api/onboarding-factory';
 import { validateBranchInfo, validateBusinessInfo, type FieldErrors } from '../lib/validation';
 import type { BranchField, BusinessField } from '../lib/validation';
 import { useTranslation } from '../../../lib/i18n/i18n';
@@ -62,11 +62,14 @@ const EMPTY_BUSINESS: BusinessInfo = {
 const EMPTY_BRANCH: BranchInfo = { name: '', address: '', phone: '' };
 
 export interface OnboardingPageProps {
-  /** Injectable for tests; defaults to the shared mock service. */
+  /** Injectable for tests; defaults to the mode-aware factory service. */
   service?: OnboardingService;
 }
 
-export function OnboardingPage({ service = defaultOnboardingService }: OnboardingPageProps) {
+export function OnboardingPage({ service }: OnboardingPageProps) {
+  // Mode-aware default: api mode posts to POST /v1/businesses; demo mode keeps
+  // the honest in-memory mock. Tests inject their own service.
+  const onboardingService = service ?? getOnboardingService();
   const { t } = useTranslation();
   const { session, signInDemo, registerMembershipForNewBusiness } = useSession();
   const { setActiveBusiness, setActiveBranch } = useWorkspace();
@@ -171,27 +174,31 @@ export function OnboardingPage({ service = defaultOnboardingService }: Onboardin
     };
 
     try {
-      const outcome = await service.submit(submission);
+      const outcome = await onboardingService.submit(submission);
       clearOnboardingDraft();
       setDraft(null);
-      // Register the new business in the demo context registry so it appears
-      // in the business/branch switcher and dashboard profile picker.
-      registerDemoBusiness({
-        businessId: outcome.businessId,
-        businessName: submission.business.name,
-        industry,
-        branchId: outcome.branchId,
-        branchName: submission.defaultBranch.name,
-        contactPhone: submission.business.phone || undefined,
-        contactEmail: submission.business.email || undefined,
-        createdAt: outcome.submittedAt,
-      });
-      // The creator must be able to operate the new business immediately:
-      // demo-sign-in as owner when unauthenticated (the only role a business
-      // creator can hold), then attach a membership carrying the session's
-      // role and select the new workspace.
-      if (session.status !== 'authenticated') signInDemo('owner');
-      registerMembershipForNewBusiness(outcome.businessId, outcome.branchId);
+      // Demo-only side effects: registering the business in the local demo
+      // registry and mutating the demo session must NOT run when the server
+      // actually persisted the business (api mode) — the real session and
+      // business list come from the API.
+      if (!outcome.persistedRemotely) {
+        registerDemoBusiness({
+          businessId: outcome.businessId,
+          businessName: submission.business.name,
+          industry,
+          branchId: outcome.branchId,
+          branchName: submission.defaultBranch.name,
+          contactPhone: submission.business.phone || undefined,
+          contactEmail: submission.business.email || undefined,
+          createdAt: outcome.submittedAt,
+        });
+        // The creator must be able to operate the new business immediately:
+        // demo-sign-in as owner when unauthenticated (the only role a business
+        // creator can hold), then attach a membership carrying the session's
+        // role and select the new workspace.
+        if (session.status !== 'authenticated') signInDemo('owner');
+        registerMembershipForNewBusiness(outcome.businessId, outcome.branchId);
+      }
       setActiveBusiness(outcome.businessId);
       setActiveBranch(outcome.branchId);
       setResult(outcome);

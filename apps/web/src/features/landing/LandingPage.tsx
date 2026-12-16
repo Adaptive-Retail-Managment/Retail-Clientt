@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from '../../lib/i18n/i18n';
 import type { TranslationKey } from '../../lib/i18n/en';
 import { BrandMark } from '../../components/BrandMark';
+import { DesktopDownload } from '../../components/DesktopDownload';
 import './landing.css';
 
 const INDUSTRIES: { id: string; colorVar: string }[] = [
@@ -352,6 +353,9 @@ export function LandingPage() {
             <p className="landing-note">{t('landing.pricing.disclaimer')}</p>
           </div>
         </section>
+
+        {/* Desktop app download */}
+        <DesktopDownload variant="section" />
 
         {/* Final CTA */}
         <section className="landing-cta">

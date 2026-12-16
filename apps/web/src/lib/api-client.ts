@@ -239,6 +239,10 @@ export async function apiRequest<T>(
       method,
       headers,
       body: payload,
+      // Required so the httpOnly refresh cookie (arp_rt) is sent on
+      // /v1/auth/refresh and cleared on logout. SameSite=Lax + CORS
+      // credentials are configured on the API.
+      credentials: 'include',
       signal: controller.signal,
     });
     const raw: unknown = await response.json().catch(() => null);

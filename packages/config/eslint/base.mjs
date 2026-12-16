@@ -6,6 +6,7 @@ const DEFAULT_IGNORES = [
   '**/node_modules/**',
   '**/dist/**',
   '**/dist-electron/**',
+  '**/release/**',
   '**/coverage/**',
   '**/*.d.ts',
 ];

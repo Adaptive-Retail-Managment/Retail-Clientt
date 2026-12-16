@@ -1,7 +1,11 @@
+import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { useSession, type AppRole } from '../../../app/contexts/session';
+import { getServiceMode } from '../../../lib/service-mode';
+import { ApiHttpError } from '../../../lib/api-client';
 import { BrandMark } from '../../../components/BrandMark';
+import { Button, TextField } from '../../../components/ui';
 import '../auth.css';
 
 const DEMO_ROLES: {
@@ -26,9 +30,15 @@ const PROMO_POINTS = ['auth.split.point1', 'auth.split.point2', 'auth.split.poin
  */
 export function LoginPage() {
   const { t } = useTranslation();
-  const { signInDemo } = useSession();
+  const { signInDemo, signInApi } = useSession();
   const navigate = useNavigate();
   const location = useLocation();
+  const apiMode = getServiceMode() === 'api';
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const from = (location.state as { from?: string } | null)?.from;
 
@@ -38,6 +48,25 @@ export function LoginPage() {
     const target = from ?? (role === 'cashier' ? '/pos' : '/app');
 
     navigate(target, { replace: true });
+  };
+
+  const submitApi = async (event: FormEvent) => {
+    event.preventDefault();
+    if (submitting) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      await signInApi(email.trim(), password);
+      navigate(from ?? '/app', { replace: true });
+    } catch (err) {
+      setError(
+        err instanceof ApiHttpError && err.kind === 'unauthorized'
+          ? t('auth.api.error.credentials')
+          : t('auth.api.error.generic'),
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -110,26 +139,62 @@ export function LoginPage() {
             <p className="auth__pending">{t('auth.login.pending')}</p>
           </header>
 
-          <section className="auth__roles" aria-label={t('auth.demo.title')}>
-            <h3>{t('auth.demo.title')}</h3>
-            <p className="auth__roles-lede">{t('auth.demo.body')}</p>
+          {apiMode ? (
+            <form className="auth__api-form" onSubmit={submitApi} noValidate={false}>
+              <TextField
+                label={t('auth.api.email')}
+                type="email"
+                name="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+              <TextField
+                label={t('auth.api.password')}
+                type="password"
+                name="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              {error ? (
+                <p className="auth__api-error" role="alert">
+                  {error}
+                </p>
+              ) : null}
+              <Button type="submit" disabled={submitting || !email || !password}>
+                {submitting ? t('auth.api.submitting') : t('auth.api.submit')}
+              </Button>
+            </form>
+          ) : (
+            <section className="auth__roles" aria-label={t('auth.demo.title')}>
+              <h3>{t('auth.demo.title')}</h3>
+              <p className="auth__roles-lede">{t('auth.demo.body')}</p>
 
-            <div className="auth__role-grid">
-              {DEMO_ROLES.map(({ role, labelKey }) => (
-                <button key={role} type="button" className="auth__role" onClick={() => enter(role)}>
-                  <span className="auth__role-name">{t(labelKey)}</span>
-                  <span className="auth__role-tag" aria-hidden="true">
-                    {t('auth.demo.tag')}
-                  </span>
-                </button>
-              ))}
-            </div>
+              <div className="auth__role-grid">
+                {DEMO_ROLES.map(({ role, labelKey }) => (
+                  <button
+                    key={role}
+                    type="button"
+                    className="auth__role"
+                    onClick={() => enter(role)}
+                  >
+                    <span className="auth__role-name">{t(labelKey)}</span>
+                    <span className="auth__role-tag" aria-hidden="true">
+                      {t('auth.demo.tag')}
+                    </span>
+                  </button>
+                ))}
+              </div>
 
-            <p className="auth__hint">{t('auth.demo.cashierHint')}</p>
-            <p className="auth__hint">
-              <Link to="/demo">{t('auth.demo.explore')}</Link>
-            </p>
-          </section>
+              <p className="auth__hint">{t('auth.demo.cashierHint')}</p>
+              <p className="auth__hint">
+                <Link to="/demo">{t('auth.demo.explore')}</Link>
+              </p>
+            </section>
+          )}
 
           <footer className="auth__panel-foot">
             <Link to="/">{t('auth.login.backHome')}</Link>
