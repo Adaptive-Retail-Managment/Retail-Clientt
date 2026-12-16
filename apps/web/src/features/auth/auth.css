@@ -363,3 +363,22 @@
     font-size: var(--font-size-xl);
   }
 }
+
+.auth__api-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4, 1rem);
+}
+
+.auth__api-form .field__input {
+  width: 100%;
+}
+
+.auth__api-error {
+  margin: 0;
+  padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
+  border-radius: var(--radius-md, 10px);
+  background: color-mix(in srgb, #b3261e 12%, transparent);
+  color: #b3261e;
+  font-size: var(--font-size-sm, 0.875rem);
+}

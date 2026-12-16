@@ -10,3 +10,6 @@ allowBuilds:
   '@parcel/watcher': true
   electron: true
   esbuild: true
+  # Squirrel.Windows-only installer helper; we ship NSIS, so its build script
+  # is never needed. Explicit false silences ERR_PNPM_IGNORED_BUILDS.
+  electron-winstaller: false

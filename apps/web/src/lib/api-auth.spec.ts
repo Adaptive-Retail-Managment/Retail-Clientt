@@ -42,7 +42,8 @@ describe('apiLogin', () => {
           envelope({
             accessToken: 'at-1',
             expiresIn: 900,
-            user: { id: 'u1', email: 'o@x.example', displayName: 'Owner' },
+            // Backend wire shape uses fullName; the client maps to displayName.
+            user: { id: 'u1', email: 'o@x.example', fullName: 'Owner' },
           }),
         ),
       ),
@@ -60,6 +61,24 @@ describe('apiLogin', () => {
     });
     expect(result.accessToken).toBe('at-1');
     expect(result.user.displayName).toBe('Owner');
+  });
+
+  it('accepts a bare (non-envelope) login body during the backend transition', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          jsonResponse({
+            accessToken: 'at-bare',
+            expiresIn: 900,
+            user: { id: 'u2', email: 'b@x.example', fullName: 'Bare' },
+          }),
+        ),
+      ),
+    );
+    const result = await apiLogin({ email: 'b@x.example', password: 'secret' });
+    expect(result.accessToken).toBe('at-bare');
+    expect(result.user.displayName).toBe('Bare');
   });
 
   it('surfaces 401 INVALID_CREDENTIALS as a typed ApiHttpError', async () => {

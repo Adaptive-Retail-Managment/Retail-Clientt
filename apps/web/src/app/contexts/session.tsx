@@ -9,6 +9,13 @@ import {
   type ReactNode,
 } from 'react';
 import { listDemoBusinesses } from '../../features/dashboard/api/demo-business-registry';
+import { getServiceMode } from '../../lib/service-mode';
+import {
+  apiRestoreSession,
+  apiSignIn,
+  apiSignOut,
+  refreshApiMemberships,
+} from '../../lib/api-session';
 
 /**
  * Authentication/session state.
@@ -222,6 +229,11 @@ interface SessionContextValue {
   refreshSession: () => Promise<void>;
   signOut: () => void;
   /**
+   * API mode only: real email/password sign-in. Resolves on success, throws
+   * the typed API error on failure. Demo mode: rejects — use signInDemo.
+   */
+  signInApi: (email: string, password: string) => Promise<void>;
+  /**
    * DEMO ONLY: creates a persisted authenticated session for a given role.
    * The demo user receives a membership (same role) for every seeded demo
    * business and every onboarding-created business. No credentials.
@@ -251,10 +263,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }));
   const hydrated = useRef(false);
 
-  // One-time hydration from localStorage on mount.
+  // One-time hydration: api mode restores via the httpOnly refresh cookie;
+  // demo mode rehydrates the persisted demo session from localStorage.
   useEffect(() => {
     if (hydrated.current) return;
     hydrated.current = true;
+    if (getServiceMode() === 'api') {
+      void apiRestoreSession().then((api) => {
+        setSession(
+          api
+            ? { status: 'authenticated', user: api.user, memberships: api.memberships }
+            : UNAUTHENTICATED,
+        );
+      });
+      return;
+    }
     const persisted = readPersistedSession();
     const valid = persisted ? revalidatePersisted(persisted) : null;
     if (valid) {
@@ -270,6 +293,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refreshSession = useCallback(async () => {
+    if (getServiceMode() === 'api') {
+      const api = await apiRestoreSession();
+      setSession(
+        api
+          ? { status: 'authenticated', user: api.user, memberships: api.memberships }
+          : UNAUTHENTICATED,
+      );
+      return;
+    }
     const persisted = readPersistedSession();
     const valid = persisted ? revalidatePersisted(persisted) : null;
     if (valid) {
@@ -290,8 +322,24 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       session,
       refreshSession,
       signOut: () => {
+        if (getServiceMode() === 'api') {
+          void apiSignOut();
+          setSession(UNAUTHENTICATED);
+          return;
+        }
         clearPersistedSession();
         setSession(UNAUTHENTICATED);
+      },
+      signInApi: async (email, password) => {
+        if (getServiceMode() !== 'api') {
+          throw new Error('Real sign-in is only available in API service mode');
+        }
+        const api = await apiSignIn(email, password);
+        setSession({
+          status: 'authenticated',
+          user: api.user,
+          memberships: api.memberships,
+        });
       },
       signInDemo: (role) => {
         const next: PersistedSession = {
@@ -307,6 +355,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         });
       },
       registerMembershipForNewBusiness: (businessId, branchId) => {
+        // API mode: the server already created the membership — just refetch.
+        if (getServiceMode() === 'api') {
+          void refreshApiMemberships().then((memberships) => {
+            if (!memberships) return;
+            setSession((prev) =>
+              prev.status === 'authenticated' && prev.user
+                ? { status: 'authenticated', user: prev.user, memberships }
+                : prev,
+            );
+          });
+          return;
+        }
         // Attach the new business to the CURRENT session (any role) so the
         // creator can operate it immediately; if there is no session the
         // onboarding flow signs in as owner afterwards.

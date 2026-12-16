@@ -14,7 +14,6 @@ import { LoginPage } from '../features/auth/pages/LoginPage';
 import { OnboardingPage } from '../features/onboarding/pages/OnboardingPage';
 import { DashboardPage } from '../features/dashboard/pages/DashboardPage';
 import { AppLayout } from '../features/shell/AppLayout';
-import { ModulePlaceholderPage } from '../features/shell/ModulePlaceholderPage';
 import { PosPage } from '../features/pos/PosPage';
 
 import { ProductsPage } from '../features/catalog/pages/ProductsPage';
@@ -54,35 +53,12 @@ import { BranchComparisonPage } from '../features/reports/pages/BranchComparison
 import { ActivityReportPage } from '../features/reports/pages/ActivityReportPage';
 import { NotificationsPage } from '../features/notifications/pages/NotificationsPage';
 import { SettingsPage } from '../features/settings/pages/SettingsPage';
+import { EmployeesPage } from '../features/employees/pages/EmployeesPage';
+import { AiInsightsPage } from '../features/ai-insights/pages/AiInsightsPage';
+import { SubscriptionPage } from '../features/subscription/pages/SubscriptionPage';
 
-import type { TranslationKey } from '../lib/i18n/en';
 import { RequireAuth, RequireModuleAccess, RequirePermission } from './guards';
 import { POS_PERMISSION } from '../features/shell/nav';
-
-interface ModuleRoute {
-  path: string;
-  titleKey: TranslationKey;
-  descKey: TranslationKey;
-}
-
-/** Management modules rendered as honest placeholders inside the shell. */
-const MODULE_ROUTES: ModuleRoute[] = [
-  {
-    path: 'employees',
-    titleKey: 'nav.employees',
-    descKey: 'placeholder.employees.desc',
-  },
-  {
-    path: 'ai-insights',
-    titleKey: 'nav.aiInsights',
-    descKey: 'placeholder.ai.desc',
-  },
-  {
-    path: 'subscription',
-    titleKey: 'nav.subscription',
-    descKey: 'placeholder.subscription.desc',
-  },
-];
 
 const routes = [
   {
@@ -171,10 +147,9 @@ const routes = [
           },
           { path: 'notifications', element: <NotificationsPage /> },
           { path: 'settings', element: <SettingsPage /> },
-          ...MODULE_ROUTES.map((m) => ({
-            path: m.path,
-            element: <ModulePlaceholderPage titleKey={m.titleKey} descKey={m.descKey} />,
-          })),
+          { path: 'employees', element: <EmployeesPage /> },
+          { path: 'ai-insights', element: <AiInsightsPage /> },
+          { path: 'subscription', element: <SubscriptionPage /> },
         ],
       },
     ],

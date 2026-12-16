@@ -8,19 +8,78 @@
     "dev": "pnpm build:electron && electron . --dev",
     "start": "pnpm build:electron && electron .",
     "build": "pnpm build:electron",
-    "build:electron": "esbuild electron/main/main.ts electron/preload/preload.ts --bundle --platform=node --format=cjs --target=node22 --external:electron --outbase=electron --outdir=dist-electron",
+    "build:electron": "esbuild electron/main/main.ts electron/preload/preload.ts --bundle --platform=node --format=cjs --target=node22 --external:electron --external:electron-updater --outbase=electron --outdir=dist-electron",
+    "build:icon": "node resources/generate-icon.mjs",
+    "pack": "pnpm --filter @arp/web build && pnpm build && electron-builder --dir",
+    "dist": "pnpm --filter @arp/web build && pnpm build && electron-builder",
+    "dist:win": "pnpm --filter @arp/web build && pnpm build && electron-builder --win nsis",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test:unit": "vitest run"
+  },
+  "build": {
+    "appId": "com.adaptiveredetail.platform",
+    "productName": "Adaptive Retail",
+    "copyright": "Copyright © Adaptive Retail",
+    "directories": {
+      "output": "release",
+      "buildResources": "resources"
+    },
+    "files": [
+      "dist-electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../web/dist",
+        "to": "web-dist"
+      }
+    ],
+    "asarUnpack": [],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "resources/icon.png",
+      "artifactName": "Adaptive-Retail-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Adaptive Retail",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://releases.adaptiveredetail.et/desktop/"
+      }
+    ],
+    "electronDownload": {
+      "version": "45.4.1"
+    }
   },
   "devDependencies": {
     "@arp/config": "workspace:*",
     "@arp/contracts": "workspace:*",
     "@types/node": "22.20.5",
     "electron": "45.4.1",
+    "electron-builder": "^26.18.0",
     "esbuild": "0.28.2",
     "eslint": "9.39.5",
     "typescript": "5.9.3",
     "vitest": "4.1.12"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

@@ -25,6 +25,12 @@ import { LiveDashboardService } from '../features/dashboard/api/live-dashboard.s
 import { defaultDashboardService } from '../features/dashboard/api/mock-dashboard.service';
 import type { NotificationsService } from '../features/notifications/api/notifications.types';
 import { DemoNotificationsService } from '../features/notifications/api/demo-notifications.service';
+import type { EmployeesService } from '../features/employees/api/employees.types';
+import { DemoEmployeesService } from '../features/employees/api/demo-employees.service';
+import type { AiInsightsService } from '../features/ai-insights/api/ai-insights.types';
+import { DemoAiInsightsService } from '../features/ai-insights/api/demo-ai-insights.service';
+import type { SubscriptionService } from '../features/subscription/api/subscription.types';
+import { DemoSubscriptionService } from '../features/subscription/api/demo-subscription.service';
 
 /**
  * Centralized service factories — the ONLY place demo/API implementations
@@ -128,4 +134,42 @@ export function createNotificationsService(actor: ReportsActor): NotificationsSe
     },
     actor,
   );
+}
+
+/**
+ * Employees directory — actor-bound so `employees.manage` is enforced in the
+ * service, matching the route guard's permission key.
+ */
+export function createEmployeesService(actor: ReportsActor): EmployeesService {
+  if (getServiceMode() === 'api')
+    return unavailableService<EmployeesService>('ApiEmployeesService');
+  return new DemoEmployeesService(actor);
+}
+
+/**
+ * AI Insights — aggregates the same operational services as reports, gated
+ * by `ai.insights` (owner only in the demo role model).
+ */
+export function createAiInsightsService(actor: ReportsActor): AiInsightsService {
+  if (getServiceMode() === 'api')
+    return unavailableService<AiInsightsService>('ApiAiInsightsService');
+  const db = getDemoDatabase();
+  const inv = new DemoInventoryService(db, actor);
+  return new DemoAiInsightsService(
+    {
+      inventory: inv,
+      sales: new DemoSalesService(db, actor, new OfflineQueue(getOfflineStore())),
+    },
+    actor,
+  );
+}
+
+/**
+ * Subscription & billing — owner-only (`subscription.manage`), ETB-only,
+ * explicit-renewal payment attempts until a Chapa adapter exists.
+ */
+export function createSubscriptionService(actor: ReportsActor): SubscriptionService {
+  if (getServiceMode() === 'api')
+    return unavailableService<SubscriptionService>('ApiSubscriptionService');
+  return new DemoSubscriptionService(actor);
 }

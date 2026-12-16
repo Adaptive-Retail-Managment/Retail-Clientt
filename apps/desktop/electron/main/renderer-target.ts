@@ -6,6 +6,8 @@ export interface RendererTargetOptions {
   isDev: boolean;
   devServerUrl?: string;
   mainDir: string;
+  /** Packaged builds ship the web bundle as an extraResource, not beside main. */
+  packagedFilePath?: string;
 }
 
 /**
@@ -16,10 +18,14 @@ export function getRendererTarget({
   isDev,
   devServerUrl,
   mainDir,
+  packagedFilePath,
 }: RendererTargetOptions): RendererTarget {
   if (isDev) {
     return { kind: 'url', value: devServerUrl ?? 'http://localhost:5175' };
   }
 
-  return { kind: 'file', value: path.resolve(mainDir, '../../../web/dist/index.html') };
+  return {
+    kind: 'file',
+    value: packagedFilePath ?? path.resolve(mainDir, '../../../web/dist/index.html'),
+  };
 }

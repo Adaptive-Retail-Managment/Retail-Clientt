@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import { Badge, Card, Spinner } from '../../../components/ui';
+import { DesktopDownload } from '../../../components/DesktopDownload';
 import { useWorkspace } from '../../../app/contexts/workspace';
 import { useSession, type AppRole } from '../../../app/contexts/session';
 import { useActivePermissions } from '../../../app/hooks/use-permissions';
@@ -155,6 +156,10 @@ export function SettingsPage() {
             </div>
           </dl>
           <p className="settings-note">{t('settings.account.note')}</p>
+        </Card>
+
+        <Card className="settings-card">
+          <DesktopDownload variant="card" />
         </Card>
 
         <Card className="settings-card">

@@ -1,0 +1,13 @@
+{
+  "product": "Adaptive Retail Desktop",
+  "version": "0.1.0",
+  "platform": "windows-x64",
+  "available": false,
+  "downloadUrl": null,
+  "fileName": null,
+  "sha256": null,
+  "releaseNotesUrl": null,
+  "minOs": "Windows 10 (64-bit)",
+  "notes": "The Windows installer has been built and packaged (electron-builder NSIS) but has not been published to a public release URL yet. Flip \"available\" to true and set downloadUrl/sha256 once the signed installer is hosted.",
+  "updatedAt": "2025-01-01T00:00:00Z"
+}
