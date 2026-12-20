@@ -12,6 +12,8 @@ export type SaleStatus = 'completed' | 'voided';
 export type SyncStatus = 'synced' | 'pending_sync' | 'rejected';
 
 export interface SaleItem {
+  /** Server line id — needed to reference the line in returns/voids. */
+  lineId?: string;
   productId: string;
   variantId?: string;
   /** Historical snapshot — never rewritten by catalog edits. */

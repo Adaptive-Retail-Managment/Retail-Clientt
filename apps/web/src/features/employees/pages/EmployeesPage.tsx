@@ -17,7 +17,7 @@ import {
   useToast,
 } from '../../../components/ui';
 import { useWorkspace } from '../../../app/contexts/workspace';
-import { defaultBusinessContextService } from '../../dashboard/api/mock-business-context.service';
+import { getBusinessContextService } from '../../../lib/service-factories';
 import type { BusinessBranch } from '../../dashboard/api/business-context.service';
 import { useEmployees } from '../hooks/use-employees';
 import type {
@@ -32,7 +32,6 @@ import { DemoEmployeesError } from '../api/demo-employees.service';
 import '../employees.css';
 
 const ROLE_OPTIONS: (EmployeeAccountRole | 'seller')[] = [
-  'business_admin',
   'manager',
   'cashier',
   'seller',
@@ -114,7 +113,7 @@ export function EmployeesPage() {
   useEffect(() => {
     if (!businessId) return;
     let alive = true;
-    void defaultBusinessContextService.getContext(businessId).then((p) => {
+    void getBusinessContextService().getContext(businessId).then((p) => {
       if (alive) setBranches(p.branches);
     });
     return () => {

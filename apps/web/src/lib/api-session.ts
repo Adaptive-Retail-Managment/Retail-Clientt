@@ -6,6 +6,7 @@ import {
   apiRefresh,
   bindApiAuthTokenProvider,
 } from './api-auth';
+import { ApiHttpError, ApiRequestError } from './api-client';
 import type { SessionMembership, SessionUser } from '../app/contexts/session';
 
 /**
@@ -32,7 +33,6 @@ let unbindTokenProvider: (() => void) | null = null;
 
 const ROLE_MAP: Record<string, SessionMembership['role']> = {
   OWNER: 'owner',
-  BUSINESS_ADMIN: 'business_admin',
   MANAGER: 'manager',
   CASHIER: 'cashier',
 };
@@ -91,15 +91,81 @@ export async function apiSignIn(email: string, password: string): Promise<ApiSes
 }
 
 /**
- * Restore a session from the httpOnly refresh cookie. Returns null when no
- * valid session exists — never throws for the "not signed in" case.
+ * Adopt an already-issued API session — used by the public
+ * POST /v1/businesses/onboarding flow, which returns an access token and
+ * sets the refresh cookie without a separate login call. Memberships are
+ * still rebuilt from the server so the session snapshot is authoritative.
  */
-export async function apiRestoreSession(): Promise<ApiSession | null> {
+export async function adoptApiSession(input: {
+  accessToken: string;
+  expiresIn?: number;
+  user: SessionUser;
+}): Promise<ApiSession> {
+  accessToken = input.accessToken;
+  accessTokenExpiresAt = Date.now() + (input.expiresIn ?? 900) * 1000;
+  ensureTokenProviderBound();
+  const memberships = await membershipsFromServer();
+  return { user: input.user, memberships };
+}
+
+/** Why a session restore could not complete (never conflated with logout). */
+export type ApiRestoreErrorKind = 'network' | 'server' | 'http';
+
+export type ApiRestoreResult =
+  | { status: 'authenticated'; session: ApiSession }
+  | { status: 'unauthenticated' }
+  | { status: 'error'; kind: ApiRestoreErrorKind };
+
+/**
+ * 401 = bad/expired credentials; 400 = no refresh token supplied (missing
+ * cookie). Both mean "no usable session" — everything else is an error the
+ * UI must surface instead of silently logging the user out.
+ */
+function isUnauthenticatedError(error: unknown): boolean {
+  return error instanceof ApiHttpError && (error.status === 401 || error.status === 400);
+}
+
+function classifyRestoreError(error: unknown): ApiRestoreErrorKind {
+  if (error instanceof ApiRequestError) return 'network';
+  if (error instanceof ApiHttpError && error.status >= 500) return 'server';
+  return 'http';
+}
+
+/** Refresh only the access token (no membership refetch) for logout. */
+async function refreshAccessTokenOnly(): Promise<string | null> {
   try {
     const res = await apiRefresh();
     accessToken = res.accessToken;
     accessTokenExpiresAt = Date.now() + res.expiresIn * 1000;
     ensureTokenProviderBound();
+    return accessToken;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Restore a session from the httpOnly refresh cookie with an explicit
+ * outcome: authenticated / unauthenticated / recoverable error. Network
+ * failures and 5xx responses are reported as errors — never disguised as
+ * a signed-out state.
+ */
+export async function restoreApiSession(): Promise<ApiRestoreResult> {
+  let res: { accessToken: string; expiresIn: number };
+  try {
+    res = await apiRefresh();
+  } catch (error) {
+    if (isUnauthenticatedError(error)) {
+      clearTokens();
+      return { status: 'unauthenticated' };
+    }
+    return { status: 'error', kind: classifyRestoreError(error) };
+  }
+  accessToken = res.accessToken;
+  accessTokenExpiresAt = Date.now() + res.expiresIn * 1000;
+  ensureTokenProviderBound();
+
+  try {
     const memberships = await membershipsFromServer();
     // User identity: /auth/me exists on the backend; fall back gracefully.
     let sessionUser: SessionUser = { id: '', displayName: 'User' };
@@ -114,11 +180,22 @@ export async function apiRestoreSession(): Promise<ApiSession | null> {
     } catch {
       // /auth/me unavailable → session still usable via memberships.
     }
-    return { user: sessionUser, memberships };
-  } catch {
-    clearTokens();
-    return null;
+    return { status: 'authenticated', session: { user: sessionUser, memberships } };
+  } catch (error) {
+    // Refresh succeeded but membership loading failed — the token stays
+    // valid in memory; the caller shows a retryable error, not logout.
+    return { status: 'error', kind: classifyRestoreError(error) };
   }
+}
+
+/**
+ * Restore a session from the httpOnly refresh cookie. Returns null when no
+ * valid session exists OR when restoration fails — callers needing to
+ * distinguish the cases must use restoreApiSession() instead.
+ */
+export async function apiRestoreSession(): Promise<ApiSession | null> {
+  const result = await restoreApiSession();
+  return result.status === 'authenticated' ? result.session : null;
 }
 
 /** Refresh the access token if expired; returns the current token or null. */
@@ -138,12 +215,28 @@ export async function refreshApiMemberships(): Promise<SessionMembership[] | nul
   }
 }
 
-/** Sign out: revoke the session server-side (cookie transport), clear memory. */
+/**
+ * Sign out: revoke the session server-side (cookie transport), clear memory.
+ *
+ * The logout route sits behind JwtAuthGuard — with an expired access token
+ * it would 401 BEFORE the refresh cookie is cleared, silently leaving a
+ * live session that restores on next load. So we refresh the access token
+ * first, but only when the current one is missing or inside the expiry
+ * skew window (a still-valid token skips the extra round-trip). When no
+ * token can be obtained the server session is already unusable or the
+ * network is down — apiLogout would 401 regardless, so local state is
+ * cleared without the doomed call.
+ */
 export async function apiSignOut(): Promise<void> {
   try {
-    await apiLogout();
+    const hasFreshToken = accessToken !== null && Date.now() < accessTokenExpiresAt - 30_000;
+    const token = hasFreshToken ? accessToken : await refreshAccessTokenOnly();
+    if (token) await apiLogout();
   } catch {
-    // Best-effort revocation — local state is cleared regardless.
+    // Best-effort revocation — local state is cleared regardless. If the
+    // network is down the arp_rt cookie may survive; the next restore will
+    // either succeed (user was never really signed out server-side) or fail
+    // cleanly — it is never silently treated as a fresh login.
   } finally {
     clearTokens();
   }

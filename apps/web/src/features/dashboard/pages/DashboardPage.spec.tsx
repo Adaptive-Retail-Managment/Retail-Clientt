@@ -123,17 +123,19 @@ describe('DashboardPage — workspace context', () => {
 });
 
 describe('DashboardPage — role-aware content', () => {
-  it('owner sees real module links and no POS entry (pos.access excluded)', async () => {
+  it('owner sees real module links including the POS entry', async () => {
     renderPage();
     await waitForDashboard();
 
-    for (const name of ['Products', 'Inventory', 'Sales', 'Purchasing', 'Suppliers', 'Reports']) {
+    for (const name of ['Products', 'Inventory', 'Purchasing', 'Suppliers', 'Reports']) {
       expect(screen.getByRole('link', { name: new RegExp(`^${name}`) })).toBeInTheDocument();
     }
+    // 'Sales' and 'Sales / POS' both start with "Sales" — disambiguate.
+    expect(screen.getByRole('link', { name: /^Sales(?! \/)/ })).toBeInTheDocument();
     // Employees is an honest "coming soon" — no employee service exists.
     expect(screen.getAllByText('Coming soon').length).toBeGreaterThan(0);
-    // Owner lacks pos.access — no POS quick action.
-    expect(screen.queryByRole('link', { name: /^Sales \/ POS/ })).not.toBeInTheDocument();
+    // Owner holds pos.access (backend owner bypass) — POS module is visible.
+    expect(screen.getByRole('link', { name: /^Sales \/ POS/ })).toHaveAttribute('href', '/pos');
   });
 
   it('renders the pending purchase-order KPI from service data', async () => {
@@ -157,13 +159,31 @@ describe('DashboardPage — role-aware content', () => {
     expect(screen.queryByRole('link', { name: /^Business settings/ })).not.toBeInTheDocument();
   });
 
-  it('business admin sees digital-inventory modules without physical ops', async () => {
-    renderPage({ role: 'business_admin' });
+  it('owner sees the setup checklist and business-settings module', async () => {
+    renderPage();
     await waitForDashboard();
 
-    expect(screen.queryByText('Branch operations')).not.toBeInTheDocument();
+    expect(
+      await screen.findByRole(
+        'region',
+        { name: 'Finish setting up your workspace' },
+        { timeout: 30000 },
+      ),
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /^Inventory/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /^Business settings/ })).toBeInTheDocument();
+  });
+
+  it('manager does not see the setup checklist or business settings', async () => {
+    renderPage({ role: 'manager' });
+    await waitForDashboard();
+
+    expect(
+      screen.queryByRole('region', { name: 'Finish setting up your workspace' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^Business settings/ })).not.toBeInTheDocument();
+    // pos.access is part of the manager role — the POS module is visible.
+    expect(screen.getByRole('link', { name: /^Sales \/ POS/ })).toBeInTheDocument();
   });
 
   it('cashier gets the POS-focused landing only', async () => {

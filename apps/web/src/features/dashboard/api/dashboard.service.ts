@@ -8,17 +8,24 @@ import type { BusinessProfile } from './business-context.service';
  */
 
 export interface DashboardSummary {
-  /** Today's sales total in ETB (demo). */
-  todaySales: number;
-  /** Number of transactions today (demo). */
-  transactionsToday: number;
-  /** Inventory health overview (demo counts). */
+  /**
+   * Today's sales total in ETB. `null` when no sales endpoint exists for the
+   * active mode — render as unavailable, never as zero.
+   */
+  todaySales: number | null;
+  /** Number of transactions today. `null` = unavailable (see todaySales). */
+  transactionsToday: number | null;
+  /**
+   * Inventory health overview. `null` when the actor cannot read reports
+   * (e.g. cashier) or the endpoint is unavailable — render as unavailable,
+   * never as zeros.
+   */
   inventory: {
     totalSkus: number;
     inStock: number;
     lowStock: number;
     outOfStock: number;
-  };
+  } | null;
   /** Low-stock sample entries for the overview card. */
   lowStockItems: { name: string; quantity: number; unit: string }[];
   /**

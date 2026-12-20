@@ -29,7 +29,7 @@ export interface BusinessProfile {
   contactPhone?: string;
   contactEmail?: string;
   /** Marks the profile as demonstration data for the UI. */
-  isDemo: true;
+  isDemo: boolean;
 }
 
 export interface BusinessContextService {

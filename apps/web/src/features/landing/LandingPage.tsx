@@ -1,388 +1,619 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from '../../lib/i18n/i18n';
-import type { TranslationKey } from '../../lib/i18n/en';
+import {
+  getServiceMode,
+  isServiceModePinned,
+  enterDemoMode,
+  exitDemoMode,
+} from '../../lib/service-mode';
 import { BrandMark } from '../../components/BrandMark';
+import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 import { DesktopDownload } from '../../components/DesktopDownload';
+import {
+  SUBSCRIPTION_PLANS,
+  priceFor,
+  type BillingCycle,
+} from '../subscription/api/subscription-plans';
 import './landing.css';
 
-const INDUSTRIES: { id: string; colorVar: string }[] = [
-  { id: 'grocery', colorVar: 'var(--industry-grocery)' },
-  { id: 'fashion', colorVar: 'var(--industry-fashion)' },
-  { id: 'pharmacy', colorVar: 'var(--industry-pharmacy)' },
-  { id: 'cosmetics', colorVar: 'var(--industry-cosmetics)' },
-];
+function useReveal() {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return { ref, visible };
+}
+
+interface IndustryPanel {
+  id: 'grocery' | 'fashion' | 'pharmacy' | 'cosmetics';
+  index: string;
+  title: string;
+  description: string;
+  capabilities: string[];
+  accent: string;
+  icon: ReactNode;
+}
 
 const ICON_PROPS = {
-  width: 26,
-  height: 26,
+  width: 24,
+  height: 24,
   viewBox: '0 0 24 24',
   fill: 'none',
   stroke: 'currentColor',
-  strokeWidth: 1.7,
+  strokeWidth: 1.75,
   strokeLinecap: 'round',
   strokeLinejoin: 'round',
   'aria-hidden': true,
 } as const;
 
-/** Line icons for the four retail industries. */
-const INDUSTRY_ICONS: Record<string, ReactNode> = {
-  grocery: (
-    <svg {...ICON_PROPS}>
-      <path d="M5 9h14l-1.2 10.2a1.8 1.8 0 0 1-1.8 1.6H8a1.8 1.8 0 0 1-1.8-1.6L5 9Z" />
-      <path d="M8.5 9 12 4l3.5 5" />
-      <path d="M9.5 13v4M14.5 13v4" />
-    </svg>
-  ),
-  fashion: (
-    <svg {...ICON_PROPS}>
-      <path d="M9 4 4 7.5 6 11l2-1v10h8V10l2 1 2-3.5L15 4a3 3 0 0 1-6 0Z" />
-    </svg>
-  ),
-  pharmacy: (
-    <svg {...ICON_PROPS}>
-      <rect x="3.5" y="7" width="17" height="13" rx="2.5" />
-      <path d="M12 10.5v6M9 13.5h6" />
-      <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7" />
-    </svg>
-  ),
-  cosmetics: (
-    <svg {...ICON_PROPS}>
-      <path d="M12 3.5 13.7 8l4.8.5-3.6 3.2 1 4.7L12 14l-4.2 2.4 1-4.7L5.2 8.5 10 8 12 3.5Z" />
-    </svg>
-  ),
+const INDUSTRIES: IndustryPanel[] = [
+  {
+    id: 'grocery',
+    index: '01',
+    title: 'Grocery & Food',
+    description:
+      'High-volume checkout, perishable stock tracking, and fast supplier replenishment across aisles.',
+    capabilities: ['Barcode & weighted-item POS', 'Expiry & batch date alerts', 'Fast daily reorder workflows'],
+    accent: '#C6D85B',
+    icon: (
+      <svg {...ICON_PROPS}>
+        <path d="M5 9h14l-1.2 10.2a1.8 1.8 0 0 1-1.8 1.6H8a1.8 1.8 0 0 1-1.8-1.6L5 9Z" />
+        <path d="M8.5 9 12 4l3.5 5" />
+      </svg>
+    ),
+  },
+  {
+    id: 'fashion',
+    index: '02',
+    title: 'Fashion & Clothing',
+    description:
+      'Organize seasonal collections by size, color, and style while balancing stock across branches.',
+    capabilities: ['Size, color & variant matrices', 'Inter-branch stock transfers', 'Seasonal sell-through reports'],
+    accent: '#B8A4CF',
+    icon: (
+      <svg {...ICON_PROPS}>
+        <path d="M9 4 4 7.5 6 11l2-1v10h8V10l2 1 2-3.5L15 4a3 3 0 0 1-6 0Z" />
+      </svg>
+    ),
+  },
+  {
+    id: 'pharmacy',
+    index: '03',
+    title: 'Pharmacy & Medicine',
+    description:
+      'Strict batch traceability, expiry monitoring, and role-controlled dispensing for healthcare retail.',
+    capabilities: ['Lot & expiry-first tracking', 'Controlled role permissions', 'Supplier & purchase audit trail'],
+    accent: '#FF684A',
+    icon: (
+      <svg {...ICON_PROPS}>
+        <rect x="3.5" y="7" width="17" height="13" rx="2.5" />
+        <path d="M12 10.5v6M9 13.5h6" />
+      </svg>
+    ),
+  },
+  {
+    id: 'cosmetics',
+    index: '04',
+    title: 'Cosmetics & Beauty',
+    description:
+      'Manage shade catalogs, brand lines, and high-margin SKU performance with clarity.',
+    capabilities: ['Brand & shade catalog structure', 'Low-stock & slow-mover alerts', 'Margin & category analytics'],
+    accent: '#F4EBDD',
+    icon: (
+      <svg {...ICON_PROPS}>
+        <path d="M12 3.5 13.7 8l4.8.5-3.6 3.2 1 4.7L12 14l-4.2 2.4 1-4.7L5.2 8.5 10 8 12 3.5Z" />
+      </svg>
+    ),
+  },
+];
+
+const STEPS = [
+  {
+    number: '01',
+    title: 'Create your business',
+    description: 'Set up your account and business.',
+  },
+  {
+    number: '02',
+    title: 'Organize your operations',
+    description: 'Configure your products, branches, and team.',
+  },
+  {
+    number: '03',
+    title: 'Manage with clarity',
+    description: 'Monitor sales, inventory, and business performance.',
+  },
+];
+
+const PLAN_LABELS: Record<string, { name: string; tagline: string }> = {
+  starter: {
+    name: 'Starter',
+    tagline: 'For single-branch retail shops getting organized.',
+  },
+  growth: {
+    name: 'Growth',
+    tagline: 'For growing businesses operating multiple branches.',
+  },
+  business: {
+    name: 'Business',
+    tagline: 'For established retailers needing full visibility and AI insights.',
+  },
 };
 
-interface CoreFeature {
-  titleKey: TranslationKey;
-  descKey: TranslationKey;
-  icon: ReactNode;
-}
-
-const CORE_FEATURES: CoreFeature[] = [
-  {
-    titleKey: 'landing.features.pos.title',
-    descKey: 'landing.features.pos.desc',
-    icon: (
-      <svg
-        width="22"
-        height="22"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <rect x="3" y="4" width="18" height="14" rx="2" />
-        <path d="M8 21h8M12 18v3" />
-      </svg>
-    ),
-  },
-  {
-    titleKey: 'landing.features.inventory.title',
-    descKey: 'landing.features.inventory.desc',
-    icon: (
-      <svg
-        width="22"
-        height="22"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" />
-        <path d="M3 8l9 5 9-5" />
-        <path d="M12 13v8" />
-      </svg>
-    ),
-  },
-  {
-    titleKey: 'landing.features.purchasing.title',
-    descKey: 'landing.features.purchasing.desc',
-    icon: (
-      <svg
-        width="22"
-        height="22"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <circle cx="9" cy="20" r="1.6" />
-        <circle cx="18" cy="20" r="1.6" />
-        <path d="M2 3h3l2.6 12.4a1.5 1.5 0 0 0 1.5 1.2h8.9a1.5 1.5 0 0 0 1.5-1.2L21 7H6" />
-      </svg>
-    ),
-  },
-  {
-    titleKey: 'landing.features.reports.title',
-    descKey: 'landing.features.reports.desc',
-    icon: (
-      <svg
-        width="22"
-        height="22"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M3 3v18h18" />
-        <path d="M7 15v3M12 10v8M17 6v12" />
-      </svg>
-    ),
-  },
-];
-
-const PLANS = ['starter', 'growth', 'enterprise'] as const;
-
-const NAV_LINKS: { href: string; labelKey: TranslationKey }[] = [
-  { href: '#features', labelKey: 'landing.nav.product' },
-  { href: '#industries', labelKey: 'landing.nav.solutions' },
-  { href: '#pricing', labelKey: 'landing.nav.pricing' },
-];
-
-/**
- * Public marketing/landing page at `/`. Deliberately minimal: hero, four core
- * features, four industry solutions, compact pricing and a final CTA. Planned
- * capabilities stay out of the spotlight; pricing remains illustrative.
- */
 export function LandingPage() {
-  const { t } = useTranslation();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const { locale, t } = useTranslation();
+  const isAm = locale === 'am';
+  const apiMode = getServiceMode() === 'api';
+  const pinned = isServiceModePinned();
+  const getStartedTo = apiMode || !pinned ? '/register' : '/demo';
+
+  const handleSignInClick = (e: React.MouseEvent) => {
+    if (!apiMode && !pinned) {
+      e.preventDefault();
+      exitDemoMode();
+    }
+  };
+
+  const handleGetStartedClick = (e: React.MouseEvent) => {
+    if (!apiMode && !pinned) {
+      e.preventDefault();
+      exitDemoMode(() => window.location.assign('/register'));
+    }
+  };
+
+  const handleExploreDemoClick = (e: React.MouseEvent) => {
+    if (apiMode && !pinned) {
+      e.preventDefault();
+      enterDemoMode();
+    }
+  };
+
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
+
+  const industriesReveal = useReveal();
+  const capabilitiesReveal = useReveal();
+  const aiReveal = useReveal();
+  const stepsReveal = useReveal();
+  const pricingReveal = useReveal();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   return (
-    <div className="landing">
-      <header className="landing-header">
-        <div className="landing-header__inner">
-          <Link to="/" className="landing-brand" aria-label={t('app.name')}>
-            <span className="landing-brand__logo" aria-hidden="true">
+    <div className="ed-landing">
+      {/* Navigation */}
+      <header className={`ed-nav-wrap ${scrolled ? 'is-scrolled' : ''}`}>
+        <div className="ed-container ed-nav">
+          <Link to="/" className="ed-brand" aria-label="MODERN-MANAGE">
+            <span className="ed-brand-mark" aria-hidden="true">
               <BrandMark />
             </span>
-            <span className="landing-brand__name">{t('app.name')}</span>
+            <span className="ed-brand-name">MODERN-MANAGE</span>
           </Link>
+
+          <nav className="ed-nav-links" aria-label="Primary navigation">
+            <a href="#product">{isAm ? 'ምርት' : 'Product'}</a>
+            <a href="#industries">{isAm ? 'ዘርፎች' : 'Industries'}</a>
+            <a href="#capabilities">{isAm ? 'ባህሪያት' : 'Features'}</a>
+            <a href="#how-it-works">{isAm ? 'አሰራር' : 'How It Works'}</a>
+            <a href="#pricing">{isAm ? 'ዋጋ' : 'Pricing'}</a>
+          </nav>
+
+          <div className="ed-nav-actions">
+            <LanguageSwitcher />
+            <Link to="/login" className="ed-btn ed-btn--ghost" onClick={handleSignInClick}>
+              {t('landing.nav.signIn')}
+            </Link>
+            <Link to={getStartedTo} className="ed-btn ed-btn--coral" onClick={handleGetStartedClick}>
+              {isAm ? 'ይጀምሩ' : 'Get Started'}
+            </Link>
+          </div>
 
           <button
             type="button"
-            className="landing-header__burger"
-            aria-expanded={menuOpen}
-            aria-label={t('shell.nav.toggle')}
-            onClick={() => setMenuOpen((v) => !v)}
+            className="ed-mobile-toggle"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="ed-mobile-menu"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            onClick={() => setMobileMenuOpen((v) => !v)}
           >
-            <span aria-hidden="true">☰</span>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              {mobileMenuOpen ? <path d="M18 6 6 18M6 6l12 12" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+            </svg>
           </button>
-
-          <nav
-            className={`landing-nav${menuOpen ? ' landing-nav--open' : ''}`}
-            aria-label={t('landing.nav.home')}
-          >
-            {NAV_LINKS.map((l) => (
-              <a key={l.href} href={l.href} onClick={() => setMenuOpen(false)}>
-                {t(l.labelKey)}
-              </a>
-            ))}
-            <Link to="/login" onClick={() => setMenuOpen(false)}>
-              {t('landing.nav.signIn')}
-            </Link>
-            <Link to="/demo" className="landing-nav__cta" onClick={() => setMenuOpen(false)}>
-              {t('landing.nav.getStarted')}
-            </Link>
-          </nav>
         </div>
+
+        {mobileMenuOpen && (
+          <div id="ed-mobile-menu" className="ed-mobile-menu">
+            <nav className="ed-mobile-links" aria-label="Mobile navigation">
+              <a href="#product" onClick={() => setMobileMenuOpen(false)}>Product</a>
+              <a href="#industries" onClick={() => setMobileMenuOpen(false)}>Industries</a>
+              <a href="#capabilities" onClick={() => setMobileMenuOpen(false)}>Features</a>
+              <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)}>How It Works</a>
+              <a href="#pricing" onClick={() => setMobileMenuOpen(false)}>Pricing</a>
+            </nav>
+            <div className="ed-mobile-actions">
+              <LanguageSwitcher />
+              <div className="ed-mobile-ctas">
+                <Link to="/login" className="ed-btn ed-btn--outline" onClick={(e) => { setMobileMenuOpen(false); handleSignInClick(e); }}>
+                  {t('landing.nav.signIn')}
+                </Link>
+                <Link to={getStartedTo} className="ed-btn ed-btn--coral" onClick={(e) => { setMobileMenuOpen(false); handleGetStartedClick(e); }}>
+                  Get Started
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
       </header>
 
-      <main id="top">
-        {/* Hero */}
-        <section className="landing-hero">
-          <div className="landing-hero__inner">
-            <div className="landing-hero__grid">
-              <div className="landing-hero__copy">
-                <p className="eyebrow">{t('landing.hero.eyebrow')}</p>
-                <h1>{t('landing.hero.title')}</h1>
-                <p className="lede">{t('landing.hero.lede')}</p>
-                <div className="landing-hero__actions">
-                  <Link to="/demo" className="btn btn--primary">
-                    {t('landing.hero.primary')}
-                  </Link>
-                  <a href="#features" className="btn btn--secondary">
-                    {t('landing.hero.secondary')}
-                  </a>
-                </div>
+      <main>
+        {/* Hero Section */}
+        <section className="ed-hero" id="product">
+          <div className="ed-container ed-hero-grid">
+            <div className="ed-hero-copy">
+              <h1 className="ed-hero-title ed-anim-2">
+                {isAm ? 'በተሻለ ያስተዳድሩ። በብልሃት ያድጉ።' : 'Manage Better. Grow Smarter.'}
+              </h1>
+              <p className="ed-hero-lede ed-anim-3">
+                {isAm
+                  ? 'ምርቶችዎን፣ ክምችትዎን፣ ሽያጭዎን እና ቅርንጫፎችዎን ከአንድ ብልህ መድረክ ያስተዳድሩ — የችርቻሮ ንግድዎን ሁሉንም ክፍሎች አንድ ላይ ያመጣል።'
+                  : 'One intelligent platform to manage your products, inventory, sales, and branches — bringing every part of your retail business together.'}
+              </p>
+              <div className="ed-hero-ctas ed-anim-4">
+                <Link to={getStartedTo} className="ed-btn ed-btn--coral ed-btn--lg" onClick={handleGetStartedClick}>
+                  {isAm ? 'በብልሃት ማስተዳደር ይጀምሩ' : 'Start Managing Smarter'}
+                </Link>
+                <Link to="/demo" className="ed-btn ed-btn--outline ed-btn--lg" onClick={handleExploreDemoClick}>
+                  {isAm ? 'መድረኩን ይሞክሩ' : 'Explore the Platform'}
+                </Link>
               </div>
+            </div>
 
-              {/* Layered geometric composition: four industry panels in
-                  overlapping hexagon/rounded frames around the product mock. */}
-              <div className="landing-hero__preview" aria-hidden="true">
-                <div className="landing-hero__composition">
-                  {INDUSTRIES.map((ind, i) => (
-                    <span
-                      key={ind.id}
-                      className={`geo-tile geo-tile--${i}`}
-                      style={{ '--industry-accent': ind.colorVar } as React.CSSProperties}
-                    >
-                      {INDUSTRY_ICONS[ind.id]}
-                    </span>
-                  ))}
-                  <span className="geo-outline geo-outline--ring" />
-                  <span className="geo-outline geo-outline--diamond" />
-                  <div className="landing-mock">
-                    <div className="landing-mock__bar">
-                      <span className="landing-mock__dot" />
-                      <span className="landing-mock__dot" />
-                      <span className="landing-mock__dot" />
-                      <span className="landing-mock__url">app.adaptive-retail.local</span>
-                    </div>
-                    <div className="landing-mock__body">
-                      <div className="landing-mock__side">
-                        <span className="landing-mock__logo">
-                          <BrandMark />
-                        </span>
-                        {[0, 1, 2, 3].map((i) => (
-                          <span key={i} className="landing-mock__navitem" />
-                        ))}
-                      </div>
-                      <div className="landing-mock__main">
-                        <div className="landing-mock__kpis">
-                          {[0, 1, 2].map((i) => (
-                            <div key={i} className="landing-mock__kpi">
-                              <span className="landing-mock__kpi-label" />
-                              <span className="landing-mock__kpi-value" />
-                              <svg viewBox="0 0 120 36" preserveAspectRatio="none">
-                                <polyline
-                                  points={
-                                    i === 0
-                                      ? '0,28 20,22 40,26 60,14 80,18 100,8 120,12'
-                                      : i === 1
-                                        ? '0,30 20,26 40,20 60,24 80,14 100,18 120,10'
-                                        : '0,26 20,30 40,18 60,22 80,12 100,16 120,6'
-                                  }
-                                  fill="none"
-                                  stroke={i === 1 ? 'var(--brand-teal)' : 'var(--brand-evergreen)'}
-                                  strokeWidth="2.5"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                />
-                              </svg>
-                            </div>
-                          ))}
-                        </div>
-                        <div className="landing-mock__panel">
-                          <span className="landing-mock__panel-title" />
-                          {[0, 1, 2, 3].map((i) => (
-                            <span key={i} className="landing-mock__row">
-                              <span className="landing-mock__row-dot" />
-                              <span className="landing-mock__row-bar" />
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+            {/* 3D Floating Retail Products Composition */}
+            <div className="ed-hero-stage ed-anim-5">
+              <div className="ed-hero-visual-frame">
+                <img
+                  src="/hero-retail-3d.jpg"
+                  alt="3D composition of grocery, fashion, pharmacy, and cosmetics products floating above a retail shopping bag"
+                  className="ed-hero-3d-img"
+                  loading="eager"
+                />
               </div>
             </div>
           </div>
         </section>
 
-        {/* Core features */}
-        <section id="features" className="landing-section">
-          <div className="landing-section__inner">
-            <h2>{t('landing.features.title')}</h2>
-            <p className="lede">{t('landing.features.lede')}</p>
-            <div className="landing-grid landing-grid--4">
-              {CORE_FEATURES.map((f) => (
-                <article key={f.titleKey} className="landing-card">
-                  <div className="landing-card__icon">{f.icon}</div>
-                  <h3>{t(f.titleKey)}</h3>
-                  <p>{t(f.descKey)}</p>
-                </article>
-              ))}
+        {/* Industry Experience */}
+        <section
+          ref={industriesReveal.ref}
+          className={`ed-section ed-section--plum ed-reveal ${industriesReveal.visible ? 'is-visible' : ''}`}
+          id="industries"
+        >
+          <div className="ed-container">
+            <div className="ed-section-head ed-section-head--light">
+              <span className="ed-kicker ed-kicker--lime">
+                {isAm ? 'አራት የተለያዩ ዘርፎች' : 'Four Distinct Worlds'}
+              </span>
+              <h2>{isAm ? 'አንድ መድረክ። አራት የንግድ መንገዶች።' : 'One platform. Four ways to do business.'}</h2>
             </div>
-          </div>
-        </section>
 
-        {/* Industry solutions */}
-        <section id="industries" className="landing-section landing-section--alt">
-          <div className="landing-section__inner">
-            <h2>{t('landing.industries.title')}</h2>
-            <p className="lede">{t('landing.industries.lede')}</p>
-            <div className="landing-grid landing-grid--4">
+            <div className="ed-industry-gallery">
               {INDUSTRIES.map((ind) => (
-                <article
-                  key={ind.id}
-                  className="landing-card landing-card--industry"
-                  style={{ '--industry-accent': ind.colorVar } as React.CSSProperties}
-                >
-                  <span className="landing-industry-art" aria-hidden="true">
-                    {INDUSTRY_ICONS[ind.id]}
-                  </span>
-                  <h3>{t(`onboarding.industry.${ind.id}.name` as TranslationKey)}</h3>
-                  <p>{t(`landing.industry.${ind.id}.workflow` as TranslationKey)}</p>
+                <article key={ind.id} className="ed-industry-panel">
+                  <div className="ed-industry-top">
+                    <span className="ed-industry-num">{ind.index}</span>
+                    <span className="ed-industry-icon" style={{ color: ind.accent }}>
+                      {ind.icon}
+                    </span>
+                  </div>
+                  <h3>{ind.title}</h3>
+                  <p>{ind.description}</p>
+                  <ul>
+                    {ind.capabilities.map((cap) => (
+                      <li key={cap}>{cap}</li>
+                    ))}
+                  </ul>
                 </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Pricing — concise illustrative plans */}
-        <section id="pricing" className="landing-section">
-          <div className="landing-section__inner">
-            <h2>{t('landing.pricing.title')}</h2>
-            <p className="lede">{t('landing.pricing.lede')}</p>
-            <div className="landing-grid landing-grid--3">
-              {PLANS.map((plan) => (
-                <article key={plan} className="landing-card landing-card--plan">
-                  <h3>{t(`landing.plan.${plan}.name` as TranslationKey)}</h3>
-                  <p className="landing-plan__price">
-                    {t(`landing.plan.${plan}.price` as TranslationKey)}
+        {/* Product Capabilities */}
+        <section
+          ref={capabilitiesReveal.ref}
+          className={`ed-section ed-reveal ${capabilitiesReveal.visible ? 'is-visible' : ''}`}
+          id="capabilities"
+        >
+          <div className="ed-container">
+            <div className="ed-section-head">
+              <span className="ed-kicker">{isAm ? 'የምርት ችሎታዎች' : 'Product Capabilities'}</span>
+              <h2>{isAm ? 'ሁሉም የተገናኘ። ምንም ውስብስብነት የሌለው።' : 'Everything connected. Nothing complicated.'}</h2>
+            </div>
+
+            <div className="ed-bento ed-bento--simple">
+              <article className="ed-bento-card">
+                <h3>{isAm ? 'የክምችት አስተዳደር' : 'Inventory Management'}</h3>
+                <p>{isAm ? 'ክምችት፣ እንቅስቃሴ እና የጊዜ ማብቂያ ክትትል።' : 'Real-time stock, transfers, and expiry.'}</p>
+              </article>
+
+              <article className="ed-bento-card">
+                <h3>{isAm ? 'የሽያጭ ቦታ (POS)' : 'Point of Sale'}</h3>
+                <p>{isAm ? 'ፈጣን ሽያጭ፣ ያለ ኢንተርኔትም ይሰራል።' : 'Fast checkout, even offline.'}</p>
+              </article>
+
+              <article className="ed-bento-card">
+                <h3>{isAm ? 'የምርት ካታሎግ' : 'Product Catalogue'}</h3>
+                <p>{isAm ? 'ምድቦች፣ ዋጋዎች እና የምርት ዝርዝሮች።' : 'Structured SKUs and variants.'}</p>
+              </article>
+
+              <article className="ed-bento-card">
+                <h3>{isAm ? 'ብዙ ቅርንጫፎች' : 'Multi-Branch'}</h3>
+                <p>{isAm ? 'ሁሉንም ቅርንጫፎች ከአንድ ቦታ ያስተዳድሩ።' : 'Unified multi-store operations.'}</p>
+              </article>
+
+              <article className="ed-bento-card">
+                <h3>{isAm ? 'የግዢ ትዕዛዞች' : 'Purchase Orders'}</h3>
+                <p>{isAm ? 'አቅራቢዎች እና የእቃ መቀበያ።' : 'Suppliers and stock receiving.'}</p>
+              </article>
+
+              <article className="ed-bento-card">
+                <h3>{isAm ? 'የሽያጭ ሪፖርቶች' : 'Sales Reports'}</h3>
+                <p>{isAm ? 'ገቢ እና የቅርንጫፍ አፈጻጸም ትንተና።' : 'Revenue and branch analytics.'}</p>
+              </article>
+
+              <article className="ed-bento-card">
+                <h3>{isAm ? 'የተጠቃሚ ሚናዎች' : 'Role-Based Access'}</h3>
+                <p>{isAm ? 'ለባለቤት፣ ስራ አስኪያጅ እና ካሽየር።' : 'Owner, manager, and cashier controls.'}</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        {/* AI Intelligence Section */}
+        <section
+          ref={aiReveal.ref}
+          className={`ed-section ed-section--plum ed-reveal ${aiReveal.visible ? 'is-visible' : ''}`}
+        >
+          <div className="ed-container ed-ai-grid">
+            <div>
+              <span className="ed-kicker ed-kicker--lavender">
+                {isAm ? 'አማካሪ ብልህነት' : 'Advisory Intelligence'}
+              </span>
+              <h2 className="ed-ai-title">
+                {isAm ? 'ንግድዎ ቀጥሎ ምን እንደሚያስፈልገው ይመልከቱ።' : 'See what your business needs next.'}
+              </h2>
+              <p className="ed-ai-lede">
+                {isAm
+                  ? 'የዕለት ተዕለት የችርቻሮ መረጃዎችን ወደ ግልጽ ውሳኔዎች ይቀይሩ።'
+                  : 'Turn everyday retail data into clearer decisions with intelligent forecasting and actionable business insights.'}
+              </p>
+              <div className="ed-ai-guardrail">
+                <strong>{isAm ? 'ለምክር ብቻ:' : 'Advisory only:'}</strong>{' '}
+                {isAm
+                  ? 'AI የፍላጎት ትንበያዎችን፣ የክምችት ስጋት ማስጠንቀቂያዎችን እና የዳግም ማዘዣ ምክሮችን ይሰጣል። በራስ-ሰር ግዢ አይፈጽምም ወይም ዋጋ አይለውጥም።'
+                  : 'AI provides demand forecasts, inventory risk alerts, sales trends, and replenishment recommendations. It never automatically purchases stock, changes prices, or transfers inventory.'}
+              </div>
+            </div>
+
+            <div className="ed-forecast-card" aria-label="Illustrative demand forecast chart">
+              <div className="ed-forecast-head">
+                <span>7-Day Demand Forecast</span>
+                <span className="ed-kicker--lime">Advisory</span>
+              </div>
+              <svg className="ed-forecast-svg" viewBox="0 0 320 120" aria-hidden="true">
+                <path
+                  d="M10,95 C60,85 90,65 140,70 C190,75 220,35 310,20"
+                  fill="none"
+                  stroke="#8AA9BE"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M10,95 C60,85 90,65 140,70 C190,75 220,35 310,20 L310,115 L10,115 Z"
+                  fill="url(#edForecastGrad)"
+                  opacity="0.22"
+                />
+                <defs>
+                  <linearGradient id="edForecastGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#8AA9BE" />
+                    <stop offset="100%" stopColor="#0B1325" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div className="ed-forecast-list">
+                <div><span>Replenishment suggestion</span><strong>+45 units · Bole Main</strong></div>
+                <div><span>Expiry risk window</span><strong>3 batches in 14 days</strong></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* How It Works */}
+        <section
+          ref={stepsReveal.ref}
+          className={`ed-section ed-reveal ${stepsReveal.visible ? 'is-visible' : ''}`}
+          id="how-it-works"
+        >
+          <div className="ed-container">
+            <div className="ed-section-head">
+              <span className="ed-kicker">{isAm ? 'አሰራር' : 'How It Works'}</span>
+              <h2>{isAm ? 'ወደ ግልጽ የችርቻሮ አስተዳደር ሶስት እርምጃዎች።' : 'Three steps to calmer, clearer retail operations.'}</h2>
+            </div>
+
+            <div className="ed-steps">
+              {STEPS.map((step) => (
+                <article key={step.number} className="ed-step">
+                  <span className="ed-step-num">{step.number}</span>
+                  <h3>
+                    {isAm
+                      ? step.number === '01'
+                        ? 'ንግድዎን ይፍጠሩ'
+                        : step.number === '02'
+                          ? 'ስራዎችዎን ያደራጁ'
+                          : 'በግልጽነት ያስተዳድሩ'
+                      : step.title}
+                  </h3>
+                  <p>
+                    {isAm
+                      ? step.number === '01'
+                        ? 'መለያዎን እና ንግድዎን ያዋቅሩ።'
+                        : step.number === '02'
+                          ? 'ምርቶችዎን፣ ቅርንጫፎችዎን እና ቡድንዎን ያዘጋጁ።'
+                          : 'ሽያጭን፣ ክምችትን እና የንግድ አፈጻጸምን ይከታተሉ።'
+                      : step.description}
                   </p>
-                  <p>{t(`landing.plan.${plan}.features` as TranslationKey)}</p>
                 </article>
               ))}
             </div>
-            <p className="landing-note">{t('landing.pricing.disclaimer')}</p>
           </div>
         </section>
 
-        {/* Desktop app download */}
-        <DesktopDownload variant="section" />
+        {/* Pricing Section */}
+        <section
+          ref={pricingReveal.ref}
+          className={`ed-section ed-section--white ed-reveal ${pricingReveal.visible ? 'is-visible' : ''}`}
+          id="pricing"
+        >
+          <div className="ed-container">
+            <div className="ed-section-head">
+              <span className="ed-kicker">{isAm ? 'ዋጋ' : 'Pricing'}</span>
+              <h2>{isAm ? 'ግልጽ የብር (ETB) ዕቅዶች።' : 'Transparent plans in ETB.'}</h2>
+              <div className="ed-billing-toggle" role="group" aria-label="Billing cycle">
+                <button
+                  type="button"
+                  className={billingCycle === 'monthly' ? 'is-active' : ''}
+                  onClick={() => setBillingCycle('monthly')}
+                >
+                  {isAm ? 'ወርሃዊ' : 'Monthly'}
+                </button>
+                <button
+                  type="button"
+                  className={billingCycle === 'yearly' ? 'is-active' : ''}
+                  onClick={() => setBillingCycle('yearly')}
+                >
+                  {isAm ? 'ዓመታዊ' : 'Yearly'}
+                </button>
+              </div>
+            </div>
+
+            <div className="ed-pricing-grid">
+              {SUBSCRIPTION_PLANS.map((plan) => {
+                const label = PLAN_LABELS[plan.id] ?? { name: plan.id, tagline: '' };
+                const amount = priceFor(plan, billingCycle);
+                const featured = plan.id === 'growth';
+                return (
+                  <article key={plan.id} className={`ed-price-card ${featured ? 'is-featured' : ''}`}>
+                    <h3>{label.name}</h3>
+                    <p className="ed-price-tag">{label.tagline}</p>
+                    <div className="ed-price-val">
+                      <span>{isAm ? 'ብር' : 'ETB'}</span>
+                      <strong>{amount.toLocaleString()}</strong>
+                      <small>
+                        / {billingCycle === 'yearly' ? (isAm ? 'ዓመት' : 'year') : isAm ? 'ወር' : 'month'}
+                      </small>
+                    </div>
+                    <p className="ed-price-limit">
+                      {isAm
+                        ? `እስከ ${plan.maxBranches} ${plan.maxBranches === 1 ? 'ቅርንጫፍ' : 'ቅርንጫፎች'}`
+                        : `Up to ${plan.maxBranches} ${plan.maxBranches === 1 ? 'branch' : 'branches'}`}
+                    </p>
+                    <Link
+                      to={getStartedTo}
+                      className={`ed-btn ${featured ? 'ed-btn--coral' : 'ed-btn--outline'} ed-btn--full`}
+                      onClick={handleGetStartedClick}
+                    >
+                      {isAm ? 'ይጀምሩ' : 'Get Started'}
+                    </Link>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
 
         {/* Final CTA */}
-        <section className="landing-cta">
-          <div className="landing-cta__inner">
-            <h2>{t('landing.cta.title')}</h2>
-            <p>{t('landing.cta.body')}</p>
-            <Link to="/demo" className="btn btn--primary landing-cta__btn">
-              {t('landing.nav.getStarted')}
-            </Link>
+        <section className="ed-final">
+          <div className="ed-container ed-final-inner">
+            <h2>{isAm ? 'የንግድዎ ቀጣይ ምዕራፍ እዚህ ይጀምራል።' : 'Your next chapter in business starts here.'}</h2>
+            <p>
+              {isAm
+                ? 'የችርቻሮ ስራዎችዎን አንድ ላይ ያምጡ እና የተሻለ የአስተዳደር መንገድ ይገንቡ።'
+                : 'Bring your retail operations together and build a smarter way to manage.'}
+            </p>
+            <div className="ed-hero-ctas ed-hero-ctas--center">
+              <Link to={getStartedTo} className="ed-btn ed-btn--coral ed-btn--lg" onClick={handleGetStartedClick}>
+                {isAm ? 'ይጀምሩ' : 'Get Started'}
+              </Link>
+              <Link to="/demo" className="ed-btn ed-btn--ghost-light ed-btn--lg" onClick={handleExploreDemoClick}>
+                {isAm ? 'ማሳያውን ይሞክሩ' : 'Explore Demo'}
+              </Link>
+            </div>
+            <div className="ed-desktop-wrap">
+              <DesktopDownload variant="section" />
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="landing-footer">
-        <div className="landing-footer__inner">
+      {/* Editorial Footer */}
+      <footer className="ed-footer">
+        <div className="ed-container ed-footer-grid">
           <div>
-            <strong>{t('app.name')}</strong>
-            <p>{t('landing.footer.tagline')}</p>
+            <Link to="/" className="ed-brand ed-brand--light">
+              <span className="ed-brand-mark" aria-hidden="true">
+                <BrandMark />
+              </span>
+              <span className="ed-brand-name">MODERN-MANAGE</span>
+            </Link>
+            <p className="ed-footer-line">Every business has a story. Make yours run smarter.</p>
           </div>
-          <nav aria-label={t('landing.footer.status')}>
-            <a href="#features">{t('landing.nav.product')}</a>
-            <a href="#industries">{t('landing.nav.solutions')}</a>
-            <a href="#pricing">{t('landing.nav.pricing')}</a>
-            <Link to="/status">{t('landing.footer.status')}</Link>
-            <Link to="/login">{t('landing.nav.signIn')}</Link>
-          </nav>
-          <p className="landing-footer__demo">{t('landing.footer.demo')}</p>
+          <div className="ed-footer-col">
+            <h4>Product</h4>
+            <a href="#product">Overview</a>
+            <a href="#capabilities">Features</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#pricing">Pricing</a>
+          </div>
+          <div className="ed-footer-col">
+            <h4>Industries</h4>
+            <a href="#industries">Grocery &amp; Food</a>
+            <a href="#industries">Fashion &amp; Clothing</a>
+            <a href="#industries">Pharmacy &amp; Medicine</a>
+            <a href="#industries">Cosmetics &amp; Beauty</a>
+          </div>
+          <div className="ed-footer-col">
+            <h4>Access</h4>
+            <Link to="/login" onClick={handleSignInClick}>{t('landing.nav.signIn')}</Link>
+            <Link to={getStartedTo} onClick={handleGetStartedClick}>Get Started</Link>
+            <Link to="/demo" onClick={handleExploreDemoClick}>Explore Demo</Link>
+            <Link to="/status">System status</Link>
+          </div>
         </div>
       </footer>
     </div>

@@ -89,6 +89,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     restoreMocks: true,
     // IDB-seeded demo services need headroom under parallel CI load.
-    testTimeout: 20000,
+    testTimeout: 60000,
+    hookTimeout: 60000,
   },
 });

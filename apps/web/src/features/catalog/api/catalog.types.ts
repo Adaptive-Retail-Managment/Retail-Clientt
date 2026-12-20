@@ -45,7 +45,6 @@ export interface ProductVariant {
   id: string;
   sku: string;
   name: string;
-  barcode?: string;
   /** e.g. 'piece', 'pair', 'strip' — falls back to the product unit. */
   unit?: string;
   /** Industry-specific variant axes, e.g. { size: 'M', color: 'Blue' }. */
@@ -61,11 +60,12 @@ export interface Product {
   name: string;
   description?: string;
   sku: string;
-  barcode?: string;
   categoryId?: string;
   brand?: string;
   industry: IndustryId;
   productType: ProductType;
+  /** Retail classification key within the business's industry (optional). */
+  productTypeKey?: string;
   status: ProductStatus;
   costPrice: number;
   sellingPrice: number;
@@ -104,10 +104,11 @@ export interface ProductInput {
   name: string;
   description?: string;
   sku: string;
-  barcode?: string;
   categoryId?: string;
   brand?: string;
   productType: ProductType;
+  /** Retail product-type key for the business's industry. */
+  productTypeKey?: string;
   costPrice: number;
   sellingPrice: number;
   compareAtPrice?: number;
@@ -123,7 +124,6 @@ export interface ProductVariantInput {
   id?: string;
   sku: string;
   name: string;
-  barcode?: string;
   unit?: string;
   attributes?: Record<string, string>;
   costPrice?: number;
@@ -136,11 +136,75 @@ export interface CategoryInput {
   sortOrder?: number;
 }
 
+// ---------------------------------------------------------------------------
+// Industry reference data (product form pickers)
+// ---------------------------------------------------------------------------
+
+/** Shared product template — reference data, never a business product. */
+export interface ProductTemplateRef {
+  id: string;
+  key: string;
+  name: string;
+  description?: string;
+  productType: ProductType;
+  /** Suggested unit code, e.g. 'PIECE', 'KG', 'STRIP'. */
+  unitCode?: string;
+  /** Slug of the seeded starter category this template suggests. */
+  categoryKey?: string;
+  /** Industry product-type key this template suggests. */
+  typeKey?: string;
+  attributes?: Record<string, string>;
+}
+
+/** Retail product type — industry-scoped reference data. */
+export interface ProductTypeOption {
+  key: string;
+  name: string;
+  sortOrder?: number;
+}
+
+/**
+ * Shared, verified brand reference — a suggestion only. Selecting one
+ * materializes a business-owned Brand row; custom brands stay private.
+ */
+export interface BrandReference {
+  key: string;
+  name: string;
+  countryOfOrigin?: string;
+  categoryKey?: string;
+  isPopular: boolean;
+}
+
+export interface UnitRef {
+  id: string;
+  code: string;
+  name: string;
+  kind: string;
+}
+
+export type AttributeDataType = 'TEXT' | 'NUMBER' | 'BOOLEAN' | 'DATE' | 'SELECT' | 'MULTI_SELECT';
+
+export interface AttributeOptionRef {
+  value: string;
+  label: string;
+}
+
+export interface AttributeDefRef {
+  id: string;
+  key: string;
+  label: string;
+  dataType: AttributeDataType;
+  isVariantAxis: boolean;
+  isRequired: boolean;
+  options?: AttributeOptionRef[];
+  sortOrder: number;
+}
+
 export type ProductSort =
   'name' | '-name' | 'sku' | '-sku' | 'price' | '-price' | 'created' | '-created';
 
 export interface CatalogQuery {
-  /** Free-text search over name, SKU and barcode. */
+  /** Free-text search over name and SKU. */
   q?: string;
   categoryId?: string;
   status?: ProductStatus | 'all';

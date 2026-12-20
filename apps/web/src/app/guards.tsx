@@ -33,12 +33,26 @@ function GuardMessage({ children }: { children: ReactNode }) {
  * return them there after choosing a demo role.
  */
 export function RequireAuth({ children }: { children: ReactNode }) {
-  const { session } = useSession();
+  const { session, refreshSession } = useSession();
   const { t } = useTranslation();
   const location = useLocation();
 
   if (session.status === 'loading') {
     return <GuardMessage>{t('guard.loading')}</GuardMessage>;
+  }
+  // Api-mode restore failed (network/5xx): show a retryable error instead of
+  // silently redirecting to login as if the user were signed out.
+  if (session.status === 'error') {
+    return (
+      <GuardMessage>
+        <p>{t('guard.error.body')}</p>
+        <p>
+          <button type="button" className="btn btn--primary" onClick={() => void refreshSession()}>
+            {t('guard.error.retry')}
+          </button>
+        </p>
+      </GuardMessage>
+    );
   }
   if (session.status !== 'authenticated') {
     return (

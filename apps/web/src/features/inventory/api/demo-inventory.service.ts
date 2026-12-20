@@ -111,8 +111,9 @@ function nowIso(): string {
  *
  * Permission checks mirror ROLE_PERMISSIONS: physical operations require
  * `inventory.manage` (owner) or `inventory.physical` (manager);
- * approvals/reconciliation require `inventory.manage`; Business Admin's
- * `inventory.records` grants read-only visibility.
+ * approvals/reconciliation require `inventory.manage`; the legacy
+ * `inventory.records` grant remains read-only visibility for any actor
+ * that still holds it.
  */
 export class DemoInventoryService implements InventoryService {
   private readonly db: DemoDatabase;
@@ -905,6 +906,9 @@ export class DemoInventoryService implements InventoryService {
         deliveredQty: line.deliveredQty,
         acceptedQty: 0,
         rejectedQty: 0,
+        unitCost: line.unitCost,
+        batchNumber: line.batchNumber,
+        expiryDate: line.expiryDate,
       };
     });
 

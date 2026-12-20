@@ -7,7 +7,7 @@ import { I18nProvider } from '../../../lib/i18n/i18n';
 import { ToastProvider } from '../../../components/ui';
 import { WorkspaceProvider, useWorkspace } from '../../../app/contexts/workspace';
 import { DemoDatabase } from '../../../lib/demo/idb';
-import { ROLE_PERMISSIONS, type SessionState } from '../../../app/contexts/session';
+import { ROLE_PERMISSIONS, type AppRole, type SessionState } from '../../../app/contexts/session';
 import { DemoInventoryService, type InventoryActor } from '../api/demo-inventory.service';
 import { DemoCatalogService } from '../../catalog/api/demo-catalog.service';
 import type { InventoryService } from '../api/inventory.service';
@@ -36,18 +36,18 @@ const OWNER_ACTOR: InventoryActor = {
   permissions: ROLE_PERMISSIONS.owner,
   branchIds: [],
 };
-const ADMIN_ACTOR: InventoryActor = {
-  userId: 'u-admin',
-  displayName: 'Demo Admin',
-  permissions: ROLE_PERMISSIONS.business_admin,
-  branchIds: [],
+const MANAGER_ACTOR: InventoryActor = {
+  userId: 'u-mgr',
+  displayName: 'Demo Manager',
+  permissions: ROLE_PERMISSIONS.manager,
+  branchIds: ['br-demo-grocery-main', 'br-demo-grocery-bole'],
 };
 
 let dbCounter = 0;
 let db: DemoDatabase;
 let service: InventoryService;
 
-function authenticated(role: 'owner' | 'business_admin' | 'manager' | 'cashier'): SessionState {
+function authenticated(role: AppRole): SessionState {
   return {
     status: 'authenticated',
     user: { id: 'u1', displayName: 'Demo User' },
@@ -104,7 +104,7 @@ const BRANCHES: Record<string, { branchId: string; branchName: string }[]> = {
   ],
 };
 
-async function setup(role: 'owner' | 'business_admin' | 'manager', actor: InventoryActor) {
+async function setup(role: AppRole, actor: InventoryActor) {
   mockSession = authenticated(role);
   db = new DemoDatabase(undefined, `arp-inv-page-${++dbCounter}`);
   // Catalog products must exist in the same DB for product lookups on mutations.
@@ -134,13 +134,13 @@ describe('Inventory pages', () => {
     expect(screen.getByText('Stock overview')).toBeInTheDocument();
   });
 
-  it('hides adjust actions for business_admin (digital-only role)', async () => {
-    await setup('business_admin', ADMIN_ACTOR);
+  it('manager sees adjust actions — inventory.physical covers stock ops', async () => {
+    await setup('manager', MANAGER_ACTOR);
     renderAt('/app/inventory/stock', <StockPage service={service} />);
 
     await searchStock('rice');
     expect((await screen.findAllByText('Long Grain Rice 5kg')).length).toBeGreaterThan(0);
-    expect(screen.queryByRole('button', { name: 'Adjust' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Adjust' }).length).toBeGreaterThan(0);
   });
 
   it('filters stock by search text', async () => {

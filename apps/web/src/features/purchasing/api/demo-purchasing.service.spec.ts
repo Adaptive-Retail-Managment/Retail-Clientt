@@ -26,10 +26,13 @@ const OWNER: PurchasingActor = {
   permissions: ROLE_PERMISSIONS.owner,
   branchIds: [],
 };
-const ADMIN: PurchasingActor = {
-  userId: 'u-admin',
-  displayName: 'Demo Admin',
-  permissions: ROLE_PERMISSIONS.business_admin,
+// Records-only purchaser: `purchasing.records`/`purchasing.prepare` remain
+// valid catalog permissions but no current role holds them — exercises the
+// digital-records path without approval or physical receiving rights.
+const RECORDS: PurchasingActor = {
+  userId: 'u-records',
+  displayName: 'Records User',
+  permissions: ['purchasing.records', 'purchasing.prepare'],
   branchIds: [],
 };
 const MANAGER: PurchasingActor = {
@@ -266,24 +269,24 @@ describe('purchase orders — lifecycle', () => {
     await expect(purchasing.submitOrder(GROCERY, po.id)).rejects.toThrow();
   });
 
-  it('owner approves; manager and admin cannot', async () => {
+  it('owner approves; manager and records-only user cannot', async () => {
     const mgrSvc = withActor(MANAGER);
-    const adminSvc = withActor(ADMIN);
+    const recordsSvc = withActor(RECORDS);
     const po = await purchasing.createOrder(GROCERY, orderInput());
     await purchasing.submitOrder(GROCERY, po.id);
 
     await expect(mgrSvc.approveOrder(GROCERY, po.id)).rejects.toThrow(/permission/i);
-    await expect(adminSvc.approveOrder(GROCERY, po.id)).rejects.toThrow(/permission/i);
+    await expect(recordsSvc.approveOrder(GROCERY, po.id)).rejects.toThrow(/permission/i);
     const approved = await purchasing.approveOrder(GROCERY, po.id);
     expect(approved.status).toBe('approved');
   });
 
-  it('manager cannot approve but admin can manage digital records', async () => {
-    const adminSvc = withActor(ADMIN);
-    const po = await adminSvc.createOrder(GROCERY, orderInput());
-    await adminSvc.submitOrder(GROCERY, po.id);
-    const approved = await adminSvc.placeOrder(GROCERY, po.id).catch(() => null);
-    // admin cannot approve (owner-only) — placeOrder should fail pre-approval
+  it('manager cannot approve but records-only user can manage digital records', async () => {
+    const recordsSvc = withActor(RECORDS);
+    const po = await recordsSvc.createOrder(GROCERY, orderInput());
+    await recordsSvc.submitOrder(GROCERY, po.id);
+    const approved = await recordsSvc.placeOrder(GROCERY, po.id).catch(() => null);
+    // records user cannot approve (owner-only) — placeOrder fails pre-approval
     expect(approved).toBeNull();
   });
 
@@ -454,11 +457,11 @@ describe('receiving integration', () => {
     ).rejects.toThrow();
   });
 
-  it('business admin cannot record or inspect deliveries', async () => {
-    const adminPhysical = withActor(ADMIN);
+  it('records-only user cannot record or inspect deliveries (physical op)', async () => {
+    const recordsPhysical = withActor(RECORDS);
     const po = await orderedPo(5);
     await expect(
-      adminPhysical.createDelivery(GROCERY, po.id, {
+      recordsPhysical.createDelivery(GROCERY, po.id, {
         lines: [{ productId: 'prod-g-rice-5', deliveredQty: 1 }],
       }),
     ).rejects.toThrow(/permission/i);

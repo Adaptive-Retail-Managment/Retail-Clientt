@@ -9,12 +9,14 @@ import {
   type ReactNode,
 } from 'react';
 import { listDemoBusinesses } from '../../features/dashboard/api/demo-business-registry';
-import { getServiceMode } from '../../lib/service-mode';
+import { getServiceMode, ServiceModeError } from '../../lib/service-mode';
 import {
-  apiRestoreSession,
+  adoptApiSession as adoptApiTokens,
   apiSignIn,
   apiSignOut,
   refreshApiMemberships,
+  restoreApiSession,
+  type ApiRestoreErrorKind,
 } from '../../lib/api-session';
 
 /**
@@ -32,7 +34,7 @@ import {
  * "one account, many memberships" model without inventing an auth backend.
  */
 
-export type AppRole = 'owner' | 'business_admin' | 'manager' | 'cashier';
+export type AppRole = 'owner' | 'manager' | 'cashier';
 
 export interface SessionUser {
   id: string;
@@ -46,28 +48,29 @@ export interface SessionMembership {
   branchIds: string[];
 }
 
-export type SessionStatus = 'loading' | 'unauthenticated' | 'authenticated';
+export type SessionStatus = 'loading' | 'unauthenticated' | 'authenticated' | 'error';
 
 export interface SessionState {
   status: SessionStatus;
   user: SessionUser | null;
   memberships: SessionMembership[];
+  /** Why restoration failed when status==='error' (api mode only). */
+  error?: ApiRestoreErrorKind | null;
 }
 
 /**
- * Planned permission keys, aligned with the role boundaries in
- * docs/requirements/MASTER_PROJECT_REQUIREMENTS_AND_DECISION_DOCUMENT.md §3.
+ * Planned permission keys, aligned with the final role boundaries.
  *
  * Enforcement is server-side; this map documents the intended client-side
  * route/UI gating and MUST be re-validated by the API. It is not an
  * authorization source of truth.
  *
- * Boundary notes:
- * - Owner has business-wide authority but does NOT get pos.access by default —
- *   POS access must be explicitly authorized.
- * - Business Admin is digital-only: no inventory.physical, no pos.access.
- * - Manager covers assigned-branch physical operations.
- * - Cashier gets pos.access only.
+ * Final Role Structure:
+ * - Owner (Business Owner): Full authority within their business
+ * - Manager: Operational management within assigned branches
+ * - Cashier: Digital POS user with cashier operations access
+ * - Seller: Physical staff without digital account (not represented here)
+ * - Platform Owner: Platform-wide administrator (separate from business roles)
  */
 export const ROLE_PERMISSIONS: Record<AppRole, readonly string[]> = {
   owner: [
@@ -82,16 +85,7 @@ export const ROLE_PERMISSIONS: Record<AppRole, readonly string[]> = {
     'reports.view',
     'ai.insights',
     'sales.view',
-  ],
-  business_admin: [
-    'business.settings.digital',
-    'catalog.manage',
-    'inventory.records',
-    'employees.manage',
-    'purchasing.records',
-    'suppliers.manage',
-    'reports.view',
-    'sales.view',
+    'pos.access',
   ],
   manager: [
     'branch.operations',
@@ -100,6 +94,7 @@ export const ROLE_PERMISSIONS: Record<AppRole, readonly string[]> = {
     'purchasing.prepare',
     'reports.branch',
     'sales.view',
+    'pos.access',
   ],
   cashier: ['pos.access'],
 };
@@ -234,6 +229,17 @@ interface SessionContextValue {
    */
   signInApi: (email: string, password: string) => Promise<void>;
   /**
+   * API mode only: adopt an access token already issued by the server —
+   * currently the public POST /v1/businesses/onboarding response, which
+   * registers the owner, creates the first business and sets the refresh
+   * cookie in one call. Memberships are re-fetched from the API.
+   */
+  adoptApiSession: (input: {
+    accessToken: string;
+    expiresIn?: number;
+    user: SessionUser;
+  }) => Promise<void>;
+  /**
    * DEMO ONLY: creates a persisted authenticated session for a given role.
    * The demo user receives a membership (same role) for every seeded demo
    * business and every onboarding-created business. No credentials.
@@ -253,13 +259,30 @@ const UNAUTHENTICATED: SessionState = {
   status: 'unauthenticated',
   user: null,
   memberships: [],
+  error: null,
 };
+
+function sessionFromApiRestore(
+  result: Awaited<ReturnType<typeof restoreApiSession>>,
+): SessionState {
+  if (result.status === 'authenticated') {
+    return {
+      status: 'authenticated',
+      user: result.session.user,
+      memberships: result.session.memberships,
+      error: null,
+    };
+  }
+  if (result.status === 'unauthenticated') return UNAUTHENTICATED;
+  return { status: 'error', user: null, memberships: [], error: result.kind };
+}
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<SessionState>(() => ({
     status: 'loading',
     user: null,
     memberships: [],
+    error: null,
   }));
   const hydrated = useRef(false);
 
@@ -269,13 +292,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (hydrated.current) return;
     hydrated.current = true;
     if (getServiceMode() === 'api') {
-      void apiRestoreSession().then((api) => {
-        setSession(
-          api
-            ? { status: 'authenticated', user: api.user, memberships: api.memberships }
-            : UNAUTHENTICATED,
-        );
-      });
+      void restoreApiSession().then((result) => setSession(sessionFromApiRestore(result)));
       return;
     }
     const persisted = readPersistedSession();
@@ -294,12 +311,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const refreshSession = useCallback(async () => {
     if (getServiceMode() === 'api') {
-      const api = await apiRestoreSession();
-      setSession(
-        api
-          ? { status: 'authenticated', user: api.user, memberships: api.memberships }
-          : UNAUTHENTICATED,
-      );
+      const result = await restoreApiSession();
+      setSession(sessionFromApiRestore(result));
       return;
     }
     const persisted = readPersistedSession();
@@ -339,9 +352,31 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           status: 'authenticated',
           user: api.user,
           memberships: api.memberships,
+          error: null,
+        });
+      },
+      adoptApiSession: async ({ accessToken, expiresIn, user }) => {
+        if (getServiceMode() !== 'api') {
+          throw new ServiceModeError(
+            'Adopting an API session is only available in API service mode',
+          );
+        }
+        const api = await adoptApiTokens({ accessToken, expiresIn, user });
+        setSession({
+          status: 'authenticated',
+          user: api.user,
+          memberships: api.memberships,
+          error: null,
         });
       },
       signInDemo: (role) => {
+        // Defense in depth: the /demo gateway already hides demo sign-in in
+        // api mode, but a direct call must never create a demo session there.
+        if (getServiceMode() !== 'demo') {
+          throw new ServiceModeError(
+            'Demo sign-in is only available in Demo Mode — the Real Platform uses email/password sign-in.',
+          );
+        }
         const next: PersistedSession = {
           user: DEMO_USER,
           memberships: buildMemberships(role),
@@ -352,6 +387,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           status: 'authenticated',
           user: next.user,
           memberships: next.memberships,
+          error: null,
         });
       },
       registerMembershipForNewBusiness: (businessId, branchId) => {
@@ -361,7 +397,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             if (!memberships) return;
             setSession((prev) =>
               prev.status === 'authenticated' && prev.user
-                ? { status: 'authenticated', user: prev.user, memberships }
+                ? { status: 'authenticated', user: prev.user, memberships, error: null }
                 : prev,
             );
           });
@@ -384,6 +420,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             status: 'authenticated',
             user: next.user,
             memberships: next.memberships,
+            error: null,
           };
         });
       },

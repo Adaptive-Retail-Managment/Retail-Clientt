@@ -10,9 +10,19 @@ import { DemoDatabase } from '../../lib/demo/idb';
 import { IdbTransactionStore, OfflineQueue } from '../../lib/offline';
 import { DemoCatalogService } from '../catalog/api/demo-catalog.service';
 import { DemoInventoryService } from '../inventory/api/demo-inventory.service';
+import { defaultBusinessContextService } from '../dashboard/api/mock-business-context.service';
+import type { BusinessContextService } from '../dashboard/api/business-context.service';
 import { DemoSalesService, type SalesActor } from './api/demo-sales.service';
 import type { SalesService } from './api/sales.service';
 import { PosPage } from './PosPage';
+import { getBusinessContextService } from '../../lib/service-factories';
+
+vi.mock('../../lib/service-factories', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../lib/service-factories')>();
+  return { ...actual, getBusinessContextService: vi.fn() };
+});
+
+const mockContextService = vi.mocked(getBusinessContextService);
 
 const GROCERY = 'biz-demo-grocery';
 const MAIN = 'br-demo-grocery-main';
@@ -64,7 +74,7 @@ vi.mock('../../app/contexts/session', async (importOriginal) => {
 let counter = 0;
 let service: SalesService;
 
-async function setup() {
+async function setup(actor: SalesActor = CASHIER) {
   mockSession = {
     status: 'authenticated',
     user: { id: 'demo-cashier', displayName: 'Demo Cashier' },
@@ -97,7 +107,11 @@ async function setup() {
 
   const queue = new OfflineQueue(new IdbTransactionStore(undefined, `arp-pos-q-${counter}`));
 
-  service = new DemoSalesService(db, CASHIER, queue);
+  service = new DemoSalesService(db, actor, queue);
+
+  // Default: POS resolves business/branch profiles through the same
+  // mode-aware factory the dashboard uses — demo registry in demo mode.
+  mockContextService.mockReturnValue(defaultBusinessContextService);
 }
 
 function renderPos() {
@@ -149,6 +163,7 @@ async function selectGroceryContext() {
 
 afterEach(() => {
   cleanup();
+  mockContextService.mockReset();
 
   mockSession = {
     status: 'unauthenticated',
@@ -318,5 +333,105 @@ describe('PosPage', () => {
         name: /Teff \(ዳጉሳ\) 1kg/,
       }),
     ).toBeInTheDocument();
+  });
+
+  it('loads business/branch options via the mode-aware context service (API profiles)', async () => {
+    await setup();
+
+    // API-mode style profiles: real business/branch ids that do NOT exist in
+    // the demo registry — proves POS never reads demo profiles in api mode.
+    const apiProfiles: BusinessContextService = {
+      listProfiles: async () => [
+        {
+          businessId: 'biz-api-1',
+          businessName: 'API Biz One',
+          industry: 'grocery',
+          branchId: 'br-api-1',
+          branchName: 'Main',
+          branches: [
+            { branchId: 'br-api-1', branchName: 'Main' },
+            { branchId: 'br-api-2', branchName: 'Annex' },
+          ],
+          isDemo: false,
+        },
+      ],
+      getContext: async (businessId: string) => {
+        const p = (await apiProfiles.listProfiles()).find((x) => x.businessId === businessId);
+        if (!p) throw new Error('unknown');
+        return p;
+      },
+    };
+    mockContextService.mockReturnValue(apiProfiles);
+
+    mockSession = {
+      status: 'authenticated',
+      user: { id: 'u-api', displayName: 'API Owner' },
+      memberships: [
+        { businessId: 'biz-api-1', role: 'owner', branchIds: ['br-api-1', 'br-api-2'] },
+      ],
+    };
+
+    renderPos();
+
+    const businessSelect = await screen.findByLabelText('Select business');
+    await waitFor(() => {
+      expect(within(businessSelect).getByRole('option', { name: 'API Biz One' })).toBeTruthy();
+    });
+    // The demo registry must not leak into api mode.
+    expect(
+      within(businessSelect).queryByRole('option', { name: 'Demo Grocery Store' }),
+    ).not.toBeInTheDocument();
+
+    const branchSelect = screen.getByLabelText('Select branch');
+    await waitFor(() => {
+      expect(within(branchSelect).getByRole('option', { name: 'Annex' })).toBeTruthy();
+    });
+    // Workspace auto-resolved the first membership branch.
+    expect(branchSelect).toHaveValue('br-api-1');
+    expect(mockContextService).toHaveBeenCalled();
+  });
+
+  it('switching business on POS updates branch options and active branch', async () => {
+    const actor: SalesActor = {
+      ...CASHIER,
+      branchIds: [MAIN, BOLE, 'br-demo-pharmacy-main'],
+    };
+    await setup(actor);
+
+    mockSession = {
+      status: 'authenticated',
+      user: { id: 'demo-cashier', displayName: 'Demo Cashier' },
+      memberships: [
+        { businessId: GROCERY, role: 'cashier', branchIds: [MAIN, BOLE] },
+        {
+          businessId: 'biz-demo-pharmacy',
+          role: 'cashier',
+          branchIds: ['br-demo-pharmacy-main'],
+        },
+      ],
+    };
+
+    renderPos();
+
+    const businessSelect = await screen.findByLabelText('Select business');
+    await waitFor(() => {
+      expect(within(businessSelect).getByRole('option', { name: 'Demo Pharmacy' })).toBeTruthy();
+    });
+
+    fireEvent.change(businessSelect, { target: { value: 'biz-demo-pharmacy' } });
+
+    const branchSelect = screen.getByLabelText('Select branch');
+    // Branch options now come from the pharmacy profile only.
+    await waitFor(() => {
+      expect(within(branchSelect).getByRole('option', { name: 'Central Branch' })).toBeTruthy();
+    });
+    expect(
+      within(branchSelect).queryByRole('option', { name: 'Main Branch' }),
+    ).not.toBeInTheDocument();
+    // Switching business must not dead-end on a null branch — the first
+    // active branch of the new business is selected automatically.
+    await waitFor(() => {
+      expect(branchSelect).toHaveValue('br-demo-pharmacy-main');
+    });
   });
 });

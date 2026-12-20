@@ -7,7 +7,10 @@ import {
   type OnboardingSubmission,
 } from './onboarding.service';
 
-const INDUSTRY_TO_BUSINESS_TYPE: Record<OnboardingSubmission['industry'], string> = {
+export const INDUSTRY_TO_BUSINESS_TYPE: Record<
+  OnboardingSubmission['industry'],
+  'GROCERY' | 'FASHION' | 'PHARMACY' | 'COSMETICS'
+> = {
   grocery: 'GROCERY',
   fashion: 'FASHION',
   pharmacy: 'PHARMACY',
@@ -15,13 +18,30 @@ const INDUSTRY_TO_BUSINESS_TYPE: Record<OnboardingSubmission['industry'], string
 };
 
 /** Derive a valid branch code (2–32 chars, letters/digits/-/_). */
-function branchCodeFor(name: string): string {
+export function branchCodeFor(name: string): string {
   const code = name
     .toUpperCase()
     .replace(/[^A-Z0-9_-]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 32);
   return code.length >= 2 ? code : 'MAIN';
+}
+
+/**
+ * Derive a platform-unique business slug for POST /v1/businesses/onboarding
+ * (the public endpoint does NOT dedupe slugs — the authenticated
+ * POST /v1/businesses does). A short random suffix avoids collisions
+ * between unrelated businesses with the same name.
+ */
+export function businessSlugFor(name: string): string {
+  const base = name
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+  const suffix = Math.random().toString(36).slice(2, 8);
+  return `${base.length >= 2 ? base : 'business'}-${suffix}`.slice(0, 80);
 }
 
 /**

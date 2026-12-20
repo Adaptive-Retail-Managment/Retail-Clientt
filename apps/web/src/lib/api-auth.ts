@@ -50,7 +50,7 @@ export interface ApiMyBusiness {
   businessId: string;
   name: string;
   businessType: string;
-  /** System role code: OWNER | BUSINESS_ADMIN | MANAGER | CASHIER. */
+  /** System role code: OWNER | MANAGER | CASHIER | SELLER. */
   role: string;
   /** 'all' or an explicit list of authorized branch ids. */
   branchAccess: 'all' | string[];
@@ -93,6 +93,35 @@ export interface ApiCreateBusinessResponse {
   business: { id: string; name: string; businessType: string; status: string };
   membership: { id: string; role: string; branchAccess: 'all' | string[] };
   branch: { id: string; name: string; code: string };
+}
+
+/**
+ * POST /v1/businesses/onboarding — the PUBLIC combined endpoint: registers
+ * the owner account, creates the first business + default branch + OWNER
+ * membership in one transaction, and returns an access token. The refresh
+ * token travels only via the httpOnly `arp_rt` cookie (stripped from the
+ * body by the controller), so session restore works immediately after.
+ */
+export interface ApiOnboardBusinessInput {
+  name: string;
+  /** Lowercase-hyphen slug, unique across the platform (client-generated). */
+  slug: string;
+  type: 'GROCERY' | 'FASHION' | 'PHARMACY' | 'COSMETICS';
+  ownerEmail: string;
+  ownerFullName: string;
+  ownerPassword: string;
+  ownerPhone?: string;
+  defaultBranchName: string;
+  defaultBranchCode: string;
+  defaultCurrency?: string;
+  timezone?: string;
+}
+
+export interface ApiOnboardBusinessResponse {
+  business: { id: string; name: string; slug: string; type: string; status: string };
+  branch: { id: string; name: string; code: string };
+  membership: { id: string; userId: string; roleCode: string; isOwner: boolean };
+  tokens: { accessToken: string; expiresIn?: number };
 }
 
 /** POST /v1/auth/login — public, rate-limited. Generic 401 on bad credentials. */
@@ -176,6 +205,35 @@ export async function apiCreateBusiness(
     body: input,
   });
   return unwrap<ApiCreateBusinessResponse>(body);
+}
+
+/** POST /v1/businesses/onboarding — public register + first business. */
+export async function apiOnboardBusiness(
+  input: ApiOnboardBusinessInput,
+): Promise<ApiOnboardBusinessResponse> {
+  const body = await apiRequestOrThrow<unknown>(`${API_V1}/businesses/onboarding`, {
+    method: 'POST',
+    body: input,
+  });
+  return unwrap<ApiOnboardBusinessResponse>(body);
+}
+
+/**
+ * GET /v1/businesses/{id}/reports/{report} — inventory report rows.
+ * `report` is a path suffix like 'inventory/stock-balance'. The response is
+ * `{ meta, data: T[] }`; callers unwrap `.data`.
+ */
+export async function apiGetReportData<T>(
+  businessId: string,
+  report: string,
+  branchId?: string | null,
+): Promise<T[]> {
+  const qs = branchId ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const body = await apiRequestOrThrow<unknown>(
+    `${API_V1}/businesses/${encodeURIComponent(businessId)}/reports/${report}${qs}`,
+  );
+  const unwrapped = unwrap<{ data?: T[] } & Record<string, unknown>>(body);
+  return Array.isArray(unwrapped.data) ? unwrapped.data : [];
 }
 
 /**

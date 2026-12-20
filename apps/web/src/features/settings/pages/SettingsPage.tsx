@@ -7,7 +7,7 @@ import { DesktopDownload } from '../../../components/DesktopDownload';
 import { useWorkspace } from '../../../app/contexts/workspace';
 import { useSession, type AppRole } from '../../../app/contexts/session';
 import { useActivePermissions } from '../../../app/hooks/use-permissions';
-import { defaultBusinessContextService } from '../../dashboard/api/mock-business-context.service';
+import { getBusinessContextService } from '../../../lib/service-factories';
 import type { BusinessProfile } from '../../dashboard/api/business-context.service';
 import { getServiceMode } from '../../../lib/service-mode';
 import '../settings.css';
@@ -31,7 +31,6 @@ export function SettingsPage() {
     session.memberships.find((m) => m.businessId === workspace.activeBusinessId)?.role ?? null;
   const roleLabelKey: Record<AppRole, TranslationKey> = {
     owner: 'settings.account.roleOwner',
-    business_admin: 'settings.account.roleAdmin',
     manager: 'settings.account.roleManager',
     cashier: 'settings.account.roleCashier',
   };
@@ -48,7 +47,7 @@ export function SettingsPage() {
     }
     let cancelled = false;
     setStatus('loading');
-    defaultBusinessContextService
+    getBusinessContextService()
       .getContext(businessId)
       .then((p) => {
         if (cancelled) return;

@@ -10,3 +10,8 @@ export { Dialog } from './Dialog';
 export { Tabs } from './Tabs';
 export { ToastProvider, useToast, type ToastTone } from './Toast';
 export { Skeleton, Dropdown, Tooltip } from './Skeleton';
+export {
+  SearchableSelect,
+  type SearchableSelectOption,
+  type SearchableSelectGroup,
+} from './SearchableSelect';

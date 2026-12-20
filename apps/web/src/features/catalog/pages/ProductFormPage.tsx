@@ -6,6 +6,7 @@ import {
   Button,
   Card,
   EmptyState,
+  SearchableSelect,
   Skeleton,
   TextField,
   useToast,
@@ -16,13 +17,41 @@ import { DemoCatalogError } from '../api/demo-catalog.service';
 import { getCatalogService } from '../../../lib/service-factories';
 import type { CatalogService } from '../api/catalog.service';
 import type {
+  AttributeDefRef,
+  BrandReference,
   ProductCategory,
   ProductInput,
+  ProductTemplateRef,
   ProductType,
+  ProductTypeOption,
   ProductVariantInput,
+  UnitRef,
 } from '../api/catalog.types';
 import { useProduct } from '../hooks/use-catalog';
+import { suggestSku } from '../api/product-options';
+import { ProductPicker } from './ProductPicker';
 import '../catalog.css';
+
+/** Attribute keys with a dedicated i18n label under catalog.industry.*. */
+const I18N_ATTR_KEYS = new Set([
+  'weight',
+  'volume',
+  'packaging',
+  'perishable',
+  'storage',
+  'size',
+  'color',
+  'material',
+  'gender',
+  'clothingType',
+  'strength',
+  'form',
+  'packSize',
+  'prescription',
+  'skinType',
+  'shade',
+  'spf',
+]);
 
 interface VariantRow {
   id?: string;
@@ -37,10 +66,11 @@ interface FormState {
   name: string;
   description: string;
   sku: string;
-  barcode: string;
   categoryId: string;
   brand: string;
   productType: ProductType;
+  /** Industry product-type key (shared reference data). */
+  productTypeKey: string;
   costPrice: string;
   sellingPrice: string;
   compareAtPrice: string;
@@ -49,16 +79,21 @@ interface FormState {
   shelfLifeDays: string;
   reorderLevel: string;
   variants: VariantRow[];
+  /** Industry-specific attributes (string values). */
+  attributes: Record<string, string>;
 }
+
+/** Sentinel option value for "no brand" — maps to an empty brand string. */
+const UNBRANDED_BRAND = '__unbranded__';
 
 const EMPTY_FORM: FormState = {
   name: '',
   description: '',
   sku: '',
-  barcode: '',
   categoryId: '',
   brand: '',
   productType: 'standard',
+  productTypeKey: '',
   costPrice: '',
   sellingPrice: '',
   compareAtPrice: '',
@@ -67,6 +102,7 @@ const EMPTY_FORM: FormState = {
   shelfLifeDays: '',
   reorderLevel: '',
   variants: [],
+  attributes: {},
 };
 
 function num(value: string): number | undefined {
@@ -99,8 +135,11 @@ interface ProductFormPageProps {
 }
 
 /**
- * Product create/edit form — multi-section layout (basic info, pricing,
- * inventory attributes, variants). Saves through CatalogService only.
+ * Product create/edit form — selection-first layout. Templates, categories,
+ * brands, units and industry attributes are chosen from searchable dropdowns
+ * backed by business data or shared reference vocabularies; every value stays
+ * editable. Saving a product never creates stock — a post-save action offers
+ * "Receive stock" / "Go to inventory" instead.
  */
 export function ProductFormPage({ service = getCatalogService() }: ProductFormPageProps) {
   const { t } = useTranslation();
@@ -115,12 +154,31 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
   const canManage = can('catalog.manage');
   const { status, product } = useProduct({ service, businessId, productId });
   const [categories, setCategories] = useState<ProductCategory[]>([]);
+  const [brands, setBrands] = useState<string[]>([]);
+  const [brandRefs, setBrandRefs] = useState<BrandReference[]>([]);
+  const [templates, setTemplates] = useState<ProductTemplateRef[]>([]);
+  const [productTypes, setProductTypes] = useState<ProductTypeOption[]>([]);
+  const [units, setUnits] = useState<UnitRef[]>([]);
+  const [attrDefs, setAttrDefs] = useState<AttributeDefRef[]>([]);
+  const [refsLoaded, setRefsLoaded] = useState(false);
 
   useEffect(() => {
     if (!businessId) return;
     let cancelled = false;
-    void service.listCategories(businessId).then((cats) => {
-      if (!cancelled) setCategories(cats);
+    const load = <T,>(p: Promise<T[]>, set: (v: T[]) => void) =>
+      p.then((v) => {
+        if (!cancelled) set(v);
+      });
+    void Promise.allSettled([
+      load(service.listCategories(businessId), setCategories),
+      load(service.listBrands(businessId), setBrands),
+      load(service.listBrandReferences(businessId), setBrandRefs),
+      load(service.listTemplates(businessId), setTemplates),
+      load(service.listProductTypes(businessId), setProductTypes),
+      load(service.listUnits(businessId), setUnits),
+      load(service.listAttributeDefinitions(businessId), setAttrDefs),
+    ]).then(() => {
+      if (!cancelled) setRefsLoaded(true);
     });
     return () => {
       cancelled = true;
@@ -131,6 +189,108 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  /** Create-mode step: pick a template/custom product first, then details. */
+  const [phase, setPhase] = useState<'choose' | 'details'>(isEdit ? 'details' : 'choose');
+  /** Set after a successful create — drives the post-save stock CTA. */
+  const [created, setCreated] = useState<{
+    id: string;
+    name: string;
+    variantId?: string;
+  } | null>(null);
+  /** Category name typed into the picker awaiting explicit creation. */
+  const [pendingCategory, setPendingCategory] = useState('');
+  const [creatingCategory, setCreatingCategory] = useState(false);
+  /** Template category hint awaiting the async category list to resolve. */
+  const [pendingCategoryHint, setPendingCategoryHint] = useState<string | null>(null);
+
+  const categoryOptions = useMemo(
+    () =>
+      categories.filter((c) => c.status === 'active').map((c) => ({ value: c.id, label: c.name })),
+    [categories],
+  );
+
+  /**
+   * Brand picker: explicit "Unbranded" first, then shared industry brand
+   * references (popular first, origin shown when known), then the
+   * business's own custom brands that aren't already covered. Picking any
+   * name materializes/reuses a business-owned Brand row via createBrand.
+   */
+  const brandOptions = useMemo(() => {
+    const seen = new Set<string>();
+    const opts: { value: string; label: string }[] = [
+      { value: UNBRANDED_BRAND, label: t('catalog.form.unbranded') },
+    ];
+    const push = (name: string, label: string) => {
+      const k = name.toLowerCase();
+      if (!seen.has(k)) {
+        seen.add(k);
+        opts.push({ value: name, label });
+      }
+    };
+    for (const r of [...brandRefs].sort((a, b) =>
+      a.isPopular === b.isPopular ? a.name.localeCompare(b.name) : a.isPopular ? -1 : 1,
+    )) {
+      push(r.name, r.countryOfOrigin ? `${r.name} — ${r.countryOfOrigin}` : r.name);
+    }
+    for (const b of brands) push(b, b);
+    return opts;
+  }, [brands, brandRefs, t]);
+
+  const unitOptions = useMemo(() => units.map((u) => ({ value: u.code, label: u.name })), [units]);
+
+  const productTypeOptions = useMemo(
+    () => productTypes.map((pt) => ({ value: pt.key, label: pt.name })),
+    [productTypes],
+  );
+
+  const applyTemplate = (tplId: string) => {
+    if (!tplId) return;
+    const tpl = templates.find((x) => x.id === tplId);
+    if (!tpl) return;
+    setForm((f) => {
+      // Suggest the seeded category matching the template's categoryKey.
+      const match = categories.find((c) => c.status === 'active' && c.slug === tpl.categoryKey);
+      return {
+        ...f,
+        name: tpl.name,
+        description: tpl.description ?? f.description,
+        categoryId: match?.id ?? f.categoryId,
+        unit: tpl.unitCode ?? f.unit,
+        productType: tpl.productType,
+        productTypeKey: tpl.typeKey ?? f.productTypeKey,
+        sku: f.sku.trim() ? f.sku : suggestSku(tpl.name),
+        attributes: { ...f.attributes, ...(tpl.attributes ?? {}) },
+      };
+    });
+    // If categories haven't loaded yet, retry the slug match once they
+    // arrive — but never override a category the user already picked.
+    setPendingCategoryHint(tpl.categoryKey ?? null);
+  };
+
+  useEffect(() => {
+    if (!pendingCategoryHint || categories.length === 0) return;
+    const hint = pendingCategoryHint;
+    const match = categories.find((c) => c.status === 'active' && c.slug === hint);
+    if (match) {
+      setForm((f) => (f.categoryId ? f : { ...f, categoryId: match.id }));
+    }
+    setPendingCategoryHint(null);
+  }, [categories, pendingCategoryHint]);
+
+  const selectTemplate = (tpl: ProductTemplateRef) => {
+    applyTemplate(tpl.id);
+    setPhase('details');
+  };
+
+  const startCustomProduct = () => {
+    setPendingCategoryHint(null);
+    setForm((f) => ({
+      ...EMPTY_FORM,
+      sku: f.sku.trim() ? f.sku : suggestSku(f.name || 'product'),
+    }));
+    setErrors({});
+    setPhase('details');
+  };
 
   useEffect(() => {
     if (isEdit && product && !hydrated) {
@@ -138,10 +298,10 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
         name: product.name,
         description: product.description ?? '',
         sku: product.sku,
-        barcode: product.barcode ?? '',
         categoryId: product.categoryId ?? '',
         brand: product.brand ?? '',
         productType: product.productType,
+        productTypeKey: product.productTypeKey ?? '',
         costPrice: String(product.costPrice),
         sellingPrice: String(product.sellingPrice),
         compareAtPrice: product.compareAtPrice !== undefined ? String(product.compareAtPrice) : '',
@@ -156,6 +316,11 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
           sellingPrice: v.sellingPrice !== undefined ? String(v.sellingPrice) : '',
           attributes: attrsToText(v.attributes),
         })),
+        attributes: Object.fromEntries(
+          Object.entries(product.attributes ?? {}).filter(
+            (e): e is [string, string] => typeof e[1] === 'string',
+          ),
+        ),
       });
       setHydrated(true);
     }
@@ -163,6 +328,12 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
+
+  const setAttribute = (key: string, value: string) =>
+    setForm((f) => ({
+      ...f,
+      attributes: value ? { ...f.attributes, [key]: value } : omitKey(f.attributes, key),
+    }));
 
   const updateVariant = (index: number, patch: Partial<VariantRow>) =>
     setForm((f) => ({
@@ -192,10 +363,10 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
       name: form.name,
       description: form.description || undefined,
       sku: form.sku,
-      barcode: form.barcode || undefined,
       categoryId: form.categoryId || undefined,
       brand: form.brand || undefined,
       productType: form.productType,
+      productTypeKey: form.productTypeKey || undefined,
       costPrice: cost ?? 0,
       sellingPrice: sell ?? 0,
       compareAtPrice: compare,
@@ -203,6 +374,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
       isPerishable: form.isPerishable || undefined,
       shelfLifeDays: shelf,
       reorderLevel: reorder,
+      attributes: Object.keys(form.attributes).length > 0 ? form.attributes : undefined,
       variants,
     };
   }, [form]);
@@ -211,6 +383,10 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
     const next: Record<string, string> = {};
     if (!form.name.trim()) next.name = t('catalog.form.required');
     if (!form.sku.trim()) next.sku = t('catalog.form.required');
+    const prices = [form.costPrice, form.sellingPrice, form.compareAtPrice];
+    if (prices.some((v) => v.trim() !== '' && Number(v) < 0)) {
+      next.prices = t('catalog.form.negativePrice');
+    }
     if (
       form.variants.some(
         (v) => (v.name.trim() || v.sku.trim()) && (!v.name.trim() || !v.sku.trim()),
@@ -220,6 +396,22 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
     }
     setErrors(next);
     return Object.keys(next).length === 0;
+  };
+
+  const confirmNewCategory = async () => {
+    const name = pendingCategory.trim();
+    if (!name || !businessId || creatingCategory) return;
+    setCreatingCategory(true);
+    try {
+      const cat = await service.createCategory(businessId, { name });
+      setCategories((prev) => [...prev, cat]);
+      set('categoryId', cat.id);
+      setPendingCategory('');
+    } catch {
+      push(t('catalog.toast.error'), 'error');
+    } finally {
+      setCreatingCategory(false);
+    }
   };
 
   const save = async () => {
@@ -233,7 +425,14 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
       } else {
         const saved = await service.createProduct(businessId, input);
         push(t('catalog.toast.created', { name: saved.name }), 'success');
-        navigate(`/app/products/${saved.id}`);
+        // Stock stays a separate operation — offer the next step instead of
+        // silently navigating away. The default (first) variant carries the
+        // product-level stock, so it is the receiving preselection.
+        setCreated({
+          id: saved.id,
+          name: saved.name,
+          variantId: saved.variants[0]?.id,
+        });
       }
     } catch (error) {
       if (error instanceof DemoCatalogError && error.code === 'DUPLICATE_SKU') {
@@ -278,6 +477,75 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
     );
   }
 
+  if (created) {
+    return (
+      <div className="catalog-form">
+        <Card>
+          <h1 className="form-section__title">{t('catalog.form.savedTitle')}</h1>
+          <p className="form-section__empty">
+            {t('catalog.form.savedBody', { name: created.name })}
+          </p>
+          <div className="catalog-form__actions">
+            <Button
+              variant="primary"
+              onClick={() =>
+                navigate(
+                  `/app/inventory/receiving?productId=${created.id}${
+                    created.variantId ? `&variantId=${created.variantId}` : ''
+                  }`,
+                )
+              }
+            >
+              {t('catalog.form.receiveStock')}
+            </Button>
+            <Button variant="secondary" onClick={() => navigate('/app/inventory/stock')}>
+              {t('catalog.form.goToInventory')}
+            </Button>
+            <Button variant="secondary" onClick={() => navigate(`/app/products/${created.id}`)}>
+              {t('catalog.form.viewProduct')}
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setCreated(null);
+                setForm(EMPTY_FORM);
+                setPhase('choose');
+              }}
+            >
+              {t('catalog.form.addAnother')}
+            </Button>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  /** Custom brand values are persisted as business-scoped Brand rows. */
+  const onBrandPick = (v: string) => {
+    const name = v === UNBRANDED_BRAND ? '' : v;
+    set('brand', name);
+    if (!name || !businessId || brands.some((b) => b.toLowerCase() === name.toLowerCase())) return;
+    void service
+      .createBrand(businessId, name)
+      .then((created) => {
+        setBrands((prev) =>
+          prev.some((b) => b.toLowerCase() === created.toLowerCase()) ? prev : [...prev, created],
+        );
+      })
+      .catch(() => {});
+  };
+
+  const onCategoryPick = (v: string) => {
+    // Values are category IDs; anything else typed by the user is treated as
+    // a request to create a new category (confirmed explicitly below).
+    if (categories.some((c) => c.id === v)) {
+      set('categoryId', v);
+      setPendingCategory('');
+    } else {
+      setPendingCategory(v);
+    }
+  };
+
   return (
     <div className="catalog-form">
       <header className="page-header">
@@ -291,213 +559,313 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
           <Button variant="secondary" onClick={() => navigate('/app/products')}>
             {t('catalog.form.cancel')}
           </Button>
-          <Button variant="primary" loading={saving} disabled={!input} onClick={save}>
-            {isEdit ? t('catalog.form.save') : t('catalog.form.create')}
-          </Button>
+          {phase === 'details' ? (
+            <Button variant="primary" loading={saving} disabled={!input} onClick={save}>
+              {isEdit ? t('catalog.form.save') : t('catalog.form.create')}
+            </Button>
+          ) : null}
         </div>
       </header>
 
-      {errors.form ? <Alert tone="danger">{errors.form}</Alert> : null}
-
-      <Card>
-        <h2 className="form-section__title">{t('catalog.form.sectionBasic')}</h2>
-        <div className="form-grid">
-          <TextField
-            label={t('catalog.form.name')}
-            value={form.name}
-            onChange={(e) => set('name', e.target.value)}
-            error={errors.name}
-            required
-          />
-          <TextField
-            label={t('catalog.form.sku')}
-            value={form.sku}
-            onChange={(e) => set('sku', e.target.value)}
-            error={errors.sku}
-            hint={t('catalog.form.skuHint')}
-            required
-          />
-          <TextField
-            label={t('catalog.form.barcode')}
-            value={form.barcode}
-            onChange={(e) => set('barcode', e.target.value)}
-          />
-          <label className="field">
-            <span className="field__label">{t('catalog.form.category')}</span>
-            <select
-              className="field__input"
-              value={form.categoryId}
-              onChange={(e) => set('categoryId', e.target.value)}
-            >
-              <option value="">{t('catalog.filters.allCategories')}</option>
-              {categories
-                .filter((c) => c.status === 'active')
-                .map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <TextField
-            label={t('catalog.form.brand')}
-            value={form.brand}
-            onChange={(e) => set('brand', e.target.value)}
-          />
-          <label className="field">
-            <span className="field__label">{t('catalog.form.productType')}</span>
-            <select
-              className="field__input"
-              value={form.productType}
-              onChange={(e) => set('productType', e.target.value as ProductType)}
-            >
-              <option value="standard">{t('catalog.type.standard')}</option>
-              <option value="variant">{t('catalog.type.variant')}</option>
-              <option value="service">{t('catalog.type.service')}</option>
-              <option value="bundle">{t('catalog.type.bundle')}</option>
-            </select>
-          </label>
-          <TextField
-            label={t('catalog.form.unit')}
-            value={form.unit}
-            onChange={(e) => set('unit', e.target.value)}
-            hint={t('catalog.form.unitHint')}
-          />
-        </div>
-        <TextField
-          label={t('catalog.form.description')}
-          value={form.description}
-          onChange={(e) => set('description', e.target.value)}
+      {phase === 'choose' ? (
+        <ProductPicker
+          templates={templates}
+          categories={categories}
+          productTypes={productTypes}
+          units={units}
+          loading={!refsLoaded}
+          onSelect={selectTemplate}
+          onCustom={startCustomProduct}
         />
-      </Card>
+      ) : null}
 
-      <Card>
-        <h2 className="form-section__title">{t('catalog.form.sectionPricing')}</h2>
-        <div className="form-grid">
-          <TextField
-            label={t('catalog.form.costPrice')}
-            type="number"
-            min="0"
-            step="0.01"
-            value={form.costPrice}
-            onChange={(e) => set('costPrice', e.target.value)}
-          />
-          <TextField
-            label={t('catalog.form.sellingPrice')}
-            type="number"
-            min="0"
-            step="0.01"
-            value={form.sellingPrice}
-            onChange={(e) => set('sellingPrice', e.target.value)}
-            required
-          />
-          <TextField
-            label={t('catalog.form.compareAtPrice')}
-            type="number"
-            min="0"
-            step="0.01"
-            value={form.compareAtPrice}
-            onChange={(e) => set('compareAtPrice', e.target.value)}
-            hint={t('catalog.form.compareAtHint')}
-          />
-          <div className="field">
-            <span className="field__label">{t('catalog.form.currency')}</span>
-            <span className="field__static">ETB</span>
-          </div>
-        </div>
-      </Card>
-
-      <Card>
-        <h2 className="form-section__title">{t('catalog.form.sectionInventory')}</h2>
-        <div className="form-grid">
-          <label className="field field--checkbox">
-            <input
-              type="checkbox"
-              checked={form.isPerishable}
-              onChange={(e) => set('isPerishable', e.target.checked)}
-            />
-            <span>{t('catalog.form.perishable')}</span>
-          </label>
-          <TextField
-            label={t('catalog.form.shelfLife')}
-            type="number"
-            min="0"
-            value={form.shelfLifeDays}
-            onChange={(e) => set('shelfLifeDays', e.target.value)}
-            hint={t('catalog.form.shelfLifeHint')}
-          />
-          <TextField
-            label={t('catalog.form.reorderLevel')}
-            type="number"
-            min="0"
-            value={form.reorderLevel}
-            onChange={(e) => set('reorderLevel', e.target.value)}
-            hint={t('catalog.form.reorderHint')}
-          />
-        </div>
-      </Card>
-
-      <Card>
-        <div className="form-section__header">
-          <h2 className="form-section__title">{t('catalog.form.sectionVariants')}</h2>
-          <Button
-            variant="secondary"
-            className="btn--sm"
-            onClick={() =>
-              setForm((f) => ({
-                ...f,
-                variants: [...f.variants, { name: '', sku: '', sellingPrice: '', attributes: '' }],
-              }))
-            }
-          >
-            {t('catalog.form.addVariant')}
+      {phase === 'details' && !isEdit ? (
+        <div className="catalog-form__actions">
+          <Button variant="ghost" className="btn--sm" onClick={() => setPhase('choose')}>
+            {t('catalog.picker.changeProduct')}
           </Button>
         </div>
-        {errors.variants ? <Alert tone="danger">{errors.variants}</Alert> : null}
-        {form.variants.length === 0 ? (
-          <p className="form-section__empty">{t('catalog.form.noVariants')}</p>
-        ) : (
-          <div className="variant-editor">
-            {form.variants.map((v, i) => (
-              <div key={v.id ?? i} className="variant-editor__row">
+      ) : null}
+
+      {phase === 'details' ? (
+        <>
+          {errors.form ? <Alert tone="danger">{errors.form}</Alert> : null}
+
+          <Card>
+            <h2 className="form-section__title">{t('catalog.form.sectionBasic')}</h2>
+            <div className="form-grid">
+              <TextField
+                label={t('catalog.form.name')}
+                value={form.name}
+                onChange={(e) => set('name', e.target.value)}
+                error={errors.name}
+                required
+              />
+              <SearchableSelect
+                label={t('catalog.form.category')}
+                value={form.categoryId}
+                onChange={onCategoryPick}
+                options={categoryOptions}
+                allowCustom
+                customLabel={(q) => t('catalog.form.newCategory', { name: q })}
+                placeholder={t('catalog.filters.allCategories')}
+              />
+              {pendingCategory ? (
+                <div className="catalog-form__pending">
+                  <span>{t('catalog.form.newCategoryConfirm', { name: pendingCategory })}</span>
+                  <Button
+                    variant="secondary"
+                    className="btn--sm"
+                    loading={creatingCategory}
+                    onClick={confirmNewCategory}
+                  >
+                    {t('catalog.form.createCategory')}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="btn--sm"
+                    onClick={() => setPendingCategory('')}
+                  >
+                    {t('catalog.form.cancel')}
+                  </Button>
+                </div>
+              ) : null}
+              <SearchableSelect
+                label={t('catalog.form.brand')}
+                value={form.brand}
+                onChange={onBrandPick}
+                options={brandOptions}
+                allowCustom
+                customLabel={(q) => t('catalog.form.useValue', { value: q })}
+                placeholder={t('catalog.form.brandPlaceholder')}
+              />
+              <SearchableSelect
+                label={t('catalog.form.productType')}
+                value={form.productTypeKey}
+                onChange={(v) => set('productTypeKey', v)}
+                options={productTypeOptions}
+                placeholder={t('catalog.form.productTypePlaceholder')}
+              />
+              <SearchableSelect
+                label={t('catalog.form.unit')}
+                value={form.unit}
+                onChange={(v) => set('unit', v)}
+                options={unitOptions}
+                allowCustom
+                customLabel={(q) => t('catalog.form.useValue', { value: q })}
+                hint={t('catalog.form.unitHint')}
+              />
+            </div>
+            <TextField
+              label={t('catalog.form.description')}
+              value={form.description}
+              onChange={(e) => set('description', e.target.value)}
+            />
+          </Card>
+
+          <Card>
+            <h2 className="form-section__title">{t('catalog.form.sectionIdentification')}</h2>
+            <div className="form-grid">
+              <div className="field">
                 <TextField
-                  label={t('catalog.form.variantName')}
-                  value={v.name}
-                  onChange={(e) => updateVariant(i, { name: e.target.value })}
-                />
-                <TextField
-                  label={t('catalog.form.variantSku')}
-                  value={v.sku}
-                  onChange={(e) => updateVariant(i, { sku: e.target.value })}
-                />
-                <TextField
-                  label={t('catalog.form.variantPrice')}
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={v.sellingPrice}
-                  onChange={(e) => updateVariant(i, { sellingPrice: e.target.value })}
-                />
-                <TextField
-                  label={t('catalog.form.variantAttrs')}
-                  value={v.attributes}
-                  onChange={(e) => updateVariant(i, { attributes: e.target.value })}
-                  hint={t('catalog.form.variantAttrsHint')}
+                  label={t('catalog.form.sku')}
+                  value={form.sku}
+                  onChange={(e) => set('sku', e.target.value)}
+                  error={errors.sku}
+                  hint={t('catalog.form.skuHint')}
+                  required
                 />
                 <Button
                   variant="ghost"
                   className="btn--sm"
-                  onClick={() =>
-                    setForm((f) => ({ ...f, variants: f.variants.filter((_, j) => j !== i) }))
-                  }
+                  onClick={() => set('sku', suggestSku(form.name || 'product'))}
                 >
-                  {t('catalog.form.removeVariant')}
+                  {t('catalog.form.suggestSku')}
                 </Button>
               </div>
-            ))}
-          </div>
-        )}
-      </Card>
+            </div>
+          </Card>
+
+          <Card>
+            <h2 className="form-section__title">{t('catalog.form.sectionPricing')}</h2>
+            {errors.prices ? <Alert tone="danger">{errors.prices}</Alert> : null}
+            <div className="form-grid">
+              <TextField
+                label={t('catalog.form.costPrice')}
+                type="number"
+                min="0"
+                step="0.01"
+                value={form.costPrice}
+                onChange={(e) => set('costPrice', e.target.value)}
+              />
+              <TextField
+                label={t('catalog.form.sellingPrice')}
+                type="number"
+                min="0"
+                step="0.01"
+                value={form.sellingPrice}
+                onChange={(e) => set('sellingPrice', e.target.value)}
+                required
+              />
+              <TextField
+                label={t('catalog.form.compareAtPrice')}
+                type="number"
+                min="0"
+                step="0.01"
+                value={form.compareAtPrice}
+                onChange={(e) => set('compareAtPrice', e.target.value)}
+                hint={t('catalog.form.compareAtHint')}
+              />
+              <div className="field">
+                <span className="field__label">{t('catalog.form.currency')}</span>
+                <span className="field__static">ETB</span>
+              </div>
+            </div>
+          </Card>
+
+          <Card>
+            <h2 className="form-section__title">{t('catalog.form.sectionInventory')}</h2>
+            <p className="form-section__empty">{t('catalog.form.noStockNote')}</p>
+            <div className="form-grid">
+              <label className="field field--checkbox">
+                <input
+                  type="checkbox"
+                  checked={form.isPerishable}
+                  onChange={(e) => set('isPerishable', e.target.checked)}
+                />
+                <span>{t('catalog.form.perishable')}</span>
+              </label>
+              <TextField
+                label={t('catalog.form.shelfLife')}
+                type="number"
+                min="0"
+                value={form.shelfLifeDays}
+                onChange={(e) => set('shelfLifeDays', e.target.value)}
+                hint={t('catalog.form.shelfLifeHint')}
+              />
+              <TextField
+                label={t('catalog.form.reorderLevel')}
+                type="number"
+                min="0"
+                value={form.reorderLevel}
+                onChange={(e) => set('reorderLevel', e.target.value)}
+                hint={t('catalog.form.reorderHint')}
+              />
+            </div>
+          </Card>
+
+          <Card>
+            <h2 className="form-section__title">{t('catalog.industry.title')}</h2>
+            {attrDefs.length === 0 ? (
+              <p className="form-section__empty">{t('catalog.form.noAttributes')}</p>
+            ) : (
+              <div className="form-grid">
+                {attrDefs.map((def) => {
+                  const label = I18N_ATTR_KEYS.has(def.key)
+                    ? t(`catalog.industry.${def.key}` as Parameters<typeof t>[0])
+                    : def.label;
+                  const isSelect =
+                    (def.dataType === 'SELECT' || def.dataType === 'MULTI_SELECT') &&
+                    (def.options?.length ?? 0) > 0;
+                  if (isSelect) {
+                    return (
+                      <SearchableSelect
+                        key={def.key}
+                        label={label}
+                        value={form.attributes[def.key] ?? ''}
+                        onChange={(v) => setAttribute(def.key, v)}
+                        options={def.options!.map((o) => ({ value: o.value, label: o.label }))}
+                        allowCustom
+                        customLabel={(q) => t('catalog.form.useValue', { value: q })}
+                      />
+                    );
+                  }
+                  return (
+                    <TextField
+                      key={def.key}
+                      label={label}
+                      value={form.attributes[def.key] ?? ''}
+                      onChange={(e) => setAttribute(def.key, e.target.value)}
+                    />
+                  );
+                })}
+              </div>
+            )}
+          </Card>
+
+          <Card>
+            <div className="form-section__header">
+              <h2 className="form-section__title">{t('catalog.form.sectionVariants')}</h2>
+              <Button
+                variant="secondary"
+                className="btn--sm"
+                onClick={() =>
+                  setForm((f) => ({
+                    ...f,
+                    variants: [
+                      ...f.variants,
+                      { name: '', sku: '', sellingPrice: '', attributes: '' },
+                    ],
+                  }))
+                }
+              >
+                {t('catalog.form.addVariant')}
+              </Button>
+            </div>
+            {errors.variants ? <Alert tone="danger">{errors.variants}</Alert> : null}
+            {form.variants.length === 0 ? (
+              <p className="form-section__empty">{t('catalog.form.noVariants')}</p>
+            ) : (
+              <div className="variant-editor">
+                {form.variants.map((v, i) => (
+                  <div key={v.id ?? i} className="variant-editor__row">
+                    <TextField
+                      label={t('catalog.form.variantName')}
+                      value={v.name}
+                      onChange={(e) => updateVariant(i, { name: e.target.value })}
+                    />
+                    <TextField
+                      label={t('catalog.form.variantSku')}
+                      value={v.sku}
+                      onChange={(e) => updateVariant(i, { sku: e.target.value })}
+                    />
+                    <TextField
+                      label={t('catalog.form.variantPrice')}
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={v.sellingPrice}
+                      onChange={(e) => updateVariant(i, { sellingPrice: e.target.value })}
+                    />
+                    <TextField
+                      label={t('catalog.form.variantAttrs')}
+                      value={v.attributes}
+                      onChange={(e) => updateVariant(i, { attributes: e.target.value })}
+                      hint={t('catalog.form.variantAttrsHint')}
+                    />
+                    <Button
+                      variant="ghost"
+                      className="btn--sm"
+                      onClick={() =>
+                        setForm((f) => ({ ...f, variants: f.variants.filter((_, j) => j !== i) }))
+                      }
+                    >
+                      {t('catalog.form.removeVariant')}
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
+        </>
+      ) : null}
     </div>
   );
+}
+
+function omitKey<T extends Record<string, string>>(obj: T, key: string): T {
+  if (!(key in obj)) return obj;
+  const next = { ...obj };
+  delete next[key];
+  return next;
 }

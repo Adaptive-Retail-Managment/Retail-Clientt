@@ -28,7 +28,7 @@ const owner: ReportsActor = {
 const admin: ReportsActor = {
   userId: 'u-admin',
   displayName: 'Admin',
-  permissions: ROLE_PERMISSIONS.business_admin,
+  permissions: ROLE_PERMISSIONS.owner,
   branchIds: [],
 };
 const manager: ReportsActor = {

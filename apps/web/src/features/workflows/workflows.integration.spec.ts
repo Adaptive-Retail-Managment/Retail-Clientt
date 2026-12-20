@@ -36,12 +36,6 @@ const OWNER: InventoryActor = {
   permissions: ROLE_PERMISSIONS.owner,
   branchIds: [],
 };
-const ADMIN: InventoryActor = {
-  userId: 'u-admin',
-  displayName: 'Admin',
-  permissions: ROLE_PERMISSIONS.business_admin,
-  branchIds: [],
-};
 const MANAGER: InventoryActor = {
   userId: 'u-mgr',
   displayName: 'Manager',
@@ -53,6 +47,13 @@ const CASHIER: InventoryActor = {
   displayName: 'Cashier',
   permissions: ROLE_PERMISSIONS.cashier,
   branchIds: [MAIN],
+};
+// Records-only actor: no inventory physical/manage grants — physical ops denied.
+const VIEWER: InventoryActor = {
+  userId: 'u-viewer',
+  displayName: 'Records Viewer',
+  permissions: ['sales.view'],
+  branchIds: [],
 };
 
 const BRANCHES: Record<string, { branchId: string; branchName: string }[]> = {
@@ -295,13 +296,13 @@ describe('Workflow C — purchasing → inventory', () => {
     await expect(mgr.placeOrder(GROCERY, po.id)).rejects.toThrow();
   });
 
-  it('business admin cannot inspect a delivery (physical op)', async () => {
+  it('records-only actor cannot inspect a delivery (physical op)', async () => {
     const stack = await makeStack();
     const po = await orderedPo(stack, 5);
     const delivery = await stack.purchasing.createDelivery(GROCERY, po.id, {
       lines: [{ productId: 'prod-g-rice-5', deliveredQty: 5 }],
     });
-    const adminPurch = servicesFor(stack, ADMIN).purchasing;
+    const adminPurch = servicesFor(stack, VIEWER).purchasing;
     await expect(
       adminPurch.inspectDelivery(GROCERY, po.id, delivery.id, {
         lines: [{ productId: 'prod-g-rice-5', acceptedQty: 5, rejectedQty: 0 }],
@@ -489,7 +490,7 @@ describe('Workflow G — business isolation (service layer)', () => {
       qtyDelta: 3,
       reason: 'correction',
     });
-    // Owner deliberately lacks pos.access — the sale is rung up by a cashier.
+    // The sale is rung up by a cashier actor (branch-scoped till operator).
     await servicesFor(stack, CASHIER).sales.checkout(GROCERY, {
       branchId: MAIN,
       lines: [{ productId: 'prod-g-rice-5', qty: 1 }],
@@ -539,14 +540,22 @@ describe('Workflow G — business isolation (service layer)', () => {
         reason: 'correction',
       }),
     ).rejects.toThrow();
-    // Manager also lacks pos.access → cannot sell at all.
+    // Manager holds pos.access → can sell at an ASSIGNED branch.
     await expect(
       mgrSales.checkout(GROCERY, {
         branchId: MAIN,
         lines: [{ productId: 'prod-g-rice-5', qty: 1 }],
         payment: { method: 'cash', amountTendered: 100000 },
       }),
-    ).rejects.toThrow();
+    ).resolves.toBeTruthy();
+    // …but not at a branch outside their assignments.
+    await expect(
+      mgrSales.checkout(FASHION, {
+        branchId: 'br-demo-fashion-main',
+        lines: [{ productId: 'prod-f-tote', qty: 1 }],
+        payment: { method: 'cash', amountTendered: 100000 },
+      }),
+    ).rejects.toThrow(/not assigned|permission/i);
   });
 });
 

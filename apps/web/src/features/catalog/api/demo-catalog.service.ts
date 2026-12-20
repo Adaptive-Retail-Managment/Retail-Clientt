@@ -12,8 +12,20 @@ import {
 } from '../../inventory/api/demo-inventory.service';
 import type { StockBalance } from '../../inventory/api/inventory.types';
 import { allCatalogSeeds } from './catalog.seed';
+import { searchProductTemplates } from './product-catalog';
+import {
+  ATTRIBUTE_DROPDOWN_KEYS,
+  ATTRIBUTE_FIELD_KEYS,
+  ATTRIBUTE_LABELS,
+  ATTRIBUTE_OPTIONS,
+  productTypeOptionsFor,
+  unitOptionsFor,
+} from './product-options';
+import { DEMO_BRAND_REFERENCES } from './brand-reference';
 import type { CatalogService } from './catalog.service';
 import type {
+  AttributeDefRef,
+  BrandReference,
   BranchStock,
   CatalogPage,
   CatalogQuery,
@@ -23,7 +35,10 @@ import type {
   ProductCategory,
   ProductInput,
   ProductStatus,
+  ProductTemplateRef,
+  ProductTypeOption,
   ProductVariant,
+  UnitRef,
 } from './catalog.types';
 
 const META_SEED_KEY = 'catalog.seedVersion';
@@ -225,6 +240,88 @@ export class DemoCatalogService implements CatalogService {
     return all.sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
   }
 
+  async listBrands(businessId: string): Promise<string[]> {
+    await this.ensureSeeded();
+    const all = await this.db.getAll<Product>(DEMO_STORES.products, businessId);
+    const brands = new Set<string>();
+    for (const p of all) {
+      const b = p.brand?.trim();
+      if (b) brands.add(b);
+    }
+    return [...brands].sort((a, b) => a.localeCompare(b));
+  }
+
+  /** Demo brands materialize on the product that uses them — return the name. */
+  async createBrand(_businessId: string, name: string): Promise<string> {
+    return name.trim();
+  }
+
+  async listTemplates(businessId: string): Promise<ProductTemplateRef[]> {
+    const industry = (await this.industryFor(businessId)) ?? 'grocery';
+    return searchProductTemplates(industry).map((tpl) => ({
+      id: tpl.id,
+      key: tpl.id,
+      name: tpl.name,
+      productType: 'standard',
+      unitCode: tpl.unit ? tpl.unit.toUpperCase() : undefined,
+      categoryKey: tpl.categoryHint
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, ''),
+      typeKey: tpl.typeKey,
+      attributes: tpl.attributes,
+    }));
+  }
+
+  async listProductTypes(businessId: string): Promise<ProductTypeOption[]> {
+    const industry = (await this.industryFor(businessId)) ?? 'grocery';
+    return productTypeOptionsFor(industry).map((t) => ({
+      key: t.value,
+      name: t.label,
+      sortOrder: undefined,
+    }));
+  }
+
+  async listBrandReferences(businessId: string, query?: string): Promise<BrandReference[]> {
+    const industry = (await this.industryFor(businessId)) ?? 'grocery';
+    const q = query?.trim().toLowerCase();
+    return DEMO_BRAND_REFERENCES[industry]
+      .filter((r) => !q || r.name.toLowerCase().includes(q))
+      .sort((a, b) =>
+        a.isPopular === b.isPopular ? a.name.localeCompare(b.name) : a.isPopular ? -1 : 1,
+      );
+  }
+
+  async listUnits(businessId: string): Promise<UnitRef[]> {
+    const industry = (await this.industryFor(businessId)) ?? 'grocery';
+    return unitOptionsFor(industry).map((u) => ({
+      id: u.value,
+      code: u.value.toUpperCase(),
+      name: u.label,
+      kind: 'COUNT',
+    }));
+  }
+
+  /** Demo attribute definitions mirror the seeded per-industry vocabulary. */
+  async listAttributeDefinitions(businessId: string): Promise<AttributeDefRef[]> {
+    const industry = (await this.industryFor(businessId)) ?? 'grocery';
+    const dropdownKeys = new Set(ATTRIBUTE_DROPDOWN_KEYS[industry]);
+    return ATTRIBUTE_FIELD_KEYS[industry].map((key, i) => {
+      const vocab = ATTRIBUTE_OPTIONS[industry][key];
+      const isSelect = dropdownKeys.has(key) && vocab && vocab.length > 0;
+      return {
+        id: `demo-attr-${industry}-${key}`,
+        key,
+        label: ATTRIBUTE_LABELS[key] ?? key,
+        dataType: isSelect ? ('SELECT' as const) : ('TEXT' as const),
+        isVariantAxis: ['size', 'color', 'shade'].includes(key),
+        isRequired: false,
+        options: isSelect ? vocab : undefined,
+        sortOrder: i + 1,
+      };
+    });
+  }
+
   async createCategory(businessId: string, input: CategoryInput): Promise<ProductCategory> {
     await this.ensureSeeded();
     const name = input.name.trim();
@@ -320,10 +417,7 @@ export class DemoCatalogService implements CatalogService {
     const q = query.q?.trim().toLowerCase();
     if (q) {
       result = result.filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          p.sku.toLowerCase().includes(q) ||
-          (p.barcode ?? '').includes(q),
+        (p) => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q),
       );
     }
     if (query.categoryId) {
@@ -389,10 +483,11 @@ export class DemoCatalogService implements CatalogService {
       name: input.name.trim(),
       description: input.description?.trim() || undefined,
       sku: input.sku.trim(),
-      barcode: input.barcode?.trim() || undefined,
+
       categoryId: input.categoryId || undefined,
       brand: input.brand?.trim() || undefined,
       productType: input.productType,
+      productTypeKey: input.productTypeKey,
       costPrice: input.costPrice,
       sellingPrice: input.sellingPrice,
       compareAtPrice: input.compareAtPrice,
@@ -416,7 +511,7 @@ export class DemoCatalogService implements CatalogService {
         input.id ?? `var-demo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
       sku: input.sku.trim(),
       name: input.name.trim(),
-      barcode: input.barcode?.trim() || undefined,
+
       unit: input.unit?.trim() || undefined,
       attributes: input.attributes,
       costPrice: input.costPrice,

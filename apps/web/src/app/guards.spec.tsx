@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { MemoryRouter, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
 import { I18nProvider } from '../lib/i18n/i18n';
@@ -7,6 +7,7 @@ import { WorkspaceProvider } from './contexts/workspace';
 import { RequireAuth, RequireModuleAccess, RequirePermission } from './guards';
 import { POS_PERMISSION } from '../features/shell/nav';
 import { LoginPage } from '../features/auth/pages/LoginPage';
+import { DemoEntryPage } from '../features/demo-entry/DemoEntryPage';
 
 /**
  * Route-guard contract tests. The harness mirrors the production wiring in
@@ -45,6 +46,13 @@ function Probe() {
   );
 }
 
+/** Picks a demo role on the /demo gateway (the real demo sign-in surface). */
+function enterDemoAs(roleHeading: string) {
+  const heading = screen.getByRole('heading', { name: roleHeading });
+  const card = heading.closest('.landing-card') as HTMLElement;
+  fireEvent.click(within(card).getByRole('button'));
+}
+
 function ShellStub() {
   return (
     <div>
@@ -63,6 +71,7 @@ function tree(entry: string) {
             <Probe />
             <Routes>
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/demo" element={<DemoEntryPage />} />
               <Route
                 path="/app"
                 element={
@@ -119,21 +128,21 @@ afterEach(() => {
 });
 
 describe('RequireAuth', () => {
-  it('redirects an unauthenticated deep link to /login and restores the destination after sign-in', async () => {
+  it('redirects an unauthenticated deep link to /login→/demo and restores the destination after sign-in', async () => {
     render(tree('/app/products'));
 
-    // Lands on the login page, not the protected content.
-    expect(await screen.findByText('Sign in')).toBeInTheDocument();
+    // /login forwards to the demo gateway in demo mode; protected content hidden.
+    expect(await screen.findByText('Explore the demo')).toBeInTheDocument();
     expect(screen.queryByText('products-stub')).not.toBeInTheDocument();
 
     // Choosing a demo role returns to the originally requested page.
-    act(() => screen.getByRole('button', { name: 'Owner' }).click());
+    act(() => enterDemoAs('Owner (Business Owner)'));
     expect(await screen.findByText('products-stub')).toBeInTheDocument();
   });
 
-  it('redirects unauthenticated /pos access to /login', async () => {
+  it('redirects unauthenticated /pos access to the demo gateway', async () => {
     render(tree('/pos'));
-    expect(await screen.findByText('Sign in')).toBeInTheDocument();
+    expect(await screen.findByText('Explore the demo')).toBeInTheDocument();
     expect(screen.queryByText('pos-stub')).not.toBeInTheDocument();
   });
 
@@ -148,7 +157,7 @@ describe('RequireAuth', () => {
     expect(await screen.findByText('dashboard-stub')).toBeInTheDocument();
 
     act(() => screen.getByText('probe-signout').click());
-    expect(await screen.findByText('Sign in')).toBeInTheDocument();
+    expect(await screen.findByText('Explore the demo')).toBeInTheDocument();
     expect(screen.queryByText('dashboard-stub')).not.toBeInTheDocument();
   });
 });
@@ -193,11 +202,16 @@ describe('RequireModuleAccess — role enforcement on direct routes', () => {
     expect(screen.queryByText('stocktakes-stub')).not.toBeInTheDocument();
   });
 
-  it('owner is denied /pos (no pos.access by default)', async () => {
+  it('owner reaches /pos (pos.access mirrors the backend owner bypass)', async () => {
     seedSession('owner');
     render(tree('/pos'));
-    expect(await screen.findByText('Access denied')).toBeInTheDocument();
-    expect(screen.queryByText('pos-stub')).not.toBeInTheDocument();
+    expect(await screen.findByText('pos-stub')).toBeInTheDocument();
+  });
+
+  it('manager reaches /pos (pos.access covers assigned branches)', async () => {
+    seedSession('manager');
+    render(tree('/pos'));
+    expect(await screen.findByText('pos-stub')).toBeInTheDocument();
   });
 
   it('manager keeps branch operations and branch reports but not settings', async () => {
@@ -219,15 +233,14 @@ describe('RequireModuleAccess — role enforcement on direct routes', () => {
     expect(await screen.findByText('Access denied')).toBeInTheDocument();
   });
 
-  it('business admin reaches digital settings and inventory records', async () => {
-    seedSession('business_admin');
-    cleanup();
-    render(tree('/app/settings'));
-    expect(await screen.findByText('settings-stub')).toBeInTheDocument();
-
-    cleanup();
-    render(tree('/app/inventory'));
-    expect(await screen.findByText('inventory-stub')).toBeInTheDocument();
+  it('every demo role can open POS — owner, manager and cashier all hold pos.access', async () => {
+    for (const role of ['owner', 'manager', 'cashier'] as const) {
+      seedSession(role);
+      const { unmount } = render(tree('/pos'));
+      expect(await screen.findByText('pos-stub')).toBeInTheDocument();
+      unmount();
+      window.localStorage.clear();
+    }
   });
 
   it('denied page offers a safe route back to the dashboard', async () => {

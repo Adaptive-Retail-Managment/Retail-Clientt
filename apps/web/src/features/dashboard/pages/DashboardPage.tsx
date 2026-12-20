@@ -5,6 +5,8 @@ import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import type { BusinessContextService } from '../api/business-context.service';
 import { defaultBusinessContextService } from '../api/mock-business-context.service';
+import { apiBusinessContextService } from '../api/api-business-context.service';
+import { getServiceMode } from '../../../lib/service-mode';
 import type { DashboardService } from '../api/dashboard.service';
 import { useDashboard } from '../hooks/use-dashboard';
 import { useDashboardService } from '../hooks/use-dashboard-service';
@@ -87,11 +89,14 @@ function MetricIcon({
   }
 }
 
-export function DashboardPage({
-  businessContext = defaultBusinessContextService,
-  dashboard,
-}: DashboardPageProps) {
+export function DashboardPage({ businessContext, dashboard }: DashboardPageProps) {
   const { t, locale } = useTranslation();
+  // Mode-aware default: api mode resolves real business contexts from the
+  // API; demo mode keeps the seeded profile registry. Explicit props still
+  // win for tests.
+  const contextService =
+    businessContext ??
+    (getServiceMode() === 'api' ? apiBusinessContextService : defaultBusinessContextService);
   const { role, can } = useActivePermissions();
   const { workspace } = useWorkspace();
   const { session } = useSession();
@@ -100,7 +105,7 @@ export function DashboardPage({
   const dashboardService = dashboard ?? liveDashboard;
   const [reloadToken, setReloadToken] = useState(0);
   const data = useDashboard({
-    businessContext,
+    businessContext: contextService,
     dashboard: dashboardService,
     businessId: workspace.activeBusinessId,
     branchId: workspace.activeBranchId,
@@ -174,7 +179,7 @@ export function DashboardPage({
   }
 
   const { summary } = data;
-  const lowStockCount = summary?.inventory.lowStock ?? 0;
+  const lowStockCount = summary?.inventory?.lowStock ?? 0;
 
   // Cashier role: the dashboard collapses to a POS-focused landing — no
   // management metrics the role cannot act on.
@@ -222,7 +227,7 @@ export function DashboardPage({
         </div>
       </header>
 
-      {role === 'owner' || role === 'business_admin' ? (
+      {role === 'owner' ? (
         <SetupChecklist
           businessId={profile.businessId}
           hasBusiness
@@ -283,20 +288,20 @@ export function DashboardPage({
         <SummaryCard
           icon={<MetricIcon kind="sales" />}
           labelKey="dashboard.summary.todaySales"
-          value={summary ? formatETB(summary.todaySales) : '—'}
+          value={summary?.todaySales != null ? formatETB(summary.todaySales) : '—'}
         />
         <SummaryCard
           icon={<MetricIcon kind="transactions" />}
           labelKey="dashboard.summary.transactions"
-          value={summary ? String(summary.transactionsToday) : '—'}
+          value={summary?.transactionsToday != null ? String(summary.transactionsToday) : '—'}
           hint={t('dashboard.summary.transactionsHint')}
         />
         <SummaryCard
           icon={<MetricIcon kind="inventory" />}
           labelKey="dashboard.summary.inventory"
-          value={summary ? String(summary.inventory.totalSkus) : '—'}
+          value={summary?.inventory ? String(summary.inventory.totalSkus) : '—'}
           hint={
-            summary
+            summary?.inventory
               ? t('dashboard.summary.inventoryHint', { total: summary.inventory.totalSkus })
               : undefined
           }
@@ -304,8 +309,12 @@ export function DashboardPage({
         <SummaryCard
           icon={<MetricIcon kind="lowstock" />}
           labelKey="dashboard.summary.lowStock"
-          value={summary ? String(lowStockCount) : '—'}
-          hint={summary ? t('dashboard.summary.lowStockHint', { count: lowStockCount }) : undefined}
+          value={summary?.inventory ? String(lowStockCount) : '—'}
+          hint={
+            summary?.inventory
+              ? t('dashboard.summary.lowStockHint', { count: lowStockCount })
+              : undefined
+          }
         />
         {summary && summary.pendingPurchaseOrders !== null ? (
           <SummaryCard

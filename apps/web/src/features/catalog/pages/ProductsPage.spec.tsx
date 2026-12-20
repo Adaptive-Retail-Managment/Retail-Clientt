@@ -8,7 +8,7 @@ import { ToastProvider } from '../../../components/ui';
 import { WorkspaceProvider, useWorkspace } from '../../../app/contexts/workspace';
 import { DemoDatabase } from '../../../lib/demo/idb';
 import { DemoCatalogService } from '../api/demo-catalog.service';
-import type { SessionState } from '../../../app/contexts/session';
+import type { AppRole, SessionState } from '../../../app/contexts/session';
 import { ProductsPage } from './ProductsPage';
 
 let mockSession: SessionState = { status: 'unauthenticated', user: null, memberships: [] };
@@ -28,7 +28,7 @@ vi.mock('../../../app/contexts/session', async (importOriginal) => {
 
 let dbCounter = 0;
 
-function authenticated(role: 'owner' | 'business_admin' | 'manager' | 'cashier'): SessionState {
+function authenticated(role: AppRole): SessionState {
   return {
     status: 'authenticated',
     user: { id: 'u1', displayName: 'Demo User' },

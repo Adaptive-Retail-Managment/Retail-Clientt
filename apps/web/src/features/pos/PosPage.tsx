@@ -4,9 +4,8 @@ import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 import { Alert, Badge, Button, Dialog, Skeleton, useToast } from '../../components/ui';
 import { useSession } from '../../app/contexts/session';
 import { useWorkspace } from '../../app/contexts/workspace';
-import { defaultBusinessContextService } from '../dashboard/api/mock-business-context.service';
 import type { BusinessProfile } from '../dashboard/api/business-context.service';
-import { getCatalogService } from '../../lib/service-factories';
+import { getBusinessContextService, getCatalogService } from '../../lib/service-factories';
 import type { ProductCategory } from '../catalog/api/catalog.types';
 import { formatETB } from '../dashboard/lib/format';
 import { computeSaleTotals } from './api/pricing';
@@ -56,6 +55,8 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
   const branchId = workspace.activeBranchId;
 
   const [profiles, setProfiles] = useState<BusinessProfile[]>([]);
+  const [profilesStatus, setProfilesStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [profilesReload, setProfilesReload] = useState(0);
   const [categories, setCategories] = useState<ProductCategory[]>([]);
   const [query, setQuery] = useState('');
   const [cart, setCart] = useState<CartLine[]>([]);
@@ -75,9 +76,26 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
   const pending = usePendingTransactions(service, businessId);
   const profile = useSalesBusinessProfile(businessId);
 
+  // Business/branch options come from the SAME mode-aware context service the
+  // dashboard switcher uses — real API profiles in api mode, demo profiles in
+  // demo mode. Never the demo registry directly.
   useEffect(() => {
-    void defaultBusinessContextService.listProfiles().then(setProfiles);
-  }, []);
+    let cancelled = false;
+    setProfilesStatus('loading');
+    void getBusinessContextService()
+      .listProfiles()
+      .then((list) => {
+        if (cancelled) return;
+        setProfiles(list);
+        setProfilesStatus('ready');
+      })
+      .catch(() => {
+        if (!cancelled) setProfilesStatus('error');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [profilesReload]);
 
   useEffect(() => {
     if (!businessId) {
@@ -124,6 +142,18 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
   }, [branchId]);
 
   const profileForBusiness = profiles.find((p) => p.businessId === businessId) ?? null;
+
+  // Keep the active branch valid for the active business. Switching business
+  // resets activeBranchId to null (and a restored selection can point at an
+  // inactive branch) — resolve to the first active branch so the till does
+  // not dead-end on the context gate.
+  useEffect(() => {
+    if (!businessId || !profileForBusiness) return;
+    const valid = profileForBusiness.branches.some((b) => b.branchId === branchId);
+    if (!valid && profileForBusiness.branches.length > 0) {
+      setActiveBranch(profileForBusiness.branches[0]!.branchId);
+    }
+  }, [businessId, branchId, profileForBusiness, setActiveBranch]);
 
   const branchName =
     profileForBusiness?.branches.find((b) => b.branchId === branchId)?.branchName ??
@@ -323,37 +353,56 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
         </div>
 
         <div className="pos-header__context">
-          <select
-            className="pos-context__select"
-            aria-label={t('pos.selectBusiness')}
-            value={businessId ?? ''}
-            onChange={(e) => {
-              setActiveBusiness(e.target.value || null);
-              setCart([]);
-            }}
-          >
-            <option value="">{t('pos.selectBusiness')}</option>
-            {memberProfiles.map((p) => (
-              <option key={p.businessId} value={p.businessId}>
-                {p.businessName}
-              </option>
-            ))}
-          </select>
+          {profilesStatus === 'loading' ? (
+            <span className="muted" role="status">
+              {t('purchasing.common.loading')}
+            </span>
+          ) : profilesStatus === 'error' ? (
+            <span className="pos-context__error" role="alert">
+              {t('purchasing.common.error')}{' '}
+              <button
+                type="button"
+                className="pos-qty"
+                onClick={() => setProfilesReload((n) => n + 1)}
+              >
+                {t('pos.retry')}
+              </button>
+            </span>
+          ) : (
+            <>
+              <select
+                className="pos-context__select"
+                aria-label={t('pos.selectBusiness')}
+                value={businessId ?? ''}
+                onChange={(e) => {
+                  setActiveBusiness(e.target.value || null);
+                  setCart([]);
+                }}
+              >
+                <option value="">{t('pos.selectBusiness')}</option>
+                {memberProfiles.map((p) => (
+                  <option key={p.businessId} value={p.businessId}>
+                    {p.businessName}
+                  </option>
+                ))}
+              </select>
 
-          <select
-            className="pos-context__select"
-            aria-label={t('pos.selectBranch')}
-            value={branchId ?? ''}
-            disabled={!businessId}
-            onChange={(e) => setActiveBranch(e.target.value || null)}
-          >
-            <option value="">{t('pos.selectBranch')}</option>
-            {(profileForBusiness?.branches ?? []).map((b) => (
-              <option key={b.branchId} value={b.branchId}>
-                {b.branchName}
-              </option>
-            ))}
-          </select>
+              <select
+                className="pos-context__select"
+                aria-label={t('pos.selectBranch')}
+                value={branchId ?? ''}
+                disabled={!businessId}
+                onChange={(e) => setActiveBranch(e.target.value || null)}
+              >
+                <option value="">{t('pos.selectBranch')}</option>
+                {(profileForBusiness?.branches ?? []).map((b) => (
+                  <option key={b.branchId} value={b.branchId}>
+                    {b.branchName}
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
         </div>
 
         <div className="pos-header__tools">
@@ -377,7 +426,24 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
 
       {missingContext ? (
         <div className="pos-gate">
-          <Alert tone="info">{t('pos.selectContext')}</Alert>
+          {profilesStatus === 'loading' ? (
+            <p className="muted" role="status">
+              {t('purchasing.common.loading')}
+            </p>
+          ) : profilesStatus === 'error' ? (
+            <Alert tone="danger">
+              {t('purchasing.common.error')}{' '}
+              <button
+                type="button"
+                className="pos-qty"
+                onClick={() => setProfilesReload((n) => n + 1)}
+              >
+                {t('pos.retry')}
+              </button>
+            </Alert>
+          ) : (
+            <Alert tone="info">{t('pos.selectContext')}</Alert>
+          )}
         </div>
       ) : !hasSession && openSession.status === 'ready' ? (
         <div className="pos-gate">

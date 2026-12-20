@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import {
@@ -28,6 +29,7 @@ import {
 import type { ReceivingRecord, ReceivingStatus } from '../api/inventory.types';
 import { DemoInventoryError } from '../api/demo-inventory.service';
 import type { Product } from '../../catalog/api/catalog.types';
+import { getCatalogService } from '../../../lib/service-factories';
 
 export function receivingTone(status: ReceivingStatus) {
   return status === 'completed'
@@ -41,6 +43,24 @@ interface DraftLine {
   productId: string; // "productId" or "productId|variantId"
   expectedQty: string;
   deliveredQty: string;
+  unitCost: string;
+  batchNumber: string;
+  expiryDate: string;
+}
+
+const EMPTY_LINE: DraftLine = {
+  productId: '',
+  expectedQty: '',
+  deliveredQty: '',
+  unitCost: '',
+  batchNumber: '',
+  expiryDate: '',
+};
+
+/** Product+variant preselection carried in from e.g. product creation. */
+export interface ReceivingPreset {
+  productId: string;
+  variantId?: string;
 }
 
 function NewReceivingDialog({
@@ -48,6 +68,7 @@ function NewReceivingDialog({
   branches,
   defaultBranchId,
   products,
+  preset,
   onClose,
   onCreated,
 }: {
@@ -55,8 +76,9 @@ function NewReceivingDialog({
   branches: { branchId: string; branchName: string }[];
   defaultBranchId: string | null;
   products: Product[];
+  preset?: ReceivingPreset | null;
   onClose: () => void;
-  onCreated: () => void;
+  onCreated: (record: ReceivingRecord) => void;
 }) {
   const { t } = useTranslation();
   const ctx = useInventoryService();
@@ -64,9 +86,19 @@ function NewReceivingDialog({
   const [branchId, setBranchId] = useState(defaultBranchId ?? branches[0]?.branchId ?? '');
   const [reference, setReference] = useState('');
   const [notes, setNotes] = useState('');
-  const [lines, setLines] = useState<DraftLine[]>([
-    { productId: '', expectedQty: '', deliveredQty: '' },
-  ]);
+  const [lines, setLines] = useState<DraftLine[]>(() => {
+    if (!preset) return [{ ...EMPTY_LINE }];
+    // Resolve the variant: explicit preset wins, otherwise the product's
+    // first (default) variant — API products always carry one.
+    const p = products.find((x) => x.id === preset.productId);
+    const variantId = preset.variantId ?? p?.variants[0]?.id;
+    return [
+      {
+        ...EMPTY_LINE,
+        productId: variantId ? `${preset.productId}|${variantId}` : preset.productId,
+      },
+    ];
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -88,11 +120,17 @@ function NewReceivingDialog({
       .filter((l) => l.productId)
       .map((l) => {
         const [productId, variantId] = l.productId.split('|');
+        const unitCost = l.unitCost.trim() === '' ? undefined : Number(l.unitCost);
+        const unitCostInvalid =
+          unitCost !== undefined && (!Number.isFinite(unitCost) || unitCost < 0);
         return {
           productId: productId!,
           variantId: variantId || undefined,
           expectedQty: Number(l.expectedQty),
           deliveredQty: Number(l.deliveredQty),
+          unitCost: unitCostInvalid ? Number.NaN : unitCost,
+          batchNumber: l.batchNumber.trim() || undefined,
+          expiryDate: l.expiryDate || undefined,
         };
       });
     if (!branchId || payload.length === 0) {
@@ -105,7 +143,8 @@ function NewReceivingDialog({
           !Number.isInteger(l.expectedQty) ||
           !Number.isInteger(l.deliveredQty) ||
           l.expectedQty < 0 ||
-          l.deliveredQty < 0,
+          l.deliveredQty < 0 ||
+          Number.isNaN(l.unitCost),
       )
     ) {
       setError(t('inventory.receiving.error.qty'));
@@ -113,14 +152,19 @@ function NewReceivingDialog({
     }
     setBusy(true);
     try {
-      await ctx.service.createReceiving(businessId, {
+      const record = await ctx.service.createReceiving(businessId, {
         branchId,
         reference: reference.trim() || undefined,
         notes: notes.trim() || undefined,
         lines: payload,
       });
-      push(t('inventory.receiving.toast.created'), 'success');
-      onCreated();
+      push(
+        record.status === 'completed'
+          ? t('inventory.receiving.toast.received')
+          : t('inventory.receiving.toast.created'),
+        'success',
+      );
+      onCreated(record);
     } catch (e) {
       setError(e instanceof DemoInventoryError ? e.message : t('inventory.error.body'));
       setBusy(false);
@@ -199,12 +243,41 @@ function NewReceivingDialog({
               </Button>
             </div>
           ))}
+          {lines.map((line, i) =>
+            line.productId ? (
+              <div key={`lot-${i}`} className="inv-line-row inv-line-row--wide">
+                <input
+                  className="field__input inv-qty-input"
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  value={line.unitCost}
+                  onChange={(e) => setLine(i, { unitCost: e.target.value })}
+                  placeholder={t('inventory.receiving.unitCost')}
+                  aria-label={`${t('inventory.receiving.unitCost')} — ${i + 1}`}
+                />
+                <input
+                  className="field__input"
+                  type="text"
+                  value={line.batchNumber}
+                  onChange={(e) => setLine(i, { batchNumber: e.target.value })}
+                  placeholder={t('inventory.receiving.batchNumber')}
+                  aria-label={`${t('inventory.receiving.batchNumber')} — ${i + 1}`}
+                />
+                <input
+                  className="field__input"
+                  type="date"
+                  value={line.expiryDate}
+                  onChange={(e) => setLine(i, { expiryDate: e.target.value })}
+                  aria-label={`${t('inventory.receiving.expiryDate')} — ${i + 1}`}
+                />
+              </div>
+            ) : null,
+          )}
           <Button
             variant="secondary"
             className="btn--sm"
-            onClick={() =>
-              setLines((ls) => [...ls, { productId: '', expectedQty: '', deliveredQty: '' }])
-            }
+            onClick={() => setLines((ls) => [...ls, { ...EMPTY_LINE }])}
           >
             {t('inventory.transfer.addLine')}
           </Button>
@@ -348,8 +421,55 @@ export function ReceivingPage({
   const profile = useBusinessProfile(businessId);
   const records = useReceivingRecords(service, businessId);
   const products = useActiveProducts(businessId);
+  const [searchParams, setSearchParams] = useSearchParams();
   const [creating, setCreating] = useState(false);
   const [inspecting, setInspecting] = useState<ReceivingRecord | null>(null);
+  /** Product+variant preselect carried in via ?productId=&variantId= (e.g.
+   *  the "Receive stock" action after creating a product). */
+  const [dialogPreset, setDialogPreset] = useState<ReceivingPreset | null>(null);
+  /** Products fetched on demand when the preset product is outside the
+   *  first page of the active-products picker. */
+  const [extraProducts, setExtraProducts] = useState<Product[]>([]);
+
+  const preset = useMemo<ReceivingPreset | null>(() => {
+    const productId = searchParams.get('productId');
+    if (!productId) return null;
+    return { productId, variantId: searchParams.get('variantId') ?? undefined };
+  }, [searchParams]);
+
+  // Deep link: /app/inventory/receiving?productId=…&variantId=… opens the
+  // receiving dialog with that product/variant preselected, then the params
+  // are consumed so a refresh doesn't reopen it.
+  useEffect(() => {
+    if (!preset || !businessId) return;
+    let cancelled = false;
+    void (async () => {
+      const known =
+        (products.data ?? []).some((p) => p.id === preset.productId) ||
+        extraProducts.some((p) => p.id === preset.productId);
+      if (!known) {
+        try {
+          const p = await getCatalogService().getProduct(businessId, preset.productId);
+          if (p && !cancelled) {
+            setExtraProducts((prev) => (prev.some((x) => x.id === p.id) ? prev : [...prev, p]));
+          }
+        } catch {
+          // Product may be gone — open the dialog anyway; submit validates.
+        }
+      }
+      if (cancelled) return;
+      setDialogPreset(preset);
+      setCreating(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete('productId');
+      next.delete('variantId');
+      setSearchParams(next, { replace: true });
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [preset, businessId]);
 
   const branchName = (id: string) =>
     profile.data?.branches.find((b) => b.branchId === id)?.branchName ?? id;
@@ -366,7 +486,14 @@ export function ReceivingPage({
           <p className="page-header__sub">{t('inventory.receiving.subtitle')}</p>
         </div>
         {ctx.canPhysical && businessId ? (
-          <Button onClick={() => setCreating(true)}>{t('inventory.receiving.new')}</Button>
+          <Button
+            onClick={() => {
+              setDialogPreset(null);
+              setCreating(true);
+            }}
+          >
+            {t('inventory.receiving.new')}
+          </Button>
         ) : null}
       </header>
 
@@ -464,10 +591,15 @@ export function ReceivingPage({
           businessId={businessId}
           branches={profile.data.branches}
           defaultBranchId={workspace.activeBranchId}
-          products={products.data}
-          onClose={() => setCreating(false)}
+          products={[...products.data, ...extraProducts]}
+          preset={dialogPreset}
+          onClose={() => {
+            setCreating(false);
+            setDialogPreset(null);
+          }}
           onCreated={() => {
             setCreating(false);
+            setDialogPreset(null);
             records.refresh();
           }}
         />

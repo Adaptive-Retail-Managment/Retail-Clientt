@@ -4,7 +4,7 @@ import { useWorkspace } from '../../../app/contexts/workspace';
 import { useActivePermissions } from '../../../app/hooks/use-permissions';
 import { createSalesService } from '../../../lib/service-factories';
 import type { OfflineTransaction } from '../../../lib/offline';
-import { defaultBusinessContextService } from '../../dashboard/api/mock-business-context.service';
+import { getBusinessContextService } from '../../../lib/service-factories';
 import type { BusinessProfile } from '../../dashboard/api/business-context.service';
 import type { SalesActor } from '../api/demo-sales.service';
 import type { SalesService } from '../api/sales.service';
@@ -219,7 +219,7 @@ export function usePendingTransactions(
 /** Business profile (name/branch/contact) for receipts and headers. */
 export function useSalesBusinessProfile(businessId: string | null): LoadState<BusinessProfile> {
   const load = useCallback(
-    (_svc: SalesService, biz: string) => defaultBusinessContextService.getContext(biz),
+    (_svc: SalesService, biz: string) => getBusinessContextService().getContext(biz),
     [],
   );
   return useResource({} as SalesService, businessId, load, []);

@@ -53,10 +53,20 @@ const MANAGER: SalesActor = {
   permissions: ROLE_PERMISSIONS.manager,
   branchIds: [MAIN, BOLE, P_MAIN],
 };
-const ADMIN: SalesActor = {
-  userId: 'u-admin',
-  displayName: 'Demo Admin',
-  permissions: ROLE_PERMISSIONS.business_admin,
+// No till access: every current role holds pos.access, so checkout denial
+// is exercised with a permission-less actor instead.
+const NO_TILL: SalesActor = {
+  userId: 'u-notill',
+  displayName: 'No Till',
+  permissions: [],
+  branchIds: [],
+};
+// Records-only actor: sales.view without inventory physical/manage — the
+// return workflow is a physical stock operation and must stay denied.
+const RECORDS: SalesActor = {
+  userId: 'u-records',
+  displayName: 'Records User',
+  permissions: ['sales.view'],
   branchIds: [],
 };
 
@@ -218,9 +228,9 @@ describe('checkout', () => {
     await expect(sales.checkout(GROCERY, cashCheckout())).rejects.toThrow(/register session/i);
   });
 
-  it('enforces permissions: admin cannot checkout, cashier branch-scoped', async () => {
-    const adminService = new DemoSalesService(db, ADMIN, queue);
-    await expect(adminService.checkout(GROCERY, cashCheckout())).rejects.toThrow(/permission/i);
+  it('enforces permissions: no-pos-access actor cannot checkout, cashier branch-scoped', async () => {
+    const deniedService = new DemoSalesService(db, NO_TILL, queue);
+    await expect(deniedService.checkout(GROCERY, cashCheckout())).rejects.toThrow(/permission/i);
 
     const scopedCashier = new DemoSalesService(db, { ...CASHIER, branchIds: [MAIN] }, queue);
     await expect(scopedCashier.checkout(GROCERY, cashCheckout({ branchId: BOLE }))).rejects.toThrow(
@@ -467,11 +477,11 @@ describe('returns', () => {
     ).rejects.toThrow(/remain returnable/i);
   });
 
-  it('cashier cannot process returns; admin cannot either (physical-only)', async () => {
+  it('cashier and records-only actors cannot process returns (physical-only)', async () => {
     const salePage = await sales.listSales(GROCERY);
     const target = salePage.items[0]!;
     const item = target.items[0]!;
-    for (const actor of [CASHIER, ADMIN]) {
+    for (const actor of [CASHIER, RECORDS]) {
       const svc = new DemoSalesService(db, actor, queue);
       await expect(
         svc.createReturn(GROCERY, {
