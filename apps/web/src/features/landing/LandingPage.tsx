@@ -72,7 +72,11 @@ const INDUSTRIES: IndustryPanel[] = [
     title: 'Grocery & Food',
     description:
       'High-volume checkout, perishable stock tracking, and fast supplier replenishment across aisles.',
-    capabilities: ['Barcode & weighted-item POS', 'Expiry & batch date alerts', 'Fast daily reorder workflows'],
+    capabilities: [
+      'Barcode & weighted-item POS',
+      'Expiry & batch date alerts',
+      'Fast daily reorder workflows',
+    ],
     accent: '#C6D85B',
     icon: (
       <svg {...ICON_PROPS}>
@@ -87,7 +91,11 @@ const INDUSTRIES: IndustryPanel[] = [
     title: 'Fashion & Clothing',
     description:
       'Organize seasonal collections by size, color, and style while balancing stock across branches.',
-    capabilities: ['Size, color & variant matrices', 'Inter-branch stock transfers', 'Seasonal sell-through reports'],
+    capabilities: [
+      'Size, color & variant matrices',
+      'Inter-branch stock transfers',
+      'Seasonal sell-through reports',
+    ],
     accent: '#B8A4CF',
     icon: (
       <svg {...ICON_PROPS}>
@@ -101,7 +109,11 @@ const INDUSTRIES: IndustryPanel[] = [
     title: 'Pharmacy & Medicine',
     description:
       'Strict batch traceability, expiry monitoring, and role-controlled dispensing for healthcare retail.',
-    capabilities: ['Lot & expiry-first tracking', 'Controlled role permissions', 'Supplier & purchase audit trail'],
+    capabilities: [
+      'Lot & expiry-first tracking',
+      'Controlled role permissions',
+      'Supplier & purchase audit trail',
+    ],
     accent: '#FF684A',
     icon: (
       <svg {...ICON_PROPS}>
@@ -116,7 +128,11 @@ const INDUSTRIES: IndustryPanel[] = [
     title: 'Cosmetics & Beauty',
     description:
       'Manage shade catalogs, brand lines, and high-margin SKU performance with clarity.',
-    capabilities: ['Brand & shade catalog structure', 'Low-stock & slow-mover alerts', 'Margin & category analytics'],
+    capabilities: [
+      'Brand & shade catalog structure',
+      'Low-stock & slow-mover alerts',
+      'Margin & category analytics',
+    ],
     accent: '#F4EBDD',
     icon: (
       <svg {...ICON_PROPS}>
@@ -228,7 +244,11 @@ export function LandingPage() {
             <Link to="/login" className="ed-btn ed-btn--ghost" onClick={handleSignInClick}>
               {t('landing.nav.signIn')}
             </Link>
-            <Link to={getStartedTo} className="ed-btn ed-btn--coral" onClick={handleGetStartedClick}>
+            <Link
+              to={getStartedTo}
+              className="ed-btn ed-btn--coral"
+              onClick={handleGetStartedClick}
+            >
               {isAm ? 'ይጀምሩ' : 'Get Started'}
             </Link>
           </div>
@@ -241,8 +261,21 @@ export function LandingPage() {
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             onClick={() => setMobileMenuOpen((v) => !v)}
           >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              {mobileMenuOpen ? <path d="M18 6 6 18M6 6l12 12" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              {mobileMenuOpen ? (
+                <path d="M18 6 6 18M6 6l12 12" />
+              ) : (
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              )}
             </svg>
           </button>
         </div>
@@ -250,19 +283,43 @@ export function LandingPage() {
         {mobileMenuOpen && (
           <div id="ed-mobile-menu" className="ed-mobile-menu">
             <nav className="ed-mobile-links" aria-label="Mobile navigation">
-              <a href="#product" onClick={() => setMobileMenuOpen(false)}>Product</a>
-              <a href="#industries" onClick={() => setMobileMenuOpen(false)}>Industries</a>
-              <a href="#capabilities" onClick={() => setMobileMenuOpen(false)}>Features</a>
-              <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)}>How It Works</a>
-              <a href="#pricing" onClick={() => setMobileMenuOpen(false)}>Pricing</a>
+              <a href="#product" onClick={() => setMobileMenuOpen(false)}>
+                Product
+              </a>
+              <a href="#industries" onClick={() => setMobileMenuOpen(false)}>
+                Industries
+              </a>
+              <a href="#capabilities" onClick={() => setMobileMenuOpen(false)}>
+                Features
+              </a>
+              <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)}>
+                How It Works
+              </a>
+              <a href="#pricing" onClick={() => setMobileMenuOpen(false)}>
+                Pricing
+              </a>
             </nav>
             <div className="ed-mobile-actions">
               <LanguageSwitcher />
               <div className="ed-mobile-ctas">
-                <Link to="/login" className="ed-btn ed-btn--outline" onClick={(e) => { setMobileMenuOpen(false); handleSignInClick(e); }}>
+                <Link
+                  to="/login"
+                  className="ed-btn ed-btn--outline"
+                  onClick={(e) => {
+                    setMobileMenuOpen(false);
+                    handleSignInClick(e);
+                  }}
+                >
                   {t('landing.nav.signIn')}
                 </Link>
-                <Link to={getStartedTo} className="ed-btn ed-btn--coral" onClick={(e) => { setMobileMenuOpen(false); handleGetStartedClick(e); }}>
+                <Link
+                  to={getStartedTo}
+                  className="ed-btn ed-btn--coral"
+                  onClick={(e) => {
+                    setMobileMenuOpen(false);
+                    handleGetStartedClick(e);
+                  }}
+                >
                   Get Started
                 </Link>
               </div>
@@ -285,10 +342,18 @@ export function LandingPage() {
                   : 'One intelligent platform to manage your products, inventory, sales, and branches — bringing every part of your retail business together.'}
               </p>
               <div className="ed-hero-ctas ed-anim-4">
-                <Link to={getStartedTo} className="ed-btn ed-btn--coral ed-btn--lg" onClick={handleGetStartedClick}>
+                <Link
+                  to={getStartedTo}
+                  className="ed-btn ed-btn--coral ed-btn--lg"
+                  onClick={handleGetStartedClick}
+                >
                   {isAm ? 'በብልሃት ማስተዳደር ይጀምሩ' : 'Start Managing Smarter'}
                 </Link>
-                <Link to="/demo" className="ed-btn ed-btn--outline ed-btn--lg" onClick={handleExploreDemoClick}>
+                <Link
+                  to="/demo"
+                  className="ed-btn ed-btn--outline ed-btn--lg"
+                  onClick={handleExploreDemoClick}
+                >
                   {isAm ? 'መድረኩን ይሞክሩ' : 'Explore the Platform'}
                 </Link>
               </div>
@@ -319,7 +384,9 @@ export function LandingPage() {
               <span className="ed-kicker ed-kicker--lime">
                 {isAm ? 'አራት የተለያዩ ዘርፎች' : 'Four Distinct Worlds'}
               </span>
-              <h2>{isAm ? 'አንድ መድረክ። አራት የንግድ መንገዶች።' : 'One platform. Four ways to do business.'}</h2>
+              <h2>
+                {isAm ? 'አንድ መድረክ። አራት የንግድ መንገዶች።' : 'One platform. Four ways to do business.'}
+              </h2>
             </div>
 
             <div className="ed-industry-gallery">
@@ -353,13 +420,21 @@ export function LandingPage() {
           <div className="ed-container">
             <div className="ed-section-head">
               <span className="ed-kicker">{isAm ? 'የምርት ችሎታዎች' : 'Product Capabilities'}</span>
-              <h2>{isAm ? 'ሁሉም የተገናኘ። ምንም ውስብስብነት የሌለው።' : 'Everything connected. Nothing complicated.'}</h2>
+              <h2>
+                {isAm
+                  ? 'ሁሉም የተገናኘ። ምንም ውስብስብነት የሌለው።'
+                  : 'Everything connected. Nothing complicated.'}
+              </h2>
             </div>
 
             <div className="ed-bento ed-bento--simple">
               <article className="ed-bento-card">
                 <h3>{isAm ? 'የክምችት አስተዳደር' : 'Inventory Management'}</h3>
-                <p>{isAm ? 'ክምችት፣ እንቅስቃሴ እና የጊዜ ማብቂያ ክትትል።' : 'Real-time stock, transfers, and expiry.'}</p>
+                <p>
+                  {isAm
+                    ? 'ክምችት፣ እንቅስቃሴ እና የጊዜ ማብቂያ ክትትል።'
+                    : 'Real-time stock, transfers, and expiry.'}
+                </p>
               </article>
 
               <article className="ed-bento-card">
@@ -447,8 +522,14 @@ export function LandingPage() {
                 </defs>
               </svg>
               <div className="ed-forecast-list">
-                <div><span>Replenishment suggestion</span><strong>+45 units · Bole Main</strong></div>
-                <div><span>Expiry risk window</span><strong>3 batches in 14 days</strong></div>
+                <div>
+                  <span>Replenishment suggestion</span>
+                  <strong>+45 units · Bole Main</strong>
+                </div>
+                <div>
+                  <span>Expiry risk window</span>
+                  <strong>3 batches in 14 days</strong>
+                </div>
               </div>
             </div>
           </div>
@@ -463,7 +544,11 @@ export function LandingPage() {
           <div className="ed-container">
             <div className="ed-section-head">
               <span className="ed-kicker">{isAm ? 'አሰራር' : 'How It Works'}</span>
-              <h2>{isAm ? 'ወደ ግልጽ የችርቻሮ አስተዳደር ሶስት እርምጃዎች።' : 'Three steps to calmer, clearer retail operations.'}</h2>
+              <h2>
+                {isAm
+                  ? 'ወደ ግልጽ የችርቻሮ አስተዳደር ሶስት እርምጃዎች።'
+                  : 'Three steps to calmer, clearer retail operations.'}
+              </h2>
             </div>
 
             <div className="ed-steps">
@@ -528,14 +613,24 @@ export function LandingPage() {
                 const amount = priceFor(plan, billingCycle);
                 const featured = plan.id === 'growth';
                 return (
-                  <article key={plan.id} className={`ed-price-card ${featured ? 'is-featured' : ''}`}>
+                  <article
+                    key={plan.id}
+                    className={`ed-price-card ${featured ? 'is-featured' : ''}`}
+                  >
                     <h3>{label.name}</h3>
                     <p className="ed-price-tag">{label.tagline}</p>
                     <div className="ed-price-val">
                       <span>{isAm ? 'ብር' : 'ETB'}</span>
                       <strong>{amount.toLocaleString()}</strong>
                       <small>
-                        / {billingCycle === 'yearly' ? (isAm ? 'ዓመት' : 'year') : isAm ? 'ወር' : 'month'}
+                        /{' '}
+                        {billingCycle === 'yearly'
+                          ? isAm
+                            ? 'ዓመት'
+                            : 'year'
+                          : isAm
+                            ? 'ወር'
+                            : 'month'}
                       </small>
                     </div>
                     <p className="ed-price-limit">
@@ -560,17 +655,27 @@ export function LandingPage() {
         {/* Final CTA */}
         <section className="ed-final">
           <div className="ed-container ed-final-inner">
-            <h2>{isAm ? 'የንግድዎ ቀጣይ ምዕራፍ እዚህ ይጀምራል።' : 'Your next chapter in business starts here.'}</h2>
+            <h2>
+              {isAm ? 'የንግድዎ ቀጣይ ምዕራፍ እዚህ ይጀምራል።' : 'Your next chapter in business starts here.'}
+            </h2>
             <p>
               {isAm
                 ? 'የችርቻሮ ስራዎችዎን አንድ ላይ ያምጡ እና የተሻለ የአስተዳደር መንገድ ይገንቡ።'
                 : 'Bring your retail operations together and build a smarter way to manage.'}
             </p>
             <div className="ed-hero-ctas ed-hero-ctas--center">
-              <Link to={getStartedTo} className="ed-btn ed-btn--coral ed-btn--lg" onClick={handleGetStartedClick}>
+              <Link
+                to={getStartedTo}
+                className="ed-btn ed-btn--coral ed-btn--lg"
+                onClick={handleGetStartedClick}
+              >
                 {isAm ? 'ይጀምሩ' : 'Get Started'}
               </Link>
-              <Link to="/demo" className="ed-btn ed-btn--ghost-light ed-btn--lg" onClick={handleExploreDemoClick}>
+              <Link
+                to="/demo"
+                className="ed-btn ed-btn--ghost-light ed-btn--lg"
+                onClick={handleExploreDemoClick}
+              >
                 {isAm ? 'ማሳያውን ይሞክሩ' : 'Explore Demo'}
               </Link>
             </div>
@@ -609,9 +714,15 @@ export function LandingPage() {
           </div>
           <div className="ed-footer-col">
             <h4>Access</h4>
-            <Link to="/login" onClick={handleSignInClick}>{t('landing.nav.signIn')}</Link>
-            <Link to={getStartedTo} onClick={handleGetStartedClick}>Get Started</Link>
-            <Link to="/demo" onClick={handleExploreDemoClick}>Explore Demo</Link>
+            <Link to="/login" onClick={handleSignInClick}>
+              {t('landing.nav.signIn')}
+            </Link>
+            <Link to={getStartedTo} onClick={handleGetStartedClick}>
+              Get Started
+            </Link>
+            <Link to="/demo" onClick={handleExploreDemoClick}>
+              Explore Demo
+            </Link>
             <Link to="/status">System status</Link>
           </div>
         </div>

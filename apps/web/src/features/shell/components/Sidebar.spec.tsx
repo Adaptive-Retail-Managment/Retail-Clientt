@@ -51,14 +51,11 @@ afterEach(() => {
 });
 
 describe('Sidebar POS visibility', () => {
-  it.each(['owner', 'manager', 'cashier'] as const)(
-    '%s sees the Open POS entry',
-    async (role) => {
-      seedSession(role);
-      renderSidebar();
+  it.each(['owner', 'manager', 'cashier'] as const)('%s sees the Open POS entry', async (role) => {
+    seedSession(role);
+    renderSidebar();
 
-      const posLink = await screen.findByRole('link', { name: /open pos/i });
-      expect(posLink).toHaveAttribute('href', '/pos');
-    },
-  );
+    const posLink = await screen.findByRole('link', { name: /open pos/i });
+    expect(posLink).toHaveAttribute('href', '/pos');
+  });
 });

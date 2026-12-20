@@ -42,16 +42,14 @@ await page.screenshot({ path: `${OUT}/debug-receiving.png`, fullPage: true });
 // dump dialog state
 const dlg = page.locator('.dialog, [role="dialog"], .inv-form');
 console.log('dialog count:', await dlg.count());
-const selects = await page
-  .locator('select')
-  .evaluateAll((els) =>
-    els.map((e) => ({
-      aria: e.getAttribute('aria-label'),
-      id: e.id,
-      value: e.value,
-      opts: e.options.length,
-    })),
-  );
+const selects = await page.locator('select').evaluateAll((els) =>
+  els.map((e) => ({
+    aria: e.getAttribute('aria-label'),
+    id: e.id,
+    value: e.value,
+    opts: e.options.length,
+  })),
+);
 console.log('selects:', JSON.stringify(selects));
 const inputs = await page
   .locator('input')

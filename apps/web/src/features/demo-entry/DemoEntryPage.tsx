@@ -3,7 +3,12 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../lib/i18n/i18n';
 import type { TranslationKey } from '../../lib/i18n/en';
 import { useSession, type AppRole } from '../../app/contexts/session';
-import { enterDemoMode, exitDemoMode, getServiceMode, isServiceModePinned } from '../../lib/service-mode';
+import {
+  enterDemoMode,
+  exitDemoMode,
+  getServiceMode,
+  isServiceModePinned,
+} from '../../lib/service-mode';
 import { BrandMark } from '../../components/BrandMark';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 import { Button } from '../../components/ui';
@@ -148,8 +153,8 @@ export function DemoEntryPage() {
               <Link to="/">{t('demo.backHome')}</Link>
               {' · '}
               <Link to="/login" onClick={handleSignInClick}>
-              {t('demo.signin')}
-            </Link>
+                {t('demo.signin')}
+              </Link>
             </p>
           </>
         ) : (
@@ -206,8 +211,8 @@ export function DemoEntryPage() {
               {t('demo.alternative')} <Link to="/onboarding">{t('demo.onboarding')}</Link>
               {' · '}
               <Link to="/login" onClick={handleSignInClick}>
-              {t('demo.signin')}
-            </Link>
+                {t('demo.signin')}
+              </Link>
             </p>
           </>
         )}

@@ -2,10 +2,7 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiPurchasingService } from './api-purchasing.service';
 import { ApiHttpError } from '../../../lib/api-client';
-import {
-  getServiceMode,
-  resetServiceModeForTests,
-} from '../../../lib/service-mode';
+import { getServiceMode, resetServiceModeForTests } from '../../../lib/service-mode';
 import { createPurchasingService } from '../../../lib/service-factories';
 import type { PurchasingActor } from './demo-purchasing.service';
 
@@ -97,13 +94,25 @@ describe('ApiPurchasingService', () => {
 
   it('createDelivery maps variant lines to PO line ids and posts receive', async () => {
     ok(apiPo); // getOrder
-    ok({ receipt: { id: 'gr-1', number: 'GR-00001', status: 'POSTED', receivedAt: '2026-01-02T00:00:00Z' }, order: { ...apiPo, status: 'partially_received' } });
+    ok({
+      receipt: {
+        id: 'gr-1',
+        number: 'GR-00001',
+        status: 'POSTED',
+        receivedAt: '2026-01-02T00:00:00Z',
+      },
+      order: { ...apiPo, status: 'partially_received' },
+    });
     const rec = await svc.createDelivery(BID, 'po-1', {
       lines: [{ productId: 'prod-1', variantId: VID, deliveredQty: 20 }],
     });
     expect(rec.id).toBe('gr-1');
     expect(rec.status).toBe('completed');
-    const body = (mockApi.mock.calls[1]![1] as { body: { lines: { purchaseOrderLineId: string; receivedQuantity: number }[] } }).body;
+    const body = (
+      mockApi.mock.calls[1]![1] as {
+        body: { lines: { purchaseOrderLineId: string; receivedQuantity: number }[] };
+      }
+    ).body;
     expect(body.lines[0]).toMatchObject({ purchaseOrderLineId: 'pol-1', receivedQuantity: 20 });
   });
 

@@ -130,7 +130,8 @@ function toOrder(po: ApiPo): PurchaseOrder {
       orderedQty: l.orderedQty,
       acceptedQty: l.acceptedQty ?? 0,
       rejectedQty: l.rejectedQty ?? 0,
-      outstandingQty: l.outstandingQty ?? Math.max(0, l.orderedQty - (l.acceptedQty ?? 0) - (l.rejectedQty ?? 0)),
+      outstandingQty:
+        l.outstandingQty ?? Math.max(0, l.orderedQty - (l.acceptedQty ?? 0) - (l.rejectedQty ?? 0)),
     })),
     subtotal: po.subtotal,
     discount: 0,
@@ -214,14 +215,10 @@ export class ApiPurchasingService implements PurchasingService {
     return unwrap<T>(await apiRequestOrThrow<unknown>(path));
   }
   private async post<T>(path: string, body?: unknown): Promise<T> {
-    return unwrap<T>(
-      await apiRequestOrThrow<unknown>(path, { method: 'POST', body: body ?? {} }),
-    );
+    return unwrap<T>(await apiRequestOrThrow<unknown>(path, { method: 'POST', body: body ?? {} }));
   }
   private async patch<T>(path: string, body?: unknown): Promise<T> {
-    return unwrap<T>(
-      await apiRequestOrThrow<unknown>(path, { method: 'PATCH', body: body ?? {} }),
-    );
+    return unwrap<T>(await apiRequestOrThrow<unknown>(path, { method: 'PATCH', body: body ?? {} }));
   }
 
   // -- Suppliers -------------------------------------------------------------
@@ -235,7 +232,7 @@ export class ApiPurchasingService implements PurchasingService {
         pageSize: query.pageSize,
       })}`,
     );
-    const items = (Array.isArray(res) ? res : res.items ?? []).map(toSupplier);
+    const items = (Array.isArray(res) ? res : (res.items ?? [])).map(toSupplier);
     const total = Array.isArray(res) ? items.length : (res.total ?? items.length);
     return { items, total, page: query.page ?? 1, pageSize: query.pageSize ?? 20 };
   }
@@ -260,7 +257,11 @@ export class ApiPurchasingService implements PurchasingService {
     );
   }
 
-  async updateSupplier(businessId: string, supplierId: string, input: SupplierInput): Promise<Supplier> {
+  async updateSupplier(
+    businessId: string,
+    supplierId: string,
+    input: SupplierInput,
+  ): Promise<Supplier> {
     return toSupplier(
       await this.patch<ApiSupplier>(`${base(businessId)}/suppliers/${supplierId}`, {
         name: input.name,
@@ -304,7 +305,7 @@ export class ApiPurchasingService implements PurchasingService {
         pageSize: query.pageSize,
       })}`,
     );
-    const items = (Array.isArray(res) ? res : res.items ?? []).map(toOrder);
+    const items = (Array.isArray(res) ? res : (res.items ?? [])).map(toOrder);
     const total = Array.isArray(res) ? items.length : (res.total ?? items.length);
     return { items, total, page: query.page ?? 1, pageSize: query.pageSize ?? 20 };
   }
@@ -335,25 +336,40 @@ export class ApiPurchasingService implements PurchasingService {
   }
 
   async createOrder(businessId: string, input: PurchaseOrderInput): Promise<PurchaseOrder> {
-    return toOrder(await this.post<ApiPo>(`${base(businessId)}/purchase-orders`, this.orderBody(input)));
+    return toOrder(
+      await this.post<ApiPo>(`${base(businessId)}/purchase-orders`, this.orderBody(input)),
+    );
   }
 
-  async updateOrder(businessId: string, orderId: string, input: PurchaseOrderInput): Promise<PurchaseOrder> {
+  async updateOrder(
+    businessId: string,
+    orderId: string,
+    input: PurchaseOrderInput,
+  ): Promise<PurchaseOrder> {
     return toOrder(
-      await this.patch<ApiPo>(`${base(businessId)}/purchase-orders/${orderId}`, this.orderBody(input)),
+      await this.patch<ApiPo>(
+        `${base(businessId)}/purchase-orders/${orderId}`,
+        this.orderBody(input),
+      ),
     );
   }
 
   async submitOrder(businessId: string, orderId: string): Promise<PurchaseOrder> {
-    return toOrder(await this.post<ApiPo>(`${base(businessId)}/purchase-orders/${orderId}/submit`, {}));
+    return toOrder(
+      await this.post<ApiPo>(`${base(businessId)}/purchase-orders/${orderId}/submit`, {}),
+    );
   }
 
   async approveOrder(businessId: string, orderId: string): Promise<PurchaseOrder> {
-    return toOrder(await this.post<ApiPo>(`${base(businessId)}/purchase-orders/${orderId}/approve`, {}));
+    return toOrder(
+      await this.post<ApiPo>(`${base(businessId)}/purchase-orders/${orderId}/approve`, {}),
+    );
   }
 
   async placeOrder(businessId: string, orderId: string): Promise<PurchaseOrder> {
-    return toOrder(await this.post<ApiPo>(`${base(businessId)}/purchase-orders/${orderId}/place`, {}));
+    return toOrder(
+      await this.post<ApiPo>(`${base(businessId)}/purchase-orders/${orderId}/place`, {}),
+    );
   }
 
   async cancelOrder(businessId: string, orderId: string, reason?: string): Promise<PurchaseOrder> {
@@ -403,17 +419,17 @@ export class ApiPurchasingService implements PurchasingService {
     const lineIdFor = (productId: string, variantId?: string) =>
       order.lines.find((l) => l.variantId === (variantId ?? productId) || l.productId === productId)
         ?.id;
-    const res = await this.post<{ receipt: { id: string; number: string; status: string; receivedAt: string }; order: ApiPo }>(
-      `${base(businessId)}/purchase-orders/${orderId}/deliveries`,
-      {
-        lines: input.lines.map((l) => ({
-          purchaseOrderLineId: lineIdFor(l.productId, l.variantId),
-          receivedQuantity: l.deliveredQty,
-        })),
-        notes: input.notes,
-        idempotencyKey: `gr-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
-      },
-    );
+    const res = await this.post<{
+      receipt: { id: string; number: string; status: string; receivedAt: string };
+      order: ApiPo;
+    }>(`${base(businessId)}/purchase-orders/${orderId}/deliveries`, {
+      lines: input.lines.map((l) => ({
+        purchaseOrderLineId: lineIdFor(l.productId, l.variantId),
+        receivedQuantity: l.deliveredQty,
+      })),
+      notes: input.notes,
+      idempotencyKey: `gr-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+    });
     return toReceivingRecord({
       id: res.receipt.id,
       businessId,
@@ -468,7 +484,8 @@ export class ApiPurchasingService implements PurchasingService {
         0,
       ),
       receivedThisMonth: items.filter(
-        (o) => o.status === 'received' && o.updatedAt?.startsWith(new Date().toISOString().slice(0, 7)),
+        (o) =>
+          o.status === 'received' && o.updatedAt?.startsWith(new Date().toISOString().slice(0, 7)),
       ).length,
     };
   }

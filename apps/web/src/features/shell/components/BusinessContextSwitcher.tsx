@@ -62,19 +62,21 @@ export function BusinessContextSwitcher() {
         if (!cancelled) setOptions(list.filter((o): o is SwitcherBusiness => o !== null));
       });
     } else {
-      void getBusinessContextService().listProfiles().then((list) => {
-        if (cancelled) return;
-        setOptions(
-          list.map((p) => ({
-            businessId: p.businessId,
-            businessName: p.businessName,
-            branches: p.branches.map((b) => ({
-              branchId: b.branchId,
-              branchName: b.branchName,
+      void getBusinessContextService()
+        .listProfiles()
+        .then((list) => {
+          if (cancelled) return;
+          setOptions(
+            list.map((p) => ({
+              businessId: p.businessId,
+              businessName: p.businessName,
+              branches: p.branches.map((b) => ({
+                branchId: b.branchId,
+                branchName: b.branchName,
+              })),
             })),
-          })),
-        );
-      });
+          );
+        });
     }
 
     return () => {

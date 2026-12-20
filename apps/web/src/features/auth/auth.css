@@ -393,7 +393,6 @@
   font-size: var(--font-size-sm, 0.875rem);
 }
 
-
 /* ==========================================================================
    Modern Manage — Auth Enhancements (Industry Picker, Password Toggle)
    ========================================================================== */
@@ -505,7 +504,6 @@
     grid-template-columns: 1fr;
   }
 }
-
 
 .mm-auth-3d-frame {
   margin-top: 1.5rem;

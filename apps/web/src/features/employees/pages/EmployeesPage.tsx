@@ -31,11 +31,7 @@ import type {
 import { DemoEmployeesError } from '../api/demo-employees.service';
 import '../employees.css';
 
-const ROLE_OPTIONS: (EmployeeAccountRole | 'seller')[] = [
-  'manager',
-  'cashier',
-  'seller',
-];
+const ROLE_OPTIONS: (EmployeeAccountRole | 'seller')[] = ['manager', 'cashier', 'seller'];
 const STATUS_OPTIONS: (EmployeeStatus | 'all')[] = ['all', 'active', 'invited', 'deactivated'];
 
 const STATUS_TONE: Record<EmployeeStatus, 'success' | 'info' | 'danger'> = {
@@ -113,9 +109,11 @@ export function EmployeesPage() {
   useEffect(() => {
     if (!businessId) return;
     let alive = true;
-    void getBusinessContextService().getContext(businessId).then((p) => {
-      if (alive) setBranches(p.branches);
-    });
+    void getBusinessContextService()
+      .getContext(businessId)
+      .then((p) => {
+        if (alive) setBranches(p.branches);
+      });
     return () => {
       alive = false;
     };

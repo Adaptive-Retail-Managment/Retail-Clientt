@@ -1260,8 +1260,7 @@ export const en = {
   'landing.footer.status': 'System status',
   'landing.footer.rights': 'MODERN-MANAGE',
   'demo.title': 'Explore the demo',
-  'demo.lede':
-    'A guided tour of MODERN-MANAGE running entirely on simulated data in your browser.',
+  'demo.lede': 'A guided tour of MODERN-MANAGE running entirely on simulated data in your browser.',
   'demo.notice.title': 'Before you start',
   'demo.notice.local': 'Demo data is stored locally in your browser and may be reset.',
   'demo.notice.simulated':

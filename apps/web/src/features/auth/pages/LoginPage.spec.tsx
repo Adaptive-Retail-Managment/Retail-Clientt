@@ -98,7 +98,9 @@ describe('LoginPage api mode', () => {
     );
     // No stale placeholder and no demo role buttons.
     expect(screen.queryByText(/not available yet/i)).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Owner (Business Owner)' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Owner (Business Owner)' }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /real platform/i })).not.toBeInTheDocument();
   });
 
