@@ -4,10 +4,16 @@ import type { AppRole } from '../../../app/contexts/session';
  * Employees domain — staff directory for a business.
  *
  * An employee record is either linked to a digital account (membership role)
- * or an offline "seller" record with no login. Role assignment respects the
- * platform role model: owner is never assignable here (ownership transfers
- * are out of scope), business_admin/manager/cashier map to digital roles,
- * and `null` role means a seller without an account.
+ * or a physical-only "seller" record with no login. Role assignment respects
+ * the platform role model: owner is never assignable here (ownership transfers
+ * are out of scope), manager/cashier map to digital roles, and `null` role
+ * means a seller without a digital account.
+ *
+ * Final Role Structure:
+ * - Owner: Not assignable to employees (business ownership only)
+ * - Manager: Digital role for operational management
+ * - Cashier: Digital role for POS operations
+ * - Seller: Physical-only staff without digital account (role = undefined)
  */
 
 export type EmployeeAccountRole = Exclude<AppRole, 'owner'>;

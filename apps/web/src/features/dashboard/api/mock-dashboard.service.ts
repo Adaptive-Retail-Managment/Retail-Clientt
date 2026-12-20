@@ -215,8 +215,10 @@ export class MockDashboardService implements DashboardService {
   async getSummary(profile: BusinessProfile): Promise<DashboardSummary> {
     await this.gate();
     const summary = buildSummary(profile);
-    summary.inventory.inStock =
-      summary.inventory.totalSkus - summary.inventory.lowStock - summary.inventory.outOfStock;
+    const inventory = summary.inventory;
+    if (inventory) {
+      inventory.inStock = inventory.totalSkus - inventory.lowStock - inventory.outOfStock;
+    }
     return summary;
   }
 

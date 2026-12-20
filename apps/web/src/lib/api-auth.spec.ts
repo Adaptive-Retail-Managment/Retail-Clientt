@@ -5,6 +5,7 @@ import {
   apiListMyBusinesses,
   apiLogin,
   apiLogout,
+  apiOnboardBusiness,
   apiRefresh,
   bindApiAuthTokenProvider,
 } from './api-auth';
@@ -205,6 +206,71 @@ describe('workspace context endpoints', () => {
     expect(url).toBe('/api/v1/businesses');
     expect(JSON.parse(init.body as string).firstBranch.code).toBe('M-01');
     expect(result.membership.role).toBe('owner');
+  });
+});
+
+describe('apiOnboardBusiness', () => {
+  const input = {
+    name: 'Selam Mart',
+    slug: 'selam-mart-x7k2p',
+    type: 'GROCERY' as const,
+    ownerEmail: 'owner@x.example',
+    ownerFullName: 'Owner One',
+    ownerPassword: 'secret123',
+    defaultBranchName: 'Main Branch',
+    defaultBranchCode: 'MAIN',
+    defaultCurrency: 'ETB',
+    timezone: 'Africa/Addis_Ababa',
+  };
+
+  it('POSTs the onboarding DTO to /api/v1/businesses/onboarding', async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(
+        jsonResponse(
+          envelope({
+            business: {
+              id: 'b1',
+              name: 'Selam Mart',
+              slug: 'selam-mart-x7k2p',
+              type: 'GROCERY',
+              status: 'ACTIVE',
+            },
+            branch: { id: 'br1', name: 'Main Branch', code: 'MAIN' },
+            membership: { id: 'm1', userId: 'u1', roleCode: 'OWNER', isOwner: true },
+            tokens: { accessToken: 'at-ob' },
+          }),
+          201,
+        ),
+      ),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await apiOnboardBusiness(input);
+
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('/api/v1/businesses/onboarding');
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body as string)).toEqual(input);
+    expect(result.tokens.accessToken).toBe('at-ob');
+    expect(result.membership.userId).toBe('u1');
+    expect(result.business.id).toBe('b1');
+  });
+
+  it('surfaces duplicate-email/slug failures as typed ApiHttpError', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          jsonResponse(
+            { title: 'Not Found', status: 404, detail: 'Email already registered' },
+            404,
+          ),
+        ),
+      ),
+    );
+    const err = (await apiOnboardBusiness(input).catch((e: unknown) => e)) as ApiHttpError;
+    expect(err).toBeInstanceOf(ApiHttpError);
+    expect(err.kind).toBe('not_found');
   });
 });
 

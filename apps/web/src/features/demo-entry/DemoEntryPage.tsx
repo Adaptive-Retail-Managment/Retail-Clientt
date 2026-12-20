@@ -1,111 +1,221 @@
-import { Link, useNavigate } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../lib/i18n/i18n';
 import type { TranslationKey } from '../../lib/i18n/en';
 import { useSession, type AppRole } from '../../app/contexts/session';
+import {
+  enterDemoMode,
+  exitDemoMode,
+  getServiceMode,
+  isServiceModePinned,
+} from '../../lib/service-mode';
+import { BrandMark } from '../../components/BrandMark';
+import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 import { Button } from '../../components/ui';
-import '../landing/landing.css';
+import './demo-entry.css';
+
+const ICON_PROPS = {
+  width: 20,
+  height: 20,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.85,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  'aria-hidden': true,
+} as const;
 
 const DEMO_ROLES: {
   role: AppRole;
-  labelKey: 'auth.demo.owner' | 'auth.demo.admin' | 'auth.demo.manager' | 'auth.demo.cashier';
+  labelKey: 'auth.demo.owner' | 'auth.demo.manager' | 'auth.demo.cashier';
   descKey: TranslationKey;
+  badge: string;
+  icon: ReactNode;
 }[] = [
   {
     role: 'owner',
     labelKey: 'auth.demo.owner',
     descKey: 'demo.role.owner.desc',
-  },
-  {
-    role: 'business_admin',
-    labelKey: 'auth.demo.admin',
-    descKey: 'demo.role.admin.desc',
+    badge: 'Full Access',
+    icon: (
+      <svg {...ICON_PROPS}>
+        <path d="M12 3l8 4v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4Z" />
+        <path d="M9 12l2 2 4-4" />
+      </svg>
+    ),
   },
   {
     role: 'manager',
     labelKey: 'auth.demo.manager',
     descKey: 'demo.role.manager.desc',
+    badge: 'Branch Ops',
+    icon: (
+      <svg {...ICON_PROPS}>
+        <path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" />
+        <path d="M3 8l9 5 9-5M12 13v8" />
+      </svg>
+    ),
   },
   {
     role: 'cashier',
     labelKey: 'auth.demo.cashier',
     descKey: 'demo.role.cashier.desc',
+    badge: 'POS Till',
+    icon: (
+      <svg {...ICON_PROPS}>
+        <rect x="3" y="4" width="18" height="14" rx="2" />
+        <path d="M8 21h8M12 18v3" />
+      </svg>
+    ),
   },
 ];
 
 /**
  * Public demo entry point. Explains honestly that this is a simulated
- * environment, then offers the same demo-role selection as /login so the
- * journey Landing → Demo → Workspace has no dead ends.
+ * environment, then offers the demo-role selection so the journey
+ * Landing → Demo → Workspace has no dead ends.
  */
 export function DemoEntryPage() {
   const { t } = useTranslation();
   const { signInDemo } = useSession();
   const navigate = useNavigate();
+  const location = useLocation();
+  const mode = getServiceMode();
+  const modePinned = isServiceModePinned();
 
   const enter = (role: AppRole) => {
     signInDemo(role);
-    navigate(role === 'cashier' ? '/pos' : '/app', { replace: true });
+    // Honor the guarded-route `from` so deep links survive the demo gateway.
+    // Cashiers can only land on POS-reachable paths; other roles on /app/*.
+    const from = (location.state as { from?: string } | null)?.from ?? '';
+    const fallback = role === 'cashier' ? '/pos' : '/app';
+    const usable = role === 'cashier' ? from.startsWith('/pos') : from.startsWith('/app');
+    navigate(usable ? from : fallback, { replace: true });
+  };
+
+  const handleSignInClick = (event: React.MouseEvent) => {
+    if (mode === 'demo' && !modePinned) {
+      event.preventDefault();
+      exitDemoMode();
+    }
   };
 
   return (
-    <div className="landing">
-      <header className="landing-header">
-        <div className="landing-header__inner">
-          <Link to="/" className="landing-brand">
-            <span className="landing-brand__logo" aria-hidden="true">
-              AR
+    <div className="dm-page">
+      <header className="dm-header">
+        <div className="dm-header__inner">
+          <Link to="/" className="dm-brand">
+            <span className="dm-brand__logo" aria-hidden="true">
+              <BrandMark />
             </span>
-            <span className="landing-brand__name">{t('app.name')}</span>
+            <span>{t('app.name')}</span>
           </Link>
-          <nav className="landing-nav" aria-label={t('demo.title')}>
+          <nav className="dm-nav" aria-label={t('demo.title')}>
+            <LanguageSwitcher />
             <Link to="/">{t('demo.backHome')}</Link>
-            <Link to="/login">{t('demo.signin')}</Link>
+            <Link to="/login" onClick={handleSignInClick}>
+              {t('demo.signin')}
+            </Link>
           </nav>
         </div>
       </header>
 
-      <main>
-        <section className="landing-hero">
-          <div className="landing-hero__inner">
-            <p className="eyebrow">{t('landing.hero.eyebrow')}</p>
-            <h1>{t('demo.title')}</h1>
-            <p className="lede">{t('demo.lede')}</p>
-          </div>
-        </section>
+      <main className="dm-main">
+        {mode === 'api' ? (
+          <>
+            <section className="dm-hero">
+              <p className="dm-eyebrow">{t('landing.hero.eyebrow')}</p>
+              <h1>{t('demo.gateway.title')}</h1>
+              <p className="dm-lede">{t('demo.gateway.lede')}</p>
+            </section>
 
-        <section className="landing-section">
-          <div className="landing-section__inner" style={{ maxWidth: 720 }}>
-            <div className="ui-card">
-              <h2>{t('demo.notice.title')}</h2>
-              <ul className="demo-notice-list">
+            <section className="dm-notice dm-notice--gateway">
+              <p>{t('demo.gateway.body')}</p>
+              <ul className="dm-notice-list">
+                <li>{t('demo.notice.local')}</li>
+                <li>{t('demo.notice.simulated')}</li>
+                <li>{t('demo.notice.payments')}</li>
+              </ul>
+
+              {modePinned ? (
+                <p className="dm-pinned-note">{t('demo.gateway.pinned')}</p>
+              ) : (
+                <div className="dm-gateway-actions">
+                  <Button variant="primary" onClick={() => enterDemoMode()}>
+                    {t('demo.gateway.enter')}
+                  </Button>
+                </div>
+              )}
+            </section>
+
+            <p className="dm-alternatives">
+              <Link to="/">{t('demo.backHome')}</Link>
+              {' · '}
+              <Link to="/login" onClick={handleSignInClick}>
+                {t('demo.signin')}
+              </Link>
+            </p>
+          </>
+        ) : (
+          <>
+            <section className="dm-hero">
+              <p className="dm-eyebrow">{t('landing.hero.eyebrow')}</p>
+              <h1>{t('demo.title')}</h1>
+              <p className="dm-lede">{t('demo.lede')}</p>
+            </section>
+
+            <section className="dm-notice">
+              <div className="dm-notice__head">
+                <span className="dm-notice__icon" aria-hidden="true">
+                  <svg {...ICON_PROPS}>
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 8v4M12 16h.01" />
+                  </svg>
+                </span>
+                <h2>{t('demo.notice.title')}</h2>
+              </div>
+              <ul className="dm-notice-list">
                 <li>{t('demo.notice.local')}</li>
                 <li>{t('demo.notice.simulated')}</li>
                 <li>{t('demo.notice.payments')}</li>
                 <li>{t('demo.notice.roles')}</li>
               </ul>
-            </div>
+            </section>
 
-            <h2 style={{ marginTop: 'var(--space-6)' }}>{t('demo.roles.title')}</h2>
-            <p className="lede">{t('demo.roles.lede')}</p>
-            <div className="demo-role-grid">
-              {DEMO_ROLES.map(({ role, labelKey, descKey }) => (
-                <article key={role} className="landing-card">
-                  <h3>{t(labelKey)}</h3>
-                  <p>{t(descKey)}</p>
-                  <Button variant="primary" onClick={() => enter(role)}>
-                    {t('demo.enter')}
-                  </Button>
-                </article>
-              ))}
-            </div>
+            <section aria-labelledby="demo-roles-heading">
+              <div className="dm-roles-head">
+                <h2 id="demo-roles-heading">{t('demo.roles.title')}</h2>
+                <p>{t('demo.roles.lede')}</p>
+              </div>
+              <div className="dm-role-grid">
+                {DEMO_ROLES.map(({ role, labelKey, descKey, badge, icon }) => (
+                  <article key={role} className="landing-card dm-role-card">
+                    <div className="dm-role-card__top">
+                      <span className="dm-role-card__icon">{icon}</span>
+                      <span className="dm-role-card__tag">{badge}</span>
+                    </div>
+                    <h3>{t(labelKey)}</h3>
+                    <p>{t(descKey)}</p>
+                    <div className="dm-role-card__cta">
+                      <Button variant="primary" onClick={() => enter(role)}>
+                        {t('demo.enter')}
+                      </Button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
 
-            <p className="demo-alternatives">
+            <p className="dm-alternatives">
               {t('demo.alternative')} <Link to="/onboarding">{t('demo.onboarding')}</Link>
               {' · '}
-              <Link to="/login">{t('demo.signin')}</Link>
+              <Link to="/login" onClick={handleSignInClick}>
+                {t('demo.signin')}
+              </Link>
             </p>
-          </div>
-        </section>
+          </>
+        )}
       </main>
     </div>
   );

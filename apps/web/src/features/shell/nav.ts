@@ -24,7 +24,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     anyOf: ['catalog.manage', 'catalog.view'],
   },
   {
-    // Inventory covers both digital records (owner/admin) and physical
+    // Inventory covers business-wide records (owner) and physical
     // branch operations (manager) — one module, role-gated inside.
     to: '/app/inventory',
     labelKey: 'nav.inventory',

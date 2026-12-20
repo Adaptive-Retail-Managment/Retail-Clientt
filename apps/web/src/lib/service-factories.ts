@@ -1,16 +1,20 @@
 import { getServiceMode, unavailableService } from './service-mode';
 import type { CatalogService } from '../features/catalog/api/catalog.service';
 import { defaultCatalogService } from '../features/catalog/api/demo-catalog.service';
+import { ApiCatalogService } from '../features/catalog/api/api-catalog.service';
 import type { InventoryService } from '../features/inventory/api/inventory.service';
 import {
   DemoInventoryService,
   type InventoryActor,
 } from '../features/inventory/api/demo-inventory.service';
+import { ApiInventoryService } from '../features/inventory/api/api-inventory.service';
 import { getDemoDatabase } from './demo/idb';
 import { getOfflineStore, OfflineQueue } from './offline';
 import type { SalesService } from '../features/pos/api/sales.service';
 import { DemoSalesService, type SalesActor } from '../features/pos/api/demo-sales.service';
+import { ApiSalesService } from '../features/pos/api/api-sales.service';
 import type { PurchasingService } from '../features/purchasing/api/purchasing.service';
+import { ApiPurchasingService } from '../features/purchasing/api/api-purchasing.service';
 import {
   DemoPurchasingService,
   type PurchasingActor,
@@ -21,7 +25,11 @@ import {
   type ReportsActor,
 } from '../features/reports/api/demo-reports.service';
 import type { DashboardService } from '../features/dashboard/api/dashboard.service';
+import type { BusinessContextService } from '../features/dashboard/api/business-context.service';
+import { defaultBusinessContextService } from '../features/dashboard/api/mock-business-context.service';
+import { apiBusinessContextService } from '../features/dashboard/api/api-business-context.service';
 import { LiveDashboardService } from '../features/dashboard/api/live-dashboard.service';
+import { ApiDashboardService } from '../features/dashboard/api/api-dashboard.service';
 import { defaultDashboardService } from '../features/dashboard/api/mock-dashboard.service';
 import type { NotificationsService } from '../features/notifications/api/notifications.types';
 import { DemoNotificationsService } from '../features/notifications/api/demo-notifications.service';
@@ -44,19 +52,36 @@ import { DemoSubscriptionService } from '../features/subscription/api/demo-subsc
  * actor so permission checks behave identically once API adapters land.
  */
 
+let apiCatalogService: ApiCatalogService | null = null;
+
 export function getCatalogService(): CatalogService {
-  if (getServiceMode() === 'api') return unavailableService<CatalogService>('ApiCatalogService');
+  if (getServiceMode() === 'api') {
+    // Services are stateless — return a stable instance so callers can use
+    // the result in effect/memo dependency arrays without refiring on every
+    // render. Mode switches perform a full page navigation, so no stale
+    // cross-mode instance can leak.
+    apiCatalogService ??= new ApiCatalogService();
+    return apiCatalogService;
+  }
   return defaultCatalogService;
 }
 
+/**
+ * Business/branch context profiles — demo mode uses the static mock
+ * registry; API mode resolves real memberships via /v1/businesses/{id}/context.
+ */
+export function getBusinessContextService(): BusinessContextService {
+  if (getServiceMode() === 'api') return apiBusinessContextService;
+  return defaultBusinessContextService;
+}
+
 export function createInventoryService(actor: InventoryActor): InventoryService {
-  if (getServiceMode() === 'api')
-    return unavailableService<InventoryService>('ApiInventoryService');
+  if (getServiceMode() === 'api') return new ApiInventoryService();
   return new DemoInventoryService(getDemoDatabase(), actor);
 }
 
 export function createSalesService(actor: SalesActor): SalesService {
-  if (getServiceMode() === 'api') return unavailableService<SalesService>('ApiSalesService');
+  if (getServiceMode() === 'api') return new ApiSalesService();
   return new DemoSalesService(getDemoDatabase(), actor, new OfflineQueue(getOfflineStore()));
 }
 
@@ -65,8 +90,7 @@ export function createSalesService(actor: SalesActor): SalesService {
  * permissions are enforced by the injected InventoryService itself.
  */
 export function createPurchasingService(actor: PurchasingActor): PurchasingService {
-  if (getServiceMode() === 'api')
-    return unavailableService<PurchasingService>('ApiPurchasingService');
+  if (getServiceMode() === 'api') return new ApiPurchasingService();
   const db = getDemoDatabase();
   return new DemoPurchasingService(db, actor, {
     catalog: defaultCatalogService,
@@ -101,8 +125,7 @@ export function createReportsService(actor: ReportsActor): ReportsService {
  * mode; module navigation descriptors still come from the static mock list.
  */
 export function createDashboardService(actor: ReportsActor): DashboardService {
-  if (getServiceMode() === 'api')
-    return unavailableService<DashboardService>('ApiDashboardService');
+  if (getServiceMode() === 'api') return new ApiDashboardService(actor);
   const db = getDemoDatabase();
   const inv = new DemoInventoryService(db, actor);
   return new LiveDashboardService({

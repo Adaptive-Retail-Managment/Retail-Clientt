@@ -14,8 +14,8 @@
   width: 52px;
   height: 52px;
   border-radius: var(--radius-lg, 14px);
-  background: color-mix(in srgb, var(--brand-evergreen, #123f3a) 10%, transparent);
-  color: var(--brand-evergreen, #123f3a);
+  background: color-mix(in srgb, var(--brand-teal, #4a6e89) 12%, transparent);
+  color: var(--brand-teal, #4a6e89);
   flex-shrink: 0;
 }
 
@@ -64,8 +64,8 @@
   margin: var(--space-4, 1rem) 0 0;
   padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
   border-radius: var(--radius-md, 10px);
-  background: var(--surface-muted, #eef2ee);
-  border: 1px dashed var(--border, #d8ded9);
+  background: var(--surface-muted, #eaf0f5);
+  border: 1px dashed var(--border, #dce5ed);
   color: var(--text-muted);
   font-size: var(--font-size-sm, 0.875rem);
 }

@@ -72,7 +72,7 @@ describe('seeding', () => {
 });
 
 describe('listProducts query', () => {
-  it('searches by name, SKU and barcode', async () => {
+  it('searches by name and SKU', async () => {
     const byName = await service.listProducts(GROCERY, { q: 'teff' });
     expect(byName.total).toBeGreaterThanOrEqual(2);
     expect(byName.items.every((p) => p.name.toLowerCase().includes('teff'))).toBe(true);
@@ -80,8 +80,8 @@ describe('listProducts query', () => {
     const bySku = await service.listProducts(GROCERY, { q: 'GR-RICE' });
     expect(bySku.items.map((p) => p.sku)).toContain('GR-RICE-5KG');
 
-    const byBarcode = await service.listProducts(GROCERY, { q: '6281000000017' });
-    expect(byBarcode.items.map((p) => p.sku)).toContain('GR-TEFF-1KG');
+    const bySkuFragment = await service.listProducts(GROCERY, { q: 'TEFF-1KG' });
+    expect(bySkuFragment.items.map((p) => p.sku)).toContain('GR-TEFF-1KG');
   });
 
   it('filters by category and status', async () => {

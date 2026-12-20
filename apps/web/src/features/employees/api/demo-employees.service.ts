@@ -24,7 +24,7 @@ const MAX_EMPLOYEES_PER_BUSINESS = 200;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Roles that may be assigned to an employee's digital account. */
-const ASSIGNABLE_ROLES = ['business_admin', 'manager', 'cashier'] as const;
+const ASSIGNABLE_ROLES = ['manager', 'cashier'] as const;
 
 /**
  * DEMO employees store — localStorage-backed, clearly separated from real
@@ -148,7 +148,7 @@ function filterEmployees(
 }
 
 /**
- * Employees service. Requires `employees.manage` (owner / business_admin).
+ * Employees service. Requires `employees.manage` (owner).
  * All records are namespaced by businessId; branch scoping is enforced via
  * the branchIds stored on each record and the actor's branchIds.
  */

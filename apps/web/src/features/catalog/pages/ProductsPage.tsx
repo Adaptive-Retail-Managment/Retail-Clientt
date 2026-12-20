@@ -60,7 +60,7 @@ interface ProductsPageProps {
 /**
  * Product catalog list — the management surface for /app/products.
  * All data flows through CatalogService; write actions are gated by
- * catalog.manage (owner/business_admin) while catalog.view (manager) gets
+ * catalog.manage (owner) while catalog.view (manager) gets
  * a read-only table without cost prices.
  */
 export function ProductsPage({ service = getCatalogService() }: ProductsPageProps) {
@@ -303,6 +303,7 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
               <THead>
                 <TR>
                   <TH>{t('catalog.table.product')}</TH>
+                  <TH>{t('catalog.table.id')}</TH>
                   <TH>{t('catalog.table.sku')}</TH>
                   <TH>{t('catalog.table.category')}</TH>
                   <TH>{t('catalog.table.price')}</TH>
@@ -329,6 +330,11 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
                           ) : null}
                         </span>
                       </span>
+                    </TD>
+                    <TD>
+                      <code className="sku" title={p.id}>
+                        {p.id.slice(0, 8)}…
+                      </code>
                     </TD>
                     <TD>
                       <code className="sku">{p.sku}</code>

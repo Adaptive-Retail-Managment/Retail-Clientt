@@ -19,10 +19,10 @@ import {
 import { useWorkspace } from '../../../app/contexts/workspace';
 import { useActivePermissions } from '../../../app/hooks/use-permissions';
 import { formatETB } from '../../dashboard/lib/format';
-import { defaultBusinessContextService } from '../../dashboard/api/mock-business-context.service';
+
 import type { BusinessProfile } from '../../dashboard/api/business-context.service';
 import { stockAtBranch } from '../api/demo-catalog.service';
-import { getCatalogService } from '../../../lib/service-factories';
+import { getBusinessContextService, getCatalogService } from '../../../lib/service-factories';
 import type { CatalogService } from '../api/catalog.service';
 import { useCatalog, useProduct } from '../hooks/use-catalog';
 import '../catalog.css';
@@ -53,9 +53,11 @@ export function ProductDetailPage({ service = getCatalogService() }: ProductDeta
   useEffect(() => {
     if (!businessId) return;
     let cancelled = false;
-    void defaultBusinessContextService.getContext(businessId).then((p) => {
-      if (!cancelled) setProfile(p);
-    });
+    void getBusinessContextService()
+      .getContext(businessId)
+      .then((p) => {
+        if (!cancelled) setProfile(p);
+      });
     return () => {
       cancelled = true;
     };
@@ -123,7 +125,6 @@ export function ProductDetailPage({ service = getCatalogService() }: ProductDeta
           <h1>{product.name}</h1>
           <p className="page-header__sub">
             <code className="sku">{product.sku}</code>
-            {product.barcode ? <> · {product.barcode}</> : null}
           </p>
         </div>
         <div className="page-header__actions">
@@ -152,6 +153,12 @@ export function ProductDetailPage({ service = getCatalogService() }: ProductDeta
         <Card>
           <h2 className="form-section__title">{t('catalog.detail.info')}</h2>
           <dl className="detail-list">
+            <div>
+              <dt>{t('catalog.detail.productId')}</dt>
+              <dd>
+                <code className="sku">{product.id}</code>
+              </dd>
+            </div>
             <div>
               <dt>{t('catalog.table.category')}</dt>
               <dd>{categoryName}</dd>

@@ -291,13 +291,23 @@
 }
 
 .auth__hint a,
-.auth__panel-foot a {
+.auth__panel-foot a,
+.auth__mode-link {
   color: var(--brand-teal);
   text-decoration: none;
 }
 
+.auth__mode-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
 .auth__hint a:hover,
-.auth__panel-foot a:hover {
+.auth__panel-foot a:hover,
+.auth__mode-link:hover {
   color: var(--brand-lime);
   text-decoration: underline;
 }
@@ -381,4 +391,143 @@
   background: color-mix(in srgb, #b3261e 12%, transparent);
   color: #b3261e;
   font-size: var(--font-size-sm, 0.875rem);
+}
+
+/* ==========================================================================
+   Modern Manage — Auth Enhancements (Industry Picker, Password Toggle)
+   ========================================================================== */
+
+.mm-auth__promo-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.mm-auth__kicker {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--brand-lime, #c7ef83);
+  margin-bottom: 0.75rem;
+}
+
+.mm-password-wrap {
+  position: relative;
+}
+
+.mm-password-toggle {
+  position: absolute;
+  right: 0.75rem;
+  top: 2.05rem;
+  border: 0;
+  background: transparent;
+  color: var(--brand-teal, #1b766a);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.2rem 0.35rem;
+  border-radius: 6px;
+}
+
+.mm-password-toggle:hover {
+  background: var(--surface-muted, #eef2ee);
+}
+
+.mm-password-toggle:focus-visible {
+  outline: 2px solid var(--brand-teal, #1b766a);
+  outline-offset: 2px;
+}
+
+.mm-industry-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.35rem;
+}
+
+.mm-industry-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--radius-md, 10px);
+  border: 1px solid var(--border, #e2e9e4);
+  background: var(--surface, #ffffff);
+  color: var(--text, #172521);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast, 120ms ease),
+    background-color var(--motion-fast, 120ms ease),
+    box-shadow var(--motion-fast, 120ms ease);
+}
+
+.mm-industry-option:hover {
+  border-color: var(--brand-teal, #1b766a);
+  background: var(--surface-muted, #eef2ee);
+}
+
+.mm-industry-option.is-selected {
+  border-color: var(--brand-evergreen, #123f3a);
+  background: var(--surface-muted, #eaf0f5);
+  color: var(--brand-evergreen, #123f3a);
+  font-weight: 600;
+  box-shadow: 0 0 0 1px var(--brand-evergreen, #123f3a);
+}
+
+.mm-industry-option:focus-visible {
+  outline: 2px solid var(--brand-teal, #1b766a);
+  outline-offset: 2px;
+}
+
+.mm-industry-option-icon {
+  display: inline-flex;
+  color: var(--brand-teal, #1b766a);
+  flex-shrink: 0;
+}
+
+.mm-auth__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 540px) {
+  .mm-industry-picker {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mm-auth-3d-frame {
+  margin-top: 1.5rem;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgb(193 209 224 / 20%);
+  background: var(--bg, #f5f8fb);
+  box-shadow: 0 16px 36px rgb(11 19 37 / 24%);
+}
+
+.mm-auth-3d-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 220px;
+  object-fit: cover;
+}
+
+.auth__promo {
+  justify-content: flex-start;
+  gap: 2rem;
+}
+
+.auth__promo-body {
+  margin: 0;
+  flex: 0 0 auto;
 }

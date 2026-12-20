@@ -1,4 +1,6 @@
 import type {
+  AttributeDefRef,
+  BrandReference,
   CatalogPage,
   CatalogQuery,
   CatalogSummary,
@@ -7,6 +9,9 @@ import type {
   ProductCategory,
   ProductInput,
   ProductStatus,
+  ProductTemplateRef,
+  ProductTypeOption,
+  UnitRef,
 } from './catalog.types';
 
 /**
@@ -26,6 +31,20 @@ export interface CatalogService {
     status: Exclude<ProductStatus, 'draft'>,
   ): Promise<Product>;
   listCategories(businessId: string): Promise<ProductCategory[]>;
+  /** Business-scoped brand names already in use (for dropdown options). */
+  listBrands(businessId: string): Promise<string[]>;
+  /** Find-or-create a business brand by display name; returns its name. */
+  createBrand(businessId: string, name: string): Promise<string>;
+  /** Product templates for the business's industry (shared reference data). */
+  listTemplates(businessId: string): Promise<ProductTemplateRef[]>;
+  /** Retail product types for the business's industry (shared reference data). */
+  listProductTypes(businessId: string): Promise<ProductTypeOption[]>;
+  /** Shared brand references for the business's industry, popular first. */
+  listBrandReferences(businessId: string, query?: string): Promise<BrandReference[]>;
+  /** Units of measurement available to the business. */
+  listUnits(businessId: string): Promise<UnitRef[]>;
+  /** PRODUCT attribute definitions with their option vocabularies. */
+  listAttributeDefinitions(businessId: string): Promise<AttributeDefRef[]>;
   createCategory(businessId: string, input: CategoryInput): Promise<ProductCategory>;
   setCategoryArchived(businessId: string, categoryId: string, archived: boolean): Promise<void>;
   getSummary(businessId: string): Promise<CatalogSummary>;

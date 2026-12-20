@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useSession, type SessionMembership } from './session';
+import { getServiceMode } from '../../lib/service-mode';
 
 /**
  * Active workspace context: which business and branch the user is operating
@@ -33,13 +34,22 @@ interface WorkspaceContextValue {
   setActiveBranch: (branchId: string | null) => void;
 }
 
-const WORKSPACE_STORAGE_KEY = 'arp.demo.workspace.v1';
+/**
+ * Mode-scoped persistence key. Demo mode keeps the legacy
+ * `arp.demo.workspace.v1` key so existing selections survive unchanged;
+ * api mode uses `arp.api.workspace.v1`. Selections still must validate
+ * against the current session's memberships, but scoping prevents one
+ * mode's visit from overwriting the other's remembered workspace.
+ */
+function workspaceStorageKey(): string {
+  return `arp.${getServiceMode()}.workspace.v1`;
+}
 
 const EMPTY: WorkspaceState = { activeBusinessId: null, activeBranchId: null };
 
 function persistWorkspace(state: WorkspaceState): void {
   try {
-    window.localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(state));
+    window.localStorage.setItem(workspaceStorageKey(), JSON.stringify(state));
   } catch {
     // Storage blocked — selection survives only in memory.
   }
@@ -47,7 +57,7 @@ function persistWorkspace(state: WorkspaceState): void {
 
 function readPersistedWorkspace(): WorkspaceState | null {
   try {
-    const raw = window.localStorage.getItem(WORKSPACE_STORAGE_KEY);
+    const raw = window.localStorage.getItem(workspaceStorageKey());
     if (!raw) return null;
     const parsed = JSON.parse(raw) as WorkspaceState;
     if (typeof parsed?.activeBusinessId !== 'string' && parsed?.activeBusinessId !== null) {
@@ -64,7 +74,7 @@ function readPersistedWorkspace(): WorkspaceState | null {
 
 function clearPersistedWorkspace(): void {
   try {
-    window.localStorage.removeItem(WORKSPACE_STORAGE_KEY);
+    window.localStorage.removeItem(workspaceStorageKey());
   } catch {
     // Ignore.
   }

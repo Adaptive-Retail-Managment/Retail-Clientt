@@ -2,8 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSession, ROLE_PERMISSIONS } from '../../../app/contexts/session';
 import { useWorkspace } from '../../../app/contexts/workspace';
 import { useActivePermissions } from '../../../app/hooks/use-permissions';
-import { createInventoryService, getCatalogService } from '../../../lib/service-factories';
-import { defaultBusinessContextService } from '../../dashboard/api/mock-business-context.service';
+import {
+  createInventoryService,
+  getBusinessContextService,
+  getCatalogService,
+} from '../../../lib/service-factories';
+
 import type { BusinessProfile } from '../../dashboard/api/business-context.service';
 import type { Product } from '../../catalog/api/catalog.types';
 import type { InventoryActor } from '../api/demo-inventory.service';
@@ -222,7 +226,7 @@ export function useExpiryReports(
 /** Business profile (industry + branch names) for the active business. */
 export function useBusinessProfile(businessId: string | null): LoadState<BusinessProfile> {
   const load = useCallback(
-    (_svc: InventoryService, biz: string) => defaultBusinessContextService.getContext(biz),
+    (_svc: InventoryService, biz: string) => getBusinessContextService().getContext(biz),
     [],
   );
   // Reuse the generic resource loader with a dummy service guard.

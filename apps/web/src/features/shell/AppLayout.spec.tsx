@@ -1,10 +1,11 @@
+import 'fake-indexeddb/auto';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { I18nProvider } from '../../lib/i18n/i18n';
 import { WorkspaceProvider } from '../../app/contexts/workspace';
 import { AppLayout } from './AppLayout';
-import type { SessionState } from '../../app/contexts/session';
+import type { AppRole, SessionState } from '../../app/contexts/session';
 
 /** Mock session state per test — real provider is always unauthenticated. */
 let mockSession: SessionState = { status: 'unauthenticated', user: null, memberships: [] };
@@ -22,7 +23,7 @@ vi.mock('../../app/contexts/session', async (importOriginal) => {
   };
 });
 
-function authenticated(role: 'owner' | 'business_admin' | 'manager' | 'cashier'): SessionState {
+function authenticated(role: AppRole): SessionState {
   return {
     status: 'authenticated',
     user: { id: 'u1', displayName: 'Demo User' },
@@ -64,7 +65,7 @@ afterEach(() => {
 });
 
 describe('AppLayout navigation', () => {
-  it('owner sees all management modules but no automatic POS access', async () => {
+  it('owner sees all management modules plus the POS entry', async () => {
     mockSession = authenticated('owner');
     renderShell();
 
@@ -72,28 +73,16 @@ describe('AppLayout navigation', () => {
     for (const name of MANAGEMENT_LINKS) {
       expect(screen.getByRole('link', { name })).toBeInTheDocument();
     }
-    // pos.access is not granted by default — no POS entry point.
-    expect(screen.queryByRole('link', { name: 'Open POS' })).not.toBeInTheDocument();
+    // pos.access mirrors the backend owner bypass — POS entry is visible.
+    expect(screen.getByRole('link', { name: 'Open POS' })).toHaveAttribute('href', '/pos');
   });
 
-  it('business admin sees digital modules but not AI insights or POS', async () => {
-    mockSession = authenticated('business_admin');
+  it('manager sees the Open POS entry (pos.access in assigned branches)', async () => {
+    mockSession = authenticated('manager');
     renderShell();
 
     expect(await screen.findByRole('link', { name: 'Overview' })).toBeInTheDocument();
-    for (const name of [
-      'Products',
-      'Inventory',
-      'Sales',
-      'Purchasing',
-      'Employees',
-      'Reports',
-      'Settings',
-    ]) {
-      expect(screen.getByRole('link', { name })).toBeInTheDocument();
-    }
-    expect(screen.queryByRole('link', { name: 'AI Insights' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Open POS' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open POS' })).toHaveAttribute('href', '/pos');
   });
 
   it('manager sees branch-operations modules only', async () => {
@@ -106,18 +95,18 @@ describe('AppLayout navigation', () => {
     for (const name of ['Products', 'Inventory', 'Sales', 'Purchasing', 'Reports']) {
       expect(screen.getByRole('link', { name })).toBeInTheDocument();
     }
-    // No digital-records, employee, ownership, or POS access.
+    // No employee, ownership, AI, or settings access.
     for (const name of ['Employees', 'AI Insights', 'Settings']) {
       expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
     }
-    expect(screen.queryByRole('link', { name: 'Open POS' })).not.toBeInTheDocument();
+    // pos.access is part of the manager role — the till entry is visible.
+    expect(screen.getByRole('link', { name: 'Open POS' })).toBeInTheDocument();
   });
 
   it('every inventory role sees the unified inventory destination', async () => {
-    // inventory.manage (owner), inventory.records (admin) and
-    // inventory.physical (manager) all resolve to /app/inventory;
-    // cashier has pos.access only.
-    for (const role of ['owner', 'business_admin', 'manager'] as const) {
+    // inventory.manage (owner) and inventory.physical (manager) both
+    // resolve to /app/inventory; cashier has pos.access only.
+    for (const role of ['owner', 'manager'] as const) {
       mockSession = authenticated(role);
       const { unmount } = renderShell();
       await screen.findByRole('link', { name: 'Overview' });

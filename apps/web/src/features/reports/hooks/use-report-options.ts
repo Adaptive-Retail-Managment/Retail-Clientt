@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { defaultBusinessContextService } from '../../dashboard/api/mock-business-context.service';
-import { getCatalogService } from '../../../lib/service-factories';
+
+import { getBusinessContextService, getCatalogService } from '../../../lib/service-factories';
 import { createPurchasingService } from '../../../lib/service-factories';
 import type { ReportsActor } from '../api/demo-reports.service';
 import type { InventoryActor } from '../../inventory/api/demo-inventory.service';
@@ -52,7 +52,7 @@ export function useReportFilterOptions(
     const purchasing = createPurchasingService(purchasingActor);
 
     Promise.allSettled([
-      defaultBusinessContextService.getContext(businessId),
+      getBusinessContextService().getContext(businessId),
       catalog.listCategories(businessId),
       catalog.listProducts(businessId, { status: 'all', pageSize: 50 }),
       purchasing.listSuppliers(businessId, { pageSize: 50 }),

@@ -1,0 +1,340 @@
+/* ==========================================================================
+   MODERN-MANAGE — Demo Entry Page (/demo)
+   Cohesive Midnight Navy / Deep Slate / Steel Blue / Ice Blue design system.
+   ========================================================================== */
+
+.dm-page {
+  min-height: 100vh;
+  background: var(--bg, #f5f8fb);
+  color: var(--text, #172536);
+  font-family: var(--font-family);
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- Sticky Header -------------------------------------------------------- */
+
+.dm-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--brand-evergreen, #0b1325);
+  border-bottom: 1px solid rgb(193 209 224 / 16%);
+}
+
+.dm-header__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.dm-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+
+.dm-brand__logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 10%);
+  flex-shrink: 0;
+}
+
+.dm-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.dm-nav a {
+  color: var(--brand-lime, #c1d1e0);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: color 150ms ease;
+}
+
+.dm-nav a:hover {
+  color: #ffffff;
+}
+
+/* --- Main Container ------------------------------------------------------- */
+
+.dm-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 3.25rem 1.5rem 4.5rem;
+}
+
+.dm-hero {
+  max-width: 680px;
+  margin-bottom: 2.25rem;
+}
+
+.dm-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--brand-teal, #4a6e89);
+  margin: 0 0 0.75rem;
+}
+
+.dm-hero h1 {
+  font-size: clamp(2rem, 3.6vw, 2.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  margin: 0 0 0.85rem;
+  color: var(--text, #172536);
+}
+
+.dm-hero .dm-lede {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--text-muted, #66788a);
+  margin: 0;
+}
+
+/* --- Notice / Gateway Card ------------------------------------------------ */
+
+.dm-notice {
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #dce5ed);
+  border-radius: 16px;
+  padding: 1.5rem 1.75rem;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 2.5rem;
+}
+
+.dm-notice--gateway {
+  max-width: 720px;
+}
+
+.dm-notice__head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.9rem;
+}
+
+.dm-notice__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--surface-muted, #eaf0f5);
+  color: var(--brand-teal, #4a6e89);
+  flex-shrink: 0;
+}
+
+.dm-notice h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--text, #172536);
+}
+
+.dm-notice p {
+  margin: 0 0 0.9rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--text, #172536);
+}
+
+.dm-notice-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 1.5rem;
+}
+
+.dm-notice-list li {
+  position: relative;
+  padding-left: 1.25rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text-muted, #66788a);
+}
+
+.dm-notice-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--brand-teal, #4a6e89);
+}
+
+.dm-gateway-actions {
+  margin-top: 1.5rem;
+}
+
+.dm-pinned-note {
+  margin-top: 1.25rem;
+  font-size: 0.95rem;
+  color: var(--text-muted, #66788a);
+}
+
+/* --- Roles Section -------------------------------------------------------- */
+
+.dm-roles-head {
+  margin-bottom: 1.25rem;
+}
+
+.dm-roles-head h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.45rem;
+  letter-spacing: -0.02em;
+  color: var(--text, #172536);
+}
+
+.dm-roles-head p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text-muted, #66788a);
+}
+
+.dm-role-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.dm-role-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.5rem;
+  border-radius: 16px;
+  border: 1px solid var(--border, #dce5ed);
+  background: var(--surface, #ffffff);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.dm-role-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand-teal, #4a6e89);
+  box-shadow: var(--shadow-md);
+}
+
+.dm-role-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.dm-role-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--surface-muted, #eaf0f5);
+  color: var(--brand-teal, #4a6e89);
+}
+
+.dm-role-card__tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  background: var(--surface-muted, #eaf0f5);
+  color: var(--brand-teal, #4a6e89);
+}
+
+.dm-role-card h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--text, #172536);
+}
+
+.dm-role-card p {
+  margin: 0;
+  flex: 1;
+  font-size: 0.925rem;
+  line-height: 1.55;
+  color: var(--text-muted, #66788a);
+}
+
+.dm-role-card__cta {
+  padding-top: 0.35rem;
+}
+
+.dm-role-card__cta .btn {
+  width: 100%;
+  justify-content: center;
+  border-radius: 999px;
+}
+
+/* --- Footer Alternatives -------------------------------------------------- */
+
+.dm-alternatives {
+  margin-top: 2.25rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border, #dce5ed);
+  font-size: 0.9rem;
+  color: var(--text-muted, #66788a);
+}
+
+.dm-alternatives a {
+  color: var(--brand-teal, #4a6e89);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dm-alternatives a:hover {
+  text-decoration: underline;
+}
+
+/* --- Responsive ----------------------------------------------------------- */
+
+@media (max-width: 720px) {
+  .dm-header__inner {
+    height: auto;
+    padding: 0.85rem 1rem;
+    flex-wrap: wrap;
+  }
+
+  .dm-main {
+    padding: 2.25rem 1rem 3rem;
+  }
+
+  .dm-notice-list,
+  .dm-role-grid {
+    grid-template-columns: 1fr;
+  }
+}

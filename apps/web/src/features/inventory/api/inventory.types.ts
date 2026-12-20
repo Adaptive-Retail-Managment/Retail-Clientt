@@ -170,6 +170,10 @@ export interface ReceivingLine {
   deliveredQty: number;
   acceptedQty: number;
   rejectedQty: number;
+  /** Optional lot/cost details captured at receiving time (API mode). */
+  unitCost?: number;
+  batchNumber?: string;
+  expiryDate?: string;
   note?: string;
 }
 
@@ -289,6 +293,10 @@ export interface ReceivingInput {
     variantId?: string;
     expectedQty: number;
     deliveredQty: number;
+    /** Optional receiving details — persisted as batch/cost on the receipt. */
+    unitCost?: number;
+    batchNumber?: string;
+    expiryDate?: string;
   }[];
 }
 

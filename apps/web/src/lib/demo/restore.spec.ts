@@ -24,7 +24,7 @@ const owner: InventoryActor = {
 const admin: InventoryActor = {
   userId: 'u-admin',
   displayName: 'Admin',
-  permissions: ROLE_PERMISSIONS.business_admin,
+  permissions: ['inventory.records', 'purchasing.records'],
   branchIds: [],
 };
 const cashier: InventoryActor = {

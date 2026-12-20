@@ -54,10 +54,13 @@ const MANAGER: InventoryActor = {
     'br-demo-cosmetics-bole',
   ],
 };
-const ADMIN: InventoryActor = {
-  userId: 'u-admin',
-  displayName: 'Demo Admin',
-  permissions: ROLE_PERMISSIONS.business_admin,
+// Records-only actor: the legacy `inventory.records` grant still exists in
+// the permission catalog but no current role holds it — it exercises the
+// service's read-only path and physical-op denial.
+const VIEWER: InventoryActor = {
+  userId: 'u-viewer',
+  displayName: 'Records Viewer',
+  permissions: ['inventory.records'],
   branchIds: [],
 };
 const CASHIER: InventoryActor = {
@@ -182,7 +185,7 @@ describe('adjustments & movements', () => {
     expect((await inventory.listMovements(GROCERY, { pageSize: 50 })).total).toBe(movementsBefore);
   });
 
-  it('enforces permissions: admin (digital-only) and cashier cannot adjust', async () => {
+  it('enforces permissions: records-only viewer and cashier cannot adjust', async () => {
     const before = await balanceFor(GROCERY, MAIN, 'GR-RICE-5KG');
     const input = {
       branchId: MAIN,
@@ -190,7 +193,7 @@ describe('adjustments & movements', () => {
       qtyDelta: -1,
       reason: 'correction' as const,
     };
-    await makeService(ADMIN);
+    await makeService(VIEWER);
     await expect(inventory.adjustStock(GROCERY, input)).rejects.toMatchObject({
       code: 'FORBIDDEN',
     });
@@ -416,14 +419,14 @@ describe('receiving & inspection', () => {
     expect(movements.items.some((m) => m.referenceId === rcv.id)).toBe(true);
   });
 
-  it('admin cannot inspect deliveries (physical operation)', async () => {
+  it('records-only viewer cannot inspect deliveries (physical operation)', async () => {
     const manager = await makeService(MANAGER);
     const ors = await balanceFor(PHARMACY, PHARM_MAIN, 'OTC-ORS-10');
     const rcv = await manager.createReceiving(PHARMACY, {
       branchId: PHARM_MAIN,
       lines: [{ productId: ors.productId, expectedQty: 5, deliveredQty: 5 }],
     });
-    const admin = await makeService(ADMIN);
+    const admin = await makeService(VIEWER);
     await expect(
       admin.inspectReceiving(PHARMACY, rcv.id, {
         lines: [{ productId: ors.productId, acceptedQty: 5, rejectedQty: 0 }],
@@ -483,7 +486,7 @@ describe('expiry & quarantine (pharmacy)', () => {
     ).rejects.toMatchObject({ code: 'VALIDATION' });
   });
 
-  it('admin cannot verify or quarantine (physical verification)', async () => {
+  it('records-only viewer cannot verify or quarantine (physical verification)', async () => {
     const manager = await makeService(MANAGER);
     const insulin = await balanceFor(PHARMACY, PHARM_MAIN, 'OTC-CETI-10');
     const report = await manager.reportExpiry(PHARMACY, {
@@ -492,7 +495,7 @@ describe('expiry & quarantine (pharmacy)', () => {
       reportedQty: 2,
       reason: 'check',
     });
-    const admin = await makeService(ADMIN);
+    const admin = await makeService(VIEWER);
     await expect(admin.verifyExpiry(PHARMACY, report.id)).rejects.toMatchObject({
       code: 'FORBIDDEN',
     });
