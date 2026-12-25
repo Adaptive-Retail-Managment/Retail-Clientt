@@ -1,9 +1,6 @@
-/** ETB currency formatting — demo values are always labeled as such in UI. */
-const etbFormatter = new Intl.NumberFormat('en-US', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
+import { formatETB as formatETBShared } from '../../../lib/format';
 
+/** ETB currency formatting — locale-aware via the active UI locale (P10). */
 export function formatETB(amount: number): string {
-  return `ETB ${etbFormatter.format(amount)}`;
+  return formatETBShared(amount);
 }
