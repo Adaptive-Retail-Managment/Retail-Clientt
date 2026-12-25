@@ -85,11 +85,11 @@ describe('DemoEntryPage', () => {
     expect(await screen.findByText(destination)).toBeInTheDocument();
   });
 
-  it('links to onboarding and the sign-in page', () => {
+  it('links to business registration and the sign-in page', () => {
     renderPage();
     expect(screen.getByRole('link', { name: 'Create a new business' })).toHaveAttribute(
       'href',
-      '/onboarding',
+      '/register',
     );
     expect(screen.getAllByRole('link', { name: 'Sign in page' })[0]).toHaveAttribute(
       'href',
