@@ -55,7 +55,21 @@ async function membershipsFromServer(): Promise<SessionMembership[]> {
       const ctx = await apiGetBusinessContext(b.businessId);
       branchIds = ctx.branches.filter((br) => br.isActive).map((br) => br.id);
     }
-    memberships.push({ businessId: b.businessId, role, branchIds });
+    memberships.push({
+      businessId: b.businessId,
+      role,
+      branchIds,
+      plan: b.subscription
+        ? {
+            code: b.subscription.planCode,
+            name: b.subscription.planName,
+            status: b.subscription.status,
+            trialEndsAt: b.subscription.trialEndsAt ?? null,
+            featureKeys: b.subscription.featureKeys,
+            branchLimit: b.subscription.branchLimit,
+          }
+        : null,
+    });
   }
   return memberships;
 }

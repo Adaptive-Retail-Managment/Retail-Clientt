@@ -1276,6 +1276,20 @@ export const en = {
   'demo.role.manager.desc':
     'Branch operations — receiving, stocktakes, transfers and purchase preparation.',
   'demo.role.cashier.desc': 'Point of sale only — opens straight into the till.',
+  'demo.plan.locked.title': 'Not included in your plan',
+  'demo.plan.locked.body':
+    'This feature is part of the product but is not included in the selected subscription plan.',
+  'demo.plan.locked.upgrade': 'View subscription plans',
+  'demo.plan.locked.currentPlan': 'Current plan: {plan}',
+  'demo.plan.locked.requiredPlan': 'available on {plan} and higher',
+  'demo.plan.locked.contactOwner': 'Only the business owner can change the subscription plan.',
+  'demo.plan.locked.noSubscription': 'No active subscription',
+  'demo.plan.branchUsage': '{used} branches · plan allows {max}',
+  'demo.plan.branchUsageHint':
+    'Branches beyond the plan limit stay in your data but cannot be activated until you upgrade.',
+  'demo.plan.branchLocked': 'plan limit',
+  'demo.plan.upgradePlan': 'Upgrade plan',
+  'demo.plan.contactOwnerShort': 'ask your owner to upgrade',
   'demo.enter': 'Enter demo workspace',
   'demo.alternative': 'Prefer guided setup?',
   'demo.onboarding': 'Create a new business',
@@ -1321,6 +1335,8 @@ export const en = {
   'checklist.allDone': 'All setup steps complete — your workspace is ready.',
   'shell.demo.badge': 'Demo',
   'shell.demo.title': 'Demo mode — simulated data, no real backend',
+  'shell.plan.none': 'No plan',
+  'shell.plan.title': 'Current subscription plan',
   'placeholder.employees.desc':
     'Team management, invitations and role assignment are planned. Role-based access already shapes every module you can see.',
   'placeholder.reports.desc':

@@ -57,6 +57,12 @@ export interface SessionMembership {
   businessId: string;
   role: AppRole;
   branchIds: string[];
+  /**
+   * API mode: subscription entitlements for UX gating (null = no
+   * subscription). Undefined in demo mode — demo plans live in the
+   * demo-plan-store instead.
+   */
+  plan?: SessionPlanInfo | null;
 }
 
 export type SessionStatus = 'loading' | 'unauthenticated' | 'authenticated' | 'error';
