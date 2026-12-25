@@ -61,7 +61,7 @@
 
 .platform-detail-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 1rem;
 }
 
@@ -94,7 +94,9 @@
   padding: 1rem 1.1rem;
 }
 
-.summary-card__label {
+/* Scoped under .platform-metric-grid — the unscoped .summary-card__*
+   classes belong to the dashboard feature and must not collide. */
+.platform-metric-grid .summary-card__label {
   margin: 0;
   font-size: 0.78rem;
   font-weight: 600;
@@ -103,7 +105,7 @@
   opacity: 0.7;
 }
 
-.summary-card__value {
+.platform-metric-grid .summary-card__value {
   margin: 0.25rem 0 0;
   font-size: 1.6rem;
   font-weight: 700;

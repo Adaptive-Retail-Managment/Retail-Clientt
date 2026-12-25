@@ -326,6 +326,13 @@
     min-height: 0;
   }
 
+  /* On small screens the access panel (the actual task) must come before
+     the marketing promo — otherwise the form sits below a full screen of
+     decorative content. */
+  .auth__panel {
+    order: -1;
+  }
+
   .auth__promo {
     padding-bottom: var(--space-6);
   }
@@ -602,6 +609,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 0.75rem;
 }
 
