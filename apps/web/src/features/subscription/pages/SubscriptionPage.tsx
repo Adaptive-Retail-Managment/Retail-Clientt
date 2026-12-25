@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import {
@@ -16,20 +16,35 @@ import {
   useToast,
 } from '../../../components/ui';
 import { useSubscription } from '../hooks/use-subscription';
+import { useWorkspace } from '../../../app/contexts/workspace';
 import {
   SUBSCRIPTION_PLANS,
   findPlan,
   priceFor,
   type BillingCycle,
 } from '../api/subscription-plans';
+import {
+  PLAN_COMPARISON_ROWS,
+  gainedFeatureKeys,
+  lostFeatureKeys,
+  planComparisonCell,
+  planRank,
+} from '../api/plan-comparison';
 import type { SubscriptionStatus } from '../api/subscription.types';
+import { getServiceMode } from '../../../lib/service-mode';
+import { getBusinessContextService } from '../../../lib/service-factories';
 import '../subscription.css';
 
-const STATUS_TONE: Record<SubscriptionStatus, 'success' | 'info' | 'warning' | 'danger'> = {
+const STATUS_TONE: Record<
+  SubscriptionStatus,
+  'success' | 'info' | 'warning' | 'danger' | 'neutral'
+> = {
   trialing: 'info',
   active: 'success',
   past_due: 'warning',
+  suspended: 'danger',
   cancelled: 'danger',
+  expired: 'neutral',
 };
 
 function fmtEtb(amount: number, locale: string): string {
@@ -61,17 +76,58 @@ export function SubscriptionPage() {
     confirmPayment,
     cancelAttempt,
     setCancelAtPeriodEnd,
+    schedulePlanChange,
+    cancelPlanChange,
+    simulateCheckoutOutcome,
   } = useSubscription();
+
+  const { workspace } = useWorkspace();
+  const businessId = workspace.activeBusinessId;
 
   const [cycle, setCycle] = useState<BillingCycle>('monthly');
   const [payPlanId, setPayPlanId] = useState<string | null>(null);
+  const [downgradePlanId, setDowngradePlanId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [demoBranchCount, setDemoBranchCount] = useState<number | null>(null);
 
   const sub = snapshot?.subscription ?? null;
   const pending = snapshot?.pendingAttempt ?? null;
+  const pendingChange = snapshot?.pendingPlanChange ?? null;
   const currentPlan = sub ? findPlan(sub.planId) : undefined;
+  // Downgrades are scheduled, never paid immediately — only an ACTIVE,
+  // non-cancelling subscription can hold a pending plan change.
+  const canScheduleChange = sub?.status === 'active' && !sub.cancelAtPeriodEnd;
+
+  // Usage against the only defined quota (active branches). API mode gets
+  // real counts from the subscription overview; demo mode resolves the
+  // seeded profile's branch list. No other quotas exist — none are shown.
+  useEffect(() => {
+    if (getServiceMode() !== 'demo' || !businessId) {
+      setDemoBranchCount(null);
+      return;
+    }
+    let cancelled = false;
+    void getBusinessContextService()
+      .listProfiles()
+      .then((profiles) => {
+        if (cancelled) return;
+        const profile = profiles.find((p) => p.businessId === businessId);
+        setDemoBranchCount(profile ? profile.branches.length : null);
+      })
+      .catch(() => setDemoBranchCount(null));
+    return () => {
+      cancelled = true;
+    };
+  }, [businessId]);
+
+  const branchUsage =
+    snapshot?.usage ??
+    (demoBranchCount !== null && currentPlan
+      ? { activeBranches: demoBranchCount, branchLimit: currentPlan.maxBranches }
+      : null);
 
   const planDialogPlan = payPlanId ? findPlan(payPlanId) : undefined;
+  const downgradeDialogPlan = downgradePlanId ? findPlan(downgradePlanId) : undefined;
 
   const startPayment = async (planId: string, c: BillingCycle) => {
     setBusy(true);
@@ -107,6 +163,54 @@ export function SubscriptionPage() {
       push(t('subscription.toast.cancelled'), 'info');
     } catch {
       push(t('subscription.error.generic'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Demo-only: resolve the simulated Chapa checkout with an explicit outcome.
+  const simulateOutcome = async (outcome: 'success' | 'failed' | 'cancelled') => {
+    if (!pending || !simulateCheckoutOutcome) return;
+    setBusy(true);
+    try {
+      await simulateCheckoutOutcome(pending.id, outcome);
+      push(
+        outcome === 'success'
+          ? t('subscription.toast.confirmed')
+          : t('subscription.toast.cancelled'),
+        outcome === 'success' ? 'success' : 'info',
+      );
+    } catch {
+      push(t('subscription.error.generic'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const confirmDowngrade = async () => {
+    if (!downgradePlanId) return;
+    setBusy(true);
+    try {
+      const change = await schedulePlanChange(downgradePlanId);
+      setDowngradePlanId(null);
+      push(
+        t('subscription.toast.downgradeScheduled', { date: fmtDate(change.effectiveAt, locale) }),
+        'success',
+      );
+    } catch {
+      push(t('subscription.error.planChange'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const cancelScheduledChange = async () => {
+    setBusy(true);
+    try {
+      await cancelPlanChange();
+      push(t('subscription.toast.downgradeCancelled'), 'info');
+    } catch {
+      push(t('subscription.error.planChange'), 'error');
     } finally {
       setBusy(false);
     }
@@ -179,9 +283,35 @@ export function SubscriptionPage() {
                   {t(`subscription.plan.${pending.planId}.name` as TranslationKey)}
                 </p>
                 <p className="subscription-pending__instructions">
-                  {t('subscription.pay.instructions')}
+                  {t(pending.instructionsKey as TranslationKey)}
                 </p>
               </div>
+              {pending.provider === 'chapa' && simulateCheckoutOutcome ? (
+                <div className="subscription-pending__sim">
+                  <span className="subscription-pending__sim-label">
+                    {t('subscription.pay.simulated')}
+                  </span>
+                  <div className="subscription-pending__actions">
+                    <Button
+                      variant="secondary"
+                      onClick={() => void simulateOutcome('cancelled')}
+                      disabled={busy}
+                    >
+                      {t('subscription.pay.simCancel')}
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      onClick={() => void simulateOutcome('failed')}
+                      disabled={busy}
+                    >
+                      {t('subscription.pay.simFail')}
+                    </Button>
+                    <Button onClick={() => void simulateOutcome('success')} disabled={busy}>
+                      {t('subscription.pay.simSuccess')}
+                    </Button>
+                  </div>
+                </div>
+              ) : null}
               <div className="subscription-pending__actions">
                 <Button variant="secondary" onClick={() => void cancelPending()} disabled={busy}>
                   {t('subscription.pay.cancel')}
@@ -208,8 +338,24 @@ export function SubscriptionPage() {
               </div>
               <dl className="subscription-current__grid">
                 <div>
+                  <dt>{t('subscription.current.price')}</dt>
+                  <dd>
+                    {currentPlan
+                      ? `${fmtEtb(priceFor(currentPlan, sub.billingCycle), locale)} / ${t(
+                          sub.billingCycle === 'yearly'
+                            ? 'subscription.cycle.perYear'
+                            : 'subscription.cycle.perMonth',
+                        )}`
+                      : '—'}
+                  </dd>
+                </div>
+                <div>
                   <dt>{t('subscription.current.cycle')}</dt>
                   <dd>{t(`subscription.cycle.${sub.billingCycle}` as TranslationKey)}</dd>
+                </div>
+                <div>
+                  <dt>{t('subscription.current.startDate')}</dt>
+                  <dd>{fmtDate(sub.createdAt, locale)}</dd>
                 </div>
                 <div>
                   <dt>{t('subscription.current.periodStart')}</dt>
@@ -226,14 +372,22 @@ export function SubscriptionPage() {
                 <div>
                   <dt>{t('subscription.current.branches')}</dt>
                   <dd>
-                    {currentPlan
-                      ? t('subscription.current.branchLimit', {
-                          max: currentPlan.maxBranches,
+                    {branchUsage?.branchLimit != null
+                      ? t('subscription.current.branchUsage', {
+                          used: branchUsage.activeBranches,
+                          max: branchUsage.branchLimit,
                         })
-                      : '—'}
+                      : currentPlan
+                        ? t('subscription.current.branchLimit', {
+                            max: currentPlan.maxBranches,
+                          })
+                        : '—'}
                   </dd>
                 </div>
               </dl>
+              <p className="subscription-current__hint">
+                {t(`subscription.statusHint.${sub.status}` as TranslationKey)}
+              </p>
               {sub.cancelAtPeriodEnd ? (
                 <p className="subscription-current__warn">
                   {t('subscription.current.cancelling', {
@@ -241,9 +395,36 @@ export function SubscriptionPage() {
                   })}
                 </p>
               ) : null}
+              {pendingChange ? (
+                <div className="subscription-current__warn subscription-pending-change">
+                  <strong>{t('subscription.downgrade.pendingTitle')}</strong>
+                  <p>
+                    {t('subscription.downgrade.pendingBody', {
+                      plan: (() => {
+                        const p = pendingChange.planCode
+                          ? findPlan(pendingChange.planCode)
+                          : undefined;
+                        return p ? t(p.nameKey as TranslationKey) : pendingChange.planName;
+                      })(),
+                      date: fmtDate(pendingChange.effectiveAt, locale),
+                      price:
+                        pendingChange.renewalAmount != null
+                          ? fmtEtb(pendingChange.renewalAmount, locale)
+                          : '—',
+                    })}
+                  </p>
+                  <Button
+                    variant="secondary"
+                    onClick={() => void cancelScheduledChange()}
+                    disabled={busy}
+                  >
+                    {t('subscription.downgrade.cancelCta')}
+                  </Button>
+                </div>
+              ) : null}
               <div className="subscription-current__actions">
                 {!pending ? (
-                  <Button onClick={() => setPayPlanId(sub.planId)}>
+                  <Button onClick={() => setPayPlanId(pendingChange?.planCode ?? sub.planId)}>
                     {t('subscription.actions.renew')}
                   </Button>
                 ) : null}
@@ -260,13 +441,25 @@ export function SubscriptionPage() {
                 </Button>
               </div>
             </section>
-          ) : null}
+          ) : (
+            <section className="ui-card subscription-current">
+              <h2>{t('subscription.none.title')}</h2>
+              <p className="lede">{t('subscription.none.body')}</p>
+              {!pending ? (
+                <div className="subscription-current__actions">
+                  <Button onClick={() => setPayPlanId(SUBSCRIPTION_PLANS[0]!.id)}>
+                    {t('subscription.none.cta')}
+                  </Button>
+                </div>
+              ) : null}
+            </section>
+          )}
 
           <section className="subscription-section">
             <div className="subscription-section__head">
               <div>
-                <h2>{t('subscription.plans.title')}</h2>
-                <p className="subscription-section__sub">{t('subscription.plans.sub')}</p>
+                <h2>{t('subscription.compare.title')}</h2>
+                <p className="subscription-section__sub">{t('subscription.compare.sub')}</p>
               </div>
               <div
                 className="subscription-cycle-toggle"
@@ -285,50 +478,98 @@ export function SubscriptionPage() {
                 ))}
               </div>
             </div>
-            <div className="subscription-plans">
-              {SUBSCRIPTION_PLANS.map((p) => {
-                const isCurrent = sub?.planId === p.id;
-                return (
-                  <article
-                    key={p.id}
-                    className={`subscription-plan${isCurrent ? ' subscription-plan--current' : ''}`}
-                  >
-                    <header>
-                      <h3>{t(p.nameKey as TranslationKey)}</h3>
-                      <p className="subscription-plan__tagline">
-                        {t(p.taglineKey as TranslationKey)}
-                      </p>
-                      {isCurrent ? (
-                        <Badge tone="success">{t('subscription.plan.current')}</Badge>
-                      ) : null}
-                    </header>
-                    <p className="subscription-plan__price">
-                      <strong>{fmtEtb(priceFor(p, cycle), locale)}</strong>
-                      <span>
-                        /{' '}
-                        {t(
-                          cycle === 'yearly'
-                            ? 'subscription.cycle.perYear'
-                            : 'subscription.cycle.perMonth',
-                        )}
-                      </span>
-                    </p>
-                    <ul className="subscription-plan__features">
-                      {p.featureKeys.map((fk) => (
-                        <li key={fk}>{t(fk as TranslationKey)}</li>
-                      ))}
-                      <li>{t('subscription.feature.branches', { max: p.maxBranches })}</li>
-                    </ul>
-                    <Button
-                      variant={isCurrent ? 'secondary' : 'primary'}
-                      disabled={!!pending || busy}
-                      onClick={() => setPayPlanId(p.id)}
-                    >
-                      {t(isCurrent ? 'subscription.plan.renewCta' : 'subscription.plan.chooseCta')}
-                    </Button>
-                  </article>
-                );
-              })}
+            <div className="ui-card subscription-table-wrap">
+              <Table>
+                <THead>
+                  <TR>
+                    <TH>{t('subscription.compare.col.feature')}</TH>
+                    {SUBSCRIPTION_PLANS.map((p) => (
+                      <TH
+                        key={p.id}
+                        className={sub?.planId === p.id ? 'subscription-compare__current' : ''}
+                      >
+                        <div className="subscription-compare__plan">
+                          <span>{t(p.nameKey as TranslationKey)}</span>
+                          {sub?.planId === p.id ? (
+                            <Badge tone="success">{t('subscription.plan.current')}</Badge>
+                          ) : null}
+                          <span className="subscription-compare__price">
+                            {fmtEtb(priceFor(p, cycle), locale)}
+                            {' / '}
+                            {t(
+                              cycle === 'yearly'
+                                ? 'subscription.cycle.perYear'
+                                : 'subscription.cycle.perMonth',
+                            )}
+                          </span>
+                        </div>
+                      </TH>
+                    ))}
+                  </TR>
+                </THead>
+                <TBody>
+                  {PLAN_COMPARISON_ROWS.map((row) => (
+                    <TR key={row.key}>
+                      <TD>{t(row.labelKey)}</TD>
+                      {SUBSCRIPTION_PLANS.map((p) => {
+                        const cell = planComparisonCell(p, row);
+                        return (
+                          <TD
+                            key={p.id}
+                            className={sub?.planId === p.id ? 'subscription-compare__current' : ''}
+                          >
+                            {row.kind === 'limit' ? (
+                              <strong>{cell}</strong>
+                            ) : cell ? (
+                              <span
+                                className="subscription-compare__yes"
+                                aria-label={t('subscription.compare.included')}
+                              >
+                                ✓
+                              </span>
+                            ) : (
+                              <span
+                                className="subscription-compare__no"
+                                aria-label={t('subscription.compare.notIncluded')}
+                              >
+                                —
+                              </span>
+                            )}
+                          </TD>
+                        );
+                      })}
+                    </TR>
+                  ))}
+                  <TR>
+                    <TD />
+                    {SUBSCRIPTION_PLANS.map((p) => {
+                      const isCurrent = sub?.planId === p.id;
+                      const isLower = sub ? planRank(p.id) < planRank(sub.planId) : false;
+                      return (
+                        <TD key={p.id} className={isCurrent ? 'subscription-compare__current' : ''}>
+                          <Button
+                            variant={isCurrent ? 'secondary' : 'primary'}
+                            disabled={!!pending || busy || (isLower && !canScheduleChange)}
+                            onClick={() =>
+                              isLower && canScheduleChange
+                                ? setDowngradePlanId(p.id)
+                                : setPayPlanId(p.id)
+                            }
+                          >
+                            {t(
+                              isCurrent
+                                ? 'subscription.plan.renewCta'
+                                : isLower
+                                  ? 'subscription.plan.downgradeCta'
+                                  : 'subscription.plan.chooseCta',
+                            )}
+                          </Button>
+                        </TD>
+                      );
+                    })}
+                  </TR>
+                </TBody>
+              </Table>
             </div>
             <p className="subscription-note">{t('subscription.plans.note')}</p>
           </section>
@@ -411,28 +652,123 @@ export function SubscriptionPage() {
       >
         {planDialogPlan ? (
           <div className="subscription-pay-dialog">
-            <p>
-              {t(`subscription.plan.${planDialogPlan.id}.name` as TranslationKey)} ·{' '}
-              {fmtEtb(priceFor(planDialogPlan, cycle), locale)} ·{' '}
-              {t(`subscription.cycle.${cycle}` as TranslationKey)}
-            </p>
-            <div
-              className="subscription-cycle-toggle"
-              role="group"
-              aria-label={t('subscription.cycle.label')}
-            >
-              {(['monthly', 'yearly'] as const).map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  className={cycle === c ? 'is-active' : ''}
-                  onClick={() => setCycle(c)}
-                >
-                  {t(`subscription.cycle.${c}` as TranslationKey)}
-                </button>
-              ))}
-            </div>
+            <dl className="subscription-pay-summary">
+              <div>
+                <dt>{t('subscription.pay.currentPlan')}</dt>
+                <dd>
+                  {currentPlan
+                    ? `${t(currentPlan.nameKey as TranslationKey)} · ${fmtEtb(priceFor(currentPlan, cycle), locale)}`
+                    : t('subscription.none.title')}
+                </dd>
+              </div>
+              <div>
+                <dt>{t('subscription.pay.selectedPlan')}</dt>
+                <dd>
+                  {t(planDialogPlan.nameKey as TranslationKey)} ·{' '}
+                  {fmtEtb(priceFor(planDialogPlan, cycle), locale)} ·{' '}
+                  {t(`subscription.cycle.${cycle}` as TranslationKey)}
+                </dd>
+              </div>
+              {currentPlan && currentPlan.id !== planDialogPlan.id ? (
+                <div>
+                  <dt>{t('subscription.pay.priceDiff')}</dt>
+                  <dd>
+                    {fmtEtb(priceFor(planDialogPlan, cycle) - priceFor(currentPlan, cycle), locale)}
+                  </dd>
+                </div>
+              ) : null}
+              <div>
+                <dt>{t('subscription.pay.branchCapacity')}</dt>
+                <dd>
+                  {currentPlan
+                    ? `${currentPlan.maxBranches} → ${planDialogPlan.maxBranches}`
+                    : `${planDialogPlan.maxBranches}`}
+                </dd>
+              </div>
+            </dl>
+            {currentPlan && planRank(planDialogPlan.id) > planRank(currentPlan.id) ? (
+              <div className="subscription-pay__gains">
+                <strong>{t('subscription.pay.newEntitlements')}</strong>
+                <ul>
+                  {gainedFeatureKeys(currentPlan, planDialogPlan).map((fk) => (
+                    <li key={fk}>{t(fk as TranslationKey)}</li>
+                  ))}
+                  {planDialogPlan.maxBranches > currentPlan.maxBranches ? (
+                    <li>
+                      {t('subscription.feature.branches', { max: planDialogPlan.maxBranches })}
+                    </li>
+                  ) : null}
+                </ul>
+              </div>
+            ) : null}
+            {currentPlan && planRank(planDialogPlan.id) < planRank(currentPlan.id) ? (
+              <div className="subscription-pay__downgrade">
+                <strong>{t('subscription.pay.downgradeTitle')}</strong>
+                <p>{t('subscription.pay.downgradeBody')}</p>
+                <ul>
+                  {lostFeatureKeys(currentPlan, planDialogPlan).map((fk) => (
+                    <li key={fk}>{t(fk as TranslationKey)}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
             <p className="subscription-note">{t('subscription.pay.noAutoRenew')}</p>
+          </div>
+        ) : null}
+      </Dialog>
+
+      <Dialog
+        open={downgradePlanId !== null}
+        onClose={() => setDowngradePlanId(null)}
+        title={t('subscription.downgrade.dialogTitle')}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setDowngradePlanId(null)}>
+              {t('ui.dialog.cancel')}
+            </Button>
+            <Button onClick={() => void confirmDowngrade()} disabled={busy || !downgradeDialogPlan}>
+              {t('subscription.downgrade.confirmCta')}
+            </Button>
+          </>
+        }
+      >
+        {downgradeDialogPlan && currentPlan && sub ? (
+          <div className="subscription-pay-dialog">
+            <dl className="subscription-pay-summary">
+              <div>
+                <dt>{t('subscription.pay.currentPlan')}</dt>
+                <dd>{t(currentPlan.nameKey as TranslationKey)}</dd>
+              </div>
+              <div>
+                <dt>{t('subscription.downgrade.targetPlan')}</dt>
+                <dd>{t(downgradeDialogPlan.nameKey as TranslationKey)}</dd>
+              </div>
+              <div>
+                <dt>{t('subscription.downgrade.effectiveDate')}</dt>
+                <dd>{fmtDate(sub.currentPeriodEnd, locale)}</dd>
+              </div>
+              <div>
+                <dt>{t('subscription.downgrade.renewalPrice')}</dt>
+                <dd>
+                  {fmtEtb(priceFor(downgradeDialogPlan, sub.billingCycle), locale)} /{' '}
+                  {t(
+                    sub.billingCycle === 'yearly'
+                      ? 'subscription.cycle.perYear'
+                      : 'subscription.cycle.perMonth',
+                  )}
+                </dd>
+              </div>
+            </dl>
+            <div className="subscription-pay__downgrade">
+              <strong>{t('subscription.pay.downgradeTitle')}</strong>
+              <p>{t('subscription.pay.downgradeBody')}</p>
+              <ul>
+                {lostFeatureKeys(currentPlan, downgradeDialogPlan).map((fk) => (
+                  <li key={fk}>{t(fk as TranslationKey)}</li>
+                ))}
+              </ul>
+            </div>
+            <p className="subscription-note">{t('subscription.downgrade.noRefund')}</p>
           </div>
         ) : null}
       </Dialog>

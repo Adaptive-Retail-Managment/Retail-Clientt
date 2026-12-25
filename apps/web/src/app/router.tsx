@@ -57,6 +57,7 @@ import { SettingsPage } from '../features/settings/pages/SettingsPage';
 import { EmployeesPage } from '../features/employees/pages/EmployeesPage';
 import { AiInsightsPage } from '../features/ai-insights/pages/AiInsightsPage';
 import { SubscriptionPage } from '../features/subscription/pages/SubscriptionPage';
+import { PaymentReturnPage } from '../features/subscription/pages/PaymentReturnPage';
 
 import { RequireAuth, RequireModuleAccess, RequirePermission } from './guards';
 import { POS_PERMISSION } from '../features/shell/nav';
@@ -81,6 +82,11 @@ const routes = [
   {
     path: '/register',
     element: <RegisterPage />,
+  },
+  {
+    // Chapa browser return URL — verifies server-side, never trusts params.
+    path: '/payment/return',
+    element: <PaymentReturnPage />,
   },
   {
     path: '/onboarding',
