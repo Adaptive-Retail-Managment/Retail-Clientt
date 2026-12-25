@@ -100,14 +100,29 @@ export async function apiSignIn(email: string, password: string): Promise<ApiSes
 
   const memberships = await membershipsFromServer();
   return {
-    user: {
+    user: await sessionUserWithPlatformRole({
       id: res.user.id,
       displayName: res.user.displayName,
       email: res.user.email,
       preferredLocale: res.user.preferredLocale,
-    },
+    }),
     memberships,
   };
+}
+
+/**
+ * Best-effort enrichment of a SessionUser with the server-side platform
+ * role. The login/onboarding payloads do not carry it; /auth/me does.
+ * Failures degrade to platformRole: null — the platform guard on the API
+ * remains authoritative either way.
+ */
+async function sessionUserWithPlatformRole(user: SessionUser): Promise<SessionUser> {
+  try {
+    const me = await apiGetMe();
+    return { ...user, platformRole: me.platformRole ?? null };
+  } catch {
+    return { ...user, platformRole: null };
+  }
 }
 
 /**
@@ -125,7 +140,7 @@ export async function adoptApiSession(input: {
   accessTokenExpiresAt = Date.now() + (input.expiresIn ?? 900) * 1000;
   ensureTokenProviderBound();
   const memberships = await membershipsFromServer();
-  return { user: input.user, memberships };
+  return { user: await sessionUserWithPlatformRole(input.user), memberships };
 }
 
 /** Why a session restore could not complete (never conflated with logout). */
@@ -196,6 +211,7 @@ export async function restoreApiSession(): Promise<ApiRestoreResult> {
         displayName: me.displayName,
         email: me.email,
         preferredLocale: me.preferredLocale,
+        platformRole: me.platformRole ?? null,
       };
     } catch {
       // /auth/me unavailable → session still usable via memberships.

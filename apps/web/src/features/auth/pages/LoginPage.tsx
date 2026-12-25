@@ -46,8 +46,18 @@ export function LoginPage() {
     setSubmitting(true);
     setError(null);
     try {
-      await signInApi(email.trim(), password);
-      navigate(from ?? '/app', { replace: true });
+      const user = await signInApi(email.trim(), password);
+      // Role-based landing: PLATFORM_OWNER goes to the platform console,
+      // business roles go to the workspace. `from` is honored for business
+      // users; platform owners only keep it when it already targets
+      // /platform (e.g. a deep link that bounced through login).
+      const isPlatformOwner = user?.platformRole === 'PLATFORM_OWNER';
+      const target = isPlatformOwner
+        ? from?.startsWith('/platform')
+          ? from
+          : '/platform'
+        : (from ?? '/app');
+      navigate(target, { replace: true });
     } catch (err) {
       setError(
         err instanceof ApiHttpError && err.kind === 'unauthorized'

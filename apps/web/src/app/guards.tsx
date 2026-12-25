@@ -260,3 +260,41 @@ export function RequireModuleAccess({ children }: { children: ReactNode }) {
 
   return <>{children}</>;
 }
+
+/**
+ * Requires the PLATFORM_OWNER platform role for /platform/* routes.
+ *
+ * Must be nested inside <RequireAuth>. The check reads `platformRole` on
+ * the session user — server-provided in API mode, set by the demo-role
+ * picker in Demo Mode. UX gating only; every /api/v1/platform/* call is
+ * independently enforced by PlatformOwnerGuard, and demo mode serves
+ * clearly-labeled simulated data that never touches real records.
+ */
+export function RequirePlatformOwner({ children }: { children: ReactNode }) {
+  const { session } = useSession();
+  const { t } = useTranslation();
+
+  const isOwner =
+    session.status === 'authenticated' && session.user?.platformRole === 'PLATFORM_OWNER';
+  if (!isOwner) {
+    // Demo sessions without the platform-owner flag get an honest notice
+    // instead of the business workspace or fabricated platform data.
+    if (getServiceMode() !== 'api') {
+      return (
+        <GuardMessage>
+          <p>
+            <strong>{t('platform.demo.title')}</strong>
+          </p>
+          <p>{t('platform.demo.body')}</p>
+          <p>
+            <Link to="/app" className="btn btn--primary">
+              {t('platform.demo.back')}
+            </Link>
+          </p>
+        </GuardMessage>
+      );
+    }
+    return <AccessDenied />;
+  }
+  return <>{children}</>;
+}
