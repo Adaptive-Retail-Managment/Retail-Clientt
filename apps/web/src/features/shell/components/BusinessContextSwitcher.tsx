@@ -2,9 +2,13 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { useWorkspace } from '../../../app/contexts/workspace';
 import { useSession } from '../../../app/contexts/session';
+import { Link } from 'react-router-dom';
 import { getServiceMode } from '../../../lib/service-mode';
 import { apiGetBusinessContext } from '../../../lib/api-auth';
 import { getBusinessContextService } from '../../../lib/service-factories';
+import { useActivePermissions } from '../../../app/hooks/use-permissions';
+import { findPlan } from '../../subscription/api/subscription-plans';
+import { useDemoPlanId, demoBranchActivatable } from '../../subscription/api/demo-plan-store';
 
 /**
  * Business/branch context selector for the management topbar.
@@ -33,7 +37,13 @@ export function BusinessContextSwitcher() {
   const { t } = useTranslation();
   const { workspace, setActiveBusiness, setActiveBranch } = useWorkspace();
   const { session } = useSession();
+  const { can } = useActivePermissions();
   const [options, setOptions] = useState<SwitcherBusiness[]>([]);
+  const isDemo = getServiceMode() === 'demo';
+  const planId = useDemoPlanId(workspace.activeBusinessId);
+  const apiPlan = session.memberships.find(
+    (m) => m.businessId === workspace.activeBusinessId,
+  )?.plan;
 
   // Load options and refresh them whenever memberships change.
   useEffect(() => {
@@ -102,6 +112,23 @@ export function BusinessContextSwitcher() {
   const current = selectable.find((o) => o.businessId === workspace.activeBusinessId) ?? null;
   const branches = current?.branches ?? [];
   const defaultBranchId = current?.branches[0]?.branchId ?? null;
+  const effectiveBranchId = workspace.activeBranchId ?? defaultBranchId;
+
+  // Plan dimension: the plan's branch quota caps how many branches may be
+  // ACTIVE. Existing branches are never removed or deactivated — an
+  // already-active over-limit branch stays usable.
+  //  - Demo: maxBranches comes from the demo plan store; over-limit branch
+  //    options are disabled (the demo has no backend to enforce it).
+  //  - API: branchLimit comes from the server-provided subscription summary
+  //    and the backend rejects over-quota create/reactivate calls; the
+  //    switcher only lists already-active branches, so nothing is disabled.
+  const apiBranchLimit = isDemo ? null : (apiPlan?.branchLimit ?? null);
+  const maxBranches = isDemo
+    ? (findPlan(planId)?.maxBranches ?? Number.POSITIVE_INFINITY)
+    : (apiBranchLimit ?? Number.POSITIVE_INFINITY);
+  const overLimit = branches.length > maxBranches && maxBranches !== Number.POSITIVE_INFINITY;
+  const branchLocked = (index: number, branchId: string) =>
+    isDemo && !demoBranchActivatable(index, maxBranches, branchId === effectiveBranchId);
 
   return (
     <div className="context-switcher">
@@ -135,14 +162,40 @@ export function BusinessContextSwitcher() {
           value={workspace.activeBranchId ?? defaultBranchId ?? ''}
           onChange={(e) => setActiveBranch(e.target.value || null)}
         >
-          {branches.map((b) => (
-            <option key={b.branchId} value={b.branchId}>
-              {b.branchName}
-            </option>
-          ))}
+          {branches.map((b, index) => {
+            const locked = branchLocked(index, b.branchId);
+            return (
+              <option key={b.branchId} value={b.branchId} disabled={locked}>
+                {b.branchName}
+                {locked ? ` — ${t('demo.plan.branchLocked')}` : ''}
+              </option>
+            );
+          })}
         </select>
       ) : current ? (
         <span className="context-switcher__branch">{current.branches[0]?.branchName}</span>
+      ) : null}
+
+      {(isDemo ? branches.length > 1 : apiBranchLimit !== null) ? (
+        <span className="context-switcher__limit" title={t('demo.plan.branchUsageHint')}>
+          {t('demo.plan.branchUsage', {
+            used: branches.length,
+            max: maxBranches === Number.POSITIVE_INFINITY ? '∞' : maxBranches,
+          })}
+          {overLimit ? (
+            can('subscription.manage') ? (
+              <>
+                {' · '}
+                <Link to="/app/subscription">{t('demo.plan.upgradePlan')}</Link>
+              </>
+            ) : (
+              <>
+                {' · '}
+                {t('demo.plan.contactOwnerShort')}
+              </>
+            )
+          ) : null}
+        </span>
       ) : null}
     </div>
   );

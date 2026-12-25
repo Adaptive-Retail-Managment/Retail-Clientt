@@ -7,6 +7,7 @@ import { getServiceMode } from '../../lib/service-mode';
 import { Sidebar } from './components/Sidebar';
 import { Breadcrumbs } from './components/Breadcrumbs';
 import { BusinessContextSwitcher } from './components/BusinessContextSwitcher';
+import { PlanIndicator } from './components/PlanIndicator';
 import './shell.css';
 
 /**
@@ -49,6 +50,7 @@ export function AppLayout() {
                 {t('shell.demo.badge')}
               </span>
             ) : null}
+            <PlanIndicator />
             <BusinessContextSwitcher />
             <Link
               to="/app/notifications"

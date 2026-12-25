@@ -46,6 +46,18 @@ export interface ApiLoginResponse {
   user: ApiSessionUser;
 }
 
+/** Plan entitlement summary from GET /v1/me/businesses (server-enforced). */
+export interface ApiPlanSubscription {
+  planCode: string;
+  planName: string;
+  status: string;
+  trialEndsAt?: string | null;
+  /** Backend PlanFeature keys (snake_case): purchasing, employees, … */
+  featureKeys: string[];
+  /** Active-branch quota; null = unlimited or no 'branches' feature. */
+  branchLimit: number | null;
+}
+
 export interface ApiMyBusiness {
   businessId: string;
   name: string;
@@ -55,6 +67,8 @@ export interface ApiMyBusiness {
   /** 'all' or an explicit list of authorized branch ids. */
   branchAccess: 'all' | string[];
   lastUsedAt?: string | null;
+  /** null = business has no subscription; absent on older payloads. */
+  subscription?: ApiPlanSubscription | null;
 }
 
 /** Mirrors GET /v1/businesses/{id}/context (business module BusinessContextDto). */
