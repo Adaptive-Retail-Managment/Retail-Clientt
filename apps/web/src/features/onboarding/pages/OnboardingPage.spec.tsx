@@ -183,7 +183,8 @@ describe('OnboardingPage', () => {
 
   it('renders the flow in Amharic when the locale is switched', async () => {
     renderPage();
-    fireEvent.click(screen.getByRole('button', { name: 'አማርኛ' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Language' }));
+    fireEvent.click(screen.getByRole('button', { name: /አማርኛ/ }));
 
     expect(document.documentElement.lang).toBe('am');
     expect(await screen.findByText(/ንግድዎን ያስጀምሩ/)).toBeInTheDocument();
