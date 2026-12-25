@@ -1358,6 +1358,25 @@ export const en = {
   'auth.register.error.conflict': 'That email or business name is already in use.',
   'auth.register.error.generic': 'Registration failed. Please try again.',
   'auth.register.backLogin': 'Already have an account? Sign in',
+  'payment.return.verifying': 'Confirming your payment…',
+  'payment.return.verifyingBody':
+    'We are verifying the transaction with the payment provider. Please do not close this page.',
+  'payment.return.success': 'Payment successful',
+  'payment.return.failed': 'Payment failed',
+  'payment.return.cancelled': 'Payment cancelled',
+  'payment.return.expired': 'Payment expired',
+  'payment.return.pending': 'Payment still pending',
+  'payment.return.successBody': 'Your subscription is now active. Welcome aboard!',
+  'payment.return.pendingBody':
+    'The provider has not confirmed this payment yet. It will update automatically once confirmed.',
+  'payment.return.failedBody':
+    'The payment did not complete. Your account is safe — you can retry anytime from Subscription settings.',
+  'payment.return.signInTitle': 'Sign in to check payment status',
+  'payment.return.signInBody': 'Your payment status is tied to your account. Sign in to verify it.',
+  'payment.return.error': 'We could not confirm your payment',
+  'payment.return.errorBody':
+    'Something went wrong while verifying. If you completed the payment it will be reconciled automatically — check Subscription settings shortly.',
+  'payment.return.goToApp': 'Go to dashboard',
   'dashboard.cashier.title': 'Ready to sell?',
   'dashboard.cashier.body':
     'Your cashier role is scoped to the point of sale. Management modules are available to owner, admin and manager roles.',

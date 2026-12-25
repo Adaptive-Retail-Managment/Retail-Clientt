@@ -42,6 +42,17 @@ export interface SessionUser {
   email?: string;
 }
 
+/** Server-provided plan entitlement summary (API mode only). */
+export interface SessionPlanInfo {
+  code: string;
+  name: string;
+  status: string;
+  trialEndsAt?: string | null;
+  /** Backend PlanFeature keys (snake_case). */
+  featureKeys: string[];
+  branchLimit: number | null;
+}
+
 export interface SessionMembership {
   businessId: string;
   role: AppRole;

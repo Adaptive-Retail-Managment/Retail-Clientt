@@ -1170,6 +1170,23 @@ export const am: Record<TranslationKey, string> = {
   'auth.register.error.conflict': 'ያ ኢሜይል ወይም የንግድ ስም አስቀድሞ ጥቅም ላይ ውሏል።',
   'auth.register.error.generic': 'ምዝገባ አልተሳካም። እባክዎ እንደገና ይሞክሩ።',
   'auth.register.backLogin': 'መለያ አለዎት? ይግቡ',
+  'payment.return.verifying': 'ክፍያዎ እየተረጋገጠ ነው…',
+  'payment.return.verifyingBody': 'ግብይቱን ከክፍያ አቅራቢው ጋር እያረጋገጥን ነው። እባክዎ ይህን ገጽ አይዝጉ።',
+  'payment.return.success': 'ክፍያው ተሳክቷል',
+  'payment.return.failed': 'ክፍያው አልተሳካም',
+  'payment.return.cancelled': 'ክፍያው ተሰርዟል',
+  'payment.return.expired': 'ክፍያው ጊዜው አልፏል',
+  'payment.return.pending': 'ክፍያው አሁንም በመጠባበቅ ላይ',
+  'payment.return.successBody': 'ደንበኝነትዎ አሁን ንቁ ነው። እንኳን ደህና መጡ!',
+  'payment.return.pendingBody': 'አቅራቢው ይህን ክፍያ ገና አላረጋገጠም። ሲረጋገጥ በራስ-ሰር ይዘምናል።',
+  'payment.return.failedBody':
+    'ክፍያው አልተጠናቀቀም። መለያዎ ደህንነቱ የተጠበቀ ነው — በየፈለጉት ጊዜ ከደንበኝነት ቅንብሮች መሞከር ይችላሉ።',
+  'payment.return.signInTitle': 'የክፍያ ሁኔታን ለማየት ይግቡ',
+  'payment.return.signInBody': 'የክፍያ ሁኔታዎ ከመለያዎ ጋር የተያያዘ ነው። ለማረጋገጥ ይግቡ።',
+  'payment.return.error': 'ክፍያዎን ማረጋገጥ አልቻልንም',
+  'payment.return.errorBody':
+    'በማረጋገጥ ላይ ችግር ተፈጥሯል። ክፍያውን ከፈጸሙ በራስ-ሰር ይመዘገባል — በቅርብ ጊዜ ከደንበኝነት ቅንብሮች ይመልከቱ።',
+  'payment.return.goToApp': 'ዳሽቦርድ ሂድ',
   'dashboard.cashier.title': 'ለመሸጥ ዝግጁ ነዎት?',
   'dashboard.cashier.body':
     'የካሸኛ ሚናዎ የሽያጭ ቦታ ብቻ ይከትባል። የአስተዳደር ሞጁሎች ለባለቤት፣ ለአስተዳዳሪ እና ለሥራ አስፈፃሚ ሚናዎች ይገኛሉ።',
