@@ -207,8 +207,7 @@ describe('ProductFormPage — selection-first UX', () => {
   it('shows industry-specific attribute dropdowns for grocery', async () => {
     renderForm();
     await enterCustomProduct();
-    // Grocery attrs load async from reference data; packaging/perishable are
-    // dropdowns; weight stays text.
+    // Grocery attrs load async from reference data; all are dropdowns now.
     await waitFor(() => {
       expect(screen.getByLabelText('Packaging')).toBeInTheDocument();
     });
@@ -260,8 +259,10 @@ describe('ProductFormPage — industry adaptation', () => {
     },
     {
       businessId: 'biz-demo-fashion',
-      present: ['Size', 'Color', 'Material', 'Target / gender', 'Clothing type'],
-      absent: ['Strength', 'SPF', 'Perishable', 'Pack size'],
+      // Size/Color are variant axes — they live in the variants section,
+      // not the product-level Industry Details grid.
+      present: ['Material', 'Target / gender', 'Clothing type', 'Fit'],
+      absent: ['Strength', 'SPF', 'Perishable', 'Pack size', 'Size', 'Color'],
     },
     {
       businessId: 'biz-demo-pharmacy',
@@ -270,8 +271,9 @@ describe('ProductFormPage — industry adaptation', () => {
     },
     {
       businessId: 'biz-demo-cosmetics',
-      present: ['Shade', 'Skin type', 'SPF', 'Volume'],
-      absent: ['Strength', 'Pack size', 'Perishable', 'Material'],
+      // Shade is a variant axis — excluded from product-level attributes.
+      present: ['Skin type', 'SPF', 'Volume'],
+      absent: ['Strength', 'Pack size', 'Perishable', 'Material', 'Shade'],
     },
   ];
 
@@ -348,5 +350,142 @@ describe('ProductFormPage — industry adaptation', () => {
     await waitFor(() => {
       expect(screen.getByLabelText('Product type')).toHaveValue('Grains & Cereals');
     });
+  });
+});
+
+describe('ProductFormPage — structured industry attributes', () => {
+  it('scopes attribute fields by the selected product type', async () => {
+    renderForm('/app/products/new', 'biz-demo-cosmetics');
+    await enterCustomProduct();
+    // No product type chosen yet — every cosmetics attribute is visible.
+    // (Shade is a variant axis and never renders in this grid.)
+    await waitFor(() => {
+      expect(screen.getByLabelText('SPF')).toBeInTheDocument();
+    });
+    expect(screen.queryByLabelText('Shade')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Hair type')).toBeInTheDocument();
+    expect(screen.getByLabelText('Fragrance type')).toBeInTheDocument();
+
+    // Sunscreen is a sun-care type: SPF applies, makeup/hair fields hide.
+    openSelect('Product type');
+    fireEvent.change(screen.getByLabelText('Product type'), {
+      target: { value: 'sunscreen' },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Sunscreen' }));
+    await waitFor(() => {
+      expect(screen.queryByLabelText('Hair type')).not.toBeInTheDocument();
+    });
+    expect(screen.queryByLabelText('Fragrance type')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('SPF')).toBeInTheDocument();
+    // Unrestricted attributes (volume, intended use) stay visible.
+    expect(screen.getByLabelText('Volume')).toBeInTheDocument();
+    expect(screen.getByLabelText('Intended use')).toBeInTheDocument();
+  });
+
+  it('hides pharmacy medicine fields for medical-device product types', async () => {
+    renderForm('/app/products/new', 'biz-demo-pharmacy');
+    await enterCustomProduct();
+    await waitFor(() => {
+      expect(screen.getByLabelText('Strength')).toBeInTheDocument();
+    });
+
+    openSelect('Product type');
+    fireEvent.change(screen.getByLabelText('Product type'), {
+      target: { value: 'medical-devices' },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Medical Devices' }));
+    await waitFor(() => {
+      expect(screen.queryByLabelText('Strength')).not.toBeInTheDocument();
+    });
+    expect(screen.queryByLabelText('Form')).not.toBeInTheDocument();
+    // Storage applies to all pharmacy types.
+    expect(screen.getByLabelText('Storage')).toBeInTheDocument();
+  });
+
+  it('stores multi-select values and restores them when editing', async () => {
+    const service = renderForm('/app/products/new', 'biz-demo-cosmetics');
+    await enterCustomProduct();
+
+    const input = await screen.findByLabelText('Intended use');
+    fireEvent.focus(input);
+    fireEvent.click(await screen.findByRole('button', { name: 'Face' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Body' }));
+    const select = input.closest('.sms-select')!;
+    expect(select.querySelectorAll('.sms-chip')).toHaveLength(2);
+
+    fireEvent.change(screen.getByLabelText('Product name'), {
+      target: { value: 'Multi Use Balm' },
+    });
+    fireEvent.change(screen.getByLabelText('SKU / product ID'), {
+      target: { value: 'MULTI-BALM-1' },
+    });
+    fireEvent.change(screen.getByLabelText('Selling price'), { target: { value: '10' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create product' }));
+
+    expect(await screen.findByText('Product created')).toBeInTheDocument();
+    const page = await service.listProducts('biz-demo-cosmetics', { q: 'Multi Use Balm' });
+    expect(page.items).toHaveLength(1);
+    expect(page.items[0]!.attributes?.intendedUse).toBe('face, body');
+  });
+});
+
+describe('ProductFormPage — variants', () => {
+  it('generates variant combinations from recommended axes and saves them', async () => {
+    const service = renderForm('/app/products/new', 'biz-demo-fashion');
+    await enterCustomProduct();
+
+    // Enable variants — axis pickers for the flagged axes appear.
+    fireEvent.click(screen.getByLabelText(/has variants/i));
+    const sizeInput = await screen.findByLabelText('Size');
+    fireEvent.focus(sizeInput);
+    fireEvent.click(await screen.findByRole('button', { name: 'M' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'L' }));
+    const colorInput = screen.getByLabelText('Color');
+    fireEvent.focus(colorInput);
+    fireEvent.click(await screen.findByRole('button', { name: 'Black' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'White' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Generate combinations' }));
+    await waitFor(() => {
+      expect(screen.getAllByLabelText('Variant name')).toHaveLength(4);
+    });
+
+    fireEvent.change(screen.getByLabelText('Product name'), {
+      target: { value: 'Combo Tee' },
+    });
+    fireEvent.change(screen.getByLabelText('SKU / product ID'), {
+      target: { value: 'TEE-COMBO' },
+    });
+    fireEvent.change(screen.getByLabelText('Selling price'), { target: { value: '20' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create product' }));
+
+    expect(await screen.findByText('Product created')).toBeInTheDocument();
+    const page = await service.listProducts('biz-demo-fashion', { q: 'Combo Tee' });
+    const product = page.items[0]!;
+    const variants = product.variants.filter((v) => v.status !== 'archived');
+    expect(variants).toHaveLength(4);
+    // SKUs auto-generated from the product SKU and unique.
+    const skus = variants.map((v) => v.sku);
+    expect(new Set(skus).size).toBe(4);
+    expect(skus.every((s) => s.startsWith('TEE-COMBO-'))).toBe(true);
+    // Axis attributes persisted per variant.
+    const names = variants.map((v) => v.name).sort();
+    expect(names).toEqual(['L / Black', 'L / White', 'M / Black', 'M / White']);
+  });
+
+  it('keeps simple products variant-free when the toggle stays off', async () => {
+    const service = renderForm('/app/products/new', 'biz-demo-grocery');
+    await enterCustomProduct();
+    fireEvent.change(screen.getByLabelText('Product name'), {
+      target: { value: 'Plain Rice' },
+    });
+    fireEvent.change(screen.getByLabelText('SKU / product ID'), {
+      target: { value: 'RICE-PLAIN' },
+    });
+    fireEvent.change(screen.getByLabelText('Selling price'), { target: { value: '30' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create product' }));
+    expect(await screen.findByText('Product created')).toBeInTheDocument();
+    const page = await service.listProducts('biz-demo-grocery', { q: 'Plain Rice' });
+    expect(page.items[0]!.variants.filter((v) => v.status !== 'archived')).toHaveLength(0);
   });
 });

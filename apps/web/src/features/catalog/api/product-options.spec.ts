@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   ATTRIBUTE_DROPDOWN_KEYS,
+  ATTRIBUTE_FIELD_KEYS,
+  ATTRIBUTE_MULTI_SELECT_KEYS,
   ATTRIBUTE_OPTIONS,
+  ATTRIBUTE_PRODUCT_TYPE_KEYS,
   mergeOptions,
   suggestSku,
   unitOptionsFor,
@@ -54,6 +57,23 @@ describe('ATTRIBUTE_OPTIONS / ATTRIBUTE_DROPDOWN_KEYS', () => {
     expect(ATTRIBUTE_DROPDOWN_KEYS.cosmetics).toContain('spf');
     // Pharmacy-only keys must not leak into grocery.
     expect(ATTRIBUTE_OPTIONS.grocery.strength).toBeUndefined();
+  });
+
+  it('multi-select keys always have vocabularies', () => {
+    for (const industry of INDUSTRIES) {
+      for (const key of ATTRIBUTE_MULTI_SELECT_KEYS[industry]) {
+        expect(ATTRIBUTE_OPTIONS[industry][key]?.length, `${industry}.${key}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('product-type scoping only references keys with definitions', () => {
+    for (const industry of INDUSTRIES) {
+      for (const [key, typeKeys] of Object.entries(ATTRIBUTE_PRODUCT_TYPE_KEYS[industry])) {
+        expect(ATTRIBUTE_FIELD_KEYS[industry], `${industry}.${key}`).toContain(key);
+        expect(typeKeys.length, `${industry}.${key}`).toBeGreaterThan(0);
+      }
+    }
   });
 });
 

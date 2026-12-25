@@ -41,6 +41,9 @@ interface ApiProductVariant {
   id: string;
   sku: string;
   name: string;
+  status?: string;
+  isDefault?: boolean;
+  archivedAt?: string;
   unit?: string;
   attributes?: Record<string, string>;
   costPrice?: number;
@@ -96,6 +99,9 @@ function toVariant(v: ApiProductVariant): ProductVariant {
     id: v.id,
     sku: v.sku,
     name: v.name,
+    status: (v.status?.toLowerCase() || 'active') as ProductVariant['status'],
+    isDefault: v.isDefault,
+    archivedAt: v.archivedAt ?? undefined,
     unit: v.unit,
     attributes: v.attributes,
     costPrice: v.costPrice,
@@ -185,12 +191,13 @@ export class ApiCatalogService implements CatalogService {
       attributes: input.attributes,
       variants: (input.variants ?? []).map((v) => ({
         id: v.id,
-        sku: v.sku,
+        sku: v.sku || undefined,
         name: v.name,
         unit: v.unit,
         attributes: v.attributes,
         costPrice: v.costPrice,
         sellingPrice: v.sellingPrice,
+        status: v.status?.toUpperCase(),
       })),
     };
   }
@@ -359,6 +366,7 @@ export class ApiCatalogService implements CatalogService {
         isVariantAxis: boolean;
         isRequired: boolean;
         options?: { value: string; label: string }[];
+        productTypeKeys?: string[];
         sortOrder: number;
       }[]
     >(body);
@@ -370,6 +378,7 @@ export class ApiCatalogService implements CatalogService {
       isVariantAxis: d.isVariantAxis,
       isRequired: d.isRequired,
       options: d.options,
+      productTypeKeys: d.productTypeKeys,
       sortOrder: d.sortOrder,
     }));
   }
