@@ -8,14 +8,20 @@ import { resetServiceModeForTests } from '../../../lib/service-mode';
 
 const mocks = vi.hoisted(() => ({
   apiOnboardBusiness: vi.fn(),
+  apiInitializePayment: vi.fn(),
   adoptApiSession: vi.fn(async () => {}),
 }));
-const { apiOnboardBusiness, adoptApiSession } = mocks;
+const { apiOnboardBusiness, apiInitializePayment, adoptApiSession } = mocks;
 
 vi.mock('../../../lib/api-auth', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../lib/api-auth')>();
   return { ...actual, apiOnboardBusiness: mocks.apiOnboardBusiness };
 });
+
+vi.mock('../../../lib/api-payments', () => ({
+  apiInitializePayment: mocks.apiInitializePayment,
+  apiVerifyPayment: vi.fn(),
+}));
 
 vi.mock('../../../app/contexts/session', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../app/contexts/session')>();
@@ -54,8 +60,12 @@ function fillValidForm() {
   fireEvent.change(screen.getByLabelText(/confirm password/i), {
     target: { value: 'secret123' },
   });
+  fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
+
   fireEvent.change(screen.getByLabelText(/business name/i), { target: { value: 'Selam Mart' } });
   fireEvent.click(screen.getByRole('button', { name: /grocery & food/i }));
+  fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
+
   fireEvent.change(screen.getByLabelText(/first branch name/i), {
     target: { value: 'Main Branch' },
   });
@@ -72,11 +82,19 @@ afterEach(() => {
   vi.unstubAllEnvs();
   resetServiceModeForTests();
   apiOnboardBusiness.mockReset();
+  apiInitializePayment.mockReset();
+  apiInitializePayment.mockResolvedValue({
+    txRef: 'tx-test-1',
+    checkoutUrl: 'https://checkout.chapa.co/test',
+    amount: 1499,
+    currency: 'ETB',
+    status: 'PENDING',
+  });
   adoptApiSession.mockClear();
 });
 
 describe('RegisterPage', () => {
-  it('submits the onboarding DTO, adopts the session and enters /app', async () => {
+  it('submits onboarding, adopts the session and starts Chapa checkout', async () => {
     apiOnboardBusiness.mockResolvedValue({
       business: {
         id: 'b1',
@@ -92,7 +110,7 @@ describe('RegisterPage', () => {
     renderRegister();
     fillValidForm();
 
-    fireEvent.click(screen.getByRole('button', { name: /create your business account/i }));
+    fireEvent.click(screen.getByRole('button', { name: /create account/i }));
 
     await waitFor(() => expect(apiOnboardBusiness).toHaveBeenCalledTimes(1));
     const payload = apiOnboardBusiness.mock.calls[0]![0] as Record<string, unknown>;
@@ -116,17 +134,73 @@ describe('RegisterPage', () => {
         user: { id: 'u1', displayName: 'Owner One', email: 'o@x.example' },
       }),
     );
-    expect(await screen.findByText('management workspace')).toBeInTheDocument();
+
+    // Default selection: Growth plan, monthly cycle — amount resolved
+    // server-side; the client only sends plan code + cycle.
+    await waitFor(() =>
+      expect(apiInitializePayment).toHaveBeenCalledWith(
+        expect.objectContaining({
+          businessId: 'b1',
+          planCode: 'growth',
+          billingCycle: 'MONTHLY',
+        }),
+      ),
+    );
+  });
+
+  it('sends the selected plan and yearly cycle to payment initialization', async () => {
+    apiOnboardBusiness.mockResolvedValue({
+      business: { id: 'b1', name: 'Selam Mart', slug: 's', type: 'GROCERY', status: 'ACTIVE' },
+      branch: { id: 'br1', name: 'Main', code: 'MAIN' },
+      membership: { id: 'm1', userId: 'u1', roleCode: 'OWNER', isOwner: true },
+      tokens: { accessToken: 'at-1', expiresIn: 900 },
+    });
+    renderRegister();
+    fillValidForm();
+
+    fireEvent.click(screen.getByRole('radio', { name: /business/i }));
+    fireEvent.click(screen.getByRole('radio', { name: /^yearly$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /create account/i }));
+
+    await waitFor(() =>
+      expect(apiInitializePayment).toHaveBeenCalledWith(
+        expect.objectContaining({ planCode: 'business', billingCycle: 'ANNUAL' }),
+      ),
+    );
+  });
+
+  it('shows a retryable payment error without re-creating the account', async () => {
+    apiOnboardBusiness.mockResolvedValue({
+      business: { id: 'b1', name: 'Selam Mart', slug: 's', type: 'GROCERY', status: 'ACTIVE' },
+      branch: { id: 'br1', name: 'Main', code: 'MAIN' },
+      membership: { id: 'm1', userId: 'u1', roleCode: 'OWNER', isOwner: true },
+      tokens: { accessToken: 'at-1', expiresIn: 900 },
+    });
+    apiInitializePayment.mockRejectedValueOnce(new Error('provider down'));
+    renderRegister();
+    fillValidForm();
+
+    fireEvent.click(screen.getByRole('button', { name: /create account/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/payment could not be started/i);
+    expect(apiOnboardBusiness).toHaveBeenCalledTimes(1);
+
+    // Retry: payment only — onboarding is not called again.
+    fireEvent.click(screen.getByRole('button', { name: /retry payment/i }));
+    await waitFor(() => expect(apiInitializePayment).toHaveBeenCalledTimes(2));
+    expect(apiOnboardBusiness).toHaveBeenCalledTimes(1);
   });
 
   it('rejects mismatched passwords without calling the API', async () => {
     renderRegister();
-    fillValidForm();
+    fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: 'Owner One' } });
+    fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'o@x.example' } });
+    fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'secret123' } });
     fireEvent.change(screen.getByLabelText(/confirm password/i), {
       target: { value: 'different' },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /create your business account/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/passwords do not match/i);
     expect(apiOnboardBusiness).not.toHaveBeenCalled();
@@ -134,7 +208,7 @@ describe('RegisterPage', () => {
 
   it('rejects incomplete forms without calling the API', async () => {
     renderRegister();
-    fireEvent.click(screen.getByRole('button', { name: /create your business account/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/required fields/i);
     expect(apiOnboardBusiness).not.toHaveBeenCalled();
   });
@@ -146,7 +220,7 @@ describe('RegisterPage', () => {
     renderRegister();
     fillValidForm();
 
-    fireEvent.click(screen.getByRole('button', { name: /create your business account/i }));
+    fireEvent.click(screen.getByRole('button', { name: /create account/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/already in use/i);
     expect(adoptApiSession).not.toHaveBeenCalled();
@@ -165,7 +239,7 @@ describe('RegisterPage', () => {
     renderRegister();
     fillValidForm();
 
-    fireEvent.click(screen.getByRole('button', { name: /create your business account/i }));
+    fireEvent.click(screen.getByRole('button', { name: /create account/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/registration failed/i);
     expect(adoptApiSession).not.toHaveBeenCalled();

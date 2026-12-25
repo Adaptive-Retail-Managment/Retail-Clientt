@@ -31,12 +31,17 @@ export interface ApiSessionUser {
   id: string;
   email: string;
   displayName: string;
+  /** Server-persisted UI language preference (P10). */
+  preferredLocale?: string;
+  /** Platform-level role code (e.g. 'PLATFORM_OWNER'); null for business users. */
+  platformRole?: string | null;
 }
 
 interface ApiLoginWireUser {
   id: string;
   email: string;
   fullName: string;
+  preferredLocale?: string;
 }
 
 export interface ApiLoginResponse {
@@ -44,6 +49,18 @@ export interface ApiLoginResponse {
   /** Seconds until the access token expires (JWT_ACCESS_EXPIRY, default 900). */
   expiresIn: number;
   user: ApiSessionUser;
+}
+
+/** Plan entitlement summary from GET /v1/me/businesses (server-enforced). */
+export interface ApiPlanSubscription {
+  planCode: string;
+  planName: string;
+  status: string;
+  trialEndsAt?: string | null;
+  /** Backend PlanFeature keys (snake_case): purchasing, employees, … */
+  featureKeys: string[];
+  /** Active-branch quota; null = unlimited or no 'branches' feature. */
+  branchLimit: number | null;
 }
 
 export interface ApiMyBusiness {
@@ -55,6 +72,8 @@ export interface ApiMyBusiness {
   /** 'all' or an explicit list of authorized branch ids. */
   branchAccess: 'all' | string[];
   lastUsedAt?: string | null;
+  /** null = business has no subscription; absent on older payloads. */
+  subscription?: ApiPlanSubscription | null;
 }
 
 /** Mirrors GET /v1/businesses/{id}/context (business module BusinessContextDto). */
@@ -145,8 +164,49 @@ export async function apiLogin(credentials: {
   return {
     accessToken: data.accessToken,
     expiresIn: data.expiresIn ?? 900,
-    user: { id: data.user.id, email: data.user.email, displayName: data.user.fullName },
+    user: {
+      id: data.user.id,
+      email: data.user.email,
+      displayName: data.user.fullName,
+      preferredLocale: data.user.preferredLocale,
+    },
   };
+}
+
+/** GET /v1/auth/me — current user profile incl. preferredLocale + platformRole. */
+export async function apiGetMe(): Promise<ApiSessionUser & { fullName?: string }> {
+  const body = await apiRequestOrThrow<{
+    id: string;
+    email: string;
+    fullName: string;
+    preferredLocale?: string;
+    platformRole?: string | null;
+  }>(`${API_V1}/auth/me`);
+  const data = unwrap<{
+    id: string;
+    email: string;
+    fullName: string;
+    preferredLocale?: string;
+    platformRole?: string | null;
+  }>(body);
+  return {
+    id: data.id,
+    email: data.email,
+    displayName: data.fullName,
+    fullName: data.fullName,
+    preferredLocale: data.preferredLocale,
+    platformRole: data.platformRole ?? null,
+  };
+}
+
+/** PATCH /v1/auth/me — persist the user's UI language preference. */
+export async function apiUpdateLocale(locale: string): Promise<{ preferredLocale: string }> {
+  const body = await apiRequestOrThrow<{ preferredLocale?: string }>(`${API_V1}/auth/me`, {
+    method: 'PATCH',
+    body: { locale },
+  });
+  const data = unwrap<{ preferredLocale?: string }>(body);
+  return { preferredLocale: data.preferredLocale ?? locale };
 }
 
 /**

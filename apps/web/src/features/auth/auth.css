@@ -326,6 +326,13 @@
     min-height: 0;
   }
 
+  /* On small screens the access panel (the actual task) must come before
+     the marketing promo — otherwise the form sits below a full screen of
+     decorative content. */
+  .auth__panel {
+    order: -1;
+  }
+
   .auth__promo {
     padding-bottom: var(--space-6);
   }
@@ -590,4 +597,157 @@
 .auth__resend a:hover {
   color: var(--brand-lime);
   text-decoration: underline;
+}
+
+.mm-auth__promo-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.mm-setup-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  list-style: none;
+  margin: 0.85rem 0 0;
+  padding: 0;
+}
+
+.mm-setup-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--auth-text-muted, #b6c5d2);
+}
+
+.mm-setup-steps li span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  background: rgb(193 209 224 / 14%);
+  color: #cfdce8;
+}
+
+.mm-setup-steps li.is-active {
+  color: #f5f8fb;
+}
+
+.mm-setup-steps li.is-active span {
+  background: var(--brand-teal, #4a6e89);
+  color: #ffffff;
+}
+
+.mm-setup-steps li.is-done {
+  color: #c1d1e0;
+}
+
+.mm-setup-steps li.is-done span {
+  background: var(--success, #16845b);
+  color: #ffffff;
+}
+
+.mm-setup-step-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mm-step-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.mm-step-actions .btn--primary {
+  flex: 1;
+  justify-content: center;
+}
+
+.mm-register-summary {
+  margin: 0.75rem 0 0;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md, 10px);
+  background: rgb(255 255 255 / 5%);
+  border: 1px solid rgb(193 209 224 / 18%);
+  display: grid;
+  gap: 0.5rem;
+}
+
+.mm-register-summary > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.85rem;
+}
+
+.mm-register-summary dt {
+  color: var(--auth-text-muted, #b6c5d2);
+}
+
+.mm-register-summary dd {
+  margin: 0;
+  font-weight: 600;
+  color: #f5f8fb;
+  text-align: right;
+}
+
+/* ---------- Plan picker (registration step 3) ---------- */
+
+.mm-plan-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.mm-plan-option {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+
+.mm-plan-option__name {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.mm-plan-option__price {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text, #172521);
+}
+
+.mm-plan-option.is-selected .mm-plan-option__price {
+  color: var(--brand-evergreen, #123f3a);
+}
+
+.mm-plan-option__cycle {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted, #5d7183);
+}
+
+.mm-plan-option__meta {
+  font-size: 0.72rem;
+  color: var(--text-muted, #5d7183);
+}
+
+@media (max-width: 640px) {
+  .mm-plan-picker {
+    grid-template-columns: 1fr;
+  }
 }

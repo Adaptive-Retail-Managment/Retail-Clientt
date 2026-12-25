@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { useSession } from '../../../app/contexts/session';
 import { getServiceMode } from '../../../lib/service-mode';
-import { ApiHttpError } from '../../../lib/api-client';
+import { ApiHttpError, ApiRequestError } from '../../../lib/api-client';
 import { BrandMark } from '../../../components/BrandMark';
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
 import { Button, TextField } from '../../../components/ui';
@@ -46,13 +46,25 @@ export function LoginPage() {
     setSubmitting(true);
     setError(null);
     try {
-      await signInApi(email.trim(), password);
-      navigate(from ?? '/app', { replace: true });
+      const user = await signInApi(email.trim(), password);
+      // Role-based landing: PLATFORM_OWNER goes to the platform console,
+      // business roles go to the workspace. `from` is honored for business
+      // users; platform owners only keep it when it already targets
+      // /platform (e.g. a deep link that bounced through login).
+      const isPlatformOwner = user?.platformRole === 'PLATFORM_OWNER';
+      const target = isPlatformOwner
+        ? from?.startsWith('/platform')
+          ? from
+          : '/platform'
+        : (from ?? '/app');
+      navigate(target, { replace: true });
     } catch (err) {
       setError(
         err instanceof ApiHttpError && err.kind === 'unauthorized'
           ? t('auth.api.error.credentials')
-          : t('auth.api.error.generic'),
+          : err instanceof ApiRequestError
+            ? t('auth.api.error.unreachable')
+            : t('auth.api.error.generic'),
       );
     } finally {
       setSubmitting(false);

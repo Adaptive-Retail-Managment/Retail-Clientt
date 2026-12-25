@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Outlet } from 'react-router-dom';
+import { Link, Navigate, Outlet } from 'react-router-dom';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 import { useTranslation } from '../../lib/i18n/i18n';
 import { useSession } from '../../app/contexts/session';
@@ -7,6 +7,8 @@ import { getServiceMode } from '../../lib/service-mode';
 import { Sidebar } from './components/Sidebar';
 import { Breadcrumbs } from './components/Breadcrumbs';
 import { BusinessContextSwitcher } from './components/BusinessContextSwitcher';
+import { DemoExperienceSwitcher } from './components/DemoExperienceSwitcher';
+import { PlanIndicator } from './components/PlanIndicator';
 import './shell.css';
 
 /**
@@ -18,6 +20,16 @@ export function AppLayout() {
   const { t } = useTranslation();
   const { session, signOut } = useSession();
   const [navOpen, setNavOpen] = useState(false);
+
+  // A PLATFORM_OWNER with no business memberships has no workspace context —
+  // send them to the platform console instead of an empty business shell.
+  // Owners who also hold memberships may still use /app deliberately.
+  const platformOnly =
+    getServiceMode() === 'api' &&
+    session.status === 'authenticated' &&
+    session.user?.platformRole === 'PLATFORM_OWNER' &&
+    session.memberships.length === 0;
+  if (platformOnly) return <Navigate to="/platform" replace />;
 
   return (
     <div className="app-shell">
@@ -45,10 +57,14 @@ export function AppLayout() {
           <Breadcrumbs />
           <div className="app-topbar__tools">
             {getServiceMode() === 'demo' ? (
-              <span className="app-topbar__demo" title={t('shell.demo.title')}>
-                {t('shell.demo.badge')}
-              </span>
+              <>
+                <span className="app-topbar__demo" title={t('shell.demo.title')}>
+                  {t('shell.demo.badge')}
+                </span>
+                <DemoExperienceSwitcher />
+              </>
             ) : null}
+            <PlanIndicator />
             <BusinessContextSwitcher />
             <Link
               to="/app/notifications"

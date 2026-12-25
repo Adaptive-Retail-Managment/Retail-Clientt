@@ -39,6 +39,7 @@ import type { AiInsightsService } from '../features/ai-insights/api/ai-insights.
 import { DemoAiInsightsService } from '../features/ai-insights/api/demo-ai-insights.service';
 import type { SubscriptionService } from '../features/subscription/api/subscription.types';
 import { DemoSubscriptionService } from '../features/subscription/api/demo-subscription.service';
+import { ApiSubscriptionService } from '../features/subscription/api/api-subscription.service';
 
 /**
  * Centralized service factories — the ONLY place demo/API implementations
@@ -192,7 +193,6 @@ export function createAiInsightsService(actor: ReportsActor): AiInsightsService 
  * explicit-renewal payment attempts until a Chapa adapter exists.
  */
 export function createSubscriptionService(actor: ReportsActor): SubscriptionService {
-  if (getServiceMode() === 'api')
-    return unavailableService<SubscriptionService>('ApiSubscriptionService');
+  if (getServiceMode() === 'api') return new ApiSubscriptionService(actor);
   return new DemoSubscriptionService(actor);
 }

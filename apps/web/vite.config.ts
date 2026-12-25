@@ -51,9 +51,11 @@ function cspMetaPlugin(): Plugin {
       const csp = [
         "default-src 'self'",
         "script-src 'self'",
-        "style-src 'self' 'unsafe-inline'",
+        // fonts.googleapis.com serves the stylesheet; fonts.gstatic.com the
+        // font files (both are <link>-loaded unconditionally in index.html).
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "img-src 'self' data:",
-        "font-src 'self' data:",
+        "font-src 'self' data: https://fonts.gstatic.com",
         `connect-src ${origins.join(' ')}`,
         "object-src 'none'",
         "base-uri 'none'",

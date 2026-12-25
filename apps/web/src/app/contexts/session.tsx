@@ -18,6 +18,8 @@ import {
   restoreApiSession,
   type ApiRestoreErrorKind,
 } from '../../lib/api-session';
+import { apiUpdateLocale } from '../../lib/api-auth';
+import { onLocaleChange, useTranslation } from '../../lib/i18n/i18n';
 
 /**
  * Authentication/session state.
@@ -40,12 +42,36 @@ export interface SessionUser {
   id: string;
   displayName: string;
   email?: string;
+  /** Server-persisted UI language (P10); absent for demo users. */
+  preferredLocale?: string;
+  /**
+   * Platform-level role code from GET /v1/auth/me (api mode only). Only
+   * 'PLATFORM_OWNER' grants the platform admin area; the API enforces it.
+   */
+  platformRole?: string | null;
+}
+
+/** Server-provided plan entitlement summary (API mode only). */
+export interface SessionPlanInfo {
+  code: string;
+  name: string;
+  status: string;
+  trialEndsAt?: string | null;
+  /** Backend PlanFeature keys (snake_case). */
+  featureKeys: string[];
+  branchLimit: number | null;
 }
 
 export interface SessionMembership {
   businessId: string;
   role: AppRole;
   branchIds: string[];
+  /**
+   * API mode: subscription entitlements for UX gating (null = no
+   * subscription). Undefined in demo mode — demo plans live in the
+   * demo-plan-store instead.
+   */
+  plan?: SessionPlanInfo | null;
 }
 
 export type SessionStatus = 'loading' | 'unauthenticated' | 'authenticated' | 'error';
@@ -224,10 +250,12 @@ interface SessionContextValue {
   refreshSession: () => Promise<void>;
   signOut: () => void;
   /**
-   * API mode only: real email/password sign-in. Resolves on success, throws
-   * the typed API error on failure. Demo mode: rejects — use signInDemo.
+   * API mode only: real email/password sign-in. Resolves with the signed-in
+   * SessionUser (including platformRole) so callers can route by role;
+   * throws the typed API error on failure. Demo mode: rejects — use
+   * signInDemo.
    */
-  signInApi: (email: string, password: string) => Promise<void>;
+  signInApi: (email: string, password: string) => Promise<SessionUser>;
   /**
    * API mode only: adopt an access token already issued by the server —
    * currently the public POST /v1/businesses/onboarding response, which
@@ -243,8 +271,16 @@ interface SessionContextValue {
    * DEMO ONLY: creates a persisted authenticated session for a given role.
    * The demo user receives a membership (same role) for every seeded demo
    * business and every onboarding-created business. No credentials.
+   * `platformOwner: true` additionally marks the demo user as
+   * PLATFORM_OWNER so the /platform demo console is reachable — demo data
+   * only, never real platform records.
    */
-  signInDemo: (role: AppRole) => void;
+  signInDemo: (role: AppRole, options?: { platformOwner?: boolean }) => void;
+  /**
+   * DEMO ONLY: switch the active demo user's role across all memberships
+   * (experience preview). Persists like signInDemo; no-op in API mode.
+   */
+  setDemoRole: (role: AppRole) => void;
   /**
    * DEMO ONLY: ensures a membership exists for a business created through
    * onboarding (owner-style default). Called by the onboarding flow so the
@@ -354,6 +390,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           memberships: api.memberships,
           error: null,
         });
+        return api.user;
       },
       adoptApiSession: async ({ accessToken, expiresIn, user }) => {
         if (getServiceMode() !== 'api') {
@@ -369,7 +406,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           error: null,
         });
       },
-      signInDemo: (role) => {
+      signInDemo: (role, options) => {
         // Defense in depth: the /demo gateway already hides demo sign-in in
         // api mode, but a direct call must never create a demo session there.
         if (getServiceMode() !== 'demo') {
@@ -378,7 +415,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           );
         }
         const next: PersistedSession = {
-          user: DEMO_USER,
+          user: options?.platformOwner
+            ? { ...DEMO_USER, platformRole: 'PLATFORM_OWNER' }
+            : DEMO_USER,
           memberships: buildMemberships(role),
           signedInAt: new Date().toISOString(),
         };
@@ -388,6 +427,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           user: next.user,
           memberships: next.memberships,
           error: null,
+        });
+      },
+      setDemoRole: (role) => {
+        if (getServiceMode() !== 'demo') return;
+        setSession((prev) => {
+          if (prev.status !== 'authenticated' || !prev.user) return prev;
+          const memberships = prev.memberships.map((m) => ({ ...m, role }));
+          // Switching to a business role drops the platform-owner flag —
+          // the /platform console is only for the dedicated demo persona.
+          const user = { ...prev.user, platformRole: null };
+          const next: PersistedSession = {
+            user,
+            memberships,
+            signedInAt: readPersistedSession()?.signedInAt ?? new Date().toISOString(),
+          };
+          persistSession(next);
+          return { status: 'authenticated', user, memberships, error: null };
         });
       },
       registerMembershipForNewBusiness: (businessId, branchId) => {
@@ -435,4 +491,35 @@ export function useSession(): SessionContextValue {
   const ctx = useContext(SessionContext);
   if (!ctx) throw new Error('useSession must be used inside <SessionProvider>');
   return ctx;
+}
+
+/**
+ * Locale ↔ session bridge (P10). Rendered inside BOTH <I18nProvider> and
+ * <SessionProvider> (see main.tsx) — kept out of SessionProvider itself so
+ * session specs that don't mount I18nProvider keep working.
+ *
+ * - Applies the signed-in user's preference: server value wins in API
+ *   mode; demo/anonymous users fall back to their per-user device pref.
+ * - Explicit language switches PATCH /auth/me in API mode (best-effort —
+ *   offline changes still apply locally via localStorage).
+ */
+export function SessionLocaleSync(): null {
+  const { session } = useSession();
+  const { applyUserLocale } = useTranslation();
+  const user = session.status === 'authenticated' ? session.user : null;
+
+  useEffect(() => {
+    applyUserLocale(user?.id ?? null, user?.preferredLocale ?? null);
+  }, [user, applyUserLocale]);
+
+  useEffect(
+    () =>
+      onLocaleChange((locale) => {
+        if (getServiceMode() !== 'api' || !user) return;
+        void apiUpdateLocale(locale).catch(() => {});
+      }),
+    [user],
+  );
+
+  return null;
 }

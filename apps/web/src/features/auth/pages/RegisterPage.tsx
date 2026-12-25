@@ -4,7 +4,7 @@ import { useTranslation } from '../../../lib/i18n/i18n';
 import { useSession } from '../../../app/contexts/session';
 import { getServiceMode } from '../../../lib/service-mode';
 import { apiOnboardBusiness } from '../../../lib/api-auth';
-import { ApiHttpError } from '../../../lib/api-client';
+import { ApiHttpError, ApiRequestError } from '../../../lib/api-client';
 import { BrandMark } from '../../../components/BrandMark';
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
 import { Button, TextField } from '../../../components/ui';
@@ -123,8 +123,10 @@ const EMPTY_FORM: FormState = {
  * Real Platform registration: POST /api/v1/businesses/onboarding registers
  * the owner account, creates the first business + default branch + OWNER
  * membership atomically, sets the httpOnly refresh cookie and returns an
- * access token which is adopted into the API session. Demo Mode never
- * reaches this page — it redirects to the /demo gateway.
+ * access token which is adopted into the API session. Step 3 then hands off
+ * to Chapa hosted checkout via POST /api/v1/payments/initialize — the client
+ * sends only plan + cycle; amount/currency are resolved server-side.
+ * Demo Mode never reaches this page — it redirects to the /demo gateway.
  */
 export function RegisterPage() {
   const { locale, t } = useTranslation();
@@ -134,6 +136,7 @@ export function RegisterPage() {
   const apiMode = getServiceMode() === 'api';
 
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [step, setStep] = useState<1 | 2>(1);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -145,6 +148,19 @@ export function RegisterPage() {
 
   const patch = (key: keyof FormState) => (value: string) =>
     setForm((f) => ({ ...f, [key]: value }));
+
+  const goToStep2 = () => {
+    if (!form.fullName.trim() || !form.email.trim() || form.password.length < 8) {
+      setError(t('auth.register.error.required'));
+      return;
+    }
+    if (form.password !== form.confirmPassword) {
+      setError(t('auth.register.error.mismatch'));
+      return;
+    }
+    setError(null);
+    setStep(2);
+  };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -192,13 +208,15 @@ export function RegisterPage() {
           email: form.email.trim(),
         },
       });
-      // Redirect to verification page instead of dashboard
+      // Redirect to verification page after registration
       navigate(`/verify-email?email=${encodeURIComponent(form.email.trim())}`, { replace: true });
     } catch (err) {
       setError(
         err instanceof ApiHttpError && (err.kind === 'conflict' || err.kind === 'not_found')
           ? t('auth.register.error.conflict')
-          : t('auth.register.error.generic'),
+          : err instanceof ApiRequestError
+            ? t('auth.api.error.unreachable')
+            : t('auth.register.error.generic'),
       );
     } finally {
       setSubmitting(false);
@@ -220,12 +238,9 @@ export function RegisterPage() {
           </div>
 
           <div className="auth__promo-body">
-            <span className="mm-auth__kicker">Business Onboarding</span>
-            <h1>One Platform. Every Business. Smarter Management.</h1>
-            <p>
-              Create your owner account, set up your first business and branch, and start managing
-              your retail operations in minutes.
-            </p>
+            <span className="mm-auth__kicker">{t('auth.register.promoKicker')}</span>
+            <h1>{t('auth.register.promoTitle')}</h1>
+            <p>{t('auth.register.promoBody')}</p>
             <ul className="auth__promo-points">
               <li>
                 <svg
@@ -241,7 +256,7 @@ export function RegisterPage() {
                 >
                   <path d="M20 6 9 17l-5-5" />
                 </svg>
-                Tailored to Grocery, Fashion, Pharmacy, or Cosmetics
+                {t('auth.register.promoPoint1')}
               </li>
               <li>
                 <svg
@@ -257,7 +272,7 @@ export function RegisterPage() {
                 >
                   <path d="M20 6 9 17l-5-5" />
                 </svg>
-                Creates your Owner account &amp; first branch atomically
+                {t('auth.register.promoPoint2')}
               </li>
               <li>
                 <svg
@@ -273,7 +288,7 @@ export function RegisterPage() {
                 >
                   <path d="M20 6 9 17l-5-5" />
                 </svg>
-                ETB currency &amp; Africa/Addis_Ababa timezone ready
+                {t('auth.register.promoPoint3')}
               </li>
             </ul>
           </div>
@@ -292,127 +307,167 @@ export function RegisterPage() {
           <header className="auth__panel-head">
             <h2>{t('auth.register.title')}</h2>
             <p className="auth__pending">{t('auth.register.lede')}</p>
+            <ol className="mm-setup-steps" aria-label={isAm ? 'የምዝገባ ደረጃዎች' : 'Setup steps'}>
+              <li className={step === 1 ? 'is-active' : step > 1 ? 'is-done' : ''}>
+                <button
+                  type="button"
+                  className="mm-setup-step-btn"
+                  onClick={() => {
+                    setError(null);
+                    setStep(1);
+                  }}
+                >
+                  <span>1</span> {isAm ? 'የባለቤት መለያ' : 'Account'}
+                </button>
+              </li>
+              <li className={step === 2 ? 'is-active' : ''}>
+                <button
+                  type="button"
+                  className="mm-setup-step-btn"
+                  onClick={() => {
+                    if (step === 1) goToStep2();
+                  }}
+                >
+                  <span>2</span> {isAm ? 'ንግድ እና ዘርፍ' : 'Business'}
+                </button>
+              </li>
+            </ol>
           </header>
 
-          <form className="auth__api-form" onSubmit={submit} noValidate>
-            <section className="auth__roles">
-              <h3>{t('auth.register.account')}</h3>
-              <TextField
-                label={t('auth.register.fullName')}
-                name="fullName"
-                autoComplete="name"
-                placeholder="Abebe Bikila"
-                required
-                value={form.fullName}
-                onChange={(e) => patch('fullName')(e.target.value)}
-              />
-              <TextField
-                label={t('auth.register.email')}
-                type="email"
-                name="email"
-                autoComplete="email"
-                placeholder="owner@business.et"
-                required
-                value={form.email}
-                onChange={(e) => patch('email')(e.target.value)}
-              />
-              <div className="mm-password-wrap">
+          <form
+            className="auth__api-form"
+            onSubmit={(event) => {
+              if (step === 1) {
+                event.preventDefault();
+                goToStep2();
+              } else {
+                void submit(event);
+              }
+            }}
+            noValidate
+          >
+            {step === 1 ? (
+              <section className="auth__roles">
+                <h3>{t('auth.register.account')}</h3>
                 <TextField
-                  label={t('auth.register.password')}
-                  type={showPassword ? 'text' : 'password'}
-                  name="password"
-                  autoComplete="new-password"
+                  label={t('auth.register.fullName')}
+                  name="fullName"
+                  autoComplete="name"
+                  placeholder="Abebe Bikila"
                   required
-                  hint={t('auth.register.passwordHint')}
-                  value={form.password}
-                  onChange={(e) => patch('password')(e.target.value)}
+                  value={form.fullName}
+                  onChange={(e) => patch('fullName')(e.target.value)}
                 />
-                <button
-                  type="button"
-                  className="mm-password-toggle"
-                  onClick={() => setShowPassword((v) => !v)}
-                  aria-label="Show or hide password"
-                >
-                  {showPassword ? 'Hide' : 'Show'}
-                </button>
-              </div>
-              <div className="mm-password-wrap">
                 <TextField
-                  label={t('auth.register.confirmPassword')}
-                  type={showConfirmPassword ? 'text' : 'password'}
-                  name="confirmPassword"
-                  autoComplete="new-password"
+                  label={t('auth.register.email')}
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  placeholder="owner@business.et"
                   required
-                  value={form.confirmPassword}
-                  onChange={(e) => patch('confirmPassword')(e.target.value)}
+                  value={form.email}
+                  onChange={(e) => patch('email')(e.target.value)}
                 />
-                <button
-                  type="button"
-                  className="mm-password-toggle"
-                  onClick={() => setShowConfirmPassword((v) => !v)}
-                  aria-label="Show or hide confirmation"
-                >
-                  {showConfirmPassword ? 'Hide' : 'Show'}
-                </button>
-              </div>
-              <TextField
-                label={t('auth.register.phone')}
-                type="tel"
-                name="phone"
-                autoComplete="tel"
-                placeholder="+251 911 000 000"
-                value={form.phone}
-                onChange={(e) => patch('phone')(e.target.value)}
-              />
-            </section>
-
-            <section className="auth__roles">
-              <h3>{t('auth.register.business')}</h3>
-              <TextField
-                label={t('auth.register.businessName')}
-                name="businessName"
-                placeholder="Selam Mart"
-                required
-                value={form.businessName}
-                onChange={(e) => patch('businessName')(e.target.value)}
-              />
-
-              <div className="field">
-                <span className="field__label" id="register-industry-label">
-                  {t('auth.register.industry')}
-                </span>
-                <div
-                  className="mm-industry-picker"
-                  role="group"
-                  aria-labelledby="register-industry-label"
-                >
-                  {INDUSTRIES.map((ind) => {
-                    const selected = form.industry === ind.id;
-                    return (
-                      <button
-                        key={ind.id}
-                        type="button"
-                        className={`mm-industry-option ${selected ? 'is-selected' : ''}`}
-                        aria-pressed={selected}
-                        onClick={() => patch('industry')(ind.id)}
-                      >
-                        <span className="mm-industry-option-icon">{ind.icon}</span>
-                        <span>{ind.label}</span>
-                      </button>
-                    );
-                  })}
+                <div className="mm-password-wrap">
+                  <TextField
+                    label={t('auth.register.password')}
+                    type={showPassword ? 'text' : 'password'}
+                    name="password"
+                    autoComplete="new-password"
+                    required
+                    hint={t('auth.register.passwordHint')}
+                    value={form.password}
+                    onChange={(e) => patch('password')(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="mm-password-toggle"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label="Show or hide password"
+                  >
+                    {showPassword ? 'Hide' : 'Show'}
+                  </button>
                 </div>
-              </div>
+                <div className="mm-password-wrap">
+                  <TextField
+                    label={t('auth.register.confirmPassword')}
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    name="confirmPassword"
+                    autoComplete="new-password"
+                    required
+                    value={form.confirmPassword}
+                    onChange={(e) => patch('confirmPassword')(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="mm-password-toggle"
+                    onClick={() => setShowConfirmPassword((v) => !v)}
+                    aria-label="Show or hide confirmation"
+                  >
+                    {showConfirmPassword ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+                <TextField
+                  label={t('auth.register.phone')}
+                  type="tel"
+                  name="phone"
+                  autoComplete="tel"
+                  placeholder="+251 911 000 000"
+                  value={form.phone}
+                  onChange={(e) => patch('phone')(e.target.value)}
+                />
+              </section>
+            ) : null}
 
-              <TextField
-                label={t('auth.register.branchName')}
-                name="branchName"
-                placeholder="Bole Main Branch"
-                required
-                value={form.branchName}
-                onChange={(e) => patch('branchName')(e.target.value)}
-              />
-            </section>
+            {step === 2 ? (
+              <section className="auth__roles">
+                <h3>{t('auth.register.business')}</h3>
+                <TextField
+                  label={t('auth.register.businessName')}
+                  name="businessName"
+                  placeholder="Selam Mart"
+                  required
+                  value={form.businessName}
+                  onChange={(e) => patch('businessName')(e.target.value)}
+                />
+
+                <div className="field">
+                  <span className="field__label" id="register-industry-label">
+                    {t('auth.register.industry')}
+                  </span>
+                  <div
+                    className="mm-industry-picker"
+                    role="group"
+                    aria-labelledby="register-industry-label"
+                  >
+                    {INDUSTRIES.map((ind) => {
+                      const selected = form.industry === ind.id;
+                      return (
+                        <button
+                          key={ind.id}
+                          type="button"
+                          className={`mm-industry-option ${selected ? 'is-selected' : ''}`}
+                          aria-pressed={selected}
+                          onClick={() => patch('industry')(ind.id)}
+                        >
+                          <span className="mm-industry-option-icon">{ind.icon}</span>
+                          <span>{ind.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <TextField
+                  label={t('auth.register.branchName')}
+                  name="branchName"
+                  placeholder="Bole Main Branch"
+                  required
+                  value={form.branchName}
+                  onChange={(e) => patch('branchName')(e.target.value)}
+                />
+              </section>
+            ) : null}
 
             {error ? (
               <p className="auth__api-error" role="alert">
@@ -420,13 +475,32 @@ export function RegisterPage() {
               </p>
             ) : null}
 
-            <Button type="submit" disabled={submitting}>
-              {submitting
-                ? t('auth.register.submitting')
-                : isAm
-                  ? 'የንግድ መለያዎን ይፍጠሩ'
-                  : 'Create Your Business Account'}
-            </Button>
+            <div className="mm-step-actions">
+              {step > 1 ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    setError(null);
+                    setStep(1);
+                  }}
+                >
+                  {isAm ? 'ተመለስ' : 'Back'}
+                </Button>
+              ) : null}
+
+              {step < 2 ? (
+                <Button type="submit">{isAm ? 'ቀጥል' : 'Continue'}</Button>
+              ) : (
+                <Button type="submit" disabled={submitting}>
+                  {submitting
+                    ? t('auth.register.submitting')
+                    : isAm
+                      ? 'መዝግብ እና ይፍጠሩ'
+                      : 'Register & Create Account'}
+                </Button>
+              )}
+            </div>
           </form>
 
           <footer className="auth__panel-foot mm-auth__foot">

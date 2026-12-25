@@ -1,0 +1,149 @@
+/* Platform Owner administration area — reuses the shared shell + ui styles;
+   only platform-specific layout helpers live here. */
+
+.platform-shell .app-sidebar__brand small {
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.platform-topbar__tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-accent, #0e7c5b);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  margin-left: 0.75rem;
+}
+
+.platform-content {
+  padding: 1.5rem;
+  max-width: 1400px;
+  width: 100%;
+}
+
+.platform-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+  margin-bottom: 1rem;
+}
+
+.platform-filters .field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 160px;
+}
+
+.platform-filters .field label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+.platform-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.platform-section {
+  margin-bottom: 1.5rem;
+}
+
+.platform-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 1rem;
+}
+
+.platform-kv {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 0.35rem 1rem;
+  font-size: 0.9rem;
+}
+
+.platform-kv dt {
+  font-weight: 600;
+  opacity: 0.7;
+}
+
+.platform-kv dd {
+  margin: 0;
+  word-break: break-word;
+}
+
+.platform-unavailable {
+  padding: 2rem;
+  text-align: center;
+  color: var(--color-text-muted, #5b6b66);
+}
+
+/* Metric cards — mirrors dashboard summary-card styling without depending on
+   the dashboard chunk's stylesheet. */
+.platform-metric-grid .ui-card {
+  padding: 1rem 1.1rem;
+}
+
+/* Scoped under .platform-metric-grid — the unscoped .summary-card__*
+   classes belong to the dashboard feature and must not collide. */
+.platform-metric-grid .summary-card__label {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.platform-metric-grid .summary-card__value {
+  margin: 0.25rem 0 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.platform-section__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.platform-section__header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.platform-muted {
+  opacity: 0.65;
+  font-size: 0.85rem;
+}
+
+.platform-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.platform-setting-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.platform-setting-row input,
+.platform-setting-row select {
+  max-width: 220px;
+}

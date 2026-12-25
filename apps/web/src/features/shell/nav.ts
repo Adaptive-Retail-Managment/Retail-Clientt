@@ -14,6 +14,13 @@ export interface NavItem {
   /** Permission required, or any-of list when `anyOf` is set. */
   permission?: string;
   anyOf?: readonly string[];
+  /**
+   * Demo-mode plan entitlements (subscription.feature.* keys from
+   * SUBSCRIPTION_PLANS). The item is plan-locked when the active demo
+   * business's plan includes none of them. API mode ignores this — real
+   * entitlements are enforced server-side.
+   */
+  planFeatures?: readonly string[];
 }
 
 export const NAV_ITEMS: readonly NavItem[] = [
@@ -35,14 +42,27 @@ export const NAV_ITEMS: readonly NavItem[] = [
     to: '/app/purchasing',
     labelKey: 'nav.purchasing',
     anyOf: ['purchasing.manage', 'purchasing.records', 'purchasing.prepare'],
+    planFeatures: ['subscription.feature.purchasing'],
   },
-  { to: '/app/employees', labelKey: 'nav.employees', permission: 'employees.manage' },
+  {
+    to: '/app/employees',
+    labelKey: 'nav.employees',
+    permission: 'employees.manage',
+    planFeatures: ['subscription.feature.employees'],
+  },
   {
     to: '/app/reports',
     labelKey: 'nav.reports',
     anyOf: ['reports.view', 'reports.branch'],
+    // Starter includes basic reports only; Growth/Business include full.
+    planFeatures: ['subscription.feature.reports', 'subscription.feature.reportsBasic'],
   },
-  { to: '/app/ai-insights', labelKey: 'nav.aiInsights', permission: 'ai.insights' },
+  {
+    to: '/app/ai-insights',
+    labelKey: 'nav.aiInsights',
+    permission: 'ai.insights',
+    planFeatures: ['subscription.feature.aiInsights'],
+  },
   {
     to: '/app/settings',
     labelKey: 'nav.settings',
