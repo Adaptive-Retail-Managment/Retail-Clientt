@@ -16,6 +16,7 @@ import { useSession } from '../../../app/contexts/session';
 import { useNotifications } from '../../notifications/hooks/use-notifications';
 import { SetupChecklist } from '../components/SetupChecklist';
 import { formatETB } from '../lib/format';
+import { intlTagFor } from '../../../lib/format';
 import { DashboardSection, SummaryCard } from '../components/SummaryCard';
 import { SalesChart } from '../components/SalesChart';
 import { ActivityList } from '../components/ActivityList';
@@ -135,7 +136,7 @@ export function DashboardPage({ businessContext, dashboard }: DashboardPageProps
     [notifications.items],
   );
 
-  const today = new Date().toLocaleDateString(locale === 'am' ? 'am-ET' : 'en-ET', {
+  const today = new Date().toLocaleDateString(intlTagFor(locale), {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
