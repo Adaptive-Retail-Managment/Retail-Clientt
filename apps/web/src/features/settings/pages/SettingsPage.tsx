@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
+import { LOCALES, LOCALE_META } from '../../../lib/i18n/locales';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import { Badge, Card, Spinner } from '../../../components/ui';
 import { DesktopDownload } from '../../../components/DesktopDownload';
@@ -80,7 +81,7 @@ export function SettingsPage() {
           <h2>{t('settings.language.title')}</h2>
           <p className="settings-card__sub">{t('settings.language.sub')}</p>
           <div className="settings-langs" role="group" aria-label={t('language.label')}>
-            {(['en', 'am'] as const).map((l) => (
+            {LOCALES.map((l) => (
               <button
                 key={l}
                 type="button"
@@ -88,7 +89,7 @@ export function SettingsPage() {
                 aria-pressed={locale === l}
                 onClick={() => setLocale(l)}
               >
-                {t(l === 'en' ? 'language.en' : 'language.am')}
+                <span lang={l}>{LOCALE_META[l].nativeName}</span>
               </button>
             ))}
           </div>

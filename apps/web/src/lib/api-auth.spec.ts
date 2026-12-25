@@ -2,11 +2,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   apiCreateBusiness,
   apiGetBusinessContext,
+  apiGetMe,
   apiListMyBusinesses,
   apiLogin,
   apiLogout,
   apiOnboardBusiness,
   apiRefresh,
+  apiUpdateLocale,
   bindApiAuthTokenProvider,
 } from './api-auth';
 import { ApiHttpError, setAuthTokenProvider } from './api-client';
@@ -130,6 +132,50 @@ describe('session lifecycle endpoints', () => {
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe('/api/v1/auth/logout');
     expect(init.method).toBe('POST');
+  });
+});
+
+describe('locale preference endpoints', () => {
+  it('apiGetMe GETs /api/v1/auth/me and maps preferredLocale', async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(
+        jsonResponse(
+          envelope({
+            id: 'u1',
+            email: 'o@x.example',
+            fullName: 'Owner',
+            preferredLocale: 'am',
+          }),
+        ),
+      ),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const me = await apiGetMe();
+
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('/api/v1/auth/me');
+    expect(init.method ?? 'GET').toBe('GET');
+    expect(me).toMatchObject({
+      id: 'u1',
+      displayName: 'Owner',
+      preferredLocale: 'am',
+    });
+  });
+
+  it('apiUpdateLocale PATCHes /api/v1/auth/me with the locale', async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(jsonResponse(envelope({ id: 'u1', preferredLocale: 'am' }))),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await apiUpdateLocale('am');
+
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('/api/v1/auth/me');
+    expect(init.method).toBe('PATCH');
+    expect(JSON.parse(init.body as string)).toEqual({ locale: 'am' });
+    expect(result).toEqual({ preferredLocale: 'am' });
   });
 });
 

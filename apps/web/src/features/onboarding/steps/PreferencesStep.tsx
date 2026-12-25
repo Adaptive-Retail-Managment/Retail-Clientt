@@ -1,4 +1,5 @@
-import { useTranslation, type Locale } from '../../../lib/i18n/i18n';
+import { useTranslation } from '../../../lib/i18n/i18n';
+import { LOCALES, LOCALE_META } from '../../../lib/i18n/locales';
 
 /**
  * Preferences step — only settings the demo actually supports. Today that is
@@ -17,7 +18,7 @@ export function PreferencesStep() {
         <legend>{t('onboarding.preferences.language')}</legend>
         <p className="onboarding-language__hint">{t('onboarding.preferences.languageDesc')}</p>
         <div className="onboarding-language__options" role="radiogroup">
-          {(['en', 'am'] as Locale[]).map((l) => (
+          {LOCALES.map((l) => (
             <label key={l} className="onboarding-language__option">
               <input
                 type="radio"
@@ -26,7 +27,7 @@ export function PreferencesStep() {
                 checked={locale === l}
                 onChange={() => setLocale(l)}
               />
-              <span>{t(`language.${l}`)}</span>
+              <span>{LOCALE_META[l].nativeName}</span>
             </label>
           ))}
         </div>

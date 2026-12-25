@@ -4,6 +4,27 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
+    <script>
+      // Locale anti-FOUC: apply the stored/device locale before first paint.
+      // Mirrors the resolution order in src/lib/i18n/i18n.tsx (device pref →
+      // browser language → English). The authenticated user's server-side
+      // preference is applied by the session layer after sign-in.
+      (function () {
+        try {
+          var supported = ['en', 'am'];
+          var stored = localStorage.getItem('arp.locale');
+          var locale = supported.indexOf(stored) !== -1 ? stored : null;
+          if (!locale && navigator.language) {
+            var base = navigator.language.toLowerCase().split(/[-_]/)[0];
+            if (supported.indexOf(base) !== -1) locale = base;
+          }
+          if (!locale) locale = 'en';
+          document.documentElement.lang = locale;
+        } catch (e) {
+          document.documentElement.lang = 'en';
+        }
+      })();
+    </script>
     <link rel="icon" type="image/jpeg" href="/modern-manage-logo.jpg" />
     <link rel="apple-touch-icon" href="/modern-manage-logo.jpg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
