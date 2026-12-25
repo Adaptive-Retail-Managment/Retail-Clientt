@@ -12,7 +12,6 @@ import { DemoEntryPage } from '../features/demo-entry/DemoEntryPage';
 import { SystemStatusPage } from '../features/system-status/pages/SystemStatusPage';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
-import { OnboardingPage } from '../features/onboarding/pages/OnboardingPage';
 import { DashboardPage } from '../features/dashboard/pages/DashboardPage';
 import { AppLayout } from '../features/shell/AppLayout';
 import { PosPage } from '../features/pos/PosPage';
@@ -104,7 +103,7 @@ const routes = [
   },
   {
     path: '/onboarding',
-    element: <OnboardingPage />,
+    element: <Navigate to="/register" replace />,
   },
   {
     path: '/app',

@@ -1288,6 +1288,10 @@ export const en = {
   'demo.experience.moved':
     'That page is not available in this experience — taking you to a permitted page.',
   'demo.experience.dismiss': 'Dismiss',
+  'demo.plans.title': 'Choose a subscription plan',
+  'demo.plans.lede':
+    'The plan sets which features this business can use — combine it with any role below.',
+  'demo.plan.selected': 'Selected',
   'demo.plan.locked.title': 'Not included in your plan',
   'demo.plan.locked.body':
     'This feature is part of the product but is not included in the selected subscription plan.',
@@ -1367,6 +1371,13 @@ export const en = {
   'auth.register.link': 'New to MODERN-MANAGE? Create your account',
   'auth.register.title': 'Create your account',
   'auth.register.lede': 'Set up your owner account and first business — it takes about a minute.',
+  'auth.register.promoKicker': 'Business Onboarding',
+  'auth.register.promoTitle': 'One Platform. Every Business. Smarter Management.',
+  'auth.register.promoBody':
+    'Create your owner account, set up your first business and branch, and start managing your retail operations in minutes.',
+  'auth.register.promoPoint1': 'Tailored to Grocery, Fashion, Pharmacy, or Cosmetics',
+  'auth.register.promoPoint2': 'Creates your Owner account & first branch atomically',
+  'auth.register.promoPoint3': 'ETB currency & Africa/Addis_Ababa timezone ready',
   'auth.register.account': 'Owner account',
   'auth.register.business': 'Your first business',
   'auth.register.fullName': 'Full name',
@@ -1379,6 +1390,12 @@ export const en = {
   'auth.register.industry': 'Business type',
   'auth.register.industryPlaceholder': 'Select a business type',
   'auth.register.branchName': 'First branch name',
+  'auth.register.plan.title': 'Choose your plan',
+  'auth.register.plan.branches': 'Up to {max} branches',
+  'auth.register.payError':
+    'Your account and business were created, but the payment could not be started. Retry below, or continue to your dashboard and pay later from Subscription settings.',
+  'auth.register.retryPayment': 'Retry payment',
+  'auth.register.continueDashboard': 'Continue to dashboard',
   'auth.register.submit': 'Create account & business',
   'auth.register.submitting': 'Creating your workspace…',
   'auth.register.error.required': 'Please fill in all required fields.',
