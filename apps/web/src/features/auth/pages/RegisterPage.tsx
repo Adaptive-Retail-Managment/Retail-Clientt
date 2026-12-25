@@ -192,7 +192,8 @@ export function RegisterPage() {
           email: form.email.trim(),
         },
       });
-      navigate('/app', { replace: true });
+      // Redirect to verification page instead of dashboard
+      navigate(`/verify-email?email=${encodeURIComponent(form.email.trim())}`, { replace: true });
     } catch (err) {
       setError(
         err instanceof ApiHttpError && (err.kind === 'conflict' || err.kind === 'not_found')

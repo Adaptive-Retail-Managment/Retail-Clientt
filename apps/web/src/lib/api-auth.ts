@@ -178,6 +178,24 @@ export async function apiLogout(refreshToken?: string): Promise<void> {
   });
 }
 
+/** POST /v1/auth/verify-email — verifies email with 6-digit code. */
+export async function apiVerifyEmail(code: string): Promise<{ message: string }> {
+  const body = await apiRequestOrThrow<{ message: string }>(`${API_V1}/auth/verify-email`, {
+    method: 'POST',
+    body: { code },
+  });
+  return unwrap<{ message: string }>(body);
+}
+
+/** POST /v1/auth/resend-verification — resends verification code. */
+export async function apiResendVerification(email: string): Promise<{ message: string }> {
+  const body = await apiRequestOrThrow<{ message: string }>(`${API_V1}/auth/resend-verification`, {
+    method: 'POST',
+    body: { email },
+  });
+  return unwrap<{ message: string }>(body);
+}
+
 /** GET /v1/me/businesses — memberships for the signed-in user. */
 export async function apiListMyBusinesses(): Promise<ApiMyBusiness[]> {
   const body = await apiRequestOrThrow<unknown>(`${API_V1}/me/businesses`);

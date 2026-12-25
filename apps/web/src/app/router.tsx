@@ -12,6 +12,8 @@ import { DemoEntryPage } from '../features/demo-entry/DemoEntryPage';
 import { SystemStatusPage } from '../features/system-status/pages/SystemStatusPage';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
+import { VerifyEmailPage } from '../features/auth/pages/VerifyEmailPage';
+import { ResendVerificationPage } from '../features/auth/pages/ResendVerificationPage';
 import { OnboardingPage } from '../features/onboarding/pages/OnboardingPage';
 import { DashboardPage } from '../features/dashboard/pages/DashboardPage';
 import { AppLayout } from '../features/shell/AppLayout';
@@ -81,6 +83,14 @@ const routes = [
   {
     path: '/register',
     element: <RegisterPage />,
+  },
+  {
+    path: '/verify-email',
+    element: <VerifyEmailPage />,
+  },
+  {
+    path: '/resend-verification',
+    element: <ResendVerificationPage />,
   },
   {
     path: '/onboarding',
