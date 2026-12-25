@@ -9,6 +9,7 @@ import {
 } from '../../lib/service-mode';
 import { BrandMark } from '../../components/BrandMark';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
+import { ThemeToggle } from '../../components/ThemeToggle';
 import { DesktopDownload } from '../../components/DesktopDownload';
 import {
   SUBSCRIPTION_PLANS,
@@ -240,6 +241,7 @@ export function LandingPage() {
           </nav>
 
           <div className="ed-nav-actions">
+            <ThemeToggle onDark />
             <LanguageSwitcher />
             <Link to="/login" className="ed-btn ed-btn--ghost" onClick={handleSignInClick}>
               {t('landing.nav.signIn')}
@@ -300,7 +302,10 @@ export function LandingPage() {
               </a>
             </nav>
             <div className="ed-mobile-actions">
-              <LanguageSwitcher />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <LanguageSwitcher />
+                <ThemeToggle />
+              </div>
               <div className="ed-mobile-ctas">
                 <Link
                   to="/login"
@@ -523,11 +528,11 @@ export function LandingPage() {
               </svg>
               <div className="ed-forecast-list">
                 <div>
-                  <span>Replenishment suggestion</span>
+                  <span>{t('landing.mock.replenishment')}</span>
                   <strong>+45 units · Bole Main</strong>
                 </div>
                 <div>
-                  <span>Expiry risk window</span>
+                  <span>{t('landing.mock.expiryRisk')}</span>
                   <strong>3 batches in 14 days</strong>
                 </div>
               </div>

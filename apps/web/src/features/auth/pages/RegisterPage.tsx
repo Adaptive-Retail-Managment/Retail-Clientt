@@ -13,6 +13,7 @@ import {
 } from '../../subscription/api/subscription-plans';
 import { BrandMark } from '../../../components/BrandMark';
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
+import { ThemeToggle } from '../../../components/ThemeToggle';
 import { Button, TextField } from '../../../components/ui';
 import {
   branchCodeFor,
@@ -286,7 +287,10 @@ export function RegisterPage() {
               </span>
               <span>{t('app.name')}</span>
             </Link>
-            <LanguageSwitcher />
+            <div className="mm-auth__promo-controls">
+              <ThemeToggle onDark />
+              <LanguageSwitcher />
+            </div>
           </div>
 
           <div className="auth__promo-body">

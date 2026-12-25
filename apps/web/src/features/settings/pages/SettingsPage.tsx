@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { LOCALES, LOCALE_META } from '../../../lib/i18n/locales';
+import { useTheme } from '../../../lib/theme/theme';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import { Badge, Card, Spinner } from '../../../components/ui';
 import { DesktopDownload } from '../../../components/DesktopDownload';
@@ -25,6 +26,7 @@ type LoadState = 'loading' | 'ready' | 'error';
  */
 export function SettingsPage() {
   const { t, locale, setLocale } = useTranslation();
+  const { theme, setTheme } = useTheme();
   const { workspace } = useWorkspace();
   const { session } = useSession();
   const { can } = useActivePermissions();
@@ -90,6 +92,24 @@ export function SettingsPage() {
                 onClick={() => setLocale(l)}
               >
                 <span lang={l}>{LOCALE_META[l].nativeName}</span>
+              </button>
+            ))}
+          </div>
+        </Card>
+
+        <Card className="settings-card">
+          <h2>{t('settings.appearance.title')}</h2>
+          <p className="settings-card__sub">{t('settings.appearance.sub')}</p>
+          <div className="settings-langs" role="group" aria-label={t('settings.appearance.theme')}>
+            {(['light', 'dark'] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                className={`settings-langs__option${theme === mode ? ' is-active' : ''}`}
+                aria-pressed={theme === mode}
+                onClick={() => setTheme(mode)}
+              >
+                {mode === 'light' ? 'Light' : 'Dark'}
               </button>
             ))}
           </div>

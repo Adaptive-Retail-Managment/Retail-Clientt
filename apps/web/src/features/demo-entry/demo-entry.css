@@ -97,7 +97,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.09em;
-  color: var(--brand-teal, #4a6e89);
+  color: var(--accent-text, #35546c);
   margin: 0 0 0.75rem;
 }
 
@@ -262,7 +262,7 @@
   height: 40px;
   border-radius: 11px;
   background: var(--surface-muted, #eaf0f5);
-  color: var(--brand-teal, #4a6e89);
+  color: var(--accent-text, #35546c);
 }
 
 .dm-role-card__tag {
@@ -273,7 +273,7 @@
   padding: 0.22rem 0.6rem;
   border-radius: 999px;
   background: var(--surface-muted, #eaf0f5);
-  color: var(--brand-teal, #4a6e89);
+  color: var(--accent-text, #35546c);
 }
 
 .dm-role-card h3 {
@@ -311,7 +311,7 @@
 }
 
 .dm-alternatives a {
-  color: var(--brand-teal, #4a6e89);
+  color: var(--accent-text, #35546c);
   font-weight: 600;
   text-decoration: none;
 }
@@ -338,6 +338,7 @@
     grid-template-columns: 1fr;
   }
 }
+
 /* ---------- Plan selector (experience preview) ---------- */
 
 .dm-plan-grid {

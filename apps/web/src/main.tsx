@@ -5,6 +5,7 @@ import { DesktopProvider } from './app/contexts/desktop';
 import { SessionLocaleSync, SessionProvider } from './app/contexts/session';
 import { WorkspaceProvider } from './app/contexts/workspace';
 import { I18nProvider } from './lib/i18n/i18n';
+import { ThemeProvider } from './lib/theme/theme';
 import { ToastProvider } from './components/ui';
 import './styles/tokens.css';
 import './styles/global.css';
@@ -19,16 +20,18 @@ if (!container) {
 createRoot(container).render(
   <StrictMode>
     <DesktopProvider>
-      <I18nProvider>
-        <SessionProvider>
-          <SessionLocaleSync />
-          <WorkspaceProvider>
-            <ToastProvider>
-              <App />
-            </ToastProvider>
-          </WorkspaceProvider>
-        </SessionProvider>
-      </I18nProvider>
+      <ThemeProvider>
+        <I18nProvider>
+          <SessionProvider>
+            <SessionLocaleSync />
+            <WorkspaceProvider>
+              <ToastProvider>
+                <App />
+              </ToastProvider>
+            </WorkspaceProvider>
+          </SessionProvider>
+        </I18nProvider>
+      </ThemeProvider>
     </DesktopProvider>
   </StrictMode>,
 );
