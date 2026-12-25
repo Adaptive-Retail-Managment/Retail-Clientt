@@ -80,6 +80,8 @@ export default defineConfig({
   server: {
     port: 5175,
     strictPort: true,
+    // Allow tunneled dev domains (e.g. Chapa return_url testing) — dev only.
+    allowedHosts: true,
     proxy: {
       '/api': { target: apiTarget, changeOrigin: true },
       '/health': { target: apiTarget, changeOrigin: true },

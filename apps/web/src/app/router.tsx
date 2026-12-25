@@ -22,6 +22,7 @@ import { ProductsPage } from '../features/catalog/pages/ProductsPage';
 import { ProductFormPage } from '../features/catalog/pages/ProductFormPage';
 import { ProductDetailPage } from '../features/catalog/pages/ProductDetailPage';
 import { CategoriesPage } from '../features/catalog/pages/CategoriesPage';
+import { ProductImportPage } from '../features/catalog/pages/ProductImportPage';
 
 import { InventoryLayout } from '../features/inventory/pages/InventoryLayout';
 import { InventoryOverviewPage } from '../features/inventory/pages/InventoryOverviewPage';
@@ -133,6 +134,7 @@ const routes = [
           { index: true, element: <DashboardPage /> },
           { path: 'products', element: <ProductsPage /> },
           { path: 'products/new', element: <ProductFormPage /> },
+          { path: 'products/import', element: <ProductImportPage /> },
           { path: 'products/categories', element: <CategoriesPage /> },
           { path: 'products/:productId', element: <ProductDetailPage /> },
           { path: 'products/:productId/edit', element: <ProductFormPage /> },

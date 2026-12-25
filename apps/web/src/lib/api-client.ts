@@ -228,8 +228,11 @@ export async function apiRequest<T>(
   };
   const token = authTokenProvider?.();
   if (token) headers['Authorization'] = `Bearer ${token}`;
-  let payload: string | undefined;
-  if (body !== undefined) {
+  let payload: BodyInit | undefined;
+  if (body instanceof FormData) {
+    // Multipart upload — the browser sets the boundary; never JSON-encode.
+    payload = body;
+  } else if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
     payload = JSON.stringify(body);
   }
