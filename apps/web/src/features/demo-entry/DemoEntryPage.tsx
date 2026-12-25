@@ -14,6 +14,7 @@ import { SUBSCRIPTION_PLANS } from '../subscription/api/subscription-plans';
 import { getDemoPlanId, setDemoPlanId } from '../subscription/api/demo-plan-store';
 import { listDemoBusinesses } from '../dashboard/api/demo-business-registry';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
+import { ThemeToggle } from '../../components/ThemeToggle';
 import { Button } from '../../components/ui';
 import './demo-entry.css';
 
@@ -156,6 +157,7 @@ export function DemoEntryPage() {
             <span>{t('app.name')}</span>
           </Link>
           <nav className="dm-nav" aria-label={t('demo.title')}>
+            <ThemeToggle onDark />
             <LanguageSwitcher />
             <Link to="/">{t('demo.backHome')}</Link>
             <Link to="/login" onClick={handleSignInClick}>

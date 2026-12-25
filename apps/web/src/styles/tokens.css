@@ -16,11 +16,15 @@
 
   /* --- Surfaces & text -------------------------------------------------- */
   --bg: #f5f8fb; /* main light background */
+  --bg-secondary: #eaf0f5; /* secondary light background */
   --surface: #ffffff; /* cards, panels */
   --surface-muted: #eaf0f5; /* subtle surface, hover */
+  --surface-elevated: #ffffff; /* popovers, dialogs */
   --border: #dce5ed;
   --text: #172536;
+  --text-secondary: #4f6173;
   --text-muted: #66788a;
+  --accent-text: #35546c;
 
   /* --- Semantic colors --------------------------------------------------- */
   --success: #16845b;
@@ -117,11 +121,15 @@
   :root {
     color-scheme: dark;
     --bg: #0b1325;
+    --bg-secondary: #111d30;
     --surface: #132136;
     --surface-muted: #1d374e;
+    --surface-elevated: #1d374e;
     --border: #26435e;
     --text: #f5f8fb;
+    --text-secondary: #b6c5d2;
     --text-muted: #8aa9be;
+    --accent-text: #a9c7dd;
     --accent-soft: #1d374e;
     --success-soft: #12301f;
     --warning-soft: #33270f;
@@ -138,11 +146,15 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
   --bg: #0b1325;
+  --bg-secondary: #111d30;
   --surface: #132136;
   --surface-muted: #1d374e;
+  --surface-elevated: #1d374e;
   --border: #26435e;
   --text: #f5f8fb;
+  --text-secondary: #b6c5d2;
   --text-muted: #8aa9be;
+  --accent-text: #a9c7dd;
   --accent-soft: #1d374e;
   --success-soft: #12301f;
   --warning-soft: #33270f;

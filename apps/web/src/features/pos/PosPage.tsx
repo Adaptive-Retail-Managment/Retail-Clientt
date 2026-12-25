@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from '../../lib/i18n/i18n';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
+import { ThemeToggle } from '../../components/ThemeToggle';
 import { Alert, Badge, Button, Dialog, Skeleton, useToast } from '../../components/ui';
 import { useSession } from '../../app/contexts/session';
 import { useWorkspace } from '../../app/contexts/workspace';
@@ -413,6 +414,8 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
           <Badge tone={online ? 'success' : 'danger'}>
             {online ? t('pos.online') : t('pos.offline')}
           </Badge>
+
+          <ThemeToggle onDark />
 
           <LanguageSwitcher />
 

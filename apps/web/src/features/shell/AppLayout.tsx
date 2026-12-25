@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, Outlet } from 'react-router-dom';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
+import { ThemeToggle } from '../../components/ThemeToggle';
 import { useTranslation } from '../../lib/i18n/i18n';
 import { useSession } from '../../app/contexts/session';
 import { getServiceMode } from '../../lib/service-mode';
@@ -87,6 +88,7 @@ export function AppLayout() {
                 <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
               </svg>
             </Link>
+            <ThemeToggle />
             <LanguageSwitcher />
             {session.status === 'authenticated' ? (
               <button type="button" className="app-topbar__user" onClick={signOut}>

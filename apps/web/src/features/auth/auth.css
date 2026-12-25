@@ -539,6 +539,12 @@
   flex: 0 0 auto;
 }
 
+.mm-auth__promo-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
 /* Verification Code Input */
 .mm-verification-code input {
   font-size: 1.5rem;

@@ -5,6 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('arp.theme.v1');
+          var theme =
+            stored === 'light' || stored === 'dark'
+              ? stored
+              : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
+    <script>
       // Locale anti-FOUC: apply the stored/device locale before first paint.
       // Mirrors the resolution order in src/lib/i18n/i18n.tsx (device pref →
       // browser language → English). The authenticated user's server-side
