@@ -226,6 +226,7 @@ export class DemoSalesService implements SalesService {
       };
       if (p.variants.length > 0) {
         for (const v of p.variants) {
+          if (v.status === 'archived') continue;
           push(v.id, v.sku, v.name, v.sellingPrice ?? p.sellingPrice);
         }
       } else {
@@ -417,6 +418,12 @@ export class DemoSalesService implements SalesService {
         const variant = line.variantId
           ? info.product.variants.find((v) => v.id === line.variantId)
           : undefined;
+        if (variant?.status === 'archived') {
+          throw new DemoInventoryError(
+            `${info.productName} (${info.variantName ?? 'variant'}) is not available for sale`,
+            'VALIDATION',
+          );
+        }
         const unitPrice = variant?.sellingPrice ?? info.product.sellingPrice;
         const balId = balanceId(businessId, input.branchId, line.productId, line.variantId);
         const bal = await tx.get<StockBalance>(DEMO_STORES.stockBalances, balId);
