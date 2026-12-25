@@ -358,9 +358,24 @@
     display: inline-flex;
   }
 
+  /* The topbar carries many tools (demo badge, plan/role switcher, plan
+     indicator, business+branch selects, notifications, language, user).
+     On narrow screens it wraps onto a second row instead of overflowing
+     the viewport horizontally. */
   .app-topbar {
-    padding: 0 var(--space-3);
-    gap: var(--space-2);
+    height: auto;
+    min-height: var(--topbar-height);
+    flex-wrap: wrap;
+    padding: var(--space-2) var(--space-3);
+    row-gap: var(--space-2);
+    column-gap: var(--space-2);
+  }
+
+  .app-topbar__tools {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: var(--space-2);
+    min-width: 0;
   }
 
   .app-shell__content {
@@ -373,6 +388,39 @@
 
   .context-switcher__branch {
     display: none;
+  }
+
+  .context-switcher__limit {
+    display: none;
+  }
+
+  .app-topbar__plan-status {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Extra compaction: the plan chip duplicates the demo plan select (demo
+     mode) and is reachable via /app/subscription, so it steps aside on
+     phones to keep the essential tools on one wrapped row. */
+  .app-topbar__plan {
+    display: none;
+  }
+
+  .demo-switcher__label {
+    display: none;
+  }
+
+  .demo-switcher__select {
+    max-width: 7.5rem;
+  }
+
+  .context-switcher__select {
+    max-width: 7.5rem;
+  }
+
+  .breadcrumbs {
+    font-size: var(--font-size-xs);
   }
 }
 
