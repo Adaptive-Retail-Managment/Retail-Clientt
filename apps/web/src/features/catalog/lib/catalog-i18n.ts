@@ -35,15 +35,8 @@ export function useCatalogT(): CatalogT {
   const dict = DICTS[locale];
 
   return useMemo(() => {
-    const pick = (
-      table: keyof CatalogLabelDict,
-      key: string,
-      fallback?: string,
-    ): string =>
-      dict[table][key] ??
-      enCatalogLabels[table][key] ??
-      fallback ??
-      key;
+    const pick = (table: keyof CatalogLabelDict, key: string, fallback?: string): string =>
+      dict[table][key] ?? enCatalogLabels[table][key] ?? fallback ?? key;
 
     return {
       unit: (code, fallback) => pick('units', code, fallback),
