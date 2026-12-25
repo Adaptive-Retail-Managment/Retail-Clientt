@@ -1795,7 +1795,45 @@ export const en = {
   'subscription.status.trialing': 'Trial',
   'subscription.status.active': 'Active',
   'subscription.status.past_due': 'Past due',
+  'subscription.status.suspended': 'Suspended',
   'subscription.status.cancelled': 'Cancelled',
+  'subscription.status.expired': 'Expired',
+  'subscription.statusHint.trialing':
+    'You are on a free trial. Choose a plan and complete payment before it ends to keep paid features.',
+  'subscription.statusHint.active':
+    'Your subscription is active. Renewal is manual — pay before the period ends to avoid interruption.',
+  'subscription.statusHint.past_due':
+    'A payment is overdue. Your plan features remain available during the grace period — renew soon to avoid suspension.',
+  'subscription.statusHint.suspended':
+    'Your subscription is suspended. Paid-plan features are unavailable until the subscription is reactivated.',
+  'subscription.statusHint.cancelled':
+    'This subscription is cancelled. Choose a plan below to start a new subscription.',
+  'subscription.statusHint.expired':
+    'This subscription has expired. Choose a plan below to subscribe again.',
+  'subscription.none.title': 'No active subscription',
+  'subscription.none.body':
+    'This business does not have a subscription yet. Core modules remain available — choose a plan to unlock purchasing, employees and other plan features.',
+  'subscription.none.cta': 'Choose a plan',
+  'subscription.current.price': 'Price',
+  'subscription.current.startDate': 'Started',
+  'subscription.current.branchUsage': '{used} of {max} branches',
+  'subscription.compare.title': 'Compare plans',
+  'subscription.compare.sub':
+    'Every plan includes POS, catalog and inventory. Compare entitlements and pick what fits.',
+  'subscription.compare.col.feature': 'Capability',
+  'subscription.compare.included': 'Included',
+  'subscription.compare.notIncluded': 'Not included',
+  'subscription.compare.row.pos': 'Point of sale',
+  'subscription.compare.row.catalog': 'Products & catalog',
+  'subscription.compare.row.inventory': 'Inventory',
+  'subscription.compare.row.reportsBasic': 'Basic reports',
+  'subscription.compare.row.reports': 'Full reports',
+  'subscription.compare.row.purchasing': 'Purchasing',
+  'subscription.compare.row.employees': 'Employee management',
+  'subscription.compare.row.aiInsights': 'AI insights',
+  'subscription.compare.row.branches': 'Branches',
+  'subscription.compare.row.prioritySupport': 'Priority support',
+  'subscription.plan.downgradeCta': 'Switch to this plan',
   'subscription.cycle.label': 'Billing cycle',
   'subscription.cycle.monthly': 'Monthly',
   'subscription.cycle.yearly': 'Yearly',
@@ -1822,6 +1860,34 @@ export const en = {
   'subscription.pay.confirmStart': 'Create payment attempt',
   'subscription.pay.noAutoRenew':
     'Renewal is always manual — you will never be charged automatically.',
+  'subscription.pay.currentPlan': 'Current plan',
+  'subscription.pay.selectedPlan': 'Selected plan',
+  'subscription.pay.priceDiff': 'Price difference',
+  'subscription.pay.branchCapacity': 'Branch capacity',
+  'subscription.pay.newEntitlements': 'New with this plan',
+  'subscription.pay.downgradeTitle': 'Plan downgrade',
+  'subscription.pay.downgradeBody':
+    'Switching to a lower plan keeps all your data, but these features and limits will no longer be available:',
+  'subscription.pay.chapaDemo':
+    'Simulated Chapa checkout — no real payment occurs. Choose an outcome to continue.',
+  'subscription.pay.simulated': 'Simulated Chapa checkout',
+  'subscription.pay.simCancel': 'Cancel',
+  'subscription.pay.simFail': 'Fail payment',
+  'subscription.pay.simSuccess': 'Pay successfully',
+  'subscription.downgrade.dialogTitle': 'Schedule plan downgrade',
+  'subscription.downgrade.targetPlan': 'Target plan',
+  'subscription.downgrade.effectiveDate': 'Takes effect',
+  'subscription.downgrade.renewalPrice': 'Next renewal price',
+  'subscription.downgrade.noRefund':
+    'Downgrades take effect at the end of your current paid period. No refund, account credit or proration will be issued — you keep the current plan and its features until then, and no payment is charged today.',
+  'subscription.downgrade.confirmCta': 'Schedule downgrade',
+  'subscription.downgrade.pendingTitle': 'Scheduled plan change',
+  'subscription.downgrade.pendingBody':
+    'Your plan will switch to {plan} on {date}. Until then your current plan and features stay active. Next renewal will be {price} — payment is always manual.',
+  'subscription.downgrade.cancelCta': 'Cancel scheduled change',
+  'subscription.toast.downgradeScheduled': 'Plan change scheduled for {date}.',
+  'subscription.toast.downgradeCancelled': 'Scheduled plan change cancelled.',
+  'subscription.error.planChange': 'Could not update the scheduled plan change.',
   'subscription.plans.title': 'Plans',
   'subscription.plans.sub':
     'All prices in Ethiopian Birr. Compare features and choose what fits your business.',
@@ -1861,6 +1927,7 @@ export const en = {
   'subscription.payStatus.paid': 'Paid',
   'subscription.payStatus.failed': 'Failed',
   'subscription.payStatus.cancelled': 'Cancelled',
+  'subscription.payStatus.expired': 'Expired',
   'subscription.toast.paymentCreated':
     'Payment attempt {ref} created — complete payment to activate.',
   'subscription.toast.confirmed': 'Payment confirmed — subscription updated.',

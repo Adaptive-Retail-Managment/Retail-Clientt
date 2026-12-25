@@ -79,6 +79,12 @@
   font-size: var(--font-size-sm, 0.875rem);
 }
 
+.subscription-current__hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm, 0.8125rem);
+}
+
 .subscription-current__actions {
   display: flex;
   gap: var(--space-2, 0.5rem);
@@ -206,6 +212,87 @@
   gap: var(--space-4, 1rem);
 }
 
+/* ---------- Plan comparison table ---------- */
+
+.subscription-compare__plan {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 110px;
+}
+
+.subscription-compare__price {
+  color: var(--text-muted);
+  font-size: var(--font-size-sm, 0.75rem);
+  font-weight: 400;
+}
+
+.subscription-compare__current {
+  background: color-mix(in srgb, var(--accent, #1b766a) 6%, transparent);
+}
+
+.subscription-compare__yes {
+  color: var(--accent, #1b766a);
+  font-weight: 700;
+}
+
+.subscription-compare__no {
+  color: var(--text-muted);
+}
+
+/* ---------- Payment summary dialog ---------- */
+
+.subscription-pay-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3, 0.75rem);
+  margin: 0;
+}
+
+.subscription-pay-summary dt {
+  font-size: var(--font-size-sm, 0.75rem);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.subscription-pay-summary dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  font-size: var(--font-size-sm, 0.875rem);
+}
+
+.subscription-pay__gains,
+.subscription-pay__downgrade {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 8px);
+  padding: var(--space-3, 0.75rem);
+  font-size: var(--font-size-sm, 0.875rem);
+}
+
+.subscription-pay__gains {
+  border-color: color-mix(in srgb, var(--accent, #1b766a) 40%, var(--border));
+}
+
+.subscription-pay__downgrade {
+  border-color: color-mix(in srgb, var(--warning, #b7791f) 45%, var(--border));
+}
+
+.subscription-pay__gains p,
+.subscription-pay__downgrade p {
+  margin: var(--space-1, 0.25rem) 0 var(--space-2, 0.5rem);
+  color: var(--text-muted);
+}
+
+.subscription-pay__gains ul,
+.subscription-pay__downgrade ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 @media (max-width: 720px) {
   .subscription-pending {
     flex-direction: column;
@@ -214,4 +301,22 @@
   .subscription-pending__actions {
     width: 100%;
   }
+}
+
+/* ---------- Simulated Chapa checkout (demo) ---------- */
+
+.subscription-pending__sim {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--border, #dce5ed);
+}
+
+.subscription-pending__sim-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--warning, #b45309);
 }
