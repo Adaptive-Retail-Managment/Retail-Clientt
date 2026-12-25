@@ -1745,18 +1745,14 @@ export const am: Record<TranslationKey, string> = {
   'subscription.status.suspended': 'ታግዷል',
   'subscription.status.cancelled': 'ተሰርዟል',
   'subscription.status.expired': 'ጊዜው አልፏል',
-  'subscription.statusHint.trialing':
-    'በነፃ ሙከራ ላይ ነዎት። ክፍያ ያለባቸውን ባህሪያት ለማቆየት ከማብቂያው በፊት እቅድ ይምረጡ።',
+  'subscription.statusHint.trialing': 'በነፃ ሙከራ ላይ ነዎት። ክፍያ ያለባቸውን ባህሪያት ለማቆየት ከማብቂያው በፊት እቅድ ይምረጡ።',
   'subscription.statusHint.active':
     'ደንበኝነትዎ ንቁ ነው። እድሳናው በእጅ ነው — አገልግሎት እንዳይቋረጥ ከጊዜው መጨረሻ በፊት ይክፈሉ።',
   'subscription.statusHint.past_due':
     'ክፍያ ተካልፏል። በጊዜያዊ የምህዳር ጊዜ ውስጥ የፕላንዎ ባህሪያት ይቆያሉ — እንዳይታገድ በቅርቡ ያድሱ።',
-  'subscription.statusHint.suspended':
-    'ደንበኝነትዎ ታግዷል። ደንበኝነቱ እስኪሰረዝ ድረስ የክፍያ ባህሪያት አይገኙም።',
-  'subscription.statusHint.cancelled':
-    'ይህ ደንበኝነት ተሰርዟል። አዲስ ደንበኝነት ለመጀመር ከታች እቅድ ይምረጡ።',
-  'subscription.statusHint.expired':
-    'የዚህ ደንበኝነት ጊዜ አልፏል። እንደገና ለመመዝገብ ከታች እቅድ ይምረጡ።',
+  'subscription.statusHint.suspended': 'ደንበኝነትዎ ታግዷል። ደንበኝነቱ እስኪሰረዝ ድረስ የክፍያ ባህሪያት አይገኙም።',
+  'subscription.statusHint.cancelled': 'ይህ ደንበኝነት ተሰርዟል። አዲስ ደንበኝነት ለመጀመር ከታች እቅድ ይምረጡ።',
+  'subscription.statusHint.expired': 'የዚህ ደንበኝነት ጊዜ አልፏል። እንደገና ለመመዝገብ ከታች እቅድ ይምረጡ።',
   'subscription.none.title': 'ንቁ ደንበኝነት የለም',
   'subscription.none.body':
     'ይህ ንግድ እስካሁን ደንበኝነት የለውም። ዋና ሞጁሎች ይቆያሉ — ግዥ፣ ሰራተኞች እና ሌሎችን የፕላን ባህሪያት ለመክፈት እቅድ ይምረጡ።',
@@ -1765,8 +1761,7 @@ export const am: Record<TranslationKey, string> = {
   'subscription.current.startDate': 'የተጀመረ',
   'subscription.current.branchUsage': '{used} ከ{max} ቅርንጫፎች',
   'subscription.compare.title': 'ፕላኖችን ያወዳድሩ',
-  'subscription.compare.sub':
-    'ሁሉም ፕላኖች POS፣ ካታሎግ እና ክምችት ያካትታሉ። ባህሪያትን ያወዳድሩ።',
+  'subscription.compare.sub': 'ሁሉም ፕላኖች POS፣ ካታሎግ እና ክምችት ያካትታሉ። ባህሪያትን ያወዳድሩ።',
   'subscription.compare.col.feature': 'ችሎታ',
   'subscription.compare.included': 'ተካትቷል',
   'subscription.compare.notIncluded': 'አልተካተተም',
@@ -1814,8 +1809,7 @@ export const am: Record<TranslationKey, string> = {
   'subscription.pay.downgradeTitle': 'የፕላን ማውረድ',
   'subscription.pay.downgradeBody':
     'ወደ ዝቅተኛ ፕላን መቀየር ሁሉንም ውሂብዎን ይጠብቃል፣ ግን እነዚህ ባህሪያት እና ገደቦች አይገኙም:',
-  'subscription.pay.chapaDemo':
-    'የተመሰለ Chapa ክፍያ — እውነተኛ ክፍያ አይካሄድም። ለመቀጠል ውጤት ይምረጡ።',
+  'subscription.pay.chapaDemo': 'የተመሰለ Chapa ክፍያ — እውነተኛ ክፍያ አይካሄድም። ለመቀጠል ውጤት ይምረጡ።',
   'subscription.pay.simulated': 'የተመሰለ Chapa ክፍያ',
   'subscription.pay.simCancel': 'ሰርዝ',
   'subscription.pay.simFail': 'ክፍያ አስተካክል',

@@ -29,7 +29,7 @@ export function PaymentReturnPage() {
   const started = useRef(false);
 
   const businessId =
-    session.status === 'authenticated' ? session.memberships[0]?.businessId ?? null : null;
+    session.status === 'authenticated' ? (session.memberships[0]?.businessId ?? null) : null;
 
   useEffect(() => {
     if (started.current) return;
@@ -53,7 +53,10 @@ export function PaymentReturnPage() {
       .catch((err) => {
         // 401/network → ask the user to sign in and retry from the app.
         setState({
-          kind: err instanceof ApiHttpError && err.kind === 'unauthorized' ? 'unauthenticated' : 'error',
+          kind:
+            err instanceof ApiHttpError && err.kind === 'unauthorized'
+              ? 'unauthenticated'
+              : 'error',
         });
       });
   }, [txRef, businessId, session.status, refreshSession]);
@@ -76,13 +79,11 @@ export function PaymentReturnPage() {
             <h1>{t(statusKey)}</h1>
             <p className="lede">
               {t(
-                (
-                  state.status === 'SUCCESS'
-                    ? 'payment.return.successBody'
-                    : state.status === 'PENDING'
-                      ? 'payment.return.pendingBody'
-                      : 'payment.return.failedBody'
-                ) as TranslationKey,
+                (state.status === 'SUCCESS'
+                  ? 'payment.return.successBody'
+                  : state.status === 'PENDING'
+                    ? 'payment.return.pendingBody'
+                    : 'payment.return.failedBody') as TranslationKey,
               )}
             </p>
             <p>

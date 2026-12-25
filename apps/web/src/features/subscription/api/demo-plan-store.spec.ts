@@ -68,10 +68,7 @@ describe('demo-plan-store', () => {
     expect(demoPlanAllows(BIZ, ['subscription.feature.employees'])).toBe(false);
     expect(demoPlanAllows(BIZ, ['subscription.feature.aiInsights'])).toBe(false);
     expect(
-      demoPlanAllows(BIZ, [
-        'subscription.feature.reports',
-        'subscription.feature.reportsBasic',
-      ]),
+      demoPlanAllows(BIZ, ['subscription.feature.reports', 'subscription.feature.reportsBasic']),
     ).toBe(true);
 
     // Business: everything including aiInsights.
@@ -88,9 +85,7 @@ describe('demo-plan-store', () => {
   });
 
   it('branch limits match the authoritative plan definitions', () => {
-    const limits = Object.fromEntries(
-      SUBSCRIPTION_PLANS.map((p) => [p.id, p.maxBranches]),
-    );
+    const limits = Object.fromEntries(SUBSCRIPTION_PLANS.map((p) => [p.id, p.maxBranches]));
     expect(limits).toEqual({ starter: 1, growth: 3, business: 10 });
   });
 

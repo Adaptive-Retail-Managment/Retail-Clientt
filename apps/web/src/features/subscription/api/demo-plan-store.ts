@@ -125,10 +125,7 @@ export function demoPlanAllows(
 }
 
 /** Feature check against an explicit plan id (no store read). */
-export function planFeaturesInclude(
-  planId: string,
-  requiredFeatures: readonly string[],
-): boolean {
+export function planFeaturesInclude(planId: string, requiredFeatures: readonly string[]): boolean {
   const plan = findPlan(planId);
   if (!plan) return false;
   return requiredFeatures.some((f) => plan.featureKeys.includes(f));
@@ -183,10 +180,6 @@ export function demoBranchActivatable(
  * tell the user which plan unlocks a locked feature. Plans are nested
  * (Business ⊃ Growth ⊃ Starter), so the first match is the entry tier.
  */
-export function requiredPlanFor(
-  features: readonly string[],
-): PlanDefinition | undefined {
-  return SUBSCRIPTION_PLANS.find((p) =>
-    features.some((f) => p.featureKeys.includes(f)),
-  );
+export function requiredPlanFor(features: readonly string[]): PlanDefinition | undefined {
+  return SUBSCRIPTION_PLANS.find((p) => features.some((f) => p.featureKeys.includes(f)));
 }

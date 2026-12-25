@@ -129,9 +129,17 @@ describe('ApiSubscriptionService', () => {
       writable: true,
     });
     try {
-      const attempt = await new ApiSubscriptionService(OWNER).initiatePayment('biz-1', 'starter', 'monthly');
+      const attempt = await new ApiSubscriptionService(OWNER).initiatePayment(
+        'biz-1',
+        'starter',
+        'monthly',
+      );
       expect(apiInitializePayment).toHaveBeenCalledWith(
-        expect.objectContaining({ businessId: 'biz-1', planCode: 'starter', billingCycle: 'MONTHLY' }),
+        expect.objectContaining({
+          businessId: 'biz-1',
+          planCode: 'starter',
+          billingCycle: 'MONTHLY',
+        }),
       );
       expect(assign).toHaveBeenCalledWith('https://checkout.chapa.co/x');
       expect(attempt).toMatchObject({ status: 'pending', reference: 'tx-new', amountEtb: 499 });
@@ -151,7 +159,10 @@ describe('ApiSubscriptionService', () => {
   it('setCancelAtPeriodEnd and cancelAttempt hit the subscription endpoints', async () => {
     const svc = new ApiSubscriptionService(OWNER);
     vi.mocked(apiGetSubscriptionOverview)
-      .mockResolvedValueOnce({ ...overview, subscription: { ...overview.subscription, cancelAtPeriodEnd: true } })
+      .mockResolvedValueOnce({
+        ...overview,
+        subscription: { ...overview.subscription, cancelAtPeriodEnd: true },
+      })
       .mockResolvedValue(overview);
     await svc.setCancelAtPeriodEnd('biz-1', true);
     expect(apiSetSubscriptionCancelAtPeriodEnd).toHaveBeenCalledWith('biz-1', true);

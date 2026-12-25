@@ -105,9 +105,7 @@ export class ApiSubscriptionService implements SubscriptionService {
     this.requireOwner();
     const overview = await apiGetSubscriptionOverview(businessId);
     const pendingAttempt =
-      overview.attempts
-        .map(mapAttempt)
-        .find((a) => a.status === 'pending') ?? null;
+      overview.attempts.map(mapAttempt).find((a) => a.status === 'pending') ?? null;
     const history: BillingHistoryEntry[] = overview.attempts
       .filter((a) => a.status !== 'PENDING')
       .map((a) => ({
@@ -226,10 +224,7 @@ export class ApiSubscriptionService implements SubscriptionService {
     return mapSubscription(overview.subscription);
   }
 
-  async schedulePlanChange(
-    businessId: string,
-    planCode: string,
-  ): Promise<PendingPlanChange> {
+  async schedulePlanChange(businessId: string, planCode: string): Promise<PendingPlanChange> {
     this.requireOwner();
     const target = findPlan(planCode);
     if (!target) {

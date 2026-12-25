@@ -23,16 +23,61 @@ export interface PlanComparisonRow {
 }
 
 export const PLAN_COMPARISON_ROWS: readonly PlanComparisonRow[] = [
-  { key: 'pos', labelKey: 'subscription.compare.row.pos', kind: 'feature', featureKey: 'subscription.feature.pos' },
-  { key: 'catalog', labelKey: 'subscription.compare.row.catalog', kind: 'feature', featureKey: 'subscription.feature.catalog' },
-  { key: 'inventory', labelKey: 'subscription.compare.row.inventory', kind: 'feature', featureKey: 'subscription.feature.inventory' },
-  { key: 'reportsBasic', labelKey: 'subscription.compare.row.reportsBasic', kind: 'feature', featureKey: 'subscription.feature.reportsBasic' },
-  { key: 'reports', labelKey: 'subscription.compare.row.reports', kind: 'feature', featureKey: 'subscription.feature.reports' },
-  { key: 'purchasing', labelKey: 'subscription.compare.row.purchasing', kind: 'feature', featureKey: 'subscription.feature.purchasing' },
-  { key: 'employees', labelKey: 'subscription.compare.row.employees', kind: 'feature', featureKey: 'subscription.feature.employees' },
-  { key: 'aiInsights', labelKey: 'subscription.compare.row.aiInsights', kind: 'feature', featureKey: 'subscription.feature.aiInsights' },
+  {
+    key: 'pos',
+    labelKey: 'subscription.compare.row.pos',
+    kind: 'feature',
+    featureKey: 'subscription.feature.pos',
+  },
+  {
+    key: 'catalog',
+    labelKey: 'subscription.compare.row.catalog',
+    kind: 'feature',
+    featureKey: 'subscription.feature.catalog',
+  },
+  {
+    key: 'inventory',
+    labelKey: 'subscription.compare.row.inventory',
+    kind: 'feature',
+    featureKey: 'subscription.feature.inventory',
+  },
+  {
+    key: 'reportsBasic',
+    labelKey: 'subscription.compare.row.reportsBasic',
+    kind: 'feature',
+    featureKey: 'subscription.feature.reportsBasic',
+  },
+  {
+    key: 'reports',
+    labelKey: 'subscription.compare.row.reports',
+    kind: 'feature',
+    featureKey: 'subscription.feature.reports',
+  },
+  {
+    key: 'purchasing',
+    labelKey: 'subscription.compare.row.purchasing',
+    kind: 'feature',
+    featureKey: 'subscription.feature.purchasing',
+  },
+  {
+    key: 'employees',
+    labelKey: 'subscription.compare.row.employees',
+    kind: 'feature',
+    featureKey: 'subscription.feature.employees',
+  },
+  {
+    key: 'aiInsights',
+    labelKey: 'subscription.compare.row.aiInsights',
+    kind: 'feature',
+    featureKey: 'subscription.feature.aiInsights',
+  },
   { key: 'branches', labelKey: 'subscription.compare.row.branches', kind: 'limit' },
-  { key: 'prioritySupport', labelKey: 'subscription.compare.row.prioritySupport', kind: 'feature', featureKey: 'subscription.feature.prioritySupport' },
+  {
+    key: 'prioritySupport',
+    labelKey: 'subscription.compare.row.prioritySupport',
+    kind: 'feature',
+    featureKey: 'subscription.feature.prioritySupport',
+  },
 ];
 
 /** Cell display value: true/false for features, branch count for limits. */

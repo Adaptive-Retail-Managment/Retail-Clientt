@@ -120,7 +120,8 @@ export function SubscriptionPage() {
     };
   }, [businessId]);
 
-  const branchUsage = snapshot?.usage ??
+  const branchUsage =
+    snapshot?.usage ??
     (demoBranchCount !== null && currentPlan
       ? { activeBranches: demoBranchCount, branchLimit: currentPlan.maxBranches }
       : null);
@@ -192,7 +193,10 @@ export function SubscriptionPage() {
     try {
       const change = await schedulePlanChange(downgradePlanId);
       setDowngradePlanId(null);
-      push(t('subscription.toast.downgradeScheduled', { date: fmtDate(change.effectiveAt, locale) }), 'success');
+      push(
+        t('subscription.toast.downgradeScheduled', { date: fmtDate(change.effectiveAt, locale) }),
+        'success',
+      );
     } catch {
       push(t('subscription.error.planChange'), 'error');
     } finally {
@@ -397,7 +401,9 @@ export function SubscriptionPage() {
                   <p>
                     {t('subscription.downgrade.pendingBody', {
                       plan: (() => {
-                        const p = pendingChange.planCode ? findPlan(pendingChange.planCode) : undefined;
+                        const p = pendingChange.planCode
+                          ? findPlan(pendingChange.planCode)
+                          : undefined;
                         return p ? t(p.nameKey as TranslationKey) : pendingChange.planName;
                       })(),
                       date: fmtDate(pendingChange.effectiveAt, locale),
@@ -478,7 +484,10 @@ export function SubscriptionPage() {
                   <TR>
                     <TH>{t('subscription.compare.col.feature')}</TH>
                     {SUBSCRIPTION_PLANS.map((p) => (
-                      <TH key={p.id} className={sub?.planId === p.id ? 'subscription-compare__current' : ''}>
+                      <TH
+                        key={p.id}
+                        className={sub?.planId === p.id ? 'subscription-compare__current' : ''}
+                      >
                         <div className="subscription-compare__plan">
                           <span>{t(p.nameKey as TranslationKey)}</span>
                           {sub?.planId === p.id ? (
@@ -505,15 +514,24 @@ export function SubscriptionPage() {
                       {SUBSCRIPTION_PLANS.map((p) => {
                         const cell = planComparisonCell(p, row);
                         return (
-                          <TD key={p.id} className={sub?.planId === p.id ? 'subscription-compare__current' : ''}>
+                          <TD
+                            key={p.id}
+                            className={sub?.planId === p.id ? 'subscription-compare__current' : ''}
+                          >
                             {row.kind === 'limit' ? (
                               <strong>{cell}</strong>
                             ) : cell ? (
-                              <span className="subscription-compare__yes" aria-label={t('subscription.compare.included')}>
+                              <span
+                                className="subscription-compare__yes"
+                                aria-label={t('subscription.compare.included')}
+                              >
                                 ✓
                               </span>
                             ) : (
-                              <span className="subscription-compare__no" aria-label={t('subscription.compare.notIncluded')}>
+                              <span
+                                className="subscription-compare__no"
+                                aria-label={t('subscription.compare.notIncluded')}
+                              >
                                 —
                               </span>
                             )}
@@ -655,10 +673,7 @@ export function SubscriptionPage() {
                 <div>
                   <dt>{t('subscription.pay.priceDiff')}</dt>
                   <dd>
-                    {fmtEtb(
-                      priceFor(planDialogPlan, cycle) - priceFor(currentPlan, cycle),
-                      locale,
-                    )}
+                    {fmtEtb(priceFor(planDialogPlan, cycle) - priceFor(currentPlan, cycle), locale)}
                   </dd>
                 </div>
               ) : null}

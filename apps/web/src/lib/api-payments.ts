@@ -36,9 +36,7 @@ export async function apiInitializePayment(input: {
       planCode: input.planCode,
       billingCycle: input.billingCycle,
     },
-    headers: input.idempotencyKey
-      ? { 'Idempotency-Key': input.idempotencyKey }
-      : undefined,
+    headers: input.idempotencyKey ? { 'Idempotency-Key': input.idempotencyKey } : undefined,
   });
   return unwrap<InitializePaymentResponse>(body);
 }

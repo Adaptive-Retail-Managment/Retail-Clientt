@@ -8,7 +8,16 @@ function plan(overrides: Partial<SessionPlanInfo> = {}): SessionPlanInfo {
     name: 'Growth',
     status: 'ACTIVE',
     trialEndsAt: null,
-    featureKeys: ['pos', 'catalog', 'inventory', 'purchasing', 'reports', 'multi_branch', 'employees', 'branches'],
+    featureKeys: [
+      'pos',
+      'catalog',
+      'inventory',
+      'purchasing',
+      'reports',
+      'multi_branch',
+      'employees',
+      'branches',
+    ],
     branchLimit: 3,
     ...overrides,
   };
@@ -24,7 +33,9 @@ describe('apiPlanAllows', () => {
   });
 
   it('allows features present in the plan (any-of semantics)', () => {
-    expect(apiPlanAllows(plan(), ['subscription.feature.reports', 'subscription.feature.reportsBasic'])).toBe(true);
+    expect(
+      apiPlanAllows(plan(), ['subscription.feature.reports', 'subscription.feature.reportsBasic']),
+    ).toBe(true);
     expect(apiPlanAllows(plan(), ['subscription.feature.purchasing'])).toBe(true);
     expect(apiPlanAllows(plan(), ['subscription.feature.employees'])).toBe(true);
   });
@@ -40,7 +51,9 @@ describe('apiPlanAllows', () => {
     });
     expect(apiPlanAllows(starter, ['subscription.feature.purchasing'])).toBe(false);
     expect(apiPlanAllows(starter, ['subscription.feature.reportsBasic'])).toBe(true);
-    expect(apiPlanAllows(starter, ['subscription.feature.reports', 'subscription.feature.reportsBasic'])).toBe(true);
+    expect(
+      apiPlanAllows(starter, ['subscription.feature.reports', 'subscription.feature.reportsBasic']),
+    ).toBe(true);
   });
 
   it.each(['SUSPENDED', 'CANCELLED', 'EXPIRED'] as const)('denies when status is %s', (status) => {
@@ -50,12 +63,22 @@ describe('apiPlanAllows', () => {
   it('TRIALING grants while unexpired and denies after trialEndsAt', () => {
     const future = new Date(Date.now() + 86400_000).toISOString();
     const past = new Date(Date.now() - 1000).toISOString();
-    expect(apiPlanAllows(plan({ status: 'TRIALING', trialEndsAt: future }), ['subscription.feature.purchasing'])).toBe(true);
-    expect(apiPlanAllows(plan({ status: 'TRIALING', trialEndsAt: past }), ['subscription.feature.purchasing'])).toBe(false);
+    expect(
+      apiPlanAllows(plan({ status: 'TRIALING', trialEndsAt: future }), [
+        'subscription.feature.purchasing',
+      ]),
+    ).toBe(true);
+    expect(
+      apiPlanAllows(plan({ status: 'TRIALING', trialEndsAt: past }), [
+        'subscription.feature.purchasing',
+      ]),
+    ).toBe(false);
   });
 
   it('PAST_DUE still grants (mirrors backend grace semantics)', () => {
-    expect(apiPlanAllows(plan({ status: 'PAST_DUE' }), ['subscription.feature.purchasing'])).toBe(true);
+    expect(apiPlanAllows(plan({ status: 'PAST_DUE' }), ['subscription.feature.purchasing'])).toBe(
+      true,
+    );
   });
 });
 

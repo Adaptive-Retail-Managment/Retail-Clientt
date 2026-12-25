@@ -11,12 +11,7 @@ import type { BillingCycle } from './subscription-plans';
  */
 
 export type SubscriptionStatus =
-  | 'trialing'
-  | 'active'
-  | 'past_due'
-  | 'suspended'
-  | 'cancelled'
-  | 'expired';
+  'trialing' | 'active' | 'past_due' | 'suspended' | 'cancelled' | 'expired';
 
 export interface BusinessSubscription {
   businessId: string;

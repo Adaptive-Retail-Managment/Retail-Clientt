@@ -286,10 +286,7 @@ export class DemoSubscriptionService implements SubscriptionService {
    * subscription, strictly lower tier, effective at currentPeriodEnd, no
    * payment taken and no refund/credit recorded.
    */
-  async schedulePlanChange(
-    businessId: string,
-    planCode: string,
-  ): Promise<PendingPlanChange> {
+  async schedulePlanChange(businessId: string, planCode: string): Promise<PendingPlanChange> {
     this.requireOwner();
     const target = findPlan(planCode);
     if (!target) {
