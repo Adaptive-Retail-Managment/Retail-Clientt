@@ -14,10 +14,11 @@ import type { StockBalance } from '../../inventory/api/inventory.types';
 import { allCatalogSeeds } from './catalog.seed';
 import { searchProductTemplates } from './product-catalog';
 import {
-  ATTRIBUTE_DROPDOWN_KEYS,
   ATTRIBUTE_FIELD_KEYS,
   ATTRIBUTE_LABELS,
+  ATTRIBUTE_MULTI_SELECT_KEYS,
   ATTRIBUTE_OPTIONS,
+  ATTRIBUTE_PRODUCT_TYPE_KEYS,
   productTypeOptionsFor,
   unitOptionsFor,
 } from './product-options';
@@ -162,6 +163,7 @@ export class DemoCatalogService implements CatalogService {
     this.validateInput(input);
     await this.assertSkuUnique(businessId, input.sku);
     const branches = await this.resolveBranches(businessId);
+    await this.resolveVariantSkus(businessId, input.sku, input.variants);
     const now = new Date().toISOString();
     const product: Product = {
       id: `prod-demo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
@@ -196,6 +198,7 @@ export class DemoCatalogService implements CatalogService {
     if (existing.sku !== input.sku) await this.assertSkuUnique(businessId, input.sku, productId);
 
     const branches = await this.resolveBranches(businessId);
+    await this.resolveVariantSkus(businessId, input.sku, input.variants, productId);
     const previousVariants = new Map(existing.variants.map((v) => [v.id, v]));
     const updated: Product = {
       ...existing,
@@ -206,6 +209,16 @@ export class DemoCatalogService implements CatalogService {
       }),
       updatedAt: new Date().toISOString(),
     };
+    // Variants omitted from the payload are archived (never deleted) —
+    // mirrors the API, which keeps balances/sales history intact.
+    const keptIds = new Set(updated.variants.map((v) => v.id));
+    const now = new Date().toISOString();
+    updated.variants = [
+      ...updated.variants,
+      ...existing.variants
+        .filter((v) => !keptIds.has(v.id))
+        .map((v) => ({ ...v, status: 'archived' as const, archivedAt: v.archivedAt ?? now })),
+    ];
     await this.db.put(DEMO_STORES.products, updated);
     // New variants/branches may need zero-stock balances initialized.
     await this.inventory.ensureBalancesForProduct(businessId, updated);
@@ -305,18 +318,24 @@ export class DemoCatalogService implements CatalogService {
   /** Demo attribute definitions mirror the seeded per-industry vocabulary. */
   async listAttributeDefinitions(businessId: string): Promise<AttributeDefRef[]> {
     const industry = (await this.industryFor(businessId)) ?? 'grocery';
-    const dropdownKeys = new Set(ATTRIBUTE_DROPDOWN_KEYS[industry]);
+    const multiKeys = new Set(ATTRIBUTE_MULTI_SELECT_KEYS[industry]);
+    const typeKeys = ATTRIBUTE_PRODUCT_TYPE_KEYS[industry];
     return ATTRIBUTE_FIELD_KEYS[industry].map((key, i) => {
       const vocab = ATTRIBUTE_OPTIONS[industry][key];
-      const isSelect = dropdownKeys.has(key) && vocab && vocab.length > 0;
+      const isSelect = vocab !== undefined && vocab.length > 0;
       return {
         id: `demo-attr-${industry}-${key}`,
         key,
         label: ATTRIBUTE_LABELS[key] ?? key,
-        dataType: isSelect ? ('SELECT' as const) : ('TEXT' as const),
+        dataType: !isSelect
+          ? ('TEXT' as const)
+          : multiKeys.has(key)
+            ? ('MULTI_SELECT' as const)
+            : ('SELECT' as const),
         isVariantAxis: ['size', 'color', 'shade'].includes(key),
         isRequired: false,
         options: isSelect ? vocab : undefined,
+        productTypeKeys: typeKeys[key],
         sortOrder: i + 1,
       };
     });
@@ -499,6 +518,53 @@ export class DemoCatalogService implements CatalogService {
     };
   }
 
+  /**
+   * Mirrors the API contract: fills missing variant SKUs with unique
+   * generated values and rejects SKUs already used by another product or
+   * variant in the business. A kept variant may retain its own SKU.
+   */
+  private async resolveVariantSkus(
+    businessId: string,
+    productSku: string,
+    variants: ProductVariantInputT[],
+    excludeProductId?: string,
+  ): Promise<void> {
+    if (variants.length === 0) return;
+    const products = await this.db.getAll<Product>(DEMO_STORES.products, businessId);
+    const allSkus = new Set<string>();
+    const ownVariantSkuOwner = new Map<string, string>();
+    for (const p of products) {
+      allSkus.add(p.sku);
+      for (const v of p.variants) {
+        allSkus.add(v.sku);
+        if (p.id === excludeProductId) ownVariantSkuOwner.set(v.sku, v.id);
+      }
+    }
+    const taken = new Set<string>();
+    for (const v of variants) {
+      const sku = v.sku?.trim();
+      if (sku) {
+        const own = ownVariantSkuOwner.get(sku);
+        const isOwnKept = own !== undefined && v.id === own;
+        if ((allSkus.has(sku) && !isOwnKept) || taken.has(sku) || sku === productSku) {
+          throw new DemoCatalogError(`SKU '${sku}' is already in use`, 'DUPLICATE_SKU');
+        }
+        v.sku = sku;
+        taken.add(sku);
+        continue;
+      }
+      const base = `${productSku}-${slugify(v.name || 'variant')}`.slice(0, 80);
+      let candidate = base;
+      let suffix = 2;
+      while (candidate === productSku || taken.has(candidate) || allSkus.has(candidate)) {
+        candidate = `${base}-${suffix}`.slice(0, 80);
+        suffix += 1;
+      }
+      v.sku = candidate;
+      taken.add(candidate);
+    }
+  }
+
   private variantFromInput(
     input: ProductVariantInputT,
     branches: BusinessBranch[],
@@ -506,12 +572,15 @@ export class DemoCatalogService implements CatalogService {
   ): ProductVariant {
     const stockByBranch: BranchStock[] =
       previous?.stockByBranch ?? branches.map((b) => ({ branchId: b.branchId, onHand: 0 }));
+    const status = input.status ?? previous?.status ?? 'active';
     return {
       id:
         input.id ?? `var-demo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
-      sku: input.sku.trim(),
+      sku: (input.sku ?? '').trim(),
       name: input.name.trim(),
-
+      status,
+      archivedAt:
+        status === 'archived' ? (previous?.archivedAt ?? new Date().toISOString()) : undefined,
       unit: input.unit?.trim() || undefined,
       attributes: input.attributes,
       costPrice: input.costPrice,
@@ -522,6 +591,16 @@ export class DemoCatalogService implements CatalogService {
 }
 
 type ProductVariantInputT = ProductInput['variants'][number];
+
+function slugify(text: string): string {
+  return (
+    text
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40) || 'variant'
+  );
+}
 
 function reorderLevelOf(p: Product): number {
   return p.reorderLevel ?? 5;

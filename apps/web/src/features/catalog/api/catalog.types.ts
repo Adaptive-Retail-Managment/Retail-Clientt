@@ -45,6 +45,10 @@ export interface ProductVariant {
   id: string;
   sku: string;
   name: string;
+  status: ProductStatus;
+  /** The variant that carries the product-level SKU/price. */
+  isDefault?: boolean;
+  archivedAt?: string;
   /** e.g. 'piece', 'pair', 'strip' — falls back to the product unit. */
   unit?: string;
   /** Industry-specific variant axes, e.g. { size: 'M', color: 'Blue' }. */
@@ -122,12 +126,15 @@ export interface ProductInput {
 
 export interface ProductVariantInput {
   id?: string;
-  sku: string;
+  /** Optional on create — the server/demo service generates a unique SKU. */
+  sku?: string;
   name: string;
   unit?: string;
   attributes?: Record<string, string>;
   costPrice?: number;
   sellingPrice?: number;
+  /** 'archived' keeps an existing variant archived; omitted means active. */
+  status?: ProductStatus;
 }
 
 export interface CategoryInput {
@@ -197,6 +204,11 @@ export interface AttributeDefRef {
   isVariantAxis: boolean;
   isRequired: boolean;
   options?: AttributeOptionRef[];
+  /**
+   * Industry product-type keys this attribute applies to. Absent/empty
+   * means the attribute applies to every product type in the industry.
+   */
+  productTypeKeys?: string[];
   sortOrder: number;
 }
 

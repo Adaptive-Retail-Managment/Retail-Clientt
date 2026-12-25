@@ -15,3 +15,4 @@ export {
   type SearchableSelectOption,
   type SearchableSelectGroup,
 } from './SearchableSelect';
+export { SearchableMultiSelect } from './SearchableMultiSelect';

@@ -212,6 +212,21 @@
   border-radius: var(--radius-md);
 }
 
+.variant-editor__row--archived {
+  opacity: 0.65;
+  border-style: dashed;
+}
+
+.variant-axes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+}
+
 /* Detail page */
 .catalog-detail__grid {
   display: grid;
@@ -467,6 +482,65 @@
 
 .ss-select--error .field__input {
   border-color: var(--danger, #dc2626);
+}
+
+/* -- SearchableMultiSelect ------------------------------------------------ */
+
+.sms-select {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.25rem;
+  cursor: text;
+}
+
+.sms-select--disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.sms-select__input {
+  flex: 1;
+  min-width: 6rem;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: var(--font-size-sm, 0.875rem);
+  color: inherit;
+  padding: 0.125rem 0;
+}
+
+.sms-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface-muted, #f1f5f9);
+  border: 1px solid var(--border, #e2e8f0);
+  font-size: var(--font-size-xs, 0.75rem);
+  line-height: 1.4;
+}
+
+.sms-chip__remove {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted, #64748b);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.125rem;
+}
+
+.sms-chip__remove:hover {
+  color: var(--danger, #dc2626);
+}
+
+.sms-option--selected {
+  font-weight: 600;
 }
 
 /* -- Form helpers --------------------------------------------------------- */
