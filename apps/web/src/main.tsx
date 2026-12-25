@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { DesktopProvider } from './app/contexts/desktop';
-import { SessionProvider } from './app/contexts/session';
+import { SessionLocaleSync, SessionProvider } from './app/contexts/session';
 import { WorkspaceProvider } from './app/contexts/workspace';
 import { I18nProvider } from './lib/i18n/i18n';
 import { ToastProvider } from './components/ui';
@@ -21,6 +21,7 @@ createRoot(container).render(
     <DesktopProvider>
       <I18nProvider>
         <SessionProvider>
+          <SessionLocaleSync />
           <WorkspaceProvider>
             <ToastProvider>
               <App />

@@ -18,6 +18,8 @@ import {
   restoreApiSession,
   type ApiRestoreErrorKind,
 } from '../../lib/api-session';
+import { apiUpdateLocale } from '../../lib/api-auth';
+import { onLocaleChange, useTranslation } from '../../lib/i18n/i18n';
 
 /**
  * Authentication/session state.
@@ -40,6 +42,8 @@ export interface SessionUser {
   id: string;
   displayName: string;
   email?: string;
+  /** Server-persisted UI language (P10); absent for demo users. */
+  preferredLocale?: string;
 }
 
 /** Server-provided plan entitlement summary (API mode only). */
@@ -452,4 +456,35 @@ export function useSession(): SessionContextValue {
   const ctx = useContext(SessionContext);
   if (!ctx) throw new Error('useSession must be used inside <SessionProvider>');
   return ctx;
+}
+
+/**
+ * Locale ↔ session bridge (P10). Rendered inside BOTH <I18nProvider> and
+ * <SessionProvider> (see main.tsx) — kept out of SessionProvider itself so
+ * session specs that don't mount I18nProvider keep working.
+ *
+ * - Applies the signed-in user's preference: server value wins in API
+ *   mode; demo/anonymous users fall back to their per-user device pref.
+ * - Explicit language switches PATCH /auth/me in API mode (best-effort —
+ *   offline changes still apply locally via localStorage).
+ */
+export function SessionLocaleSync(): null {
+  const { session } = useSession();
+  const { applyUserLocale } = useTranslation();
+  const user = session.status === 'authenticated' ? session.user : null;
+
+  useEffect(() => {
+    applyUserLocale(user?.id ?? null, user?.preferredLocale ?? null);
+  }, [user, applyUserLocale]);
+
+  useEffect(
+    () =>
+      onLocaleChange((locale) => {
+        if (getServiceMode() !== 'api' || !user) return;
+        void apiUpdateLocale(locale).catch(() => {});
+      }),
+    [user],
+  );
+
+  return null;
 }

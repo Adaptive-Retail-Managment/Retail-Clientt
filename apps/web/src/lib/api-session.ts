@@ -1,5 +1,6 @@
 import {
   apiGetBusinessContext,
+  apiGetMe,
   apiListMyBusinesses,
   apiLogin,
   apiLogout,
@@ -99,7 +100,12 @@ export async function apiSignIn(email: string, password: string): Promise<ApiSes
 
   const memberships = await membershipsFromServer();
   return {
-    user: { id: res.user.id, displayName: res.user.displayName, email: res.user.email },
+    user: {
+      id: res.user.id,
+      displayName: res.user.displayName,
+      email: res.user.email,
+      preferredLocale: res.user.preferredLocale,
+    },
     memberships,
   };
 }
@@ -184,13 +190,13 @@ export async function restoreApiSession(): Promise<ApiRestoreResult> {
     // User identity: /auth/me exists on the backend; fall back gracefully.
     let sessionUser: SessionUser = { id: '', displayName: 'User' };
     try {
-      const { apiRequestOrThrow } = await import('./api-client');
-      const me = await apiRequestOrThrow<{ id: string; email: string; fullName: string }>(
-        '/api/v1/auth/me',
-      );
-      if (me && typeof me === 'object' && 'id' in me) {
-        sessionUser = { id: me.id, displayName: me.fullName, email: me.email };
-      }
+      const me = await apiGetMe();
+      sessionUser = {
+        id: me.id,
+        displayName: me.displayName,
+        email: me.email,
+        preferredLocale: me.preferredLocale,
+      };
     } catch {
       // /auth/me unavailable → session still usable via memberships.
     }
