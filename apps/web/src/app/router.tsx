@@ -14,7 +14,6 @@ import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
 import { VerifyEmailPage } from '../features/auth/pages/VerifyEmailPage';
 import { ResendVerificationPage } from '../features/auth/pages/ResendVerificationPage';
-import { OnboardingPage } from '../features/onboarding/pages/OnboardingPage';
 import { DashboardPage } from '../features/dashboard/pages/DashboardPage';
 import { AppLayout } from '../features/shell/AppLayout';
 import { PosPage } from '../features/pos/PosPage';

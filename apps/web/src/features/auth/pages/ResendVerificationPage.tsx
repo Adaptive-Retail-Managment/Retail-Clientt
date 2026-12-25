@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { BrandMark } from '../../../components/BrandMark';
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
@@ -11,7 +11,6 @@ import '../auth.css';
 export function ResendVerificationPage() {
   const { locale, t } = useTranslation();
   const isAm = locale === 'am';
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const emailFromUrl = searchParams.get('email') || '';
 
@@ -110,8 +109,8 @@ export function ResendVerificationPage() {
             <span className="mm-auth__kicker">Resend Verification</span>
             <h1>Resend Verification Code</h1>
             <p>
-              Didn't receive the verification code? Enter your email address below and we'll send you a
-              new one.
+              Didn't receive the verification code? Enter your email address below and we'll send
+              you a new one.
             </p>
             <ul className="auth__promo-points">
               <li>

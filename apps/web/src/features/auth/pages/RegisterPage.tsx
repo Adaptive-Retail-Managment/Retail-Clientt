@@ -1,10 +1,16 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { useSession } from '../../../app/contexts/session';
 import { getServiceMode } from '../../../lib/service-mode';
 import { apiOnboardBusiness } from '../../../lib/api-auth';
+import { apiInitializePayment } from '../../../lib/api-payments';
 import { ApiHttpError, ApiRequestError } from '../../../lib/api-client';
+import {
+  SUBSCRIPTION_PLANS,
+  findPlan,
+  type BillingCycle,
+} from '../../subscription/api/subscription-plans';
 import { BrandMark } from '../../../components/BrandMark';
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
 import { Button, TextField } from '../../../components/ui';
@@ -14,6 +20,7 @@ import {
   INDUSTRY_TO_BUSINESS_TYPE,
 } from '../../onboarding/api/api-onboarding.service';
 import type { IndustryId } from '../../onboarding/api/onboarding.service';
+import type { TranslationKey } from '../../../lib/i18n/en';
 import '../auth.css';
 
 const INDUSTRIES: { id: IndustryId; label: string; icon: ReactNode }[] = [
@@ -132,15 +139,25 @@ export function RegisterPage() {
   const { locale, t } = useTranslation();
   const isAm = locale === 'am';
   const { adoptApiSession } = useSession();
-  const navigate = useNavigate();
   const apiMode = getServiceMode() === 'api';
 
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Plan & billing selection lives on step 3 — component state survives
+  // back/forward navigation between the three steps.
+  const [planId, setPlanId] = useState<string>('growth');
+  const [cycle, setCycle] = useState<BillingCycle>('monthly');
+  // Payment recovery: once the account+business exist, a failed payment
+  // start must not force re-entry — the user can retry or continue.
+  const [createdBusinessId, setCreatedBusinessId] = useState<string | null>(null);
+  const [payError, setPayError] = useState<string | null>(null);
+  const idempotencyKey = useState(() => `reg-${crypto.randomUUID()}`)[0];
+  const selectedPlan = findPlan(planId) ?? SUBSCRIPTION_PLANS[1]!;
+  const amountDue = cycle === 'yearly' ? selectedPlan.yearlyEtb : selectedPlan.monthlyEtb;
 
   if (!apiMode) {
     return <Navigate to="/demo" replace />;
@@ -160,6 +177,15 @@ export function RegisterPage() {
     }
     setError(null);
     setStep(2);
+  };
+
+  const goToStep3 = () => {
+    if (!form.businessName.trim() || !form.industry) {
+      setError(t('auth.register.error.required'));
+      return;
+    }
+    setError(null);
+    setStep(3);
   };
 
   const submit = async (event: FormEvent) => {
@@ -184,40 +210,66 @@ export function RegisterPage() {
 
     setSubmitting(true);
     setError(null);
+    setPayError(null);
     try {
-      const created = await apiOnboardBusiness({
-        name: form.businessName.trim(),
-        slug: businessSlugFor(form.businessName),
-        type: INDUSTRY_TO_BUSINESS_TYPE[form.industry],
-        ownerEmail: form.email.trim(),
-        ownerFullName: form.fullName.trim(),
-        ownerPassword: form.password,
-        ownerPhone: form.phone.trim() || undefined,
-        defaultBranchName: form.branchName.trim(),
-        defaultBranchCode: branchCodeFor(form.branchName),
-        defaultCurrency: 'ETB',
-        timezone: 'Africa/Addis_Ababa',
-      });
+      // Phase 1 — account + business + OWNER membership (skipped on retry:
+      // createdBusinessId is already set, so payment can be retried without
+      // re-entering any details).
+      let businessId = createdBusinessId;
+      if (!businessId) {
+        try {
+          const created = await apiOnboardBusiness({
+            name: form.businessName.trim(),
+            slug: businessSlugFor(form.businessName),
+            type: INDUSTRY_TO_BUSINESS_TYPE[form.industry],
+            ownerEmail: form.email.trim(),
+            ownerFullName: form.fullName.trim(),
+            ownerPassword: form.password,
+            ownerPhone: form.phone.trim() || undefined,
+            defaultBranchName: form.branchName.trim(),
+            defaultBranchCode: branchCodeFor(form.branchName),
+            defaultCurrency: 'ETB',
+            timezone: 'Africa/Addis_Ababa',
+          });
 
-      await adoptApiSession({
-        accessToken: created.tokens.accessToken,
-        expiresIn: created.tokens.expiresIn,
-        user: {
-          id: created.membership.userId,
-          displayName: form.fullName.trim(),
-          email: form.email.trim(),
-        },
-      });
-      // Redirect to verification page after registration
-      navigate(`/verify-email?email=${encodeURIComponent(form.email.trim())}`, { replace: true });
-    } catch (err) {
-      setError(
-        err instanceof ApiHttpError && (err.kind === 'conflict' || err.kind === 'not_found')
-          ? t('auth.register.error.conflict')
-          : err instanceof ApiRequestError
-            ? t('auth.api.error.unreachable')
-            : t('auth.register.error.generic'),
-      );
+          await adoptApiSession({
+            accessToken: created.tokens.accessToken,
+            expiresIn: created.tokens.expiresIn,
+            user: {
+              id: created.membership.userId,
+              displayName: form.fullName.trim(),
+              email: form.email.trim(),
+            },
+          });
+          businessId = created.business.id;
+          setCreatedBusinessId(businessId);
+        } catch (err) {
+          setError(
+            err instanceof ApiHttpError && (err.kind === 'conflict' || err.kind === 'not_found')
+              ? t('auth.register.error.conflict')
+              : err instanceof ApiRequestError
+                ? t('auth.api.error.unreachable')
+                : t('auth.register.error.generic'),
+          );
+          return;
+        }
+      }
+
+      // Phase 2 — Chapa checkout. Amount/currency are resolved server-side
+      // from the plan catalog; the client only sends plan + cycle.
+      try {
+        const payment = await apiInitializePayment({
+          businessId,
+          planCode: planId,
+          billingCycle: cycle === 'yearly' ? 'ANNUAL' : 'MONTHLY',
+          idempotencyKey,
+        });
+        if (!payment.checkoutUrl) throw new Error('missing checkout url');
+        window.location.assign(payment.checkoutUrl);
+        return; // navigating away — keep `submitting` so the button stays busy
+      } catch {
+        setPayError(t('auth.register.payError'));
+      }
     } finally {
       setSubmitting(false);
     }
@@ -320,15 +372,31 @@ export function RegisterPage() {
                   <span>1</span> {isAm ? 'የባለቤት መለያ' : 'Account'}
                 </button>
               </li>
-              <li className={step === 2 ? 'is-active' : ''}>
+              <li className={step === 2 ? 'is-active' : step > 2 ? 'is-done' : ''}>
                 <button
                   type="button"
                   className="mm-setup-step-btn"
                   onClick={() => {
-                    if (step === 1) goToStep2();
+                    if (step > 2) {
+                      setError(null);
+                      setStep(2);
+                    } else if (step === 1) {
+                      goToStep2();
+                    }
                   }}
                 >
                   <span>2</span> {isAm ? 'ንግድ እና ዘርፍ' : 'Business'}
+                </button>
+              </li>
+              <li className={step === 3 ? 'is-active' : ''}>
+                <button
+                  type="button"
+                  className="mm-setup-step-btn"
+                  onClick={() => {
+                    if (step === 2) goToStep3();
+                  }}
+                >
+                  <span>3</span> {isAm ? 'ቅርንጫፍ' : 'First branch'}
                 </button>
               </li>
             </ol>
@@ -340,6 +408,9 @@ export function RegisterPage() {
               if (step === 1) {
                 event.preventDefault();
                 goToStep2();
+              } else if (step === 2) {
+                event.preventDefault();
+                goToStep3();
               } else {
                 void submit(event);
               }
@@ -457,7 +528,12 @@ export function RegisterPage() {
                     })}
                   </div>
                 </div>
+              </section>
+            ) : null}
 
+            {step === 3 ? (
+              <section className="auth__roles">
+                <h3>{isAm ? 'የመጀመሪያ ቅርንጫፍ' : 'First branch'}</h3>
                 <TextField
                   label={t('auth.register.branchName')}
                   name="branchName"
@@ -466,6 +542,115 @@ export function RegisterPage() {
                   value={form.branchName}
                   onChange={(e) => patch('branchName')(e.target.value)}
                 />
+
+                <div className="field">
+                  <span className="field__label" id="register-plan-label">
+                    {t('auth.register.plan.title')}
+                  </span>
+                  <div
+                    className="mm-industry-picker mm-plan-picker"
+                    role="radiogroup"
+                    aria-labelledby="register-plan-label"
+                  >
+                    {SUBSCRIPTION_PLANS.map((plan) => {
+                      const selected = planId === plan.id;
+                      const monthly = cycle === 'yearly' ? plan.yearlyEtb : plan.monthlyEtb;
+                      return (
+                        <button
+                          key={plan.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={selected}
+                          className={`mm-industry-option mm-plan-option ${selected ? 'is-selected' : ''}`}
+                          onClick={() => setPlanId(plan.id)}
+                        >
+                          <span className="mm-plan-option__name">
+                            {t(plan.nameKey as TranslationKey)}
+                          </span>
+                          <span className="mm-plan-option__price">
+                            {monthly.toLocaleString()} ETB
+                            <span className="mm-plan-option__cycle">
+                              /
+                              {t(
+                                cycle === 'yearly'
+                                  ? 'subscription.cycle.perYear'
+                                  : 'subscription.cycle.perMonth',
+                              )}
+                            </span>
+                          </span>
+                          <span className="mm-plan-option__meta">
+                            {t('auth.register.plan.branches', { max: plan.maxBranches })}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="field">
+                  <span className="field__label" id="register-cycle-label">
+                    {t('subscription.cycle.label')}
+                  </span>
+                  <div
+                    className="mm-industry-picker"
+                    role="radiogroup"
+                    aria-labelledby="register-cycle-label"
+                  >
+                    {(['monthly', 'yearly'] as const).map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        role="radio"
+                        aria-checked={cycle === c}
+                        className={`mm-industry-option ${cycle === c ? 'is-selected' : ''}`}
+                        onClick={() => setCycle(c)}
+                      >
+                        {t(`subscription.cycle.${c}` as TranslationKey)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <dl className="mm-register-summary">
+                  <div>
+                    <dt>{isAm ? 'ባለቤት' : 'Owner'}</dt>
+                    <dd>{form.fullName || '—'}</dd>
+                  </div>
+                  <div>
+                    <dt>{isAm ? 'ኢሜይል' : 'Email'}</dt>
+                    <dd>{form.email || '—'}</dd>
+                  </div>
+                  <div>
+                    <dt>{isAm ? 'ንግድ' : 'Business'}</dt>
+                    <dd>{form.businessName || '—'}</dd>
+                  </div>
+                  <div>
+                    <dt>{isAm ? 'ዘርፍ' : 'Industry'}</dt>
+                    <dd>{INDUSTRIES.find((i) => i.id === form.industry)?.label ?? '—'}</dd>
+                  </div>
+                  <div>
+                    <dt>{isAm ? 'ዕቅድ' : 'Plan'}</dt>
+                    <dd>
+                      {t(selectedPlan.nameKey as TranslationKey)} ·{' '}
+                      {t(`subscription.cycle.${cycle}` as TranslationKey)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{isAm ? 'የሚከፈል' : 'Amount due'}</dt>
+                    <dd>
+                      {amountDue.toLocaleString()} ETB /{' '}
+                      {t(
+                        cycle === 'yearly'
+                          ? 'subscription.cycle.perYear'
+                          : 'subscription.cycle.perMonth',
+                      )}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{isAm ? 'ምንዛሬ' : 'Currency'}</dt>
+                    <dd>ETB · Africa/Addis_Ababa</dd>
+                  </div>
+                </dl>
               </section>
             ) : null}
 
@@ -473,6 +658,14 @@ export function RegisterPage() {
               <p className="auth__api-error" role="alert">
                 {error}
               </p>
+            ) : null}
+            {payError ? (
+              <div className="auth__api-error" role="alert">
+                <p>{payError}</p>
+                <p>
+                  <Link to="/app">{t('auth.register.continueDashboard')}</Link>
+                </p>
+              </div>
             ) : null}
 
             <div className="mm-step-actions">
@@ -482,22 +675,24 @@ export function RegisterPage() {
                   variant="secondary"
                   onClick={() => {
                     setError(null);
-                    setStep(1);
+                    setStep((s) => (s === 3 ? 2 : 1));
                   }}
                 >
                   {isAm ? 'ተመለስ' : 'Back'}
                 </Button>
               ) : null}
 
-              {step < 2 ? (
+              {step < 3 ? (
                 <Button type="submit">{isAm ? 'ቀጥል' : 'Continue'}</Button>
               ) : (
                 <Button type="submit" disabled={submitting}>
                   {submitting
                     ? t('auth.register.submitting')
-                    : isAm
-                      ? 'መዝግብ እና ይፍጠሩ'
-                      : 'Register & Create Account'}
+                    : payError
+                      ? t('auth.register.retryPayment')
+                      : isAm
+                        ? `${amountDue.toLocaleString()} ETB ክፈል እና ይፍጠሩ`
+                        : `Pay ${amountDue.toLocaleString()} ETB & Create Account`}
                 </Button>
               )}
             </div>

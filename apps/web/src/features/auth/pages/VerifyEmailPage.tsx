@@ -115,8 +115,8 @@ export function VerifyEmailPage() {
             <span className="mm-auth__kicker">Email Verification</span>
             <h1>Verify Your Email Address</h1>
             <p>
-              We've sent a 6-digit verification code to <strong>{email}</strong>. Enter the code below to
-              complete your registration.
+              We've sent a 6-digit verification code to <strong>{email}</strong>. Enter the code
+              below to complete your registration.
             </p>
             <ul className="auth__promo-points">
               <li>
