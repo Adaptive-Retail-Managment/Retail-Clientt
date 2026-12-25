@@ -62,7 +62,7 @@ export const en = {
   'auth.signIn': 'Sign in / Choose demo role',
   'guard.loading': 'Checking your session…',
   'guard.error.body':
-    'We could not reach the server to restore your session. Check your connection and try again.',
+    'We could not reach the server to restore your session — the live API may not be connected yet. Check your connection and try again.',
   'guard.error.retry': 'Try again',
   'guard.denied.title': 'Access denied',
   'guard.denied.body':
@@ -2150,6 +2150,8 @@ export const en = {
   'platform.settings.col.value': 'Value',
   'platform.settings.col.description': 'Description',
   'platform.settings.col.updated': 'Updated',
+  'auth.api.error.unreachable':
+    'The live API is not connected yet — the backend has not been deployed. You can explore Demo Mode instead, or try again later.',
 } as const;
 
 export type TranslationKey = keyof typeof en;

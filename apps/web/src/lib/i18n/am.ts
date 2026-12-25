@@ -65,7 +65,8 @@ export const am: Record<TranslationKey, string> = {
   'auth.split.point3': 'ለእያንዳንዱ የቡድን አባል በሚከተል ሚና መዳረሻ',
   'auth.signIn': 'ግባ / የማሳያ ሚና ይምረጡ',
   'guard.loading': 'ክፍለ ጊዜዎን በመመርመር ላይ…',
-  'guard.error.body': 'ክፍለ ጊዜዎን ለመመለስ ሰርቨሩን ማግኘት አልተቻለም። ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።',
+  'guard.error.body':
+    'ክፍለ ጊዜዎን ለመመለስ ሰርቨሩን ማግኘት አልተቻለም — የቀጥታ አገልጋዩ ገና ላልተገናኘ ሊሆን ይችላል። ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።',
   'guard.error.retry': 'እንደገና ሞክር',
   'guard.denied.title': 'መዳረሻ ተከልክሏል',
   'guard.denied.body': 'ሚናዎ ወደዚህ ክፍል መድረስን አያካትትም። ይህ ስህተት እንደሆነ ከሚያስቡ ከንግድ ባለቤትዎ ጋር ያግኙ።',
@@ -2079,4 +2080,6 @@ export const am: Record<TranslationKey, string> = {
   'platform.settings.col.value': 'እሴት',
   'platform.settings.col.description': 'መግለጫ',
   'platform.settings.col.updated': 'የተዘምነበት',
+  'auth.api.error.unreachable':
+    'የቀጥታ አገልጋዩ ገና አልተገናኘም — ባክኤኑ ገና አልተሰራም። በናሙና ሁነታ ማስሱን ይችላሉ ወይም ቆይተው እንደገና ይሞክሩ።',
 };

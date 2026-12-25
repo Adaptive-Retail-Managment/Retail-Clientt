@@ -4,7 +4,7 @@ import { useTranslation } from '../../../lib/i18n/i18n';
 import { useSession } from '../../../app/contexts/session';
 import { getServiceMode } from '../../../lib/service-mode';
 import { apiOnboardBusiness } from '../../../lib/api-auth';
-import { ApiHttpError } from '../../../lib/api-client';
+import { ApiHttpError, ApiRequestError } from '../../../lib/api-client';
 import { BrandMark } from '../../../components/BrandMark';
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
 import { Button, TextField } from '../../../components/ui';
@@ -197,7 +197,9 @@ export function RegisterPage() {
       setError(
         err instanceof ApiHttpError && (err.kind === 'conflict' || err.kind === 'not_found')
           ? t('auth.register.error.conflict')
-          : t('auth.register.error.generic'),
+          : err instanceof ApiRequestError
+            ? t('auth.api.error.unreachable')
+            : t('auth.register.error.generic'),
       );
     } finally {
       setSubmitting(false);
