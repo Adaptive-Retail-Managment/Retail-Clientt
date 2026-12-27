@@ -257,7 +257,8 @@ export class DemoSalesService implements SalesService {
     await this.ensureSeeded();
     await this.requireActor(VIEW_PERMS);
     const items = await this.db.getAll<RegisterSession>(DEMO_STORES.registerSessions, businessId);
-    return items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const withExpected = await Promise.all(items.map((s) => this.withExpected(s)));
+    return withExpected.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
 
   async getOpenSession(businessId: string, branchId: string): Promise<RegisterSession | null> {
@@ -269,8 +270,20 @@ export class DemoSalesService implements SalesService {
     );
     // Cashiers see only their own session; back-office roles see any open one.
     const open = sessions.filter((s) => s.branchId === branchId && s.status === 'open');
-    if (actor.permissions.includes('sales.view')) return open[0] ?? null;
-    return open.find((s) => s.openedBy === actor.userId) ?? null;
+    if (actor.permissions.includes('sales.view')) {
+      return open[0] ? this.withExpected(open[0]) : null;
+    }
+    const own = open.find((s) => s.openedBy === actor.userId);
+    return own ? this.withExpected(own) : null;
+  }
+
+  /** Live expected drawer cash for open sessions (closed keep stored value). */
+  private async withExpected(session: RegisterSession): Promise<RegisterSession> {
+    if (session.status !== 'open') return session;
+    return {
+      ...session,
+      expectedCash: await this.computeExpectedCash(session.businessId, session),
+    };
   }
 
   /** Idempotent auto-open/resume, mirroring the backend ensure endpoint. */
@@ -285,7 +298,7 @@ export class DemoSalesService implements SalesService {
     );
     const open = sessions.filter((s) => s.branchId === branchId && s.status === 'open');
     const own = open.find((s) => s.openedBy === actor.userId);
-    if (own) return own;
+    if (own) return this.withExpected(own);
     if (open.length > 0) {
       throw new DemoSalesError(
         'This register is assigned to another cashier — a manager handover is required',
@@ -304,17 +317,8 @@ export class DemoSalesService implements SalesService {
       openedByName: actor.displayName,
       openingFloat: float,
       openingSource: config.openingFloat !== null ? 'BRANCH' : 'DEFAULT',
+      expectedCash: float,
       status: 'open',
-      movements: [
-        {
-          id: uid('mv'),
-          type: 'FLOAT_IN',
-          amount: float,
-          reason: 'Opening float',
-          createdBy: actor.displayName,
-          createdAt: nowIso(),
-        },
-      ],
       openedAt: nowIso(),
       createdAt: nowIso(),
     };
@@ -327,13 +331,15 @@ export class DemoSalesService implements SalesService {
     await this.requireActor(VIEW_PERMS);
     const session = await this.mustGetSession(businessId, sessionId);
     const all = await this.db.getAll<RegisterSession>(DEMO_STORES.registerSessions, businessId);
+    // The record is stored on both sides of the transfer — dedupe by id.
     const handovers = all
       .map((s) => s.handover)
       .filter(
         (h): h is NonNullable<typeof h> =>
           !!h && (h.fromShiftId === sessionId || h.toShiftId === sessionId),
-      );
-    return { session, handovers };
+      )
+      .filter((h, i, arr) => arr.findIndex((x) => x.id === h.id) === i);
+    return { session: await this.withExpected(session), handovers };
   }
 
   async openSession(
@@ -366,17 +372,8 @@ export class DemoSalesService implements SalesService {
       openedByName: actor.displayName,
       openingFloat: float,
       openingSource: input.openingFloat !== undefined ? 'MANUAL' : 'BRANCH',
+      expectedCash: float,
       status: 'open',
-      movements: [
-        {
-          id: uid('mv'),
-          type: 'FLOAT_IN',
-          amount: float,
-          reason: 'Opening float',
-          createdBy: actor.displayName,
-          createdAt: nowIso(),
-        },
-      ],
       openedAt: nowIso(),
       createdAt: nowIso(),
     };
@@ -483,17 +480,8 @@ export class DemoSalesService implements SalesService {
       openingFloat: input.actualCash,
       openingSource: 'HANDOVER',
       previousShiftId: session.id,
+      expectedCash: input.actualCash,
       status: 'open',
-      movements: [
-        {
-          id: uid('mv'),
-          type: 'FLOAT_IN',
-          amount: input.actualCash,
-          reason: 'Handover float',
-          createdBy: actor.displayName,
-          createdAt: now,
-        },
-      ],
       openedAt: now,
       createdAt: now,
     };
@@ -514,9 +502,13 @@ export class DemoSalesService implements SalesService {
       DEMO_STORES.registerSessions,
       businessId,
     );
-    return sessions
-      .filter((s) => s.status === 'open' && (!branchId || s.branchId === branchId))
-      .sort((a, b) => (a.openedAt ?? a.createdAt).localeCompare(b.openedAt ?? b.createdAt));
+    const open = sessions.filter(
+      (s) => s.status === 'open' && (!branchId || s.branchId === branchId),
+    );
+    const withExpected = await Promise.all(open.map((s) => this.withExpected(s)));
+    return withExpected.sort((a, b) =>
+      (a.openedAt ?? a.createdAt).localeCompare(b.openedAt ?? b.createdAt),
+    );
   }
 
   /** Demo mode has no member directory — returns an empty list. */
