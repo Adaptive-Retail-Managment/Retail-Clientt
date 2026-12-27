@@ -1,4 +1,5 @@
 import type { ReportDatePreset, ReportQuery } from '../api/reports.types';
+import { isLocale, LOCALE_META } from '../../../lib/i18n/locales';
 
 /**
  * Date handling: presets resolve to explicit ISO bounds so reports never
@@ -78,28 +79,41 @@ export function describeQuery(q: ReportQuery & { preset?: ReportDatePreset }): s
 
 // -- ETB formatting -----------------------------------------------------------
 
-const etbFmt = new Intl.NumberFormat('en-ET', {
-  style: 'currency',
-  currency: 'ETB',
-  maximumFractionDigits: 2,
-});
+/**
+ * Locale-aware ETB formatting. `locale` is a UI locale code (en/am/om/so/ti/aa);
+ * the `-ET` region keeps the Ethiopian business context while digit/grouping
+ * rules follow the selected language. Currency stays ETB — language never
+ * changes the business currency.
+ */
+function reportIntlTag(locale: string): string {
+  const base = isLocale(locale) ? LOCALE_META[locale].intl : 'en';
+  return `${base}-ET`;
+}
 
-const etbFmtAm = new Intl.NumberFormat('am-ET', {
-  style: 'currency',
-  currency: 'ETB',
-  maximumFractionDigits: 2,
-});
+const etbFmtCache = new Map<string, Intl.NumberFormat>();
+function etbFormatter(tag: string): Intl.NumberFormat {
+  let fmt = etbFmtCache.get(tag);
+  if (!fmt) {
+    fmt = new Intl.NumberFormat(tag, {
+      style: 'currency',
+      currency: 'ETB',
+      maximumFractionDigits: 2,
+    });
+    etbFmtCache.set(tag, fmt);
+  }
+  return fmt;
+}
 
 export function formatEtb(amount: number, locale: string): string {
-  return (locale === 'am' ? etbFmtAm : etbFmt).format(amount);
+  return etbFormatter(reportIntlTag(locale)).format(amount);
 }
 
 export function formatNumber(n: number, locale: string): string {
-  return new Intl.NumberFormat(locale === 'am' ? 'am-ET' : 'en-ET').format(n);
+  return new Intl.NumberFormat(reportIntlTag(locale)).format(n);
 }
 
 export function formatDateTime(iso: string, locale: string): string {
-  return new Date(iso).toLocaleString(locale === 'am' ? 'am-ET' : 'en-ET', {
+  return new Date(iso).toLocaleString(reportIntlTag(locale), {
     year: 'numeric',
     month: 'short',
     day: 'numeric',

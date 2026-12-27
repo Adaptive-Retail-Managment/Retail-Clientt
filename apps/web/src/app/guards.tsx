@@ -3,7 +3,18 @@ import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from '../lib/i18n/i18n';
 import { useSession } from './contexts/session';
 import { useActivePermissions } from './hooks/use-permissions';
+import { useWorkspace } from './contexts/workspace';
 import { NAV_ITEMS } from '../features/shell/nav';
+import { getServiceMode } from '../lib/service-mode';
+import {
+  demoPlanAllows,
+  demoPlanGateFor,
+  requiredPlanFor,
+  useDemoPlanId,
+} from '../features/subscription/api/demo-plan-store';
+import { findPlan } from '../features/subscription/api/subscription-plans';
+import { apiPlanAllows } from '../features/subscription/api/plan-entitlements';
+import type { TranslationKey } from '../lib/i18n/en';
 
 /**
  * Frontend demo route guards.
@@ -19,9 +30,9 @@ function GuardMessage({ children }: { children: ReactNode }) {
   return (
     <main className="status-page">
       <section className="card">
-        <p className="lede" role="status">
+        <div className="lede" role="status">
           {children}
-        </p>
+        </div>
       </section>
     </main>
   );
@@ -101,14 +112,94 @@ export function RequirePermission({
 }
 
 /**
+ * Plan-locked preview: the feature exists in the product but the active
+ * demo business's subscription plan does not include it. Owners get an
+ * upgrade path to the subscription page; other roles get an honest
+ * unavailable notice. Demo mode only — API mode ignores planFeatures.
+ */
+export function PlanLocked({
+  labelKey,
+  features,
+  planName,
+  children,
+}: {
+  /** i18n key naming the gated feature (falls back to generic copy). */
+  labelKey?: TranslationKey;
+  /** Plan feature keys that would unlock it — used to name the required plan. */
+  features?: readonly string[];
+  /** API mode: server-provided plan name (demo mode reads the demo store). */
+  planName?: string;
+  children?: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const { can } = useActivePermissions();
+  const { workspace } = useWorkspace();
+  const planId = useDemoPlanId(workspace.activeBusinessId);
+  const currentPlan = planName ? undefined : findPlan(planId);
+  const requiredPlan = features ? requiredPlanFor(features) : undefined;
+  const isOwner = can('subscription.manage');
+  return (
+    <main className="status-page">
+      <section className="card">
+        <h1>{t('demo.plan.locked.title')}</h1>
+        {labelKey ? (
+          <p>
+            <strong>{t(labelKey)}</strong>
+          </p>
+        ) : null}
+        <p className="lede">{t('demo.plan.locked.body')}</p>
+        <p>
+          {planName ? (
+            <span>{t('demo.plan.locked.currentPlan', { plan: planName })}</span>
+          ) : currentPlan ? (
+            <span>
+              {t('demo.plan.locked.currentPlan', {
+                plan: t(currentPlan.nameKey as TranslationKey),
+              })}
+            </span>
+          ) : null}
+          {requiredPlan
+            ? ` · ${t('demo.plan.locked.requiredPlan', {
+                plan: t(requiredPlan.nameKey as TranslationKey),
+              })}`
+            : null}
+        </p>
+        <p>
+          {isOwner ? (
+            <Link to="/app/subscription" className="btn btn--primary">
+              {t('demo.plan.locked.upgrade')}
+            </Link>
+          ) : (
+            <>
+              <span className="lede">{t('demo.plan.locked.contactOwner')}</span>{' '}
+              <Link to="/app" className="btn btn--primary">
+                {t('guard.denied.back')}
+              </Link>
+            </>
+          )}
+        </p>
+        {children}
+      </section>
+    </main>
+  );
+}
+
+/**
  * Route guard for /app/* module pages. Resolves the required permission from
  * NAV_ITEMS — the same map the sidebar uses — by longest path-prefix match,
  * so route protection and navigation visibility can never drift apart.
  * Routes with no matching nav item (or an item without a permission, like
  * the dashboard and notifications) are open to any authenticated member.
+ *
+ * In Demo Mode an additional plan dimension applies: a nav item whose
+ * `planFeatures` are absent from the business's demo plan renders PlanLocked
+ * — effective access = role permission AND plan entitlement.
  */
 export function RequireModuleAccess({ children }: { children: ReactNode }) {
   const { can } = useActivePermissions();
+  const { workspace } = useWorkspace();
+  const { session } = useSession();
+  const { t } = useTranslation();
   const { pathname } = useLocation();
 
   const match = NAV_ITEMS.filter(
@@ -124,5 +215,86 @@ export function RequireModuleAccess({ children }: { children: ReactNode }) {
         : true;
 
   if (!allowed) return <AccessDenied />;
+
+  // Plan dimension — effective access = role permission AND plan
+  // entitlement. Demo mode reads the demo plan store; API mode reads the
+  // subscription summary the server attached to the membership (the API
+  // re-checks every request regardless).
+  const isDemo = getServiceMode() === 'demo';
+  const membershipPlan = session.memberships.find(
+    (m) => m.businessId === workspace.activeBusinessId,
+  )?.plan;
+  const planAllows = (features: readonly string[]) =>
+    isDemo
+      ? demoPlanAllows(workspace.activeBusinessId, features)
+      : apiPlanAllows(membershipPlan, features);
+
+  // Two plan dimensions: the nav item's own feature list, plus any
+  // sub-route gate (e.g. /app/reports/purchasing needs the purchasing
+  // feature even though /app/reports itself only needs reportsBasic).
+  const failedNav =
+    match?.planFeatures && !planAllows(match.planFeatures)
+      ? { labelKey: match.labelKey, features: match.planFeatures }
+      : null;
+  const gate = demoPlanGateFor(pathname);
+  const failedGate =
+    gate && !planAllows(gate.features)
+      ? { labelKey: gate.labelKey, features: gate.features }
+      : null;
+  const failed = failedNav ?? failedGate;
+  if (failed) {
+    return (
+      <PlanLocked
+        labelKey={failed.labelKey}
+        features={failed.features}
+        planName={
+          isDemo
+            ? undefined
+            : membershipPlan === null
+              ? t('demo.plan.locked.noSubscription')
+              : membershipPlan?.name
+        }
+      />
+    );
+  }
+
+  return <>{children}</>;
+}
+
+/**
+ * Requires the PLATFORM_OWNER platform role for /platform/* routes.
+ *
+ * Must be nested inside <RequireAuth>. The check reads `platformRole` on
+ * the session user — server-provided in API mode, set by the demo-role
+ * picker in Demo Mode. UX gating only; every /api/v1/platform/* call is
+ * independently enforced by PlatformOwnerGuard, and demo mode serves
+ * clearly-labeled simulated data that never touches real records.
+ */
+export function RequirePlatformOwner({ children }: { children: ReactNode }) {
+  const { session } = useSession();
+  const { t } = useTranslation();
+
+  const isOwner =
+    session.status === 'authenticated' && session.user?.platformRole === 'PLATFORM_OWNER';
+  if (!isOwner) {
+    // Demo sessions without the platform-owner flag get an honest notice
+    // instead of the business workspace or fabricated platform data.
+    if (getServiceMode() !== 'api') {
+      return (
+        <GuardMessage>
+          <p>
+            <strong>{t('platform.demo.title')}</strong>
+          </p>
+          <p>{t('platform.demo.body')}</p>
+          <p>
+            <Link to="/app" className="btn btn--primary">
+              {t('platform.demo.back')}
+            </Link>
+          </p>
+        </GuardMessage>
+      );
+    }
+    return <AccessDenied />;
+  }
   return <>{children}</>;
 }

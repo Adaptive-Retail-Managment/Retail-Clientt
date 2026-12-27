@@ -6,6 +6,7 @@ import {
   Button,
   Card,
   EmptyState,
+  SearchableMultiSelect,
   SearchableSelect,
   Skeleton,
   TextField,
@@ -14,13 +15,16 @@ import {
 import { useWorkspace } from '../../../app/contexts/workspace';
 import { useActivePermissions } from '../../../app/hooks/use-permissions';
 import { DemoCatalogError } from '../api/demo-catalog.service';
-import { getCatalogService } from '../../../lib/service-factories';
+import { getBusinessContextService, getCatalogService } from '../../../lib/service-factories';
+import type { IndustryId } from '../../onboarding/api/onboarding.service';
+import { useCatalogT } from '../lib/catalog-i18n';
 import type { CatalogService } from '../api/catalog.service';
 import type {
   AttributeDefRef,
   BrandReference,
   ProductCategory,
   ProductInput,
+  ProductStatus,
   ProductTemplateRef,
   ProductType,
   ProductTypeOption,
@@ -28,7 +32,7 @@ import type {
   UnitRef,
 } from '../api/catalog.types';
 import { useProduct } from '../hooks/use-catalog';
-import { suggestSku } from '../api/product-options';
+import { ATTRIBUTE_LABELS, suggestSku, VARIANT_AXIS_KEYS_BY_TYPE } from '../api/product-options';
 import { ProductPicker } from './ProductPicker';
 import '../catalog.css';
 
@@ -51,15 +55,41 @@ const I18N_ATTR_KEYS = new Set([
   'skinType',
   'shade',
   'spf',
+  'fit',
+  'style',
+  'season',
+  'shoeSize',
+  'activeIngredient',
+  'route',
+  'hairType',
+  'finish',
+  'fragranceType',
+  'intendedUse',
 ]);
 
 interface VariantRow {
   id?: string;
   name: string;
+  /** Optional — the server/demo service generates a unique SKU when blank. */
   sku: string;
   sellingPrice: string;
+  costPrice: string;
+  /** 'archived' rows stay on the product but are not sellable. */
+  status: ProductStatus;
   /** Free-form "key=value; key=value" attributes, parsed on submit. */
   attributes: string;
+}
+
+function newVariantRow(patch?: Partial<VariantRow>): VariantRow {
+  return {
+    name: '',
+    sku: '',
+    sellingPrice: '',
+    costPrice: '',
+    status: 'active',
+    attributes: '',
+    ...patch,
+  };
 }
 
 interface FormState {
@@ -105,6 +135,9 @@ const EMPTY_FORM: FormState = {
   attributes: {},
 };
 
+/** Safety cap for axis-combination generation. */
+const MAX_GENERATED_VARIANTS = 200;
+
 function num(value: string): number | undefined {
   if (value.trim() === '') return undefined;
   const n = Number(value);
@@ -130,6 +163,18 @@ function attrsToText(attrs?: Record<string, string>): string {
     .join('; ');
 }
 
+/**
+ * MULTI_SELECT attribute values persist as a comma-separated string in the
+ * existing string attribute map. Custom entries cannot contain commas (the
+ * multi-select strips them), so splitting on ',' round-trips safely.
+ */
+function splitAttrValues(value: string | undefined): string[] {
+  return (value ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 interface ProductFormPageProps {
   service?: CatalogService;
 }
@@ -143,6 +188,7 @@ interface ProductFormPageProps {
  */
 export function ProductFormPage({ service = getCatalogService() }: ProductFormPageProps) {
   const { t } = useTranslation();
+  const catT = useCatalogT();
   const navigate = useNavigate();
   const { productId } = useParams<{ productId: string }>();
   const isEdit = Boolean(productId);
@@ -161,6 +207,22 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
   const [units, setUnits] = useState<UnitRef[]>([]);
   const [attrDefs, setAttrDefs] = useState<AttributeDefRef[]>([]);
   const [refsLoaded, setRefsLoaded] = useState(false);
+  /** Business industry — scopes translated catalogue labels (P10). */
+  const [industry, setIndustry] = useState<IndustryId>('grocery');
+
+  useEffect(() => {
+    if (!businessId) return;
+    let cancelled = false;
+    void getBusinessContextService()
+      .getContext(businessId)
+      .then((p) => {
+        if (!cancelled) setIndustry(p.industry);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [businessId]);
 
   useEffect(() => {
     if (!businessId) return;
@@ -186,6 +248,9 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
   }, [service, businessId]);
 
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [variantsEnabled, setVariantsEnabled] = useState(false);
+  /** Value picks per variant axis, used by the combination generator. */
+  const [axisPicks, setAxisPicks] = useState<Record<string, string[]>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [hydrated, setHydrated] = useState(false);
@@ -236,11 +301,64 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
     return opts;
   }, [brands, brandRefs, t]);
 
-  const unitOptions = useMemo(() => units.map((u) => ({ value: u.code, label: u.name })), [units]);
+  const unitOptions = useMemo(
+    () => units.map((u) => ({ value: u.code, label: catT.unit(u.code, u.name) })),
+    [units, catT],
+  );
 
   const productTypeOptions = useMemo(
-    () => productTypes.map((pt) => ({ value: pt.key, label: pt.name })),
-    [productTypes],
+    () => productTypes.map((pt) => ({ value: pt.key, label: catT.productType(pt.key, pt.name) })),
+    [productTypes, catT],
+  );
+
+  /**
+   * Attribute fields scoped by the selected industry product type (defs
+   * without productTypeKeys apply to every type). Filtering only affects
+   * which inputs render — values for hidden definitions stay in
+   * form.attributes and are still submitted, so nothing is silently lost.
+   */
+  const visibleAttrDefs = useMemo(
+    () =>
+      attrDefs.filter(
+        (def) =>
+          !form.productTypeKey ||
+          !def.productTypeKeys?.length ||
+          def.productTypeKeys.includes(form.productTypeKey),
+      ),
+    [attrDefs, form.productTypeKey],
+  );
+
+  /**
+   * Variant axes: defs flagged `isVariantAxis` plus the recommended axes for
+   * the selected industry product type. They configure variant attributes —
+   * not product-level attributes — so they are excluded from the Industry
+   * Details grid below.
+   */
+  const variantAxes = useMemo(() => {
+    const flagged = visibleAttrDefs.filter((d) => d.isVariantAxis).map((d) => d.key);
+    const recommended = form.productTypeKey
+      ? (VARIANT_AXIS_KEYS_BY_TYPE[form.productTypeKey] ?? [])
+      : [];
+    const keys = [...new Set([...flagged, ...recommended])];
+    return keys.map((key) => {
+      const def = attrDefs.find((d) => d.key === key);
+      const options =
+        def?.options && def.options.length > 0
+          ? def.options.map((o) => ({
+              value: o.value,
+              label: catT.option(industry, key, o.value, o.label),
+            }))
+          : undefined;
+      const label = I18N_ATTR_KEYS.has(key)
+        ? t(`catalog.industry.${key}` as Parameters<typeof t>[0])
+        : (def?.label ?? ATTRIBUTE_LABELS[key] ?? key);
+      return { key, label, options };
+    });
+  }, [visibleAttrDefs, attrDefs, form.productTypeKey, t, catT, industry]);
+
+  const industryAttrDefs = useMemo(
+    () => visibleAttrDefs.filter((d) => !d.isVariantAxis),
+    [visibleAttrDefs],
   );
 
   const applyTemplate = (tplId: string) => {
@@ -309,19 +427,27 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
         isPerishable: product.isPerishable ?? false,
         shelfLifeDays: product.shelfLifeDays !== undefined ? String(product.shelfLifeDays) : '',
         reorderLevel: product.reorderLevel !== undefined ? String(product.reorderLevel) : '',
-        variants: product.variants.map((v) => ({
-          id: v.id,
-          name: v.name,
-          sku: v.sku,
-          sellingPrice: v.sellingPrice !== undefined ? String(v.sellingPrice) : '',
-          attributes: attrsToText(v.attributes),
-        })),
+        // The default variant mirrors the product fields — only editable
+        // (non-default) variants become rows. Archived variants are kept so
+        // they can be restored or left archived.
+        variants: product.variants
+          .filter((v) => !v.isDefault)
+          .map((v) => ({
+            id: v.id,
+            name: v.name,
+            sku: v.sku,
+            sellingPrice: v.sellingPrice !== undefined ? String(v.sellingPrice) : '',
+            costPrice: v.costPrice !== undefined ? String(v.costPrice) : '',
+            status: v.status,
+            attributes: attrsToText(v.attributes),
+          })),
         attributes: Object.fromEntries(
           Object.entries(product.attributes ?? {}).filter(
             (e): e is [string, string] => typeof e[1] === 'string',
           ),
         ),
       });
+      setVariantsEnabled(product.variants.some((v) => !v.isDefault));
       setHydrated(true);
     }
   }, [isEdit, product, hydrated]);
@@ -341,6 +467,84 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
       variants: f.variants.map((v, i) => (i === index ? { ...v, ...patch } : v)),
     }));
 
+  const setAxisPick = (key: string, values: string[]) =>
+    setAxisPicks((p) => ({ ...p, [key]: values }));
+
+  /** Cartesian product of the picked axis values → editable variant rows. */
+  const generateVariants = () => {
+    const axes = variantAxes
+      .map((a) => ({ key: a.key, values: axisPicks[a.key] ?? [] }))
+      .filter((a) => a.values.length > 0);
+    if (axes.length === 0) return;
+    let combos: Record<string, string>[] = [{}];
+    for (const axis of axes) {
+      const next: Record<string, string>[] = [];
+      for (const c of combos) {
+        for (const value of axis.values) next.push({ ...c, [axis.key]: value });
+      }
+      combos = next;
+      if (combos.length > MAX_GENERATED_VARIANTS) {
+        combos = combos.slice(0, MAX_GENERATED_VARIANTS);
+        break;
+      }
+    }
+    const existing = new Set(
+      form.variants.filter((v) => v.status !== 'archived').map((v) => v.attributes.trim()),
+    );
+    const rows = combos
+      .map((attrs) =>
+        newVariantRow({
+          name: axes.map((a) => attrs[a.key]).join(' / '),
+          sellingPrice: form.sellingPrice,
+          costPrice: form.costPrice,
+          attributes: attrsToText(attrs),
+        }),
+      )
+      .filter((r) => r.attributes && !existing.has(r.attributes));
+    if (rows.length > 0) {
+      setForm((f) => ({ ...f, variants: [...f.variants, ...rows] }));
+    }
+  };
+
+  /** Parsed attribute map for one variant row. */
+  const rowAttrs = (v: VariantRow): Record<string, string> => parseAttributes(v.attributes) ?? {};
+
+  const setRowAxisValue = (index: number, key: string, value: string) =>
+    setForm((f) => ({
+      ...f,
+      variants: f.variants.map((v, i) => {
+        if (i !== index) return v;
+        const attrs = rowAttrs(v);
+        if (value) attrs[key] = value;
+        else delete attrs[key];
+        return { ...v, attributes: attrsToText(attrs) };
+      }),
+    }));
+
+  /** Non-axis attributes serialized for the row's free-text field. */
+  const otherAttrsText = (v: VariantRow): string => {
+    const attrs = rowAttrs(v);
+    for (const axis of variantAxes) delete attrs[axis.key];
+    return attrsToText(attrs);
+  };
+
+  const setOtherAttrs = (index: number, text: string) =>
+    setForm((f) => ({
+      ...f,
+      variants: f.variants.map((v, i) => {
+        if (i !== index) return v;
+        const axisKeys = new Set(variantAxes.map((a) => a.key));
+        const next: Record<string, string> = {};
+        for (const [k, val] of Object.entries(rowAttrs(v))) {
+          if (axisKeys.has(k)) next[k] = val;
+        }
+        for (const [k, val] of Object.entries(parseAttributes(text) ?? {})) {
+          if (!axisKeys.has(k)) next[k] = val;
+        }
+        return { ...v, attributes: attrsToText(next) };
+      }),
+    }));
+
   const input: ProductInput | null = useMemo(() => {
     const cost = num(form.costPrice);
     const sell = num(form.sellingPrice);
@@ -350,15 +554,19 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
     if ([cost, sell, compare, shelf, reorder].some((n) => n !== undefined && Number.isNaN(n))) {
       return null;
     }
-    const variants: ProductVariantInput[] = form.variants
-      .filter((v) => v.name.trim() || v.sku.trim())
-      .map((v) => ({
-        id: v.id,
-        sku: v.sku.trim(),
-        name: v.name.trim(),
-        sellingPrice: num(v.sellingPrice),
-        attributes: parseAttributes(v.attributes),
-      }));
+    const variants: ProductVariantInput[] = variantsEnabled
+      ? form.variants
+          .filter((v) => v.name.trim() || v.sku.trim() || v.attributes.trim())
+          .map((v) => ({
+            id: v.id,
+            sku: v.sku.trim() || undefined,
+            name: v.name.trim(),
+            sellingPrice: num(v.sellingPrice),
+            costPrice: num(v.costPrice),
+            status: v.status === 'archived' ? 'archived' : 'active',
+            attributes: parseAttributes(v.attributes),
+          }))
+      : [];
     return {
       name: form.name,
       description: form.description || undefined,
@@ -377,7 +585,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
       attributes: Object.keys(form.attributes).length > 0 ? form.attributes : undefined,
       variants,
     };
-  }, [form]);
+  }, [form, variantsEnabled]);
 
   const validate = (): boolean => {
     const next: Record<string, string> = {};
@@ -388,11 +596,15 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
       next.prices = t('catalog.form.negativePrice');
     }
     if (
+      variantsEnabled &&
       form.variants.some(
-        (v) => (v.name.trim() || v.sku.trim()) && (!v.name.trim() || !v.sku.trim()),
+        (v) =>
+          (v.name.trim() || v.sku.trim() || v.attributes.trim()) &&
+          v.status !== 'archived' &&
+          !v.name.trim(),
       )
     ) {
-      next.variants = t('catalog.form.variantRequired');
+      next.variants = t('catalog.form.variantNameRequired');
     }
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -756,17 +968,33 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
 
           <Card>
             <h2 className="form-section__title">{t('catalog.industry.title')}</h2>
-            {attrDefs.length === 0 ? (
+            {industryAttrDefs.length === 0 ? (
               <p className="form-section__empty">{t('catalog.form.noAttributes')}</p>
             ) : (
               <div className="form-grid">
-                {attrDefs.map((def) => {
+                {industryAttrDefs.map((def) => {
                   const label = I18N_ATTR_KEYS.has(def.key)
                     ? t(`catalog.industry.${def.key}` as Parameters<typeof t>[0])
                     : def.label;
-                  const isSelect =
-                    (def.dataType === 'SELECT' || def.dataType === 'MULTI_SELECT') &&
-                    (def.options?.length ?? 0) > 0;
+                  const options = (def.options ?? []).map((o) => ({
+                    value: o.value,
+                    label: catT.option(industry, def.key, o.value, o.label),
+                  }));
+                  if (def.dataType === 'MULTI_SELECT') {
+                    return (
+                      <SearchableMultiSelect
+                        key={def.key}
+                        label={label}
+                        values={splitAttrValues(form.attributes[def.key])}
+                        onChange={(v) => setAttribute(def.key, v.join(', '))}
+                        options={options}
+                        allowCustom
+                        customLabel={(q) => t('catalog.form.useValue', { value: q })}
+                        placeholder={t('catalog.form.multiPlaceholder')}
+                      />
+                    );
+                  }
+                  const isSelect = def.dataType === 'SELECT' && (def.options?.length ?? 0) > 0;
                   if (isSelect) {
                     return (
                       <SearchableSelect
@@ -774,7 +1002,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                         label={label}
                         value={form.attributes[def.key] ?? ''}
                         onChange={(v) => setAttribute(def.key, v)}
-                        options={def.options!.map((o) => ({ value: o.value, label: o.label }))}
+                        options={options}
                         allowCustom
                         customLabel={(q) => t('catalog.form.useValue', { value: q })}
                       />
@@ -796,65 +1024,164 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
           <Card>
             <div className="form-section__header">
               <h2 className="form-section__title">{t('catalog.form.sectionVariants')}</h2>
-              <Button
-                variant="secondary"
-                className="btn--sm"
-                onClick={() =>
-                  setForm((f) => ({
-                    ...f,
-                    variants: [
-                      ...f.variants,
-                      { name: '', sku: '', sellingPrice: '', attributes: '' },
-                    ],
-                  }))
-                }
-              >
-                {t('catalog.form.addVariant')}
-              </Button>
+              {variantsEnabled ? (
+                <Button
+                  variant="secondary"
+                  className="btn--sm"
+                  onClick={() =>
+                    setForm((f) => ({ ...f, variants: [...f.variants, newVariantRow()] }))
+                  }
+                >
+                  {t('catalog.form.addVariant')}
+                </Button>
+              ) : null}
             </div>
-            {errors.variants ? <Alert tone="danger">{errors.variants}</Alert> : null}
-            {form.variants.length === 0 ? (
-              <p className="form-section__empty">{t('catalog.form.noVariants')}</p>
+            <label className="field field--checkbox">
+              <input
+                type="checkbox"
+                checked={variantsEnabled}
+                onChange={(e) => setVariantsEnabled(e.target.checked)}
+              />
+              <span>{t('catalog.form.variantsEnable')}</span>
+            </label>
+            {!variantsEnabled ? (
+              <p className="form-section__empty">{t('catalog.form.variantsDisabledHint')}</p>
             ) : (
-              <div className="variant-editor">
-                {form.variants.map((v, i) => (
-                  <div key={v.id ?? i} className="variant-editor__row">
-                    <TextField
-                      label={t('catalog.form.variantName')}
-                      value={v.name}
-                      onChange={(e) => updateVariant(i, { name: e.target.value })}
-                    />
-                    <TextField
-                      label={t('catalog.form.variantSku')}
-                      value={v.sku}
-                      onChange={(e) => updateVariant(i, { sku: e.target.value })}
-                    />
-                    <TextField
-                      label={t('catalog.form.variantPrice')}
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      value={v.sellingPrice}
-                      onChange={(e) => updateVariant(i, { sellingPrice: e.target.value })}
-                    />
-                    <TextField
-                      label={t('catalog.form.variantAttrs')}
-                      value={v.attributes}
-                      onChange={(e) => updateVariant(i, { attributes: e.target.value })}
-                      hint={t('catalog.form.variantAttrsHint')}
-                    />
+              <>
+                {variantAxes.length > 0 ? (
+                  <div className="variant-axes">
+                    <p className="form-section__empty">{t('catalog.form.variantAxesHint')}</p>
+                    <div className="form-grid">
+                      {variantAxes.map((axis) => (
+                        <SearchableMultiSelect
+                          key={axis.key}
+                          label={axis.label}
+                          values={axisPicks[axis.key] ?? []}
+                          onChange={(v) => setAxisPick(axis.key, v)}
+                          options={axis.options ?? []}
+                          allowCustom
+                          customLabel={(q) => t('catalog.form.useValue', { value: q })}
+                          placeholder={t('catalog.form.multiPlaceholder')}
+                        />
+                      ))}
+                    </div>
                     <Button
-                      variant="ghost"
+                      variant="secondary"
                       className="btn--sm"
-                      onClick={() =>
-                        setForm((f) => ({ ...f, variants: f.variants.filter((_, j) => j !== i) }))
-                      }
+                      disabled={!variantAxes.some((a) => (axisPicks[a.key] ?? []).length > 0)}
+                      onClick={generateVariants}
                     >
-                      {t('catalog.form.removeVariant')}
+                      {t('catalog.form.generateVariants')}
                     </Button>
                   </div>
-                ))}
-              </div>
+                ) : null}
+                {errors.variants ? <Alert tone="danger">{errors.variants}</Alert> : null}
+                {form.variants.length === 0 ? (
+                  <p className="form-section__empty">{t('catalog.form.noVariants')}</p>
+                ) : (
+                  <>
+                    <p className="form-section__empty">
+                      {t('catalog.variants.count', {
+                        count: form.variants.filter((v) => v.status !== 'archived').length,
+                      })}
+                    </p>
+                    <div className="variant-editor">
+                      {form.variants.map((v, i) => (
+                        <div
+                          key={v.id ?? i}
+                          className={`variant-editor__row${v.status === 'archived' ? ' variant-editor__row--archived' : ''}`}
+                        >
+                          {v.status === 'archived' ? (
+                            <span className="badge badge--muted">
+                              {t('catalog.form.variantArchived')}
+                            </span>
+                          ) : null}
+                          <TextField
+                            id={`variant-${i}-name`}
+                            label={t('catalog.form.variantName')}
+                            value={v.name}
+                            onChange={(e) => updateVariant(i, { name: e.target.value })}
+                          />
+                          <TextField
+                            id={`variant-${i}-sku`}
+                            label={t('catalog.form.variantSku')}
+                            value={v.sku}
+                            onChange={(e) => updateVariant(i, { sku: e.target.value })}
+                            placeholder={t('catalog.form.variantSkuAuto')}
+                            hint={t('catalog.form.variantSkuAutoHint')}
+                          />
+                          <TextField
+                            id={`variant-${i}-price`}
+                            label={t('catalog.form.variantPrice')}
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={v.sellingPrice}
+                            onChange={(e) => updateVariant(i, { sellingPrice: e.target.value })}
+                          />
+                          <TextField
+                            id={`variant-${i}-cost`}
+                            label={t('catalog.form.costPrice')}
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={v.costPrice}
+                            onChange={(e) => updateVariant(i, { costPrice: e.target.value })}
+                          />
+                          {variantAxes.map((axis) => (
+                            <SearchableSelect
+                              key={axis.key}
+                              label={axis.label}
+                              value={rowAttrs(v)[axis.key] ?? ''}
+                              onChange={(val) => setRowAxisValue(i, axis.key, val)}
+                              options={axis.options ?? []}
+                              allowCustom
+                              customLabel={(q) => t('catalog.form.useValue', { value: q })}
+                            />
+                          ))}
+                          <TextField
+                            id={`variant-${i}-attrs`}
+                            label={t('catalog.form.variantAttrs')}
+                            value={otherAttrsText(v)}
+                            onChange={(e) => setOtherAttrs(i, e.target.value)}
+                            hint={t('catalog.form.variantAttrsHint')}
+                          />
+                          {v.status === 'archived' ? (
+                            <Button
+                              variant="ghost"
+                              className="btn--sm"
+                              onClick={() => updateVariant(i, { status: 'active' })}
+                            >
+                              {t('catalog.form.restoreVariant')}
+                            </Button>
+                          ) : null}
+                          <Button
+                            variant="ghost"
+                            className="btn--sm"
+                            onClick={() =>
+                              setForm((f) => ({
+                                ...f,
+                                variants: f.variants.filter((_, j) => j !== i),
+                              }))
+                            }
+                          >
+                            {t('catalog.form.removeVariant')}
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+                <Button
+                  variant="secondary"
+                  className="btn--sm"
+                  onClick={() =>
+                    setForm((f) => ({ ...f, variants: [...f.variants, newVariantRow()] }))
+                  }
+                >
+                  {t('catalog.form.addVariant')}
+                </Button>
+              </>
             )}
           </Card>
         </>

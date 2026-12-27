@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from '../../lib/i18n/i18n';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
+import { ThemeToggle } from '../../components/ThemeToggle';
 import { Alert, Badge, Button, Dialog, Skeleton, useToast } from '../../components/ui';
 import { useSession } from '../../app/contexts/session';
 import { useWorkspace } from '../../app/contexts/workspace';
@@ -414,6 +415,8 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
             {online ? t('pos.online') : t('pos.offline')}
           </Badge>
 
+          <ThemeToggle onDark />
+
           <LanguageSwitcher />
 
           {session.status === 'authenticated' ? (
@@ -474,8 +477,22 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
         </div>
       ) : (
         <div className="pos-body">
-          <section className="pos-products" aria-label={t('pos.products')}>
+          <section className="pos-products pos-panel" aria-label={t('pos.products')}>
             <div className="pos-products__bar">
+              <span className="pos-toolbar__icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" />
+                </svg>
+              </span>
+
               <input
                 type="search"
                 className="pos-search"
@@ -524,6 +541,10 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
                         disabled={item.outOfStock}
                         onClick={() => addItem(item)}
                       >
+                        <span className="pos-card__thumb" aria-hidden="true">
+                          {item.name.trim().slice(0, 2).toUpperCase()}
+                        </span>
+
                         <span className="pos-card__name">
                           {item.name}
                           {item.variantName ? ` — ${item.variantName}` : ''}

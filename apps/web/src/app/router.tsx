@@ -13,7 +13,7 @@ import { SystemStatusPage } from '../features/system-status/pages/SystemStatusPa
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
 import { VerifyEmailPage } from '../features/auth/pages/VerifyEmailPage';
-import { OnboardingPage } from '../features/onboarding/pages/OnboardingPage';
+import { ResendVerificationPage } from '../features/auth/pages/ResendVerificationPage';
 import { DashboardPage } from '../features/dashboard/pages/DashboardPage';
 import { AppLayout } from '../features/shell/AppLayout';
 import { PosPage } from '../features/pos/PosPage';
@@ -22,6 +22,7 @@ import { ProductsPage } from '../features/catalog/pages/ProductsPage';
 import { ProductFormPage } from '../features/catalog/pages/ProductFormPage';
 import { ProductDetailPage } from '../features/catalog/pages/ProductDetailPage';
 import { CategoriesPage } from '../features/catalog/pages/CategoriesPage';
+import { ProductImportPage } from '../features/catalog/pages/ProductImportPage';
 
 import { InventoryLayout } from '../features/inventory/pages/InventoryLayout';
 import { InventoryOverviewPage } from '../features/inventory/pages/InventoryOverviewPage';
@@ -58,9 +59,24 @@ import { SettingsPage } from '../features/settings/pages/SettingsPage';
 import { EmployeesPage } from '../features/employees/pages/EmployeesPage';
 import { AiInsightsPage } from '../features/ai-insights/pages/AiInsightsPage';
 import { SubscriptionPage } from '../features/subscription/pages/SubscriptionPage';
+import { PaymentReturnPage } from '../features/subscription/pages/PaymentReturnPage';
 
-import { RequireAuth, RequireModuleAccess, RequirePermission } from './guards';
+import {
+  RequireAuth,
+  RequireModuleAccess,
+  RequirePermission,
+  RequirePlatformOwner,
+} from './guards';
 import { POS_PERMISSION } from '../features/shell/nav';
+import { PlatformLayout } from '../features/platform-admin/components/PlatformLayout';
+import { PlatformOverviewPage } from '../features/platform-admin/pages/PlatformOverviewPage';
+import { PlatformBusinessesPage } from '../features/platform-admin/pages/PlatformBusinessesPage';
+import { PlatformBusinessDetailPage } from '../features/platform-admin/pages/PlatformBusinessDetailPage';
+import { PlatformUsersPage } from '../features/platform-admin/pages/PlatformUsersPage';
+import { PlatformSubscriptionsPage } from '../features/platform-admin/pages/PlatformSubscriptionsPage';
+import { PlatformPaymentsPage } from '../features/platform-admin/pages/PlatformPaymentsPage';
+import { PlatformAuditLogsPage } from '../features/platform-admin/pages/PlatformAuditLogsPage';
+import { PlatformSettingsPage } from '../features/platform-admin/pages/PlatformSettingsPage';
 
 const routes = [
   {
@@ -88,8 +104,17 @@ const routes = [
     element: <VerifyEmailPage />,
   },
   {
+    path: '/resend-verification',
+    element: <ResendVerificationPage />,
+  },
+  {
+    // Chapa browser return URL — verifies server-side, never trusts params.
+    path: '/payment/return',
+    element: <PaymentReturnPage />,
+  },
+  {
     path: '/onboarding',
-    element: <OnboardingPage />,
+    element: <Navigate to="/register" replace />,
   },
   {
     path: '/app',
@@ -109,6 +134,7 @@ const routes = [
           { index: true, element: <DashboardPage /> },
           { path: 'products', element: <ProductsPage /> },
           { path: 'products/new', element: <ProductFormPage /> },
+          { path: 'products/import', element: <ProductImportPage /> },
           { path: 'products/categories', element: <CategoriesPage /> },
           { path: 'products/:productId', element: <ProductDetailPage /> },
           { path: 'products/:productId/edit', element: <ProductFormPage /> },
@@ -162,6 +188,26 @@ const routes = [
           { path: 'subscription', element: <SubscriptionPage /> },
         ],
       },
+    ],
+  },
+  {
+    path: '/platform',
+    element: (
+      <RequireAuth>
+        <RequirePlatformOwner>
+          <PlatformLayout />
+        </RequirePlatformOwner>
+      </RequireAuth>
+    ),
+    children: [
+      { index: true, element: <PlatformOverviewPage /> },
+      { path: 'businesses', element: <PlatformBusinessesPage /> },
+      { path: 'businesses/:businessId', element: <PlatformBusinessDetailPage /> },
+      { path: 'users', element: <PlatformUsersPage /> },
+      { path: 'subscriptions', element: <PlatformSubscriptionsPage /> },
+      { path: 'payments', element: <PlatformPaymentsPage /> },
+      { path: 'audit-logs', element: <PlatformAuditLogsPage /> },
+      { path: 'settings', element: <PlatformSettingsPage /> },
     ],
   },
   {

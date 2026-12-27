@@ -3,6 +3,7 @@ import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import { Badge, Button, EmptyState, Skeleton, Spinner } from '../../../components/ui';
 import { formatEtb, formatNumber } from '../utils/report-utils';
+import { formatNumber as formatActiveNumber } from '../../../lib/format';
 
 // -- KPI card -----------------------------------------------------------------
 
@@ -176,7 +177,7 @@ export function BarRow({
       <span className="report-bar__track">
         <span className="report-bar__fill" style={{ width: `${pct}%` }} />
       </span>
-      <span className="report-bar__value">{display ?? formatNumber(value, 'en')}</span>
+      <span className="report-bar__value">{display ?? formatActiveNumber(value)}</span>
     </div>
   );
 }

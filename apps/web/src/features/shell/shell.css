@@ -358,9 +358,24 @@
     display: inline-flex;
   }
 
+  /* The topbar carries many tools (demo badge, plan/role switcher, plan
+     indicator, business+branch selects, notifications, language, user).
+     On narrow screens it wraps onto a second row instead of overflowing
+     the viewport horizontally. */
   .app-topbar {
-    padding: 0 var(--space-3);
-    gap: var(--space-2);
+    height: auto;
+    min-height: var(--topbar-height);
+    flex-wrap: wrap;
+    padding: var(--space-2) var(--space-3);
+    row-gap: var(--space-2);
+    column-gap: var(--space-2);
+  }
+
+  .app-topbar__tools {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: var(--space-2);
+    min-width: 0;
   }
 
   .app-shell__content {
@@ -373,6 +388,39 @@
 
   .context-switcher__branch {
     display: none;
+  }
+
+  .context-switcher__limit {
+    display: none;
+  }
+
+  .app-topbar__plan-status {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Extra compaction: the plan chip duplicates the demo plan select (demo
+     mode) and is reachable via /app/subscription, so it steps aside on
+     phones to keep the essential tools on one wrapped row. */
+  .app-topbar__plan {
+    display: none;
+  }
+
+  .demo-switcher__label {
+    display: none;
+  }
+
+  .demo-switcher__select {
+    max-width: 7.5rem;
+  }
+
+  .context-switcher__select {
+    max-width: 7.5rem;
+  }
+
+  .breadcrumbs {
+    font-size: var(--font-size-xs);
   }
 }
 
@@ -400,4 +448,115 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
+}
+/* ---------- Current-plan indicator ---------- */
+
+.app-topbar__plan {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--font-size-sm);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.app-topbar__plan:hover {
+  border-color: var(--accent, #1b766a);
+}
+
+.app-topbar__plan-name {
+  font-weight: 600;
+}
+
+.app-topbar__plan-status {
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+}
+
+/* ---------- Demo experience switcher (plan × role) ---------- */
+
+.demo-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.demo-switcher__field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.demo-switcher__label {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.demo-switcher__select {
+  appearance: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+}
+
+.demo-switcher__summary {
+  display: none;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.demo-switcher__notice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--warning);
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-pill);
+  padding: var(--space-1) var(--space-2);
+}
+
+.demo-switcher__notice button {
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  line-height: 1;
+  padding: 0;
+}
+
+@media (min-width: 1100px) {
+  .demo-switcher__summary {
+    display: inline;
+  }
+}
+
+/* ---------- Branch plan-limit indicator ---------- */
+
+.context-switcher__limit {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.context-switcher__limit a {
+  color: var(--accent-text, #35546c);
+  font-weight: 600;
 }

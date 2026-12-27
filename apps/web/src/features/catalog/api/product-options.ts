@@ -41,7 +41,6 @@ const UNITS_BY_INDUSTRY: Record<IndustryId, OptionItem[]> = {
     { value: 'sachet', label: 'Sachet' },
     { value: 'bottle', label: 'Bottle' },
     { value: 'tube', label: 'Tube' },
-    { value: 'box', label: 'Box' },
     { value: 'vial', label: 'Vial' },
   ],
   cosmetics: [
@@ -261,6 +260,7 @@ const STRENGTHS: OptionItem[] = [
   '50 mg',
   '100 mg',
   '250 mg',
+  '400 mg',
   '500 mg',
   '750 mg',
   '1000 mg',
@@ -316,18 +316,213 @@ const YES_NO: OptionItem[] = [
   { value: 'no', label: 'No' },
 ];
 
-const STORAGE: OptionItem[] = [
+const GROCERY_STORAGE: OptionItem[] = [
   { value: 'ambient', label: 'Ambient (room temperature)' },
-  { value: 'chilled', label: 'Chilled' },
+  { value: 'chilled', label: 'Chilled (refrigerated)' },
   { value: 'frozen', label: 'Frozen' },
   { value: 'dry', label: 'Dry store' },
 ];
 
+const PHARMACY_STORAGE: OptionItem[] = [
+  { value: 'ambient', label: 'Ambient (room temperature)' },
+  { value: 'chilled', label: 'Chilled 2–8°C' },
+  { value: 'frozen', label: 'Frozen' },
+  { value: 'protect-from-light', label: 'Protect from light' },
+];
+
+const WEIGHTS: OptionItem[] = [
+  '50 g',
+  '100 g',
+  '250 g',
+  '500 g',
+  '750 g',
+  '1 kg',
+  '2 kg',
+  '5 kg',
+  '10 kg',
+  '25 kg',
+].map((v) => ({ value: v, label: v }));
+
+const VOLUMES: OptionItem[] = [
+  '50 ml',
+  '100 ml',
+  '250 ml',
+  '500 ml',
+  '750 ml',
+  '1 L',
+  '1.5 L',
+  '2 L',
+  '5 L',
+].map((v) => ({ value: v, label: v }));
+
+const FITS: OptionItem[] = [
+  { value: 'slim', label: 'Slim' },
+  { value: 'regular', label: 'Regular' },
+  { value: 'relaxed', label: 'Relaxed' },
+  { value: 'oversized', label: 'Oversized' },
+];
+
+const STYLES: OptionItem[] = [
+  { value: 'casual', label: 'Casual' },
+  { value: 'formal', label: 'Formal' },
+  { value: 'sport', label: 'Sport' },
+  { value: 'traditional', label: 'Traditional' },
+  { value: 'office', label: 'Office' },
+];
+
+const SEASONS: OptionItem[] = [
+  { value: 'summer', label: 'Summer' },
+  { value: 'winter', label: 'Winter' },
+  { value: 'all-season', label: 'All season' },
+  { value: 'rain', label: 'Rain' },
+];
+
+const SHOE_SIZES: OptionItem[] = [
+  '36',
+  '37',
+  '38',
+  '39',
+  '40',
+  '41',
+  '42',
+  '43',
+  '44',
+  '45',
+  '46',
+].map((v) => ({ value: v, label: `EU ${v}` }));
+
+const ROUTES: OptionItem[] = [
+  { value: 'oral', label: 'Oral' },
+  { value: 'topical', label: 'Topical' },
+  { value: 'injectable', label: 'Injectable' },
+  { value: 'inhaled', label: 'Inhaled' },
+  { value: 'ophthalmic', label: 'Ophthalmic (eye)' },
+  { value: 'otic', label: 'Otic (ear)' },
+  { value: 'rectal', label: 'Rectal' },
+  { value: 'vaginal', label: 'Vaginal' },
+];
+
+const HAIR_TYPES_ATTR: OptionItem[] = [
+  { value: 'straight', label: 'Straight' },
+  { value: 'wavy', label: 'Wavy' },
+  { value: 'curly', label: 'Curly' },
+  { value: 'coily', label: 'Coily' },
+  { value: 'all', label: 'All hair types' },
+];
+
+const FINISHES: OptionItem[] = [
+  { value: 'matte', label: 'Matte' },
+  { value: 'dewy', label: 'Dewy' },
+  { value: 'satin', label: 'Satin' },
+  { value: 'glossy', label: 'Glossy' },
+  { value: 'natural', label: 'Natural' },
+];
+
+const FRAGRANCE_TYPES: OptionItem[] = [
+  { value: 'floral', label: 'Floral' },
+  { value: 'musky', label: 'Musky' },
+  { value: 'citrus', label: 'Citrus' },
+  { value: 'woody', label: 'Woody' },
+  { value: 'oriental', label: 'Oriental' },
+  { value: 'fresh', label: 'Fresh' },
+  { value: 'unscented', label: 'Unscented' },
+];
+
+const INTENDED_USES: OptionItem[] = [
+  { value: 'face', label: 'Face' },
+  { value: 'body', label: 'Body' },
+  { value: 'hair', label: 'Hair' },
+  { value: 'lips', label: 'Lips' },
+  { value: 'eyes', label: 'Eyes' },
+  { value: 'nails', label: 'Nails' },
+  { value: 'all', label: 'All over' },
+];
+
+// Product-type key groups — mirror the backend seed's scoping so demo mode
+// filters attribute fields exactly like API mode.
+const GROCERY_FOOD_TYPES = [
+  'fresh-produce',
+  'fruits',
+  'vegetables',
+  'dairy',
+  'bakery',
+  'meat-poultry',
+  'fish-seafood',
+  'packaged-foods',
+  'grains-cereals',
+  'pulses-legumes',
+  'cooking-ingredients',
+  'cooking-oils',
+  'beverages',
+  'bottled-water',
+  'juices-soft-drinks',
+  'coffee-tea',
+  'snacks-confectionery',
+  'frozen-foods',
+];
+
+const PHARMACY_MED_TYPES = [
+  'prescription-medicines',
+  'otc-medicines',
+  'tablets',
+  'capsules',
+  'syrups-suspensions',
+  'injections',
+  'topical-medicines',
+  'eye-ear-preparations',
+  'vitamins-supplements',
+  'first-aid-products',
+  'wound-care-products',
+];
+
+const COSMETICS_SKIN_TYPES = [
+  'skincare',
+  'facial-cleansers',
+  'moisturizers',
+  'serums-treatments',
+  'sunscreen',
+  'makeup',
+  'face-makeup',
+  'eye-makeup',
+  'body-care',
+  'bath-shower',
+];
+
+const COSMETICS_MAKEUP_TYPES = ['makeup', 'lip-products', 'face-makeup', 'eye-makeup'];
+
+const COSMETICS_SUN_TYPES = [
+  'sunscreen',
+  'skincare',
+  'facial-cleansers',
+  'moisturizers',
+  'serums-treatments',
+];
+
+const COSMETICS_HAIR_TYPES = [
+  'haircare',
+  'shampoos-conditioners',
+  'hair-treatments',
+  'hair-styling',
+];
+
+const COSMETICS_FINISH_TYPES = COSMETICS_SKIN_TYPES.filter(
+  (k) => k !== 'body-care' && k !== 'bath-shower',
+);
+
+const COSMETICS_FRAGRANCE_TYPES = ['fragrances-perfumes', 'body-care', 'bath-shower'];
+
+/**
+ * Attribute vocabularies per industry — the demo mirror of the seeded
+ * AttributeDefinition rows (industry-reference.data.ts). Keys without an
+ * entry here are free-text fields.
+ */
 export const ATTRIBUTE_OPTIONS: Record<IndustryId, Record<string, OptionItem[]>> = {
   grocery: {
+    weight: WEIGHTS,
+    volume: VOLUMES,
     packaging: PACKAGING,
     perishable: YES_NO,
-    storage: STORAGE,
+    storage: GROCERY_STORAGE,
   },
   fashion: {
     size: SIZES,
@@ -335,39 +530,143 @@ export const ATTRIBUTE_OPTIONS: Record<IndustryId, Record<string, OptionItem[]>>
     material: MATERIALS,
     gender: GENDERS,
     clothingType: CLOTHING_TYPES,
+    fit: FITS,
+    style: STYLES,
+    season: SEASONS,
+    shoeSize: SHOE_SIZES,
   },
   pharmacy: {
-    form: FORMS,
     strength: STRENGTHS,
+    form: FORMS,
     packSize: PACK_SIZES,
     prescription: PRESCRIPTIONS,
+    route: ROUTES,
+    storage: PHARMACY_STORAGE,
+    // activeIngredient stays free text (no vocab entry).
   },
   cosmetics: {
+    volume: VOLUMES,
+    weight: WEIGHTS,
     skinType: SKIN_TYPES,
     shade: COLORS,
     spf: SPFS,
     packaging: PACKAGING,
+    hairType: HAIR_TYPES_ATTR,
+    finish: FINISHES,
+    fragranceType: FRAGRANCE_TYPES,
+    intendedUse: INTENDED_USES,
   },
 };
 
 /** Attribute keys rendered as searchable dropdowns per industry. */
 export const ATTRIBUTE_DROPDOWN_KEYS: Record<IndustryId, string[]> = {
-  grocery: ['packaging', 'perishable', 'storage'],
-  fashion: ['size', 'color', 'material', 'gender', 'clothingType'],
-  pharmacy: ['form', 'strength', 'packSize', 'prescription'],
-  cosmetics: ['skinType', 'shade', 'spf', 'packaging'],
+  grocery: ['weight', 'volume', 'packaging', 'perishable', 'storage'],
+  fashion: [
+    'size',
+    'color',
+    'material',
+    'gender',
+    'clothingType',
+    'fit',
+    'style',
+    'season',
+    'shoeSize',
+  ],
+  pharmacy: ['strength', 'form', 'packSize', 'prescription', 'route', 'storage'],
+  cosmetics: [
+    'volume',
+    'weight',
+    'shade',
+    'skinType',
+    'spf',
+    'packaging',
+    'hairType',
+    'finish',
+    'fragranceType',
+    'intendedUse',
+  ],
+};
+
+/**
+ * Attribute keys that accept multiple values per industry — the demo mirror
+ * of the seeded MULTI_SELECT AttributeDefinition rows. Values persist as a
+ * comma-separated string in the existing attribute map.
+ */
+export const ATTRIBUTE_MULTI_SELECT_KEYS: Record<IndustryId, string[]> = {
+  grocery: ['storage'],
+  fashion: ['material'],
+  pharmacy: ['storage'],
+  cosmetics: ['skinType', 'hairType', 'intendedUse'],
+};
+
+/**
+ * Product-type scoping per attribute key — mirrors the seeded
+ * AttributeDefinition.productTypeKeys. Absent key = all product types.
+ */
+export const ATTRIBUTE_PRODUCT_TYPE_KEYS: Record<IndustryId, Record<string, string[]>> = {
+  grocery: {
+    perishable: GROCERY_FOOD_TYPES,
+    storage: GROCERY_FOOD_TYPES,
+  },
+  fashion: {
+    shoeSize: ['footwear'],
+  },
+  pharmacy: {
+    strength: PHARMACY_MED_TYPES,
+    form: PHARMACY_MED_TYPES,
+    packSize: PHARMACY_MED_TYPES,
+    prescription: PHARMACY_MED_TYPES,
+    activeIngredient: PHARMACY_MED_TYPES,
+    route: PHARMACY_MED_TYPES,
+  },
+  cosmetics: {
+    skinType: COSMETICS_SKIN_TYPES,
+    shade: COSMETICS_MAKEUP_TYPES,
+    spf: COSMETICS_SUN_TYPES,
+    hairType: COSMETICS_HAIR_TYPES,
+    finish: COSMETICS_FINISH_TYPES,
+    fragranceType: COSMETICS_FRAGRANCE_TYPES,
+  },
 };
 
 /**
  * Ordered attribute keys shown on the product form per industry — the demo
- * mirror of the seeded AttributeDefinition rows. Keys present in
- * ATTRIBUTE_DROPDOWN_KEYS render as dropdowns; the rest are free text.
+ * mirror of the seeded AttributeDefinition rows.
  */
 export const ATTRIBUTE_FIELD_KEYS: Record<IndustryId, string[]> = {
   grocery: ['weight', 'volume', 'packaging', 'perishable', 'storage'],
-  fashion: ['size', 'color', 'material', 'gender', 'clothingType'],
-  pharmacy: ['strength', 'form', 'packSize', 'prescription'],
-  cosmetics: ['volume', 'weight', 'shade', 'skinType', 'spf', 'packaging'],
+  fashion: [
+    'size',
+    'color',
+    'material',
+    'gender',
+    'clothingType',
+    'fit',
+    'style',
+    'season',
+    'shoeSize',
+  ],
+  pharmacy: [
+    'strength',
+    'form',
+    'packSize',
+    'prescription',
+    'activeIngredient',
+    'route',
+    'storage',
+  ],
+  cosmetics: [
+    'volume',
+    'weight',
+    'skinType',
+    'shade',
+    'spf',
+    'packaging',
+    'hairType',
+    'finish',
+    'fragranceType',
+    'intendedUse',
+  ],
 };
 
 /** Fallback English labels for attribute keys (i18n takes precedence in UI). */
@@ -382,13 +681,98 @@ export const ATTRIBUTE_LABELS: Record<string, string> = {
   material: 'Material',
   gender: 'Target / gender',
   clothingType: 'Clothing type',
+  fit: 'Fit',
+  style: 'Style',
+  season: 'Season',
+  shoeSize: 'Shoe size (EU)',
   strength: 'Strength / concentration',
   form: 'Dosage form',
   packSize: 'Pack size',
   prescription: 'Prescription classification',
+  activeIngredient: 'Active ingredient',
+  route: 'Administration route',
   skinType: 'Skin type',
   shade: 'Shade / color',
   spf: 'SPF',
+  hairType: 'Hair type',
+  finish: 'Finish',
+  fragranceType: 'Fragrance type',
+  intendedUse: 'Intended use',
+};
+
+/**
+ * Recommended variant axes per industry product-type key — advisory only.
+ * The variant builder uses these to suggest which attributes differentiate
+ * sellable variants (e.g. size+color for apparel, strength+pack size for
+ * medicines, volume for beverages). Attribute values still persist through
+ * the existing variant-attribute mechanism; defs flagged `isVariantAxis`
+ * are always included in addition to these recommendations.
+ */
+export const VARIANT_AXIS_KEYS_BY_TYPE: Record<string, string[]> = {
+  // Fashion & Clothing
+  'mens-clothing': ['size', 'color'],
+  'womens-clothing': ['size', 'color'],
+  'kids-clothing': ['size', 'color'],
+  'shirts-tops': ['size', 'color'],
+  'trousers-jeans': ['size', 'color'],
+  'dresses-skirts': ['size', 'color'],
+  'jackets-coats': ['size', 'color'],
+  'traditional-clothing': ['size', 'color'],
+  sportswear: ['size', 'color'],
+  'underwear-sleepwear': ['size', 'color'],
+  footwear: ['size', 'color', 'shoeSize'],
+  'bags-handbags': ['color'],
+  'fashion-accessories': ['color'],
+  // Pharmacy & Medicine — devices/consumables get no recommended axes;
+  // distinct sellable models are entered as manual variants.
+  'prescription-medicines': ['strength', 'form', 'packSize'],
+  'otc-medicines': ['strength', 'form', 'packSize'],
+  tablets: ['strength', 'form', 'packSize'],
+  capsules: ['strength', 'form', 'packSize'],
+  'syrups-suspensions': ['strength', 'packSize'],
+  injections: ['strength', 'packSize'],
+  'topical-medicines': ['strength', 'packSize'],
+  'eye-ear-preparations': ['strength', 'packSize'],
+  'vitamins-supplements': ['packSize'],
+  // Cosmetics & Beauty
+  skincare: ['volume', 'skinType'],
+  'facial-cleansers': ['volume', 'skinType'],
+  moisturizers: ['volume', 'skinType'],
+  'serums-treatments': ['volume', 'skinType'],
+  sunscreen: ['spf', 'volume', 'skinType'],
+  makeup: ['shade'],
+  'lip-products': ['shade'],
+  'face-makeup': ['shade', 'finish'],
+  'eye-makeup': ['shade', 'finish'],
+  haircare: ['volume', 'hairType'],
+  'shampoos-conditioners': ['volume', 'hairType'],
+  'hair-treatments': ['volume', 'hairType'],
+  'hair-styling': ['volume', 'hairType'],
+  'fragrances-perfumes': ['volume', 'fragranceType'],
+  'body-care': ['volume', 'skinType'],
+  'bath-shower': ['volume'],
+  'nail-care': ['shade'],
+  // Grocery & Food — pack weight/volume axes
+  'fresh-produce': ['weight'],
+  fruits: ['weight'],
+  vegetables: ['weight'],
+  dairy: ['volume', 'weight'],
+  bakery: ['weight'],
+  'meat-poultry': ['weight'],
+  'fish-seafood': ['weight'],
+  'packaged-foods': ['weight', 'volume'],
+  'grains-cereals': ['weight'],
+  'pulses-legumes': ['weight'],
+  'cooking-ingredients': ['weight', 'volume'],
+  'cooking-oils': ['volume'],
+  beverages: ['volume'],
+  'bottled-water': ['volume'],
+  'juices-soft-drinks': ['volume'],
+  'coffee-tea': ['weight', 'volume'],
+  'snacks-confectionery': ['weight', 'volume'],
+  'frozen-foods': ['weight', 'volume'],
+  'household-cleaning': ['volume'],
+  'personal-care': ['volume'],
 };
 
 /**

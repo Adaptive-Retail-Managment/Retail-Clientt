@@ -56,7 +56,7 @@ describe('restoreApiSession', () => {
     expect(result.status).toBe('authenticated');
     if (result.status === 'authenticated') {
       expect(result.session.memberships).toEqual([
-        { businessId: 'b1', role: 'owner', branchIds: ['br1'] },
+        { businessId: 'b1', role: 'owner', branchIds: ['br1'], plan: null },
       ]);
     }
   });

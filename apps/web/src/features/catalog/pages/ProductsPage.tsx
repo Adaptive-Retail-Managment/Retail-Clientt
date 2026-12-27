@@ -27,6 +27,7 @@ import type { InventoryActor } from '../../inventory/api/demo-inventory.service'
 import { formatETB } from '../../dashboard/lib/format';
 import { isLowStock, stockAtBranch } from '../api/demo-catalog.service';
 import { getCatalogService } from '../../../lib/service-factories';
+import { getServiceMode } from '../../../lib/service-mode';
 import type { CatalogService } from '../api/catalog.service';
 import type { CatalogQuery, Product, ProductSort, ProductStatus } from '../api/catalog.types';
 import { useCatalog } from '../hooks/use-catalog';
@@ -187,6 +188,11 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
           <Button variant="secondary" onClick={() => navigate('/app/products/categories')}>
             {t('catalog.categories.manage')}
           </Button>
+          {canManage && getServiceMode() === 'api' ? (
+            <Button variant="secondary" onClick={() => navigate('/app/products/import')}>
+              {t('catalog.import.open')}
+            </Button>
+          ) : null}
           {canManage ? (
             <Button variant="primary" onClick={() => navigate('/app/products/new')}>
               {t('catalog.addProduct')}

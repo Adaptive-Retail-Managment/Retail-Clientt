@@ -5,9 +5,11 @@ import type {
   BillingHistoryEntry,
   BusinessSubscription,
   PaymentAttempt,
+  PendingPlanChange,
   SubscriptionService,
   SubscriptionSnapshot,
 } from './subscription.types';
+import { planRank } from './plan-comparison';
 
 export { DemoNotificationsError as DemoSubscriptionError };
 
@@ -18,6 +20,7 @@ interface BusinessBilling {
   subscription?: BusinessSubscription;
   attempts: PaymentAttempt[];
   events: BillingHistoryEntry[];
+  pendingPlanChange?: PendingPlanChange;
 }
 
 type Store = Record<string, BusinessBilling>;
@@ -119,7 +122,12 @@ export class DemoSubscriptionService implements SubscriptionService {
           reference: a.reference,
         })),
     ].sort((x, y) => y.at.localeCompare(x.at));
-    return { subscription: b.subscription ?? null, pendingAttempt, history };
+    return {
+      subscription: b.subscription ?? null,
+      pendingAttempt,
+      pendingPlanChange: b.pendingPlanChange ?? null,
+      history,
+    };
   }
 
   async initiatePayment(
@@ -137,6 +145,14 @@ export class DemoSubscriptionService implements SubscriptionService {
     if (b.attempts.some((a) => a.status === 'pending')) {
       throw new DemoNotificationsError('A payment is already pending', 'FORBIDDEN');
     }
+    // Mirror the API rule: a scheduled plan change pins payments to the
+    // target plan until it is cancelled or applied.
+    if (b.pendingPlanChange && b.pendingPlanChange.planCode !== planId) {
+      throw new DemoNotificationsError(
+        'A plan change is already scheduled — cancel it or pay for the scheduled plan',
+        'FORBIDDEN',
+      );
+    }
     attemptCounter += 1;
     const now = new Date();
     const attempt: PaymentAttempt = {
@@ -147,9 +163,11 @@ export class DemoSubscriptionService implements SubscriptionService {
       cycle,
       amountEtb: priceFor(plan, cycle),
       status: 'pending',
-      provider: 'manual',
+      // Demo attempts simulate the real Chapa checkout — clearly labeled
+      // in the UI; no provider credentials or network calls involved.
+      provider: 'chapa',
       reference: `SUB-${now.getUTCFullYear()}${String(now.getUTCMonth() + 1).padStart(2, '0')}-${String(attemptCounter).padStart(4, '0')}`,
-      instructionsKey: 'subscription.pay.instructions',
+      instructionsKey: 'subscription.pay.chapaDemo',
       createdAt: now.toISOString(),
     };
     b.attempts.push(attempt);
@@ -196,7 +214,39 @@ export class DemoSubscriptionService implements SubscriptionService {
     sub.trialEndsAt = undefined;
     sub.createdAt = sub.createdAt ?? now.toISOString();
     b.subscription = sub;
+    // Paying for the scheduled target plan early completes the change.
+    if (b.pendingPlanChange?.planCode === attempt.planId) {
+      delete b.pendingPlanChange;
+    }
 
+    writeStore(store);
+    return attempt;
+  }
+
+  /**
+   * Simulated Chapa checkout resolution (demo only). 'success' runs the
+   * same activation path as confirmPayment; 'failed'/'cancelled' mark the
+   * attempt without touching the subscription.
+   */
+  async simulateCheckoutOutcome(
+    businessId: string,
+    attemptId: string,
+    outcome: 'success' | 'failed' | 'cancelled',
+  ): Promise<PaymentAttempt> {
+    this.requireOwner();
+    if (outcome === 'success') {
+      return this.confirmPayment(businessId, attemptId);
+    }
+    const store = readStore();
+    const b = billingFor(store, businessId);
+    const attempt = b.attempts.find((a) => a.id === attemptId);
+    if (!attempt) {
+      throw new DemoNotificationsError('Payment attempt not found', 'FORBIDDEN');
+    }
+    if (attempt.status !== 'pending') {
+      throw new DemoNotificationsError('Attempt is not pending', 'FORBIDDEN');
+    }
+    attempt.status = outcome === 'failed' ? 'failed' : 'cancelled';
     writeStore(store);
     return attempt;
   }
@@ -226,7 +276,69 @@ export class DemoSubscriptionService implements SubscriptionService {
       throw new DemoNotificationsError('No active subscription', 'FORBIDDEN');
     }
     sub.cancelAtPeriodEnd = cancel;
+    if (cancel) delete b.pendingPlanChange; // mirrors backend cancel transition
     writeStore(store);
     return sub;
+  }
+
+  /**
+   * Demo downgrade scheduling — same rules as the API: owner-only, ACTIVE
+   * subscription, strictly lower tier, effective at currentPeriodEnd, no
+   * payment taken and no refund/credit recorded.
+   */
+  async schedulePlanChange(businessId: string, planCode: string): Promise<PendingPlanChange> {
+    this.requireOwner();
+    const target = findPlan(planCode);
+    if (!target) {
+      throw new DemoNotificationsError('Unknown plan', 'FORBIDDEN');
+    }
+    const store = readStore();
+    const b = billingFor(store, businessId);
+    const sub = b.subscription;
+    if (!sub || sub.status !== 'active' || sub.cancelAtPeriodEnd) {
+      throw new DemoNotificationsError(
+        'A plan change requires an active subscription not scheduled for cancellation',
+        'FORBIDDEN',
+      );
+    }
+    if (sub.planId === planCode) {
+      throw new DemoNotificationsError('This is already the current plan', 'FORBIDDEN');
+    }
+    if (planRank(planCode) >= planRank(sub.planId)) {
+      throw new DemoNotificationsError(
+        'Only a downgrade to a lower plan can be scheduled',
+        'FORBIDDEN',
+      );
+    }
+    const change: PendingPlanChange = {
+      planCode: target.id,
+      planName: target.nameKey,
+      effectiveAt: sub.currentPeriodEnd,
+      renewalAmount: priceFor(target, sub.billingCycle),
+      currency: 'ETB',
+    };
+    b.pendingPlanChange = change;
+    b.events.push({
+      id: `evt-pc-${Date.now().toString(36)}`,
+      at: new Date().toISOString(),
+      kind: 'subscription_change',
+      planId: planCode,
+      cycle: sub.billingCycle,
+      status: 'pending',
+      reference: `plan-change-${planCode}`,
+    });
+    writeStore(store);
+    return change;
+  }
+
+  async cancelPlanChange(businessId: string): Promise<void> {
+    this.requireOwner();
+    const store = readStore();
+    const b = billingFor(store, businessId);
+    if (!b.pendingPlanChange) {
+      throw new DemoNotificationsError('No pending plan change to cancel', 'FORBIDDEN');
+    }
+    delete b.pendingPlanChange;
+    writeStore(store);
   }
 }

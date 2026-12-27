@@ -228,8 +228,11 @@ export async function apiRequest<T>(
   };
   const token = authTokenProvider?.();
   if (token) headers['Authorization'] = `Bearer ${token}`;
-  let payload: string | undefined;
-  if (body !== undefined) {
+  let payload: BodyInit | undefined;
+  if (body instanceof FormData) {
+    // Multipart upload — the browser sets the boundary; never JSON-encode.
+    payload = body;
+  } else if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
     payload = JSON.stringify(body);
   }
@@ -245,6 +248,18 @@ export async function apiRequest<T>(
       credentials: 'include',
       signal: controller.signal,
     });
+    // The API contract is JSON-only. When the backend is not deployed,
+    // same-origin /api/* requests can be answered by a static host's SPA
+    // fallback or error page (HTML/text) instead of the API — surface that
+    // as an honest transport failure rather than a contract/parse error.
+    // Responses with no Content-Type (e.g. 204) are left alone.
+    const contentType = response.headers.get('content-type') ?? '';
+    if (contentType !== '' && !contentType.includes('json')) {
+      throw new ApiRequestError(
+        'network',
+        `API endpoint ${path} returned ${contentType} instead of JSON — the backend is not reachable at the configured origin`,
+      );
+    }
     const raw: unknown = await response.json().catch(() => null);
     const body = validate ? validate(raw) : (raw as T | null);
 

@@ -52,7 +52,7 @@ describe('DemoSubscriptionService', () => {
     const attempt = await svc.initiatePayment(BIZ, 'starter', 'yearly');
     expect(attempt.status).toBe('pending');
     expect(attempt.amountEtb).toBe(priceFor(plan, 'yearly'));
-    expect(attempt.provider).toBe('manual');
+    expect(attempt.provider).toBe('chapa');
     expect(attempt.reference).toMatch(/^SUB-/);
     // Second pending attempt is rejected.
     await expect(svc.initiatePayment(BIZ, 'growth', 'monthly')).rejects.toMatchObject({

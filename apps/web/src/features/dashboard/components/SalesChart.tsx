@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { SalesPoint } from '../api/dashboard.service';
 import { useTranslation } from '../../../lib/i18n/i18n';
+import { intlTagFor } from '../../../lib/format';
 
 const W = 560;
 const H = 200;
@@ -36,7 +37,7 @@ export function SalesChart({ points }: SalesChartProps) {
   const area = `${line} L${coords[coords.length - 1]!.x.toFixed(1)},${H - 16} L${coords[0]!.x.toFixed(1)},${H - 16} Z`;
 
   const fmtDay = (iso: string) =>
-    new Date(`${iso}T00:00:00`).toLocaleDateString(locale === 'am' ? 'am-ET' : 'en-ET', {
+    new Date(`${iso}T00:00:00`).toLocaleDateString(intlTagFor(locale), {
       month: 'short',
       day: 'numeric',
     });

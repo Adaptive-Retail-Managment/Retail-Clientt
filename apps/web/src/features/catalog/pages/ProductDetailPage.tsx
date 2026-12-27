@@ -25,6 +25,7 @@ import { stockAtBranch } from '../api/demo-catalog.service';
 import { getBusinessContextService, getCatalogService } from '../../../lib/service-factories';
 import type { CatalogService } from '../api/catalog.service';
 import { useCatalog, useProduct } from '../hooks/use-catalog';
+import { useCatalogT } from '../lib/catalog-i18n';
 import '../catalog.css';
 
 interface ProductDetailPageProps {
@@ -38,6 +39,7 @@ interface ProductDetailPageProps {
  */
 export function ProductDetailPage({ service = getCatalogService() }: ProductDetailPageProps) {
   const { t } = useTranslation();
+  const catT = useCatalogT();
   const navigate = useNavigate();
   const { productId } = useParams<{ productId: string }>();
   const { workspace } = useWorkspace();
@@ -169,7 +171,7 @@ export function ProductDetailPage({ service = getCatalogService() }: ProductDeta
             </div>
             <div>
               <dt>{t('catalog.form.unit')}</dt>
-              <dd>{product.unit}</dd>
+              <dd>{catT.unit(product.unit, product.unit)}</dd>
             </div>
             <div>
               <dt>{t('catalog.table.status')}</dt>
@@ -276,7 +278,9 @@ export function ProductDetailPage({ service = getCatalogService() }: ProductDeta
                   <TH>{t('catalog.table.sku')}</TH>
                   <TH>{t('catalog.form.variantAttrs')}</TH>
                   <TH>{t('catalog.form.variantPrice')}</TH>
+                  <TH>{t('catalog.form.costPrice')}</TH>
                   <TH>{t('catalog.detail.onHand')}</TH>
+                  <TH>{t('catalog.detail.status')}</TH>
                 </TR>
               </THead>
               <TBody>
@@ -288,6 +292,7 @@ export function ProductDetailPage({ service = getCatalogService() }: ProductDeta
                     </TD>
                     <TD>{v.attributes ? Object.values(v.attributes).join(', ') : '—'}</TD>
                     <TD>{v.sellingPrice !== undefined ? formatETB(v.sellingPrice) : '—'}</TD>
+                    <TD>{v.costPrice !== undefined ? formatETB(v.costPrice) : '—'}</TD>
                     <TD>
                       {(profile?.branches ?? [])
                         .map(
@@ -295,6 +300,13 @@ export function ProductDetailPage({ service = getCatalogService() }: ProductDeta
                             `${branchName(b.branchId)}: ${v.stockByBranch.find((s) => s.branchId === b.branchId)?.onHand ?? 0}`,
                         )
                         .join(' · ')}
+                    </TD>
+                    <TD>
+                      <span className={`badge${v.status === 'archived' ? '' : ' badge--success'}`}>
+                        {v.status === 'archived'
+                          ? t('catalog.status.archived')
+                          : t('catalog.status.active')}
+                      </span>
                     </TD>
                   </TR>
                 ))}
@@ -309,7 +321,7 @@ export function ProductDetailPage({ service = getCatalogService() }: ProductDeta
             <dl className="detail-list">
               {attributeEntries.map(([key, value]) => (
                 <div key={key}>
-                  <dt>{key}</dt>
+                  <dt>{catT.attribute(key, key)}</dt>
                   <dd>{String(value)}</dd>
                 </div>
               ))}

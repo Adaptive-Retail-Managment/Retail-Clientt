@@ -3,6 +3,9 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import { useReportsService } from '../hooks/use-reports';
+import { useWorkspace } from '../../../app/contexts/workspace';
+import { useDemoPlanId, planFeaturesInclude } from '../../subscription/api/demo-plan-store';
+import { getServiceMode } from '../../../lib/service-mode';
 
 interface TabDef {
   to: string;
@@ -26,9 +29,16 @@ const TABS: TabDef[] = [
 export function ReportsLayout() {
   const { t } = useTranslation();
   const { canViewBusiness, canViewBranch, canViewPurchasing } = useReportsService();
+  const { workspace } = useWorkspace();
+  const planId = useDemoPlanId(workspace.activeBusinessId);
+  // Demo plan dimension: the purchasing report belongs to the purchasing
+  // feature — Starter excludes it, so the tab is hidden (direct URLs still
+  // hit the PlanLocked route guard).
+  const purchasingPlanOk =
+    getServiceMode() !== 'demo' || planFeaturesInclude(planId, ['subscription.feature.purchasing']);
   const allowed = (req?: TabDef['requires']) => {
     if (!req || req === 'branch') return canViewBusiness || canViewBranch;
-    if (req === 'purchasing') return canViewPurchasing;
+    if (req === 'purchasing') return canViewPurchasing && purchasingPlanOk;
     return true;
   };
   const tabs = TABS.filter((tab) => allowed(tab.requires));

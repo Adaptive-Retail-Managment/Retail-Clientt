@@ -76,6 +76,7 @@ function variant(
     id,
     sku,
     name,
+    status: 'active',
     attributes,
     stockByBranch: stock(...stockEntries),
     ...(prices?.costPrice !== undefined ? { costPrice: prices.costPrice } : {}),

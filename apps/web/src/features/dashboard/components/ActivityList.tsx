@@ -2,6 +2,7 @@ import type { ActivityItem } from '../api/dashboard.service';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import { Badge } from '../../../components/ui';
 import { useTranslation } from '../../../lib/i18n/i18n';
+import { intlTagFor } from '../../../lib/format';
 
 const STATUS_TONE = {
   done: 'success',
@@ -33,7 +34,7 @@ export function ActivityList({ items }: ActivityListProps) {
           <div className="activity-item__main">
             <p className="activity-item__label">{t(item.labelKey as TranslationKey)}</p>
             <time className="activity-item__time" dateTime={item.at}>
-              {new Date(item.at).toLocaleString(locale === 'am' ? 'am-ET' : 'en-ET', {
+              {new Date(item.at).toLocaleString(intlTagFor(locale), {
                 month: 'short',
                 day: 'numeric',
                 hour: '2-digit',

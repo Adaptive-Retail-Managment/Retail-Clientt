@@ -6,6 +6,7 @@ import type { ReportsActor } from '../../reports/api/demo-reports.service';
 import type {
   BusinessSubscription,
   PaymentAttempt,
+  PendingPlanChange,
   SubscriptionService,
   SubscriptionSnapshot,
 } from '../api/subscription.types';
@@ -28,6 +29,13 @@ export interface SubscriptionState {
   confirmPayment: (attemptId: string) => Promise<PaymentAttempt>;
   cancelAttempt: (attemptId: string) => Promise<PaymentAttempt>;
   setCancelAtPeriodEnd: (cancel: boolean) => Promise<BusinessSubscription>;
+  schedulePlanChange: (planCode: string) => Promise<PendingPlanChange>;
+  cancelPlanChange: () => Promise<void>;
+  /** DEMO ONLY: resolve the simulated Chapa checkout (undefined in API mode). */
+  simulateCheckoutOutcome?: (
+    attemptId: string,
+    outcome: 'success' | 'failed' | 'cancelled',
+  ) => Promise<PaymentAttempt>;
 }
 
 /** Owner-only subscription snapshot + billing actions. */
@@ -108,6 +116,18 @@ export function useSubscription(): SubscriptionState {
     (cancel: boolean) => act((s) => s.setCancelAtPeriodEnd(businessId!, cancel)),
     [act, businessId],
   );
+  const schedulePlanChange = useCallback(
+    (planCode: string) => act((s) => s.schedulePlanChange(businessId!, planCode)),
+    [act, businessId],
+  );
+  const cancelPlanChange = useCallback(
+    () => act((s) => s.cancelPlanChange(businessId!)),
+    [act, businessId],
+  );
+  const simulateCheckoutOutcome = service.simulateCheckoutOutcome
+    ? (attemptId: string, outcome: 'success' | 'failed' | 'cancelled') =>
+        act((s) => s.simulateCheckoutOutcome!(businessId!, attemptId, outcome))
+    : undefined;
 
   return {
     status,
@@ -118,5 +138,8 @@ export function useSubscription(): SubscriptionState {
     confirmPayment,
     cancelAttempt,
     setCancelAtPeriodEnd,
+    schedulePlanChange,
+    cancelPlanChange,
+    simulateCheckoutOutcome,
   };
 }

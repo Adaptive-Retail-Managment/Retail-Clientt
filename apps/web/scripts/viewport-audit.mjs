@@ -19,11 +19,14 @@ const LOCALE = process.env.AUDIT_LOCALE === 'am' ? 'am' : 'en';
 const OUT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'viewport-audit');
 
 const VIEWPORTS = [
-  { name: '390', width: 390, height: 844 },
+  { name: '320', width: 320, height: 568 },
+  { name: '375', width: 375, height: 812 },
   { name: '430', width: 430, height: 932 },
   { name: '768', width: 768, height: 1024 },
-  { name: '1280', width: 1280, height: 800 },
+  { name: '1024', width: 1024, height: 768 },
+  { name: '1366', width: 1366, height: 768 },
   { name: '1440', width: 1440, height: 900 },
+  { name: '1920', width: 1920, height: 1080 },
 ];
 
 const BUSINESSES = [
@@ -66,6 +69,7 @@ const PUBLIC_PAGES = [
   { path: '/', name: 'landing' },
   { path: '/demo', name: 'demo-entry' },
   { path: '/login', name: 'login' },
+  { path: '/register', name: 'register' },
   { path: '/onboarding', name: 'onboarding' },
   { path: '/status', name: 'status' },
 ];
@@ -73,10 +77,20 @@ const PUBLIC_PAGES = [
 const APP_PAGES = [
   { path: '/app', name: 'dashboard' },
   { path: '/app/products', name: 'products' },
+  { path: '/app/products/new', name: 'product-new' },
+  { path: '/app/products/categories', name: 'categories' },
   { path: '/app/inventory', name: 'inventory' },
+  { path: '/app/inventory/stock', name: 'stock' },
+  { path: '/app/inventory/stocktakes', name: 'stocktakes' },
   { path: '/app/purchasing', name: 'purchasing' },
+  { path: '/app/purchasing/orders', name: 'purchase-orders' },
+  { path: '/app/purchasing/suppliers', name: 'suppliers' },
   { path: '/app/sales', name: 'sales' },
   { path: '/app/reports', name: 'reports' },
+  { path: '/app/reports/sales', name: 'report-sales' },
+  { path: '/app/employees', name: 'employees' },
+  { path: '/app/ai-insights', name: 'ai-insights' },
+  { path: '/app/subscription', name: 'subscription' },
   { path: '/app/notifications', name: 'notifications' },
   { path: '/app/settings', name: 'settings' },
 ];
