@@ -35,6 +35,7 @@ import {
   type ImportValidateResult,
   type OpeningStockResult,
 } from '../api/product-import';
+import { ContextualHelp } from '../../help/components/ContextualHelp';
 import '../catalog.css';
 
 type Stage = 'upload' | 'mapping' | 'validation' | 'preview' | 'importing' | 'done';
@@ -401,9 +402,12 @@ export function ProductImportPage() {
 
   return (
     <div className="catalog-page import-page">
-      <header className="page-header">
+      <header className="page-header" data-tour="import-header">
         <div>
-          <h1>{t('import.title')}</h1>
+          <h1>
+            {t('import.title')}
+            <ContextualHelp termId="productImport" />
+          </h1>
           <p className="page-header__sub">{t('import.subtitle')}</p>
         </div>
         <div className="page-header__actions">

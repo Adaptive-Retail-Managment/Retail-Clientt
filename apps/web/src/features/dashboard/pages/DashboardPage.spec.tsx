@@ -166,7 +166,7 @@ describe('DashboardPage — role-aware content', () => {
     expect(
       await screen.findByRole(
         'region',
-        { name: 'Finish setting up your workspace' },
+        { name: 'Get your business set up' },
         { timeout: 30000 },
       ),
     ).toBeInTheDocument();
@@ -179,7 +179,7 @@ describe('DashboardPage — role-aware content', () => {
     await waitForDashboard();
 
     expect(
-      screen.queryByRole('region', { name: 'Finish setting up your workspace' }),
+      screen.queryByRole('region', { name: 'Get your business set up' }),
     ).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /^Business settings/ })).not.toBeInTheDocument();
     // pos.access is part of the manager role — the POS module is visible.

@@ -131,7 +131,7 @@ export function BusinessContextSwitcher() {
     isDemo && !demoBranchActivatable(index, maxBranches, branchId === effectiveBranchId);
 
   return (
-    <div className="context-switcher">
+    <div className="context-switcher" data-tour="context-switcher">
       <label className="visually-hidden" htmlFor="business-select">
         {t('shell.context.business')}
       </label>

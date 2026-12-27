@@ -17,6 +17,7 @@ import {
 import { useAiInsights } from '../hooks/use-ai-insights';
 import type { RecommendationKind } from '../api/ai-insights.types';
 import { DemoAiInsightsError } from '../api/demo-ai-insights.service';
+import { ContextualHelp } from '../../help/components/ContextualHelp';
 import '../ai-insights.css';
 
 const KIND_TONE: Record<RecommendationKind, 'warning' | 'info' | 'danger' | 'neutral'> = {
@@ -86,9 +87,12 @@ export function AiInsightsPage() {
 
   return (
     <main className="ai-insights-page">
-      <header className="page-header">
+      <header className="page-header" data-tour="ai-header">
         <div>
-          <h1>{t('ai.title')}</h1>
+          <h1>
+            {t('ai.title')}
+            <ContextualHelp termId="aiInsights" />
+          </h1>
           <p className="page-header__sub">{t('ai.subtitle')}</p>
         </div>
         <div className="page-header__actions">

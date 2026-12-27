@@ -34,6 +34,7 @@ import type {
 import { useProduct } from '../hooks/use-catalog';
 import { ATTRIBUTE_LABELS, suggestSku, VARIANT_AXIS_KEYS_BY_TYPE } from '../api/product-options';
 import { ProductPicker } from './ProductPicker';
+import { ContextualHelp } from '../../help/components/ContextualHelp';
 import '../catalog.css';
 
 /** Attribute keys with a dedicated i18n label under catalog.industry.*. */
@@ -803,7 +804,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
         <>
           {errors.form ? <Alert tone="danger">{errors.form}</Alert> : null}
 
-          <Card>
+          <Card data-tour="product-form-basics">
             <h2 className="form-section__title">{t('catalog.form.sectionBasic')}</h2>
             <div className="form-grid">
               <TextField
@@ -853,6 +854,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
               />
               <SearchableSelect
                 label={t('catalog.form.productType')}
+                labelAdornment={<ContextualHelp termId="productType" />}
                 value={form.productTypeKey}
                 onChange={(v) => set('productTypeKey', v)}
                 options={productTypeOptions}
@@ -860,6 +862,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
               />
               <SearchableSelect
                 label={t('catalog.form.unit')}
+                labelAdornment={<ContextualHelp termId="unit" />}
                 value={form.unit}
                 onChange={(v) => set('unit', v)}
                 options={unitOptions}
@@ -886,6 +889,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                   error={errors.sku}
                   hint={t('catalog.form.skuHint')}
                   required
+                  endAdornment={<ContextualHelp termId="sku" />}
                 />
                 <Button
                   variant="ghost"
@@ -898,8 +902,11 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
             </div>
           </Card>
 
-          <Card>
-            <h2 className="form-section__title">{t('catalog.form.sectionPricing')}</h2>
+          <Card data-tour="product-form-pricing">
+            <h2 className="form-section__title">
+              {t('catalog.form.sectionPricing')}
+              <ContextualHelp termId="sellingPrice" />
+            </h2>
             {errors.prices ? <Alert tone="danger">{errors.prices}</Alert> : null}
             <div className="form-grid">
               <TextField
@@ -909,6 +916,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                 step="0.01"
                 value={form.costPrice}
                 onChange={(e) => set('costPrice', e.target.value)}
+                endAdornment={<ContextualHelp termId="costPrice" />}
               />
               <TextField
                 label={t('catalog.form.sellingPrice')}
@@ -918,6 +926,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                 value={form.sellingPrice}
                 onChange={(e) => set('sellingPrice', e.target.value)}
                 required
+                endAdornment={<ContextualHelp termId="sellingPrice" />}
               />
               <TextField
                 label={t('catalog.form.compareAtPrice')}
@@ -927,6 +936,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                 value={form.compareAtPrice}
                 onChange={(e) => set('compareAtPrice', e.target.value)}
                 hint={t('catalog.form.compareAtHint')}
+                endAdornment={<ContextualHelp termId="compareAtPrice" />}
               />
               <div className="field">
                 <span className="field__label">{t('catalog.form.currency')}</span>
@@ -962,6 +972,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                 value={form.reorderLevel}
                 onChange={(e) => set('reorderLevel', e.target.value)}
                 hint={t('catalog.form.reorderHint')}
+                endAdornment={<ContextualHelp termId="reorderLevel" />}
               />
             </div>
           </Card>
@@ -1021,9 +1032,12 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
             )}
           </Card>
 
-          <Card>
+          <Card data-tour="product-form-variants">
             <div className="form-section__header">
-              <h2 className="form-section__title">{t('catalog.form.sectionVariants')}</h2>
+              <h2 className="form-section__title">
+                {t('catalog.form.sectionVariants')}
+                <ContextualHelp termId="variants" />
+              </h2>
               {variantsEnabled ? (
                 <Button
                   variant="secondary"

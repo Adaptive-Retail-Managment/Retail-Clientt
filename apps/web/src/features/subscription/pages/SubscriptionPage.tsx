@@ -33,6 +33,7 @@ import {
 import type { SubscriptionStatus } from '../api/subscription.types';
 import { getServiceMode } from '../../../lib/service-mode';
 import { getBusinessContextService } from '../../../lib/service-factories';
+import { ContextualHelp } from '../../help/components/ContextualHelp';
 import '../subscription.css';
 
 const STATUS_TONE: Record<
@@ -253,9 +254,12 @@ export function SubscriptionPage() {
 
   return (
     <main className="subscription-page">
-      <header className="page-header">
+      <header className="page-header" data-tour="subscription-header">
         <div>
-          <h1>{t('subscription.title')}</h1>
+          <h1>
+            {t('subscription.title')}
+            <ContextualHelp termId="subscriptionPlan" />
+          </h1>
           <p className="page-header__sub">{t('subscription.subtitle')}</p>
         </div>
         <div className="page-header__actions">

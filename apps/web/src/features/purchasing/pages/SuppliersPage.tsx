@@ -267,7 +267,7 @@ export function SuppliersPage() {
 
   return (
     <div className="page-stack">
-      <header className="page-header">
+      <header className="page-header" data-tour="suppliers-header">
         <div>
           <h1>{t('purchasing.suppliers.title')}</h1>
           <p className="page-header__sub">{t('purchasing.suppliers.subtitle')}</p>

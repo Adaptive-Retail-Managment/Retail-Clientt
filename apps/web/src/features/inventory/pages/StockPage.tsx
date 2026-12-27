@@ -35,6 +35,7 @@ import type {
   StockStatus,
 } from '../api/inventory.types';
 import { DemoInventoryError } from '../api/demo-inventory.service';
+import { ContextualHelp } from '../../help/components/ContextualHelp';
 
 const PAGE_SIZE = 10;
 const ADJUSTMENT_REASONS: AdjustmentReason[] = [
@@ -159,6 +160,7 @@ function AdjustDialog({
           required
           hint={`${t('inventory.adjust.resulting')}: ${resulting}`}
           error={wouldGoNegative ? t('inventory.adjust.negative') : undefined}
+          endAdornment={<ContextualHelp termId="stockAdjustment" />}
         />
         <SelectField
           label={t('inventory.adjust.reason')}
@@ -263,7 +265,7 @@ export function StockPage({
 
   return (
     <div className="page-stack">
-      <header className="page-header">
+      <header className="page-header" data-tour="stock-header">
         <div>
           <h1>{t('inventory.stock.title')}</h1>
           <p className="page-header__sub">{t('inventory.stock.subtitle')}</p>

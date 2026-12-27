@@ -102,7 +102,7 @@ export function CategoriesPage({ service = getCatalogService() }: CategoriesPage
 
   return (
     <div className="catalog-page">
-      <header className="page-header">
+      <header className="page-header" data-tour="categories-header">
         <div>
           <h1>{t('catalog.categories.title')}</h1>
           <p className="page-header__sub">{t('catalog.categories.subtitle')}</p>

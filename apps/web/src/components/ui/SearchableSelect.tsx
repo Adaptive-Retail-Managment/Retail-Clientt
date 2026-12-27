@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 
 export interface SearchableSelectOption {
   value: string;
@@ -32,6 +32,8 @@ interface SearchableSelectProps {
   customLabel?: (query: string) => string;
   emptyText?: string;
   'aria-label'?: string;
+  /** Optional adornment rendered inside the field label (e.g. help trigger). */
+  labelAdornment?: ReactNode;
 }
 
 function flatten(groups?: SearchableSelectGroup[], options?: SearchableSelectOption[]) {
@@ -60,6 +62,7 @@ export function SearchableSelect({
   customLabel,
   emptyText,
   'aria-label': ariaLabel,
+  labelAdornment,
 }: SearchableSelectProps) {
   const autoId = useId();
   const inputId = id ?? autoId;
@@ -164,6 +167,7 @@ export function SearchableSelect({
           htmlFor={inputId}
         >
           <span>{label}</span>
+          {labelAdornment}
         </label>
       ) : null}
       <div className="ss-select__control">

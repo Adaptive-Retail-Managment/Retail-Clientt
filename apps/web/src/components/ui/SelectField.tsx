@@ -14,6 +14,8 @@ export interface SelectFieldProps extends SelectHTMLAttributes<HTMLSelectElement
   placeholder?: string;
   optionalLabel?: string;
   children?: ReactNode;
+  /** Optional adornment rendered inside the field label (e.g. help trigger). */
+  labelAdornment?: ReactNode;
 }
 
 export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(function SelectField(
@@ -24,6 +26,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(funct
     options,
     placeholder,
     optionalLabel,
+    labelAdornment,
     id,
     className,
     required,
@@ -48,6 +51,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(funct
         {!required && optionalLabel ? (
           <span className="field__optional">{optionalLabel}</span>
         ) : null}
+        {labelAdornment}
       </label>
       <div className="field__control">
         <select

@@ -37,7 +37,11 @@ export function InventoryLayout() {
 
   return (
     <div className="inventory-layout">
-      <nav className="inventory-tabs" aria-label={t('inventory.tabs.label')}>
+      <nav
+        className="inventory-tabs"
+        aria-label={t('inventory.tabs.label')}
+        data-tour="inventory-tabs"
+      >
         {tabs.map((tab) => (
           <NavLink
             key={tab.to}
