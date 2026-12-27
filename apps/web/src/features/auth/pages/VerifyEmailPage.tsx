@@ -5,23 +5,13 @@ import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
 import { Button, TextField } from '../../../components/ui';
 import { useSession } from '../../../app/contexts/session';
 import { useTranslation } from '../../../lib/i18n/i18n';
-import { ApiHttpError, apiRequestOrThrow } from '../../../lib/api-client';
+import { ApiHttpError } from '../../../lib/api-client';
 import { apiVerifyEmail } from '../api/verify-email.service';
 import { apiInitializePayment } from '../../../lib/api-payments';
 import '../auth.css';
 
-interface CompleteOnboardingResponse {
-  accessToken: string;
-  expiresIn: number;
-  user: {
-    id: string;
-    email: string;
-    displayName: string;
-  };
-}
-
 export function VerifyEmailPage() {
-  const { adoptApiSession } = useSession();
+  const { refreshSession } = useSession();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -31,6 +21,8 @@ export function VerifyEmailPage() {
   const planCode = searchParams.get('planCode');
   const billingCycle = searchParams.get('billingCycle');
   const idempotencyKey = searchParams.get('idempotencyKey');
+  // The verification email links back with ?code= so it pre-fills the form.
+  const [code, setCode] = useState(() => searchParams.get('code') ?? '');
   const hasPaymentDetails = Boolean(
     userId &&
     businessId &&
@@ -39,7 +31,6 @@ export function VerifyEmailPage() {
     idempotencyKey,
   );
 
-  const [code, setCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [setupError, setSetupError] = useState<string | null>(null);
@@ -65,19 +56,12 @@ export function VerifyEmailPage() {
 
   const finishRegistration = async () => {
     if (!userId) return;
-    const result = await apiRequestOrThrow<CompleteOnboardingResponse>(
-      '/v1/businesses/onboarding/complete',
-      {
-        method: 'POST',
-        body: { userId },
-      },
-    );
-    if (!result) throw new Error('Registration could not be completed');
-    await adoptApiSession({
-      accessToken: result.accessToken,
-      expiresIn: result.expiresIn,
-      user: result.user,
-    });
+    // Onboarding already issued a session: the refresh token lives in the
+    // httpOnly cookie set by POST /v1/businesses/onboarding. There is no
+    // "complete onboarding" endpoint — restore the session from the cookie
+    // so memberships (and the business the payment belongs to) come from
+    // the server.
+    await refreshSession();
     setSessionReady(true);
     if (hasPaymentDetails) {
       await startPayment();
