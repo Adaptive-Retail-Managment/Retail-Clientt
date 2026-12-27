@@ -41,14 +41,18 @@ export async function apiInitializePayment(input: {
   return unwrap<InitializePaymentResponse>(body);
 }
 
-/** POST /v1/payments/verify — server-side Chapa verification. */
+/**
+ * POST /v1/payments/verify — server-side Chapa verification. `businessId`
+ * is optional: the backend resolves the tenant from the attempt's txRef,
+ * which is what the Chapa return URL carries.
+ */
 export async function apiVerifyPayment(input: {
-  businessId: string;
   txRef: string;
+  businessId?: string;
 }): Promise<VerifyPaymentResponse> {
   const body = await apiRequestOrThrow<unknown>(`${API_V1}/payments/verify`, {
     method: 'POST',
-    body: input,
+    body: input.businessId ? input : { txRef: input.txRef },
   });
   return unwrap<VerifyPaymentResponse>(body);
 }

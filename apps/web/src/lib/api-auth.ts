@@ -1,4 +1,9 @@
-import { apiRequestOrThrow, setAuthTokenProvider, type ApiRequestError } from './api-client';
+import {
+  apiRequestOrThrow,
+  ApiHttpError,
+  setAuthTokenProvider,
+  type ApiRequestError,
+} from './api-client';
 
 /**
  * Typed client for the authentication and workspace-context endpoints
@@ -240,11 +245,20 @@ export async function apiLogout(refreshToken?: string): Promise<void> {
 
 /** POST /v1/auth/verify-email — verifies email with 6-digit code. */
 export async function apiVerifyEmail(code: string): Promise<{ message: string }> {
-  const body = await apiRequestOrThrow<{ message: string }>(`${API_V1}/auth/verify-email`, {
-    method: 'POST',
-    body: { code },
-  });
-  return unwrap<{ message: string }>(body);
+  const body = await apiRequestOrThrow<{ success?: boolean; message: string }>(
+    `${API_V1}/auth/verify-email`,
+    {
+      method: 'POST',
+      body: { code },
+    },
+  );
+  const result = unwrap<{ success?: boolean; message: string }>(body);
+  // The backend returns HTTP 200 with { success: false } for an invalid or
+  // expired code — surface that as an error so callers don't proceed.
+  if (result.success === false) {
+    throw new ApiHttpError(400, 'validation', result.message || 'Invalid verification code');
+  }
+  return result;
 }
 
 /** POST /v1/auth/resend-verification — resends verification code. */

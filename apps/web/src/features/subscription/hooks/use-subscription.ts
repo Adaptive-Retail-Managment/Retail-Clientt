@@ -40,7 +40,7 @@ export interface SubscriptionState {
 
 /** Owner-only subscription snapshot + billing actions. */
 export function useSubscription(): SubscriptionState {
-  const { session } = useSession();
+  const { session, refreshSession } = useSession();
   const { workspace } = useWorkspace();
   const businessId = workspace.activeBusinessId;
 
@@ -94,9 +94,13 @@ export function useSubscription(): SubscriptionState {
       if (!businessId) throw new DemoSubscriptionError('No active business', 'FORBIDDEN');
       const result = await fn(service);
       refresh();
+      // Plan/entitlement changes (activation, downgrade, cancel) live in the
+      // session memberships too — refresh so nav/topbar gates update without
+      // a full reload.
+      void refreshSession();
       return result;
     },
-    [service, businessId, refresh],
+    [service, businessId, refresh, refreshSession],
   );
 
   const initiatePayment = useCallback(

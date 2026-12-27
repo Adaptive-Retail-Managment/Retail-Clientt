@@ -6,19 +6,13 @@ import { VerifyEmailPage } from './VerifyEmailPage';
 
 const mocks = vi.hoisted(() => ({
   apiVerifyEmail: vi.fn(),
-  apiRequestOrThrow: vi.fn(),
   apiInitializePayment: vi.fn(),
-  adoptApiSession: vi.fn(),
+  refreshSession: vi.fn(),
 }));
 
 vi.mock('../../../lib/api-auth', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../lib/api-auth')>();
   return { ...actual, apiVerifyEmail: mocks.apiVerifyEmail };
-});
-
-vi.mock('../../../lib/api-client', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../lib/api-client')>();
-  return { ...actual, apiRequestOrThrow: mocks.apiRequestOrThrow };
 });
 
 vi.mock('../../../lib/api-payments', async (importOriginal) => {
@@ -30,15 +24,16 @@ vi.mock('../../../app/contexts/session', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../app/contexts/session')>();
   return {
     ...actual,
-    useSession: () => ({ adoptApiSession: mocks.adoptApiSession }),
+    useSession: () => ({ refreshSession: mocks.refreshSession }),
   };
 });
 
-function renderVerifyEmail() {
+function renderVerifyEmail(entry?: string) {
   return render(
     <MemoryRouter
       initialEntries={[
-        '/verify-email?userId=u1&email=owner%40business.et&businessId=b1&planCode=growth&billingCycle=ANNUAL&idempotencyKey=reg-test',
+        entry ??
+          '/verify-email?userId=u1&email=owner%40business.et&businessId=b1&planCode=growth&billingCycle=ANNUAL&idempotencyKey=reg-test',
       ]}
     >
       <I18nProvider>
@@ -52,13 +47,8 @@ function renderVerifyEmail() {
 
 beforeEach(() => {
   mocks.apiVerifyEmail.mockReset().mockResolvedValue({ message: 'Verified' });
-  mocks.apiRequestOrThrow.mockReset().mockResolvedValue({
-    accessToken: 'at-1',
-    expiresIn: 900,
-    user: { id: 'u1', email: 'owner@business.et', displayName: 'Owner One' },
-  });
   mocks.apiInitializePayment.mockReset().mockRejectedValue(new Error('provider down'));
-  mocks.adoptApiSession.mockReset().mockResolvedValue(undefined);
+  mocks.refreshSession.mockReset().mockResolvedValue(undefined);
 });
 
 afterEach(() => {
@@ -66,7 +56,7 @@ afterEach(() => {
 });
 
 describe('VerifyEmailPage', () => {
-  it('verifies the code before starting checkout and allows payment retry', async () => {
+  it('verifies the code, restores the session, then starts checkout with retry', async () => {
     renderVerifyEmail();
     fireEvent.change(screen.getByLabelText(/verification code/i), {
       target: { value: '123456' },
@@ -75,15 +65,7 @@ describe('VerifyEmailPage', () => {
 
     await waitFor(() => {
       expect(mocks.apiVerifyEmail).toHaveBeenCalledWith('123456');
-      expect(mocks.apiRequestOrThrow).toHaveBeenCalledWith('/v1/businesses/onboarding/complete', {
-        method: 'POST',
-        body: { userId: 'u1' },
-      });
-      expect(mocks.adoptApiSession).toHaveBeenCalledWith({
-        accessToken: 'at-1',
-        expiresIn: 900,
-        user: { id: 'u1', email: 'owner@business.et', displayName: 'Owner One' },
-      });
+      expect(mocks.refreshSession).toHaveBeenCalledTimes(1);
       expect(mocks.apiInitializePayment).toHaveBeenCalledWith({
         businessId: 'b1',
         planCode: 'growth',
@@ -95,6 +77,11 @@ describe('VerifyEmailPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: /retry payment/i }));
     await waitFor(() => expect(mocks.apiInitializePayment).toHaveBeenCalledTimes(2));
     expect(mocks.apiVerifyEmail).toHaveBeenCalledTimes(1);
-    expect(mocks.apiRequestOrThrow).toHaveBeenCalledTimes(1);
+    expect(mocks.refreshSession).toHaveBeenCalledTimes(1);
+  });
+
+  it('prefills the code from the ?code= query param in the verification email', () => {
+    renderVerifyEmail('/verify-email?code=654321');
+    expect(screen.getByLabelText(/verification code/i)).toHaveValue('654321');
   });
 });

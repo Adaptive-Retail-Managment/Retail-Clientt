@@ -28,8 +28,7 @@ export function PaymentReturnPage() {
   const [state, setState] = useState<ReturnState>({ kind: 'verifying' });
   const started = useRef(false);
 
-  const businessId =
-    session.status === 'authenticated' ? (session.memberships[0]?.businessId ?? null) : null;
+  const authenticated = session.status === 'authenticated';
 
   useEffect(() => {
     if (started.current) return;
@@ -38,12 +37,14 @@ export function PaymentReturnPage() {
       return;
     }
     if (session.status === 'loading') return;
-    if (!businessId) {
+    if (!authenticated) {
       setState({ kind: 'unauthenticated' });
       return;
     }
     started.current = true;
-    apiVerifyPayment({ businessId, txRef })
+    // Only tx_ref is known here — the API resolves which business the
+    // attempt belongs to (owners may hold several businesses).
+    apiVerifyPayment({ txRef })
       .then((res) => {
         setState({ kind: 'done', status: res.status });
         // A verified payment may have changed the plan — re-pull
@@ -59,7 +60,7 @@ export function PaymentReturnPage() {
               : 'error',
         });
       });
-  }, [txRef, businessId, session.status, refreshSession]);
+  }, [txRef, authenticated, session.status, refreshSession]);
 
   const statusKey =
     state.kind === 'done'
