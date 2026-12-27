@@ -2245,4 +2245,39 @@ export const am: Record<TranslationKey, string> = {
   'platform.settings.col.updated': 'የተዘምነበት',
   'auth.api.error.unreachable':
     'የቀጥታ አገልጋዩ ገና አልተገናኘም — ባክኤኑ ገና አልተሰራም። በናሙና ሁነታ ማስሱን ይችላሉ ወይም ቆይተው እንደገና ይሞክሩ።',
+
+  // -- Multi-business portfolio -------------------------------------------
+  'nav.businesses': 'ንግዶች',
+  'shell.context.newBusiness': '+ አዲስ ንግድ',
+  'portfolio.title': 'የእርስዎ ንግዶች',
+  'portfolio.subtitle': 'የእርስዎ ወይም የተቀላቀሉባቸው ንግዶች፣ እያንዳንዳቸው የራሳቸው ፕላን፣ ዘርፍ እና ደንበኝነት ያላቸው።',
+  'portfolio.newBusiness': 'አዲስ ንግድ',
+  'portfolio.loading': 'ንግዶችዎ በመጫን ላይ…',
+  'portfolio.error': 'ንግዶችዎን መጫን አልተቻለም። እባክዎ እንደገና ይሞክሩ።',
+  'portfolio.discount.title': 'የባለብዙ ንግድ ቅናሽ',
+  'portfolio.discount.body':
+    '{count} ብቁ ንግዶች አሉዎት — ደንበኝነቶችዎ በክፍያ ጊዜ {percent}% ቅናሽ ያገኛሉ። ቅናሹ በየክፍያ ጊዜው ይሰላል።',
+  'portfolio.discount.tier': '{min}+ ንግዶች፡ {percent}% ቅናሽ',
+  'portfolio.col.plan': 'ፕላን',
+  'portfolio.col.renews': 'አድሳሻ / ሙከራ የሚያበቃበት',
+  'portfolio.open': 'ክፈት',
+  'portfolio.open.active': 'ንቁ ስራ ቦታ',
+  'portfolio.manageSubscription': 'ደንበኝነት',
+  'portfolio.role.owner': 'ባለቤት',
+  'portfolio.role.manager': 'ሥራ አስኪያጅ',
+  'portfolio.role.cashier': 'ካሼር',
+  'portfolio.status.active': 'ንቁ',
+  'portfolio.status.trialing': 'ሙከራ',
+  'portfolio.status.past_due': 'ያለፈበት',
+  'portfolio.status.suspended': 'ታግዷል',
+  'portfolio.status.cancelled': 'ተሰርዟል',
+  'portfolio.status.expired': 'ያበቃ',
+  'portfolio.status.none': 'ፕላን የለም',
+  'portfolio.empty.title': 'እስካሁን ንግድ የለዎትም',
+  'portfolio.empty.body': 'መሸጥ ለመጀመር የመጀመሪያውን ንግድዎን ይፍጠሩ።',
+
+  // -- Subscription multi-business discount -------------------------------
+  'subscription.discount.banner': 'የባለብዙ ንግድ ቅናሽ፡ {percent}% ቅናሽ — በፖርትፎሊዮዎ {count} ብቁ ንግዶች።',
+  'subscription.discount.applied': '{percent}% የባለብዙ ንግድ ቅናሽ ተተግብሯል',
+  'subscription.discount.listPrice': 'የዝርዝር ዋጋ',
 };

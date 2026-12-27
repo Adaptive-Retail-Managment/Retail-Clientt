@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BusinessContextSwitcher } from './BusinessContextSwitcher';
 import { I18nProvider } from '../../../lib/i18n/i18n';
@@ -73,9 +74,11 @@ function apiContext(businessId: string) {
 
 function renderSwitcher() {
   return render(
-    <I18nProvider>
-      <BusinessContextSwitcher />
-    </I18nProvider>,
+    <MemoryRouter>
+      <I18nProvider>
+        <BusinessContextSwitcher />
+      </I18nProvider>
+    </MemoryRouter>,
   );
 }
 

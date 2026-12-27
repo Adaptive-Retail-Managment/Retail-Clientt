@@ -276,6 +276,40 @@ export async function apiListMyBusinesses(): Promise<ApiMyBusiness[]> {
   return unwrap<ApiMyBusiness[]>(body);
 }
 
+export interface ApiPortfolioBusiness {
+  businessId: string;
+  name: string;
+  slug: string;
+  businessType: string;
+  status: string;
+  role: string;
+  isOwner: boolean;
+  joinedAt: string | null;
+  subscription: {
+    planCode: string;
+    planName: string;
+    status: string;
+    billingCycle: string;
+    trialEndsAt: string | null;
+    currentPeriodEnd: string | null;
+  } | null;
+}
+
+export interface ApiPortfolio {
+  businesses: ApiPortfolioBusiness[];
+  discount: {
+    eligibleBusinesses: number;
+    discountPercent: number;
+    tiers: { minBusinesses: number; discountPercent: number }[];
+  };
+}
+
+/** GET /v1/me/portfolio — owner portfolio + multi-business discount tier. */
+export async function apiGetPortfolio(): Promise<ApiPortfolio> {
+  const body = await apiRequestOrThrow<unknown>(`${API_V1}/me/portfolio`);
+  return unwrap<ApiPortfolio>(body);
+}
+
 /**
  * GET /v1/businesses/{businessId}/context — branches, permissions and
  * membership for the selected workspace. A revoked membership returns 403/404

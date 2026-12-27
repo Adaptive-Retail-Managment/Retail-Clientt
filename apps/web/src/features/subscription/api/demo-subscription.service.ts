@@ -10,6 +10,7 @@ import type {
   SubscriptionSnapshot,
 } from './subscription.types';
 import { planRank } from './plan-comparison';
+import { discountPercentFor, finalAmountFor } from './multi-business-discounts';
 
 export { DemoNotificationsError as DemoSubscriptionError };
 
@@ -134,6 +135,7 @@ export class DemoSubscriptionService implements SubscriptionService {
     businessId: string,
     planId: string,
     cycle: BillingCycle,
+    opts?: { eligibleBusinesses?: number },
   ): Promise<PaymentAttempt> {
     this.requireOwner();
     const plan = findPlan(planId);
@@ -161,7 +163,12 @@ export class DemoSubscriptionService implements SubscriptionService {
       subscriptionId: b.subscription?.businessId ?? businessId,
       planId,
       cycle,
-      amountEtb: priceFor(plan, cycle),
+      // Demo mirror of the backend multi-business discount — same tier
+      // table, same rounding; the API resolves this authoritatively.
+      amountEtb: finalAmountFor(
+        priceFor(plan, cycle),
+        discountPercentFor(opts?.eligibleBusinesses ?? 1),
+      ),
       status: 'pending',
       // Demo attempts simulate the real Chapa checkout — clearly labeled
       // in the UI; no provider credentials or network calls involved.

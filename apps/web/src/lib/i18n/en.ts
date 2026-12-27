@@ -2318,6 +2318,43 @@ export const en = {
   'platform.settings.col.updated': 'Updated',
   'auth.api.error.unreachable':
     'The live API is not connected yet — the backend has not been deployed. You can explore Demo Mode instead, or try again later.',
+
+  // -- Multi-business portfolio -------------------------------------------
+  'nav.businesses': 'Businesses',
+  'shell.context.newBusiness': '+ New business',
+  'portfolio.title': 'Your businesses',
+  'portfolio.subtitle':
+    'Every business you own or belong to, with its own plan, industry and subscription.',
+  'portfolio.newBusiness': 'New business',
+  'portfolio.loading': 'Loading your businesses…',
+  'portfolio.error': 'Could not load your businesses. Please try again.',
+  'portfolio.discount.title': 'Multi-business discount',
+  'portfolio.discount.body':
+    'You have {count} qualifying businesses — your subscriptions get {percent}% off at checkout. The discount is recalculated each time you pay.',
+  'portfolio.discount.tier': '{min}+ businesses: {percent}% off',
+  'portfolio.col.plan': 'Plan',
+  'portfolio.col.renews': 'Renews / trial ends',
+  'portfolio.open': 'Open',
+  'portfolio.open.active': 'Active workspace',
+  'portfolio.manageSubscription': 'Subscription',
+  'portfolio.role.owner': 'Owner',
+  'portfolio.role.manager': 'Manager',
+  'portfolio.role.cashier': 'Cashier',
+  'portfolio.status.active': 'Active',
+  'portfolio.status.trialing': 'Trial',
+  'portfolio.status.past_due': 'Past due',
+  'portfolio.status.suspended': 'Suspended',
+  'portfolio.status.cancelled': 'Cancelled',
+  'portfolio.status.expired': 'Expired',
+  'portfolio.status.none': 'No plan',
+  'portfolio.empty.title': 'No businesses yet',
+  'portfolio.empty.body': 'Create your first business to start selling.',
+
+  // -- Subscription multi-business discount -------------------------------
+  'subscription.discount.banner':
+    'Multi-business discount: {percent}% off — {count} qualifying businesses in your portfolio.',
+  'subscription.discount.applied': '{percent}% multi-business discount applied',
+  'subscription.discount.listPrice': 'List price',
 } as const;
 
 export type TranslationKey = keyof typeof en;

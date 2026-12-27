@@ -560,3 +560,10 @@
   color: var(--accent-text, #35546c);
   font-weight: 600;
 }
+
+.context-switcher__new {
+  font-size: var(--font-size-xs);
+  color: var(--accent-text, #35546c);
+  font-weight: 600;
+  white-space: nowrap;
+}

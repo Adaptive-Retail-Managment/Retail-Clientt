@@ -177,10 +177,12 @@ export function OnboardingPage({ service }: OnboardingPageProps) {
       const outcome = await onboardingService.submit(submission);
       clearOnboardingDraft();
       setDraft(null);
-      // Demo-only side effects: registering the business in the local demo
-      // registry and mutating the demo session must NOT run when the server
-      // actually persisted the business (api mode) — the real session and
-      // business list come from the API.
+      // The creator must be able to operate the new business immediately:
+      // demo-sign-in as owner when unauthenticated (the only role a business
+      // creator can hold), then attach a membership carrying the session's
+      // role and select the new workspace. In API mode this refetches
+      // memberships from the server (POST /v1/businesses already created
+      // the OWNER membership there).
       if (!outcome.persistedRemotely) {
         registerDemoBusiness({
           businessId: outcome.businessId,
@@ -192,13 +194,9 @@ export function OnboardingPage({ service }: OnboardingPageProps) {
           contactEmail: submission.business.email || undefined,
           createdAt: outcome.submittedAt,
         });
-        // The creator must be able to operate the new business immediately:
-        // demo-sign-in as owner when unauthenticated (the only role a business
-        // creator can hold), then attach a membership carrying the session's
-        // role and select the new workspace.
         if (session.status !== 'authenticated') signInDemo('owner');
-        registerMembershipForNewBusiness(outcome.businessId, outcome.branchId);
       }
+      registerMembershipForNewBusiness(outcome.businessId, outcome.branchId);
       setActiveBusiness(outcome.businessId);
       setActiveBranch(outcome.branchId);
       setResult(outcome);

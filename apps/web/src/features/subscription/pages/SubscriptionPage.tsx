@@ -17,12 +17,19 @@ import {
 } from '../../../components/ui';
 import { useSubscription } from '../hooks/use-subscription';
 import { useWorkspace } from '../../../app/contexts/workspace';
+import { useSession } from '../../../app/contexts/session';
 import {
   SUBSCRIPTION_PLANS,
   findPlan,
   priceFor,
   type BillingCycle,
 } from '../api/subscription-plans';
+import {
+  discountAmountFor,
+  discountPercentFor,
+  finalAmountFor,
+} from '../api/multi-business-discounts';
+import { apiGetSubscriptionPricing, type ApiPricingQuotes } from '../../../lib/api-payments';
 import {
   PLAN_COMPARISON_ROWS,
   gainedFeatureKeys,
@@ -82,9 +89,14 @@ export function SubscriptionPage() {
   } = useSubscription();
 
   const { workspace } = useWorkspace();
+  const { session } = useSession();
   const businessId = workspace.activeBusinessId;
+  const isApi = getServiceMode() === 'api';
 
   const [cycle, setCycle] = useState<BillingCycle>('monthly');
+  // API mode: server-authoritative price quotes incl. multi-business
+  // discount. Demo mode computes the same math from the mirrored tiers.
+  const [quotes, setQuotes] = useState<ApiPricingQuotes | null>(null);
   const [payPlanId, setPayPlanId] = useState<string | null>(null);
   const [downgradePlanId, setDowngradePlanId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -128,6 +140,61 @@ export function SubscriptionPage() {
 
   const planDialogPlan = payPlanId ? findPlan(payPlanId) : undefined;
   const downgradeDialogPlan = downgradePlanId ? findPlan(downgradePlanId) : undefined;
+
+  // Multi-business discount resolution for display. API: the pricing
+  // endpoint returns per-plan breakdowns; demo: mirrored tier math over
+  // the session's membership count.
+  const demoEligible = session.memberships.length;
+  const demoDiscountPercent = isApi ? 0 : discountPercentFor(demoEligible);
+
+  useEffect(() => {
+    if (!isApi || !businessId || !canManage) {
+      setQuotes(null);
+      return;
+    }
+    let cancelled = false;
+    apiGetSubscriptionPricing(businessId, cycle === 'yearly' ? 'ANNUAL' : 'MONTHLY')
+      .then((q) => {
+        if (!cancelled) setQuotes(q);
+      })
+      .catch(() => {
+        if (!cancelled) setQuotes(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isApi, businessId, canManage, cycle]);
+
+  const displayPrice = (
+    planId: string,
+  ): { final: number; list: number; percent: number; discountAmount: number } => {
+    const plan = findPlan(planId);
+    if (!plan) return { final: 0, list: 0, percent: 0, discountAmount: 0 };
+    const list = priceFor(plan, cycle);
+    const quote = quotes?.plans.find((p) => p.planCode === planId);
+    if (quote) {
+      return {
+        final: quote.finalAmount,
+        list: quote.listAmount,
+        percent: quote.discountPercent,
+        discountAmount: quote.discountAmount,
+      };
+    }
+    const percent = demoDiscountPercent;
+    return {
+      final: finalAmountFor(list, percent),
+      list,
+      percent,
+      discountAmount: discountAmountFor(list, percent),
+    };
+  };
+  const discountBanner = isApi
+    ? quotes && quotes.discountPercent > 0
+      ? { count: quotes.eligibleBusinesses, percent: quotes.discountPercent }
+      : null
+    : demoDiscountPercent > 0
+      ? { count: demoEligible, percent: demoDiscountPercent }
+      : null;
 
   const startPayment = async (planId: string, c: BillingCycle) => {
     setBusy(true);
@@ -455,6 +522,12 @@ export function SubscriptionPage() {
             </section>
           )}
 
+          {discountBanner ? (
+            <section className="ui-card subscription-discount-banner">
+              <p>{t('subscription.discount.banner', discountBanner)}</p>
+            </section>
+          ) : null}
+
           <section className="subscription-section">
             <div className="subscription-section__head">
               <div>
@@ -494,7 +567,20 @@ export function SubscriptionPage() {
                             <Badge tone="success">{t('subscription.plan.current')}</Badge>
                           ) : null}
                           <span className="subscription-compare__price">
-                            {fmtEtb(priceFor(p, cycle), locale)}
+                            {(() => {
+                              const dp = displayPrice(p.id);
+                              return dp.percent > 0 ? (
+                                <>
+                                  <s>{fmtEtb(dp.list, locale)}</s>{' '}
+                                  <strong>{fmtEtb(dp.final, locale)}</strong>
+                                  <Badge tone="success">
+                                    {t('subscription.discount.applied', { percent: dp.percent })}
+                                  </Badge>
+                                </>
+                              ) : (
+                                fmtEtb(dp.final, locale)
+                              );
+                            })()}
                             {' / '}
                             {t(
                               cycle === 'yearly'
@@ -665,15 +751,36 @@ export function SubscriptionPage() {
                 <dt>{t('subscription.pay.selectedPlan')}</dt>
                 <dd>
                   {t(planDialogPlan.nameKey as TranslationKey)} ·{' '}
-                  {fmtEtb(priceFor(planDialogPlan, cycle), locale)} ·{' '}
+                  {fmtEtb(displayPrice(planDialogPlan.id).final, locale)} ·{' '}
                   {t(`subscription.cycle.${cycle}` as TranslationKey)}
                 </dd>
               </div>
+              {displayPrice(planDialogPlan.id).percent > 0 ? (
+                <>
+                  <div>
+                    <dt>{t('subscription.discount.listPrice')}</dt>
+                    <dd>
+                      <s>{fmtEtb(displayPrice(planDialogPlan.id).list, locale)}</s>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>
+                      {t('subscription.discount.applied', {
+                        percent: displayPrice(planDialogPlan.id).percent,
+                      })}
+                    </dt>
+                    <dd>−{fmtEtb(displayPrice(planDialogPlan.id).discountAmount, locale)}</dd>
+                  </div>
+                </>
+              ) : null}
               {currentPlan && currentPlan.id !== planDialogPlan.id ? (
                 <div>
                   <dt>{t('subscription.pay.priceDiff')}</dt>
                   <dd>
-                    {fmtEtb(priceFor(planDialogPlan, cycle) - priceFor(currentPlan, cycle), locale)}
+                    {fmtEtb(
+                      displayPrice(planDialogPlan.id).final - displayPrice(currentPlan.id).final,
+                      locale,
+                    )}
                   </dd>
                 </div>
               ) : null}

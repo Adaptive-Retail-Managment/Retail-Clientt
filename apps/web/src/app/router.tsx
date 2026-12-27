@@ -60,6 +60,8 @@ import { EmployeesPage } from '../features/employees/pages/EmployeesPage';
 import { AiInsightsPage } from '../features/ai-insights/pages/AiInsightsPage';
 import { SubscriptionPage } from '../features/subscription/pages/SubscriptionPage';
 import { PaymentReturnPage } from '../features/subscription/pages/PaymentReturnPage';
+import { BusinessesPage } from '../features/businesses/pages/BusinessesPage';
+import { OnboardingPage } from '../features/onboarding/pages/OnboardingPage';
 
 import {
   RequireAuth,
@@ -117,6 +119,16 @@ const routes = [
     element: <Navigate to="/register" replace />,
   },
   {
+    // Authenticated "add another business" wizard — standalone page like
+    // /register, guarded by session only (the API enforces ownership).
+    path: '/new-business',
+    element: (
+      <RequireAuth>
+        <OnboardingPage />
+      </RequireAuth>
+    ),
+  },
+  {
     path: '/app',
     element: (
       <RequireAuth>
@@ -132,6 +144,7 @@ const routes = [
         ),
         children: [
           { index: true, element: <DashboardPage /> },
+          { path: 'businesses', element: <BusinessesPage /> },
           { path: 'products', element: <ProductsPage /> },
           { path: 'products/new', element: <ProductFormPage /> },
           { path: 'products/import', element: <ProductImportPage /> },
