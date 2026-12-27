@@ -183,16 +183,8 @@ export function RegisterPage() {
         timezone: 'Africa/Addis_Ababa',
       });
 
-      await adoptApiSession({
-        accessToken: created.tokens.accessToken,
-        expiresIn: created.tokens.expiresIn,
-        user: {
-          id: created.membership.userId,
-          displayName: form.fullName.trim(),
-          email: form.email.trim(),
-        },
-      });
-      navigate('/app', { replace: true });
+      // Redirect to email verification page
+      navigate(`/verify-email?userId=${created.user.id}&email=${encodeURIComponent(form.email.trim())}`, { replace: true });
     } catch (err) {
       setError(
         err instanceof ApiHttpError && (err.kind === 'conflict' || err.kind === 'not_found')
