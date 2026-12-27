@@ -285,16 +285,17 @@ describe('apiRequestOrThrow', () => {
     expect(refresh).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledTimes(2);
     const retryInit = fetchMock.mock.calls[1]![1] as RequestInit;
-    expect((retryInit.headers as Record<string, string>).Authorization).toBe(
-      'Bearer fresh-token',
-    );
+    expect((retryInit.headers as Record<string, string>).Authorization).toBe('Bearer fresh-token');
   });
 
   it('does not attempt a refresh on 401 when no token was sent', async () => {
     const refresh = vi.fn(async () => 'fresh-token');
     setAuthRefreshHandler(refresh);
     setAuthTokenProvider(() => null);
-    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(jsonResponse({}, 401))));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(jsonResponse({}, 401))),
+    );
 
     await expect(apiRequestOrThrow('/v1/login')).rejects.toBeInstanceOf(ApiHttpError);
     expect(refresh).not.toHaveBeenCalled();

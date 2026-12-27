@@ -183,9 +183,7 @@ export function setAuthTokenProvider(provider: (() => string | null) | undefined
  */
 let authRefreshHandler: (() => Promise<string | null>) | undefined;
 
-export function setAuthRefreshHandler(
-  handler: (() => Promise<string | null>) | undefined,
-): void {
+export function setAuthRefreshHandler(handler: (() => Promise<string | null>) | undefined): void {
   authRefreshHandler = handler;
 }
 

@@ -7,11 +7,7 @@ import {
   apiRefresh,
   bindApiAuthTokenProvider,
 } from './api-auth';
-import {
-  ApiHttpError,
-  ApiRequestError,
-  setAuthRefreshHandler,
-} from './api-client';
+import { ApiHttpError, ApiRequestError, setAuthRefreshHandler } from './api-client';
 import type { SessionMembership, SessionUser } from '../app/contexts/session';
 
 /**
