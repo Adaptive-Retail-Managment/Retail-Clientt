@@ -1,10 +1,8 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
-import { useSession } from '../../../app/contexts/session';
 import { getServiceMode } from '../../../lib/service-mode';
 import { apiOnboardBusiness } from '../../../lib/api-auth';
-import { apiInitializePayment } from '../../../lib/api-payments';
 import { ApiHttpError, ApiRequestError } from '../../../lib/api-client';
 import {
   SUBSCRIPTION_PLANS,
@@ -131,15 +129,14 @@ const EMPTY_FORM: FormState = {
  * Real Platform registration: POST /api/v1/businesses/onboarding registers
  * the owner account, creates the first business + default branch + OWNER
  * membership atomically, sets the httpOnly refresh cookie and returns an
- * access token which is adopted into the API session. Step 3 then hands off
- * to Chapa hosted checkout via POST /api/v1/payments/initialize — the client
- * sends only plan + cycle; amount/currency are resolved server-side.
+ * access token which is adopted into the API session. The selected plan is
+ * handed to the email-verification step before Chapa checkout begins.
  * Demo Mode never reaches this page — it redirects to the /demo gateway.
  */
 export function RegisterPage() {
   const { locale, t } = useTranslation();
   const isAm = locale === 'am';
-  const { adoptApiSession } = useSession();
+  const navigate = useNavigate();
   const apiMode = getServiceMode() === 'api';
 
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
@@ -152,10 +149,6 @@ export function RegisterPage() {
   // back/forward navigation between the three steps.
   const [planId, setPlanId] = useState<string>('growth');
   const [cycle, setCycle] = useState<BillingCycle>('monthly');
-  // Payment recovery: once the account+business exist, a failed payment
-  // start must not force re-entry — the user can retry or continue.
-  const [createdBusinessId, setCreatedBusinessId] = useState<string | null>(null);
-  const [payError, setPayError] = useState<string | null>(null);
   const idempotencyKey = useState(() => `reg-${crypto.randomUUID()}`)[0];
   const selectedPlan = findPlan(planId) ?? SUBSCRIPTION_PLANS[1]!;
   const amountDue = cycle === 'yearly' ? selectedPlan.yearlyEtb : selectedPlan.monthlyEtb;
@@ -211,66 +204,38 @@ export function RegisterPage() {
 
     setSubmitting(true);
     setError(null);
-    setPayError(null);
     try {
-      // Phase 1 — account + business + OWNER membership (skipped on retry:
-      // createdBusinessId is already set, so payment can be retried without
-      // re-entering any details).
-      let businessId = createdBusinessId;
-      if (!businessId) {
-        try {
-          const created = await apiOnboardBusiness({
-            name: form.businessName.trim(),
-            slug: businessSlugFor(form.businessName),
-            type: INDUSTRY_TO_BUSINESS_TYPE[form.industry],
-            ownerEmail: form.email.trim(),
-            ownerFullName: form.fullName.trim(),
-            ownerPassword: form.password,
-            ownerPhone: form.phone.trim() || undefined,
-            defaultBranchName: form.branchName.trim(),
-            defaultBranchCode: branchCodeFor(form.branchName),
-            defaultCurrency: 'ETB',
-            timezone: 'Africa/Addis_Ababa',
-          });
+      const created = await apiOnboardBusiness({
+        name: form.businessName.trim(),
+        slug: businessSlugFor(form.businessName),
+        type: INDUSTRY_TO_BUSINESS_TYPE[form.industry],
+        ownerEmail: form.email.trim(),
+        ownerFullName: form.fullName.trim(),
+        ownerPassword: form.password,
+        ownerPhone: form.phone.trim() || undefined,
+        defaultBranchName: form.branchName.trim(),
+        defaultBranchCode: branchCodeFor(form.branchName),
+        defaultCurrency: 'ETB',
+        timezone: 'Africa/Addis_Ababa',
+      });
 
-          await adoptApiSession({
-            accessToken: created.tokens.accessToken,
-            expiresIn: created.tokens.expiresIn,
-            user: {
-              id: created.membership.userId,
-              displayName: form.fullName.trim(),
-              email: form.email.trim(),
-            },
-          });
-          businessId = created.business.id;
-          setCreatedBusinessId(businessId);
-        } catch (err) {
-          setError(
-            err instanceof ApiHttpError && (err.kind === 'conflict' || err.kind === 'not_found')
-              ? t('auth.register.error.conflict')
-              : err instanceof ApiRequestError
-                ? t('auth.api.error.unreachable')
-                : t('auth.register.error.generic'),
-          );
-          return;
-        }
-      }
-
-      // Phase 2 — Chapa checkout. Amount/currency are resolved server-side
-      // from the plan catalog; the client only sends plan + cycle.
-      try {
-        const payment = await apiInitializePayment({
-          businessId,
-          planCode: planId,
-          billingCycle: cycle === 'yearly' ? 'ANNUAL' : 'MONTHLY',
-          idempotencyKey,
-        });
-        if (!payment.checkoutUrl) throw new Error('missing checkout url');
-        window.location.assign(payment.checkoutUrl);
-        return; // navigating away — keep `submitting` so the button stays busy
-      } catch {
-        setPayError(t('auth.register.payError'));
-      }
+      const search = new URLSearchParams({
+        userId: created.membership.userId,
+        email: form.email.trim(),
+        businessId: created.business.id,
+        planCode: planId,
+        billingCycle: cycle === 'yearly' ? 'ANNUAL' : 'MONTHLY',
+        idempotencyKey,
+      });
+      navigate(`/verify-email?${search.toString()}`, { replace: true });
+    } catch (err) {
+      setError(
+        err instanceof ApiHttpError && (err.kind === 'conflict' || err.kind === 'not_found')
+          ? t('auth.register.error.conflict')
+          : err instanceof ApiRequestError
+            ? t('auth.api.error.unreachable')
+            : t('auth.register.error.generic'),
+      );
     } finally {
       setSubmitting(false);
     }
@@ -663,14 +628,6 @@ export function RegisterPage() {
                 {error}
               </p>
             ) : null}
-            {payError ? (
-              <div className="auth__api-error" role="alert">
-                <p>{payError}</p>
-                <p>
-                  <Link to="/app">{t('auth.register.continueDashboard')}</Link>
-                </p>
-              </div>
-            ) : null}
 
             <div className="mm-step-actions">
               {step > 1 ? (
@@ -692,11 +649,9 @@ export function RegisterPage() {
                 <Button type="submit" disabled={submitting}>
                   {submitting
                     ? t('auth.register.submitting')
-                    : payError
-                      ? t('auth.register.retryPayment')
-                      : isAm
-                        ? `${amountDue.toLocaleString()} ETB ክፈል እና ይፍጠሩ`
-                        : `Pay ${amountDue.toLocaleString()} ETB & Create Account`}
+                    : isAm
+                      ? 'አካውንት ፍጠር እና ኢሜይል አረጋግጥ'
+                      : 'Create Account & Verify Email'}
                 </Button>
               )}
             </div>

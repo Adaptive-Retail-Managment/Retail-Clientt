@@ -1,60 +1,145 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { useTranslation } from '../../../lib/i18n/i18n';
 import { BrandMark } from '../../../components/BrandMark';
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
 import { Button, TextField } from '../../../components/ui';
+import { useSession } from '../../../app/contexts/session';
+import { useTranslation } from '../../../lib/i18n/i18n';
+import { ApiHttpError, apiRequestOrThrow } from '../../../lib/api-client';
 import { apiVerifyEmail } from '../api/verify-email.service';
-import { ApiHttpError } from '../../../lib/api-client';
+import { apiInitializePayment } from '../../../lib/api-payments';
 import '../auth.css';
 
+interface CompleteOnboardingResponse {
+  accessToken: string;
+  expiresIn: number;
+  user: {
+    id: string;
+    email: string;
+    displayName: string;
+  };
+}
+
 export function VerifyEmailPage() {
-  const { locale, t } = useTranslation();
-  const isAm = locale === 'am';
+  const { adoptApiSession } = useSession();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const userId = searchParams.get('userId');
   const email = searchParams.get('email') || '';
+  const businessId = searchParams.get('businessId');
+  const planCode = searchParams.get('planCode');
+  const billingCycle = searchParams.get('billingCycle');
+  const idempotencyKey = searchParams.get('idempotencyKey');
+  const hasPaymentDetails = Boolean(
+    userId &&
+    businessId &&
+    planCode &&
+    (billingCycle === 'MONTHLY' || billingCycle === 'ANNUAL') &&
+    idempotencyKey,
+  );
 
   const [code, setCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
+  const [setupError, setSetupError] = useState<string | null>(null);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [verified, setVerified] = useState(false);
+  const [sessionReady, setSessionReady] = useState(false);
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (submitting) return;
-
-    if (code.length !== 6 || !/^\d{6}$/.test(code)) {
-      setError('Please enter a valid 6-digit code');
-      return;
+  const startPayment = async () => {
+    if (!businessId || !planCode || !idempotencyKey) return;
+    try {
+      const payment = await apiInitializePayment({
+        businessId,
+        planCode,
+        billingCycle: billingCycle as 'MONTHLY' | 'ANNUAL',
+        idempotencyKey,
+      });
+      if (!payment.checkoutUrl) throw new Error('Missing checkout URL');
+      window.location.assign(payment.checkoutUrl);
+    } catch {
+      setPaymentError(t('auth.register.payError'));
     }
+  };
+
+  const finishRegistration = async () => {
+    if (!userId) return;
+    const result = await apiRequestOrThrow<CompleteOnboardingResponse>(
+      '/v1/businesses/onboarding/complete',
+      {
+        method: 'POST',
+        body: { userId },
+      },
+    );
+    if (!result) throw new Error('Registration could not be completed');
+    await adoptApiSession({
+      accessToken: result.accessToken,
+      expiresIn: result.expiresIn,
+      user: result.user,
+    });
+    setSessionReady(true);
+    if (hasPaymentDetails) {
+      await startPayment();
+    } else {
+      navigate('/app', { replace: true });
+    }
+  };
+
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (submitting || code.length !== 6) return;
 
     setSubmitting(true);
     setError(null);
+    setSetupError(null);
+    setPaymentError(null);
+    let emailVerified = false;
     try {
       await apiVerifyEmail(code);
-      setSuccess(true);
-      setTimeout(() => {
-        navigate('/login', { replace: true });
-      }, 3000);
+      emailVerified = true;
+      setVerified(true);
+      if (userId) {
+        await finishRegistration();
+      } else {
+        setTimeout(() => navigate('/login', { replace: true }), 3000);
+      }
     } catch (err) {
-      setError(
-        err instanceof ApiHttpError
-          ? 'Invalid or expired verification code'
-          : 'Failed to verify email. Please try again.',
-      );
+      if (emailVerified) {
+        setSetupError(t('auth.verify.error.generic'));
+      } else {
+        setError(
+          err instanceof ApiHttpError
+            ? t('auth.verify.error.invalid')
+            : t('auth.verify.error.generic'),
+        );
+      }
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleCodeChange = (value: string) => {
-    // Only allow digits, max 6 characters
-    const digitsOnly = value.replace(/\D/g, '').slice(0, 6);
-    setCode(digitsOnly);
+  const handleSetupRetry = async () => {
+    setSubmitting(true);
+    setSetupError(null);
+    setPaymentError(null);
+    if (userId && !sessionReady) {
+      try {
+        await finishRegistration();
+      } catch {
+        setSetupError(t('auth.verify.error.generic'));
+      }
+    } else {
+      await startPayment();
+    }
+    setSubmitting(false);
   };
 
-  if (success) {
+  const handleCodeChange = (value: string) => {
+    setCode(value.replace(/\D/g, '').slice(0, 6));
+  };
+
+  if (verified) {
     return (
       <main className="auth mm-auth">
         <div className="auth__frame mm-auth__frame">
@@ -84,12 +169,34 @@ export function VerifyEmailPage() {
                 <path d="m9 11 3 3L22 4" />
               </svg>
               <h2>Email Verified Successfully!</h2>
-              <p>Your email has been verified. You can now log in to your account.</p>
-              <p>Redirecting to login page...</p>
+              <p>Your email has been verified.</p>
+              {setupError || paymentError ? (
+                <>
+                  <p className="auth__api-error" role="alert">
+                    {setupError || paymentError}
+                  </p>
+                  <Button type="button" disabled={submitting} onClick={handleSetupRetry}>
+                    {submitting ? t('auth.register.submitting') : t('auth.register.retryPayment')}
+                  </Button>
+                  <p>
+                    <Link to="/app">{t('auth.register.continueDashboard')}</Link>
+                  </p>
+                </>
+              ) : (
+                <p>
+                  {hasPaymentDetails
+                    ? 'Redirecting to checkout...'
+                    : userId
+                      ? 'Redirecting to your dashboard...'
+                      : 'Redirecting to login...'}
+                </p>
+              )}
             </div>
 
             <footer className="auth__panel-foot mm-auth__foot">
-              <Link to="/login">Go to Login</Link>
+              <Link to={userId ? '/app' : '/login'}>
+                {userId ? t('auth.register.continueDashboard') : 'Go to Login'}
+              </Link>
             </footer>
           </section>
         </div>
@@ -115,69 +222,24 @@ export function VerifyEmailPage() {
             <span className="mm-auth__kicker">Email Verification</span>
             <h1>Verify Your Email Address</h1>
             <p>
-              We've sent a 6-digit verification code to <strong>{email}</strong>. Enter the code
-              below to complete your registration.
+              We've sent a 6-digit verification code to{' '}
+              {email ? <strong>{email}</strong> : 'your email address'}. Enter the code below.
             </p>
             <ul className="auth__promo-points">
-              <li>
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M20 6 9 17l-5-5" />
-                </svg>
-                Check your email inbox
-              </li>
-              <li>
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M20 6 9 17l-5-5" />
-                </svg>
-                Code expires in 15 minutes
-              </li>
-              <li>
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M20 6 9 17l-5-5" />
-                </svg>
-                One-time use only
-              </li>
+              <li>Check your email inbox</li>
+              <li>Code expires in 15 minutes</li>
+              <li>One-time use only</li>
             </ul>
           </div>
         </section>
 
         <section className="auth__panel mm-auth__panel">
           <header className="auth__panel-head">
-            <h2>Enter Verification Code</h2>
-            <p className="auth__pending">Enter the 6-digit code from your email</p>
+            <h2>{t('auth.verify.title')}</h2>
+            <p className="auth__pending">{t('auth.verify.lede')}</p>
           </header>
 
-          <form className="auth__api-form" onSubmit={submit} noValidate>
+          <form className="auth__api-form" onSubmit={handleSubmit} noValidate>
             <div className="mm-verification-code">
               <TextField
                 label="Verification Code"
@@ -186,9 +248,9 @@ export function VerifyEmailPage() {
                 autoComplete="one-time-code"
                 placeholder="123456"
                 required
+                maxLength={6}
                 value={code}
                 onChange={(e) => handleCodeChange(e.target.value)}
-                maxLength={6}
                 inputMode="numeric"
                 pattern="[0-9]{6}"
               />
@@ -200,20 +262,20 @@ export function VerifyEmailPage() {
               </p>
             ) : null}
 
-            <Button type="submit" disabled={submitting}>
-              {submitting ? 'Verifying...' : isAm ? 'ይረጋግጡ' : 'Verify Email'}
+            <Button type="submit" disabled={submitting || code.length !== 6}>
+              {submitting ? t('auth.verify.submitting') : t('auth.verify.submit')}
             </Button>
 
             <div className="auth__resend">
-              <p>Didn't receive the code?</p>
-              <Link to={`/resend-verification?email=${encodeURIComponent(email)}`}>
-                Resend Code
+              <p>{t('auth.verify.resendPrompt')}</p>
+              <Link to={`/resend-verification?${new URLSearchParams(searchParams).toString()}`}>
+                {t('auth.verify.resend')}
               </Link>
             </div>
           </form>
 
           <footer className="auth__panel-foot mm-auth__foot">
-            <Link to="/login">Back to Login</Link>
+            <Link to="/login">{t('auth.verify.backLogin')}</Link>
             <Link to="/">Back to home</Link>
           </footer>
         </section>

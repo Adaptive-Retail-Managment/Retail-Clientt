@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { I18nProvider } from '../../../lib/i18n/i18n';
 import { RegisterPage } from './RegisterPage';
 import { ApiHttpError } from '../../../lib/api-client';
@@ -8,35 +8,12 @@ import { resetServiceModeForTests } from '../../../lib/service-mode';
 
 const mocks = vi.hoisted(() => ({
   apiOnboardBusiness: vi.fn(),
-  apiInitializePayment: vi.fn(),
-  adoptApiSession: vi.fn(async () => {}),
 }));
-const { apiOnboardBusiness, apiInitializePayment, adoptApiSession } = mocks;
+const { apiOnboardBusiness } = mocks;
 
 vi.mock('../../../lib/api-auth', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../lib/api-auth')>();
   return { ...actual, apiOnboardBusiness: mocks.apiOnboardBusiness };
-});
-
-vi.mock('../../../lib/api-payments', () => ({
-  apiInitializePayment: mocks.apiInitializePayment,
-  apiVerifyPayment: vi.fn(),
-}));
-
-vi.mock('../../../app/contexts/session', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../app/contexts/session')>();
-  return {
-    ...actual,
-    useSession: () => ({
-      session: { status: 'unauthenticated', user: null, memberships: [] },
-      refreshSession: async () => {},
-      signOut: () => {},
-      signInDemo: () => {},
-      signInApi: async () => {},
-      adoptApiSession: mocks.adoptApiSession,
-      registerMembershipForNewBusiness: () => {},
-    }),
-  };
 });
 
 function renderRegister() {
@@ -45,12 +22,18 @@ function renderRegister() {
       <I18nProvider>
         <Routes>
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/verify-email" element={<VerificationRoute />} />
           <Route path="/app" element={<div>management workspace</div>} />
           <Route path="/demo" element={<div>demo gateway</div>} />
         </Routes>
       </I18nProvider>
     </MemoryRouter>,
   );
+}
+
+function VerificationRoute() {
+  const { search } = useLocation();
+  return <div data-testid="verification-route">{search}</div>;
 }
 
 function fillValidForm() {
@@ -82,19 +65,10 @@ afterEach(() => {
   vi.unstubAllEnvs();
   resetServiceModeForTests();
   apiOnboardBusiness.mockReset();
-  apiInitializePayment.mockReset();
-  apiInitializePayment.mockResolvedValue({
-    txRef: 'tx-test-1',
-    checkoutUrl: 'https://checkout.chapa.co/test',
-    amount: 1499,
-    currency: 'ETB',
-    status: 'PENDING',
-  });
-  adoptApiSession.mockClear();
 });
 
 describe('RegisterPage', () => {
-  it('submits onboarding, adopts the session and starts Chapa checkout', async () => {
+  it('submits onboarding and routes to email verification without adopting a session', async () => {
     apiOnboardBusiness.mockResolvedValue({
       business: {
         id: 'b1',
@@ -127,28 +101,18 @@ describe('RegisterPage', () => {
     });
     expect(payload.slug).toMatch(/^selam-mart-[a-z0-9]+$/);
 
-    await waitFor(() =>
-      expect(adoptApiSession).toHaveBeenCalledWith({
-        accessToken: 'at-1',
-        expiresIn: 900,
-        user: { id: 'u1', displayName: 'Owner One', email: 'o@x.example' },
-      }),
+    const params = new URLSearchParams(
+      (await screen.findByTestId('verification-route')).textContent ?? '',
     );
-
-    // Default selection: Growth plan, monthly cycle — amount resolved
-    // server-side; the client only sends plan code + cycle.
-    await waitFor(() =>
-      expect(apiInitializePayment).toHaveBeenCalledWith(
-        expect.objectContaining({
-          businessId: 'b1',
-          planCode: 'growth',
-          billingCycle: 'MONTHLY',
-        }),
-      ),
-    );
+    expect(params.get('userId')).toBe('u1');
+    expect(params.get('email')).toBe('o@x.example');
+    expect(params.get('businessId')).toBe('b1');
+    expect(params.get('planCode')).toBe('growth');
+    expect(params.get('billingCycle')).toBe('MONTHLY');
+    expect(params.get('idempotencyKey')).toMatch(/^reg-/);
   });
 
-  it('sends the selected plan and yearly cycle to payment initialization', async () => {
+  it('preserves the selected plan and yearly cycle for checkout after verification', async () => {
     apiOnboardBusiness.mockResolvedValue({
       business: { id: 'b1', name: 'Selam Mart', slug: 's', type: 'GROCERY', status: 'ACTIVE' },
       branch: { id: 'br1', name: 'Main', code: 'MAIN' },
@@ -162,33 +126,11 @@ describe('RegisterPage', () => {
     fireEvent.click(screen.getByRole('radio', { name: /^yearly$/i }));
     fireEvent.click(screen.getByRole('button', { name: /create account/i }));
 
-    await waitFor(() =>
-      expect(apiInitializePayment).toHaveBeenCalledWith(
-        expect.objectContaining({ planCode: 'business', billingCycle: 'ANNUAL' }),
-      ),
+    const params = new URLSearchParams(
+      (await screen.findByTestId('verification-route')).textContent ?? '',
     );
-  });
-
-  it('shows a retryable payment error without re-creating the account', async () => {
-    apiOnboardBusiness.mockResolvedValue({
-      business: { id: 'b1', name: 'Selam Mart', slug: 's', type: 'GROCERY', status: 'ACTIVE' },
-      branch: { id: 'br1', name: 'Main', code: 'MAIN' },
-      membership: { id: 'm1', userId: 'u1', roleCode: 'OWNER', isOwner: true },
-      tokens: { accessToken: 'at-1', expiresIn: 900 },
-    });
-    apiInitializePayment.mockRejectedValueOnce(new Error('provider down'));
-    renderRegister();
-    fillValidForm();
-
-    fireEvent.click(screen.getByRole('button', { name: /create account/i }));
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(/payment could not be started/i);
-    expect(apiOnboardBusiness).toHaveBeenCalledTimes(1);
-
-    // Retry: payment only — onboarding is not called again.
-    fireEvent.click(screen.getByRole('button', { name: /retry payment/i }));
-    await waitFor(() => expect(apiInitializePayment).toHaveBeenCalledTimes(2));
-    expect(apiOnboardBusiness).toHaveBeenCalledTimes(1);
+    expect(params.get('planCode')).toBe('business');
+    expect(params.get('billingCycle')).toBe('ANNUAL');
   });
 
   it('rejects mismatched passwords without calling the API', async () => {
@@ -223,7 +165,6 @@ describe('RegisterPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /create account/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/already in use/i);
-    expect(adoptApiSession).not.toHaveBeenCalled();
   });
 
   it('redirects to the demo gateway in demo mode', async () => {
@@ -242,6 +183,5 @@ describe('RegisterPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /create account/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/registration failed/i);
-    expect(adoptApiSession).not.toHaveBeenCalled();
   });
 });

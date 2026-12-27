@@ -13,8 +13,9 @@ export function ResendVerificationPage() {
   const isAm = locale === 'am';
   const [searchParams] = useSearchParams();
   const emailFromUrl = searchParams.get('email') || '';
-
   const [email, setEmail] = useState(emailFromUrl);
+  const verificationParams = new URLSearchParams(searchParams);
+  verificationParams.set('email', email.trim());
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -81,7 +82,7 @@ export function ResendVerificationPage() {
             </div>
 
             <footer className="auth__panel-foot mm-auth__foot">
-              <Link to={`/verify-email?email=${encodeURIComponent(email)}`}>
+              <Link to={`/verify-email?${verificationParams.toString()}`}>
                 Enter Verification Code
               </Link>
             </footer>
