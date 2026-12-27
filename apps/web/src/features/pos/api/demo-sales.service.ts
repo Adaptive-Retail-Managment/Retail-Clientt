@@ -26,8 +26,12 @@ import type { SalesService } from './sales.service';
 import type {
   CheckoutInput,
   CheckoutResult,
-  ReconciliationException,
+  HandoverResult,
+  RegisterBranchConfig,
+  RegisterCashier,
+  RegisterMovement,
   RegisterSession,
+  ReconciliationException,
   Sale,
   SaleItem,
   SalePage,
@@ -70,7 +74,16 @@ const CHECKOUT_STORES = [
   DEMO_STORES.stockMovements,
   DEMO_STORES.sales,
   DEMO_STORES.registerSessions,
+  DEMO_STORES.salesReturns,
 ] as const;
+
+const CONFIG_META_PREFIX = 'register.config.';
+const DEFAULT_REGISTER_CONFIG: Omit<RegisterBranchConfig, 'terminals'> = {
+  autoOpen: true,
+  openingFloat: null,
+  varianceReviewThreshold: 100,
+  staleHours: 24,
+};
 
 /** pos.access = till operators (cashier). sales.view = back-office readers. */
 const TILL_PERMS = ['pos.access'];
@@ -94,6 +107,7 @@ interface OfflineSalePayload {
   cashierName: string;
   lines: { productId: string; variantId?: string; qty: number }[];
   payment: { method: 'cash' | 'card'; amountTendered?: number; discount?: number };
+  payments?: { method: 'cash' | 'card'; amount?: number; amountTendered?: number }[];
   createdAt: string;
 }
 
@@ -247,28 +261,87 @@ export class DemoSalesService implements SalesService {
 
   async getOpenSession(businessId: string, branchId: string): Promise<RegisterSession | null> {
     await this.ensureSeeded();
-    await this.requireActor(VIEW_PERMS);
+    const actor = await this.requireActor(VIEW_PERMS);
     const sessions = await this.db.getAll<RegisterSession>(
       DEMO_STORES.registerSessions,
       businessId,
     );
-    return sessions.find((s) => s.branchId === branchId && s.status === 'open') ?? null;
+    // Cashiers see only their own session; back-office roles see any open one.
+    const open = sessions.filter((s) => s.branchId === branchId && s.status === 'open');
+    if (actor.permissions.includes('sales.view')) return open[0] ?? null;
+    return open.find((s) => s.openedBy === actor.userId) ?? null;
+  }
+
+  /** Idempotent auto-open/resume, mirroring the backend ensure endpoint. */
+  async ensureSession(businessId: string, branchId: string): Promise<RegisterSession> {
+    await this.ensureSeeded();
+    const actor = await this.requireActor(TILL_PERMS);
+    this.assertBranchScope(actor, branchId);
+
+    const sessions = await this.db.getAll<RegisterSession>(
+      DEMO_STORES.registerSessions,
+      businessId,
+    );
+    const open = sessions.filter((s) => s.branchId === branchId && s.status === 'open');
+    const own = open.find((s) => s.openedBy === actor.userId);
+    if (own) return own;
+    if (open.length > 0) {
+      throw new DemoSalesError(
+        'This register is assigned to another cashier — a manager handover is required',
+        'CONFLICT',
+      );
+    }
+
+    const config = await this.loadRegisterConfig(businessId, branchId);
+    const float = config.openingFloat ?? 0;
+    const session: RegisterSession = {
+      id: uid('rs'),
+      businessId,
+      branchId,
+      registerName: 'Register 1',
+      openedBy: actor.userId,
+      openedByName: actor.displayName,
+      openingFloat: float,
+      openingSource: config.openingFloat !== null ? 'BRANCH' : 'DEFAULT',
+      status: 'open',
+      movements: [
+        {
+          id: uid('mv'),
+          type: 'FLOAT_IN',
+          amount: float,
+          reason: 'Opening float',
+          createdBy: actor.displayName,
+          createdAt: nowIso(),
+        },
+      ],
+      openedAt: nowIso(),
+      createdAt: nowIso(),
+    };
+    await this.db.put(DEMO_STORES.registerSessions, session);
+    return session;
   }
 
   async openSession(
     businessId: string,
-    input: { branchId: string; registerName?: string; openingFloat: number },
+    input: { branchId: string; registerName?: string; openingFloat?: number },
   ): Promise<RegisterSession> {
     await this.ensureSeeded();
     const actor = await this.requireActor(TILL_PERMS);
     this.assertBranchScope(actor, input.branchId);
-    if (!Number.isFinite(input.openingFloat) || input.openingFloat < 0) {
+    if (
+      input.openingFloat !== undefined &&
+      (!Number.isFinite(input.openingFloat) || input.openingFloat < 0)
+    ) {
       throw new DemoSalesError('Opening float must be a non-negative amount', 'VALIDATION');
     }
     const existing = await this.getOpenSession(businessId, input.branchId);
     if (existing) {
       throw new DemoSalesError('A register session is already open for this branch', 'CONFLICT');
     }
+    const float =
+      input.openingFloat ??
+      (await this.loadRegisterConfig(businessId, input.branchId)).openingFloat ??
+      0;
     const session: RegisterSession = {
       id: uid('rs'),
       businessId,
@@ -276,18 +349,259 @@ export class DemoSalesService implements SalesService {
       registerName: input.registerName ?? 'Register 1',
       openedBy: actor.userId,
       openedByName: actor.displayName,
-      openingFloat: input.openingFloat,
+      openingFloat: float,
+      openingSource: input.openingFloat !== undefined ? 'MANUAL' : 'BRANCH',
       status: 'open',
+      movements: [
+        {
+          id: uid('mv'),
+          type: 'FLOAT_IN',
+          amount: float,
+          reason: 'Opening float',
+          createdBy: actor.displayName,
+          createdAt: nowIso(),
+        },
+      ],
+      openedAt: nowIso(),
       createdAt: nowIso(),
     };
     await this.db.put(DEMO_STORES.registerSessions, session);
     return session;
   }
 
+  /** Manual cash in/out against the caller's own open session. */
+  async recordMovement(
+    businessId: string,
+    sessionId: string,
+    input: { type: 'CASH_IN' | 'CASH_OUT'; amount: number; reason?: string },
+  ): Promise<void> {
+    await this.ensureSeeded();
+    const actor = await this.requireActor(TILL_PERMS);
+    const session = await this.mustGetSession(businessId, sessionId);
+    if (session.status !== 'open') {
+      throw new DemoSalesError('Session is already closed', 'CONFLICT');
+    }
+    this.assertBranchScope(actor, session.branchId);
+    if (session.openedBy !== actor.userId && !actor.permissions.includes('sales.view')) {
+      throw new DemoSalesError('Only the session cashier can record cash movements', 'FORBIDDEN');
+    }
+    if (!Number.isFinite(input.amount) || input.amount <= 0) {
+      throw new DemoSalesError('Amount must be a positive number', 'VALIDATION');
+    }
+    const movement: RegisterMovement = {
+      id: uid('mv'),
+      type: input.type,
+      amount: input.amount,
+      reason: input.reason,
+      createdBy: actor.displayName,
+      createdAt: nowIso(),
+    };
+    const movements = [...(session.movements ?? []), movement];
+    const expectedCash = await this.computeExpectedCash(businessId, { ...session, movements });
+    await this.db.put(DEMO_STORES.registerSessions, {
+      ...session,
+      movements,
+      expectedCash,
+    });
+  }
+
+  /** Close the outgoing session with a physical count and open the incoming one. */
+  async handoverSession(
+    businessId: string,
+    sessionId: string,
+    input: { toMembershipId: string; actualCash: number; notes?: string },
+  ): Promise<HandoverResult> {
+    await this.ensureSeeded();
+    const actor = await this.requireActor(TILL_PERMS);
+    const session = await this.mustGetSession(businessId, sessionId);
+    if (session.status !== 'open') {
+      throw new DemoSalesError('Session is already closed', 'CONFLICT');
+    }
+    this.assertBranchScope(actor, session.branchId);
+    const canHandover =
+      session.openedBy === actor.userId || actor.permissions.includes('sales.view');
+    if (!canHandover) {
+      throw new DemoSalesError('Only the session cashier or a manager can hand over', 'FORBIDDEN');
+    }
+    if (!input.toMembershipId || input.toMembershipId === session.openedBy) {
+      throw new DemoSalesError('Select a different cashier to receive the register', 'VALIDATION');
+    }
+    if (!Number.isFinite(input.actualCash) || input.actualCash < 0) {
+      throw new DemoSalesError('Counted cash must be a non-negative amount', 'VALIDATION');
+    }
+
+    const expectedCash = await this.computeExpectedCash(businessId, session);
+    const now = nowIso();
+    const variance = Math.round((input.actualCash - expectedCash) * 100) / 100;
+
+    const fromSession: RegisterSession = {
+      ...session,
+      status: 'closed',
+      closedBy: actor.userId,
+      closedByName: actor.displayName,
+      closedAt: now,
+      expectedCash,
+      actualCash: input.actualCash,
+      difference: variance,
+      closingNotes: input.notes ?? `Handover to ${input.toMembershipId}`,
+    };
+    const handover = {
+      id: uid('hnd'),
+      fromShiftId: session.id,
+      toShiftId: '', // filled after the incoming session id is known
+      fromMembershipId: session.openedBy,
+      toMembershipId: input.toMembershipId,
+      expectedCash,
+      actualCash: input.actualCash,
+      variance,
+      notes: input.notes,
+      createdAt: now,
+    };
+    const toSession: RegisterSession = {
+      id: uid('rs'),
+      businessId,
+      branchId: session.branchId,
+      terminalId: session.terminalId,
+      registerName: session.registerName,
+      openedBy: input.toMembershipId,
+      openedByName: input.toMembershipId,
+      openingFloat: input.actualCash,
+      openingSource: 'HANDOVER',
+      previousShiftId: session.id,
+      status: 'open',
+      movements: [
+        {
+          id: uid('mv'),
+          type: 'FLOAT_IN',
+          amount: input.actualCash,
+          reason: 'Handover float',
+          createdBy: actor.displayName,
+          createdAt: now,
+        },
+      ],
+      openedAt: now,
+      createdAt: now,
+    };
+    handover.toShiftId = toSession.id;
+    toSession.handover = handover;
+    await this.db.transact([DEMO_STORES.registerSessions], async (tx) => {
+      await tx.put(DEMO_STORES.registerSessions, fromSession);
+      await tx.put(DEMO_STORES.registerSessions, toSession);
+    });
+    return { handover, fromSession, toSession };
+  }
+
+  async listOpenSessions(businessId: string, branchId?: string): Promise<RegisterSession[]> {
+    await this.ensureSeeded();
+    await this.requireActor(VIEW_PERMS);
+    const sessions = await this.db.getAll<RegisterSession>(
+      DEMO_STORES.registerSessions,
+      businessId,
+    );
+    return sessions
+      .filter((s) => s.status === 'open' && (!branchId || s.branchId === branchId))
+      .sort((a, b) => (a.openedAt ?? a.createdAt).localeCompare(b.openedAt ?? b.createdAt));
+  }
+
+  /** Demo mode has no member directory — returns an empty list. */
+  async listRegisterCashiers(_businessId: string, _branchId: string): Promise<RegisterCashier[]> {
+    await this.ensureSeeded();
+    await this.requireActor(VIEW_PERMS);
+    return [];
+  }
+
+  // -- register config (demo: persisted in IDB meta) -------------------------------------
+
+  private async loadRegisterConfig(
+    businessId: string,
+    branchId: string,
+  ): Promise<RegisterBranchConfig> {
+    const stored = await this.db.getMeta<Partial<RegisterBranchConfig>>(
+      `${CONFIG_META_PREFIX}${businessId}.${branchId}`,
+    );
+    return { ...DEFAULT_REGISTER_CONFIG, ...stored, terminals: [] };
+  }
+
+  async getRegisterConfig(businessId: string, branchId: string): Promise<RegisterBranchConfig> {
+    await this.ensureSeeded();
+    await this.requireActor(VIEW_PERMS);
+    return this.loadRegisterConfig(businessId, branchId);
+  }
+
+  async updateRegisterConfig(
+    businessId: string,
+    branchId: string,
+    input: Partial<{
+      autoOpen: boolean;
+      openingFloat: number | null;
+      varianceReviewThreshold: number;
+      staleHours: number;
+    }>,
+  ): Promise<RegisterBranchConfig> {
+    await this.ensureSeeded();
+    const actor = await this.requireActor(PHYSICAL_PERMS);
+    this.assertBranchScope(actor, branchId);
+    const current = await this.loadRegisterConfig(businessId, branchId);
+    const next: RegisterBranchConfig = { ...current, ...input, terminals: current.terminals };
+    if (
+      next.openingFloat !== null &&
+      (!Number.isFinite(next.openingFloat) || next.openingFloat < 0)
+    ) {
+      throw new DemoSalesError('Opening float must be a non-negative amount', 'VALIDATION');
+    }
+    await this.db.setMeta(`${CONFIG_META_PREFIX}${businessId}.${branchId}`, {
+      autoOpen: next.autoOpen,
+      openingFloat: next.openingFloat,
+      varianceReviewThreshold: next.varianceReviewThreshold,
+      staleHours: next.staleHours,
+    });
+    return next;
+  }
+
+  async updateTerminal(
+    _businessId: string,
+    _branchId: string,
+    _terminalId: string,
+    _input: { name?: string; defaultOpeningFloat?: number | null },
+  ): Promise<RegisterBranchConfig['terminals'][number]> {
+    throw new DemoSalesError('Registers are not configurable in demo mode', 'NOT_FOUND');
+  }
+
+  /** Expected drawer cash = float + signed movements + cash sales - cash refunds. */
+  private async computeExpectedCash(businessId: string, session: RegisterSession): Promise<number> {
+    const [sales, returns] = await Promise.all([
+      this.db.getAll<Sale>(DEMO_STORES.sales, businessId),
+      this.db.getAll<SalesReturn>(DEMO_STORES.salesReturns, businessId),
+    ]);
+    const cashSales = sales
+      .filter((s) => s.registerSessionId === session.id && s.payment.method === 'cash')
+      .reduce((sum, s) => sum + (s.cashAmount ?? s.total), 0);
+    const cashRefunds = returns
+      .filter(
+        (r) =>
+          r.refundMethod === 'cash' &&
+          r.status === 'approved' &&
+          (r.registerSessionId
+            ? r.registerSessionId === session.id
+            : r.branchId === session.branchId && r.createdAt >= session.createdAt),
+      )
+      .reduce((sum, r) => sum + r.refundAmount, 0);
+    const movementNet = (session.movements ?? []).reduce((sum, m) => {
+      const sign =
+        m.type === 'CASH_IN' || m.type === 'FLOAT_IN' || m.type === 'SALE'
+          ? 1
+          : m.type === 'CASH_OUT' || m.type === 'FLOAT_OUT' || m.type === 'REFUND'
+            ? -1
+            : 0;
+      return sum + sign * m.amount;
+    }, 0);
+    return Math.round((session.openingFloat + movementNet + cashSales - cashRefunds) * 100) / 100;
+  }
+
   async closeSession(
     businessId: string,
     sessionId: string,
-    input: { actualCash: number },
+    input: { actualCash: number; notes?: string },
   ): Promise<RegisterSession> {
     await this.ensureSeeded();
     const actor = await this.requireActor(TILL_PERMS);
@@ -300,27 +614,9 @@ export class DemoSalesService implements SalesService {
       throw new DemoSalesError('Counted cash must be a non-negative amount', 'VALIDATION');
     }
 
-    const [sales, returns] = await Promise.all([
-      this.db.getAll<Sale>(DEMO_STORES.sales, businessId),
-      this.db.getAll<SalesReturn>(DEMO_STORES.salesReturns, businessId),
-    ]);
-    const cashSales = sales
-      .filter((s) => s.registerSessionId === session.id && s.payment.method === 'cash')
-      .reduce((sum, s) => sum + s.total, 0);
-    const cashRefunds = returns
-      .filter(
-        (r) =>
-          r.refundMethod === 'cash' &&
-          r.status === 'approved' &&
-          // Session-attributed refunds count only against their own session;
-          // legacy returns without a session id fall back to the branch +
-          // time-window heuristic.
-          (r.registerSessionId
-            ? r.registerSessionId === session.id
-            : r.branchId === session.branchId && r.createdAt >= session.createdAt),
-      )
-      .reduce((sum, r) => sum + r.refundAmount, 0);
-    const expectedCash = Math.round((session.openingFloat + cashSales - cashRefunds) * 100) / 100;
+    const expectedCash = await this.computeExpectedCash(businessId, session);
+    const difference = Math.round((input.actualCash - expectedCash) * 100) / 100;
+    const config = await this.loadRegisterConfig(businessId, session.branchId);
     const closed: RegisterSession = {
       ...session,
       status: 'closed',
@@ -329,7 +625,9 @@ export class DemoSalesService implements SalesService {
       closedAt: nowIso(),
       expectedCash,
       actualCash: input.actualCash,
-      difference: Math.round((input.actualCash - expectedCash) * 100) / 100,
+      difference,
+      closingNotes: input.notes,
+      requiresReview: Math.abs(difference) > config.varianceReviewThreshold,
     };
     await this.db.put(DEMO_STORES.registerSessions, closed);
     return closed;
@@ -363,10 +661,22 @@ export class DemoSalesService implements SalesService {
         throw new DemoSalesError('Quantity must be a positive whole number', 'VALIDATION');
       }
     }
-    if (input.payment.method !== 'cash' && input.payment.method !== 'card') {
-      throw new DemoSalesError('Unsupported payment method', 'VALIDATION');
+    // Split tender: explicit parts must each be valid; the sum vs. the sale
+    // total is verified in commitSale once pricing is known.
+    const parts: { method: 'cash' | 'card'; amount?: number }[] = input.payments?.length
+      ? input.payments
+      : [input.payment];
+    for (const part of parts) {
+      if (part.method !== 'cash' && part.method !== 'card') {
+        throw new DemoSalesError('Unsupported payment method', 'VALIDATION');
+      }
+      if (part.method === 'cash' && input.payments?.length) {
+        if (part.amount !== undefined && (!Number.isFinite(part.amount) || part.amount <= 0)) {
+          throw new DemoSalesError('Cash payment amount must be positive', 'VALIDATION');
+        }
+      }
     }
-    if (input.payment.method === 'cash') {
+    if (!input.payments?.length && input.payment.method === 'cash') {
       const tendered = input.payment.amountTendered;
       if (tendered === undefined || !Number.isFinite(tendered) || tendered < 0) {
         throw new DemoSalesError('Amount tendered is required for cash sales', 'VALIDATION');
@@ -451,15 +761,43 @@ export class DemoSalesService implements SalesService {
       subtotal = Math.round(subtotal * 100) / 100;
       const { discount, tax, total } = computeSaleTotals(subtotal, input.payment.discount ?? 0);
 
-      if (input.payment.method === 'cash') {
-        const tendered = input.payment.amountTendered!;
-        if (tendered < total) {
-          throw new DemoSalesError(
-            `Amount tendered (${tendered}) is less than the total (${total})`,
-            'VALIDATION',
-          );
+      // Normalize to payment parts — legacy single `payment` becomes one part
+      // covering the full total; `payments` (split tender) must sum to it.
+      const parts: { method: 'cash' | 'card'; amount?: number; amountTendered?: number }[] = input
+        .payments?.length
+        ? input.payments
+        : [
+            {
+              method: input.payment.method,
+              amount: total,
+              amountTendered: input.payment.amountTendered,
+            },
+          ];
+      const partSum = parts.reduce((a, p) => a + (p.amount ?? 0), 0);
+      if (Math.abs(partSum - total) > 0.01) {
+        throw new DemoSalesError(
+          `Split payments (${Math.round(partSum * 100) / 100}) must add up to the total (${total})`,
+          'VALIDATION',
+        );
+      }
+      let cashTotal = 0;
+      let cashTendered = 0;
+      for (const p of parts) {
+        if (p.method === 'cash') {
+          cashTotal += p.amount ?? 0;
+          cashTendered += p.amountTendered ?? p.amount ?? 0;
         }
       }
+      if (cashTotal > 0 && cashTendered < cashTotal - 0.001) {
+        throw new DemoSalesError(
+          input.payments?.length
+            ? `Amount tendered (${Math.round(cashTendered * 100) / 100}) is less than the cash portion (${Math.round(cashTotal * 100) / 100})`
+            : `Amount tendered (${Math.round(cashTendered * 100) / 100}) is less than the total (${total})`,
+          'VALIDATION',
+        );
+      }
+      cashTotal = Math.round(cashTotal * 100) / 100;
+      cashTendered = Math.round(cashTendered * 100) / 100;
 
       const count = (await tx.getAll<Sale>(DEMO_STORES.sales, businessId)).length;
       const receiptNo = `RCP-${RECEIPT_PREFIX[businessId] ?? 'X'}-${String(count + 1).padStart(4, '0')}`;
@@ -479,11 +817,11 @@ export class DemoSalesService implements SalesService {
         tax,
         total,
         payment:
-          input.payment.method === 'cash'
+          cashTotal > 0
             ? {
                 method: 'cash',
-                amountTendered: input.payment.amountTendered,
-                changeGiven: Math.round((input.payment.amountTendered! - total) * 100) / 100,
+                amountTendered: cashTendered,
+                changeGiven: Math.round((cashTendered - cashTotal) * 100) / 100,
                 status: 'completed',
               }
             : {
@@ -491,6 +829,7 @@ export class DemoSalesService implements SalesService {
                 cardReference: `SIM-${Math.floor(100000 + Math.random() * 900000)}`,
                 status: 'simulated',
               },
+        cashAmount: cashTotal > 0 ? cashTotal : undefined,
         status: 'completed',
         clientTransactionId: input.clientTransactionId,
         syncStatus: 'synced',
@@ -569,6 +908,7 @@ export class DemoSalesService implements SalesService {
         amountTendered: input.payment.amountTendered,
         discount: input.payment.discount,
       },
+      payments: input.payments,
       createdAt: nowIso(),
     };
 
@@ -603,9 +943,34 @@ export class DemoSalesService implements SalesService {
     } = computeSaleTotals(subtotal, input.payment.discount ?? 0);
     // Fail fast on tendered cash that can never cover the queued total —
     // otherwise sync would reject it later as a permanent validation error.
-    if (input.payment.method === 'cash' && (input.payment.amountTendered ?? 0) < pendingTotal) {
+    const pendingParts: { method: 'cash' | 'card'; amount?: number; amountTendered?: number }[] =
+      input.payments?.length
+        ? input.payments
+        : [
+            {
+              method: input.payment.method,
+              amount: pendingTotal,
+              amountTendered: input.payment.amountTendered,
+            },
+          ];
+    const pendingPartSum = pendingParts.reduce((a, p) => a + (p.amount ?? 0), 0);
+    if (Math.abs(pendingPartSum - pendingTotal) > 0.01) {
       throw new DemoSalesError(
-        `Amount tendered is less than the total (${pendingTotal})`,
+        `Split payments must add up to the total (${pendingTotal})`,
+        'VALIDATION',
+      );
+    }
+    const pendingCash = pendingParts
+      .filter((p) => p.method === 'cash')
+      .reduce((a, p) => a + (p.amount ?? 0), 0);
+    const pendingCashTendered = pendingParts
+      .filter((p) => p.method === 'cash')
+      .reduce((a, p) => a + (p.amountTendered ?? p.amount ?? 0), 0);
+    if (pendingCash > 0 && pendingCashTendered < pendingCash - 0.001) {
+      throw new DemoSalesError(
+        input.payments?.length
+          ? `Amount tendered is less than the cash portion (${Math.round(pendingCash * 100) / 100})`
+          : `Amount tendered is less than the total (${pendingTotal})`,
         'VALIDATION',
       );
     }
@@ -632,15 +997,15 @@ export class DemoSalesService implements SalesService {
       tax,
       total: pendingTotal,
       payment:
-        input.payment.method === 'cash'
+        pendingCash > 0
           ? {
               method: 'cash',
-              amountTendered: input.payment.amountTendered,
-              changeGiven:
-                Math.round(((input.payment.amountTendered ?? 0) - pendingTotal) * 100) / 100,
+              amountTendered: pendingCashTendered,
+              changeGiven: Math.round((pendingCashTendered - pendingCash) * 100) / 100,
               status: 'completed',
             }
           : { method: 'card', cardReference: 'SIM-PENDING', status: 'simulated' },
+      cashAmount: pendingCash > 0 ? pendingCash : undefined,
       status: 'completed',
       clientTransactionId,
       syncStatus: 'pending_sync',
@@ -910,6 +1275,7 @@ export class DemoSalesService implements SalesService {
               registerSessionId: payload.registerSessionId,
               lines: payload.lines,
               payment: payload.payment,
+              payments: payload.payments,
               clientTransactionId: payload.clientTransactionId,
             },
             actor,

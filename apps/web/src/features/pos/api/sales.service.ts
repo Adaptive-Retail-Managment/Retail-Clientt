@@ -2,8 +2,11 @@ import type { OfflineTransaction } from '../../../lib/offline';
 import type {
   CheckoutInput,
   CheckoutResult,
-  ReconciliationException,
+  HandoverResult,
+  RegisterBranchConfig,
+  RegisterCashier,
   RegisterSession,
+  ReconciliationException,
   Sale,
   SalePage,
   SaleQuery,
@@ -35,15 +38,54 @@ export interface SalesService {
   // -- Register sessions -------------------------------------------------------
   listSessions(businessId: string): Promise<RegisterSession[]>;
   getOpenSession(businessId: string, branchId: string): Promise<RegisterSession | null>;
+  /**
+   * Idempotent auto-open/resume: returns the caller's active session on the
+   * branch, creating one from the configured float when none exists.
+   */
+  ensureSession(businessId: string, branchId: string): Promise<RegisterSession>;
   openSession(
     businessId: string,
-    input: { branchId: string; registerName?: string; openingFloat: number },
+    input: { branchId: string; registerName?: string; openingFloat?: number },
   ): Promise<RegisterSession>;
   closeSession(
     businessId: string,
     sessionId: string,
-    input: { actualCash: number },
+    input: { actualCash: number; notes?: string },
   ): Promise<RegisterSession>;
+  /** Manual cash in/out against the caller's own open session. */
+  recordMovement(
+    businessId: string,
+    sessionId: string,
+    input: { type: 'CASH_IN' | 'CASH_OUT'; amount: number; reason?: string },
+  ): Promise<void>;
+  /** Count, close and transfer the register to another cashier. */
+  handoverSession(
+    businessId: string,
+    sessionId: string,
+    input: { toMembershipId: string; actualCash: number; notes?: string },
+  ): Promise<HandoverResult>;
+  /** All currently open sessions (manager oversight / stale monitoring). */
+  listOpenSessions(businessId: string, branchId?: string): Promise<RegisterSession[]>;
+  /** Members eligible to receive a handover on this branch. */
+  listRegisterCashiers(businessId: string, branchId: string): Promise<RegisterCashier[]>;
+  /** Branch register automation config + terminals (OWNER/MANAGER). */
+  getRegisterConfig(businessId: string, branchId: string): Promise<RegisterBranchConfig>;
+  updateRegisterConfig(
+    businessId: string,
+    branchId: string,
+    input: Partial<{
+      autoOpen: boolean;
+      openingFloat: number | null;
+      varianceReviewThreshold: number;
+      staleHours: number;
+    }>,
+  ): Promise<RegisterBranchConfig>;
+  updateTerminal(
+    businessId: string,
+    branchId: string,
+    terminalId: string,
+    input: { name?: string; defaultOpeningFloat?: number | null },
+  ): Promise<RegisterBranchConfig['terminals'][number]>;
 
   // -- Checkout & sales ---------------------------------------------------------
   checkout(businessId: string, input: CheckoutInput): Promise<CheckoutResult>;
