@@ -199,12 +199,14 @@ export function BusinessesPage() {
             })}
           </p>
           <p className="portfolio-discount__tiers">
-            {discount.tiers.map((tier) =>
-              t('portfolio.discount.tier', {
-                min: tier.minBusinesses,
-                percent: tier.discountPercent,
-              }),
-            ).join(' · ')}
+            {discount.tiers
+              .map((tier) =>
+                t('portfolio.discount.tier', {
+                  min: tier.minBusinesses,
+                  percent: tier.discountPercent,
+                }),
+              )
+              .join(' · ')}
           </p>
         </section>
       ) : null}
@@ -216,10 +218,7 @@ export function BusinessesPage() {
       ) : error ? (
         <EmptyState title={t('portfolio.error')} />
       ) : entries && entries.length === 0 ? (
-        <EmptyState
-          title={t('portfolio.empty.title')}
-          description={t('portfolio.empty.body')}
-        />
+        <EmptyState title={t('portfolio.empty.title')} description={t('portfolio.empty.body')} />
       ) : (
         <section className="portfolio-grid">
           {entries?.map((entry) => {
