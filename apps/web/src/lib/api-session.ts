@@ -7,7 +7,11 @@ import {
   apiRefresh,
   bindApiAuthTokenProvider,
 } from './api-auth';
-import { ApiHttpError, ApiRequestError } from './api-client';
+import {
+  ApiHttpError,
+  ApiRequestError,
+  setAuthRefreshHandler,
+} from './api-client';
 import type { SessionMembership, SessionUser } from '../app/contexts/session';
 
 /**
@@ -78,6 +82,9 @@ async function membershipsFromServer(): Promise<SessionMembership[]> {
 function ensureTokenProviderBound(): void {
   if (!unbindTokenProvider) {
     unbindTokenProvider = bindApiAuthTokenProvider(() => accessToken);
+    // Lets apiRequestOrThrow rotate an expired access token via the refresh
+    // cookie and retry once, instead of surfacing a bare 401.
+    setAuthRefreshHandler(() => refreshAccessTokenOnly());
   }
 }
 
