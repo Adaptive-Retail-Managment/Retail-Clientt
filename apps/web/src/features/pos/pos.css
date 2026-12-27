@@ -893,3 +893,38 @@
     border: none;
   }
 }
+
+/* ---------- Register config & session detail ---------- */
+
+.pos-terminals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pos-terminal {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(160px, 1fr) minmax(140px, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.pos-session__badges {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.pos-handover-list {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+@media (max-width: 720px) {
+  .pos-terminal {
+    grid-template-columns: 1fr;
+  }
+}

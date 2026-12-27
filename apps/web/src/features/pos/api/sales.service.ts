@@ -6,6 +6,7 @@ import type {
   RegisterBranchConfig,
   RegisterCashier,
   RegisterSession,
+  RegisterSessionDetail,
   ReconciliationException,
   Sale,
   SalePage,
@@ -37,6 +38,8 @@ export interface SalesService {
 
   // -- Register sessions -------------------------------------------------------
   listSessions(businessId: string): Promise<RegisterSession[]>;
+  /** Session detail incl. handover records (register history view). */
+  getSessionDetail(businessId: string, sessionId: string): Promise<RegisterSessionDetail>;
   getOpenSession(businessId: string, branchId: string): Promise<RegisterSession | null>;
   /**
    * Idempotent auto-open/resume: returns the caller's active session on the

@@ -112,8 +112,9 @@ export interface RegisterSession {
 
 export interface RegisterHandover {
   id: string;
-  fromShiftId: string;
-  toShiftId: string;
+  /** Present on handover results; session-detail payloads omit them. */
+  fromShiftId?: string;
+  toShiftId?: string;
   fromMembershipId: string;
   toMembershipId: string;
   expectedCash: number;
@@ -148,6 +149,11 @@ export interface HandoverResult {
   handover: RegisterHandover;
   fromSession: RegisterSession;
   toSession: RegisterSession;
+}
+
+export interface RegisterSessionDetail {
+  session: RegisterSession;
+  handovers: RegisterHandover[];
 }
 
 export type ReturnStatus = 'approved' | 'rejected';

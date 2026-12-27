@@ -38,6 +38,7 @@ import type {
   SaleQuery,
   SalesReturn,
   SellableItem,
+  RegisterSessionDetail,
 } from './sales.types';
 
 const META_SEED_KEY = 'sales.seedVersion';
@@ -321,6 +322,20 @@ export class DemoSalesService implements SalesService {
     return session;
   }
 
+  async getSessionDetail(businessId: string, sessionId: string): Promise<RegisterSessionDetail> {
+    await this.ensureSeeded();
+    await this.requireActor(VIEW_PERMS);
+    const session = await this.mustGetSession(businessId, sessionId);
+    const all = await this.db.getAll<RegisterSession>(DEMO_STORES.registerSessions, businessId);
+    const handovers = all
+      .map((s) => s.handover)
+      .filter(
+        (h): h is NonNullable<typeof h> =>
+          !!h && (h.fromShiftId === sessionId || h.toShiftId === sessionId),
+      );
+    return { session, handovers };
+  }
+
   async openSession(
     businessId: string,
     input: { branchId: string; registerName?: string; openingFloat?: number },
@@ -484,6 +499,7 @@ export class DemoSalesService implements SalesService {
     };
     handover.toShiftId = toSession.id;
     toSession.handover = handover;
+    fromSession.handover = handover;
     await this.db.transact([DEMO_STORES.registerSessions], async (tx) => {
       await tx.put(DEMO_STORES.registerSessions, fromSession);
       await tx.put(DEMO_STORES.registerSessions, toSession);

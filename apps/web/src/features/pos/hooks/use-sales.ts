@@ -43,6 +43,8 @@ export interface SalesContext {
   canViewSales: boolean;
   /** True when the actor may inspect returns / resolve exceptions. */
   canPhysical: boolean;
+  /** Permission check for the active business (UX gating only). */
+  can: (permission: string) => boolean;
   actorName: string;
 }
 
@@ -77,6 +79,7 @@ export function useSalesService(): SalesContext {
     canSell: can('pos.access'),
     canViewSales: can('sales.view') || can('pos.access'),
     canPhysical: can('inventory.manage') || can('inventory.physical'),
+    can,
     actorName: actor.displayName,
   };
 }

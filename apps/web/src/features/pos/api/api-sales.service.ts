@@ -8,6 +8,7 @@ import type {
   RegisterBranchConfig,
   RegisterCashier,
   RegisterSession,
+  RegisterSessionDetail,
   ReconciliationException,
   Sale,
   SalePage,
@@ -249,6 +250,37 @@ export class ApiSalesService implements SalesService {
     );
     const items = Array.isArray(res) ? res : (res.items ?? []);
     return items.map(toRegisterSession);
+  }
+
+  async getSessionDetail(businessId: string, sessionId: string): Promise<RegisterSessionDetail> {
+    const res = await this.get<
+      ApiRegisterSession & {
+        handovers?: {
+          id: string;
+          fromMembershipId: string;
+          toMembershipId: string;
+          expectedCash: number;
+          actualCash: number;
+          variance: number;
+          notes?: string;
+          createdAt: string;
+        }[];
+      }
+    >(`${base(businessId)}/register-sessions/${encodeURIComponent(sessionId)}`);
+    const { handovers, ...session } = res;
+    return {
+      session: toRegisterSession(session),
+      handovers: (handovers ?? []).map((h) => ({
+        id: h.id,
+        fromMembershipId: h.fromMembershipId,
+        toMembershipId: h.toMembershipId,
+        expectedCash: h.expectedCash,
+        actualCash: h.actualCash,
+        variance: h.variance,
+        notes: h.notes,
+        createdAt: h.createdAt,
+      })),
+    };
   }
 
   async getOpenSession(businessId: string, branchId: string): Promise<RegisterSession | null> {
