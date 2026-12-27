@@ -12,7 +12,7 @@ import {
 import { BrandMark } from '../../../components/BrandMark';
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
 import { ThemeToggle } from '../../../components/ThemeToggle';
-import { Button, TextField } from '../../../components/ui';
+import { Button, FormGrid, TextField } from '../../../components/ui';
 import {
   branchCodeFor,
   businessSlugFor,
@@ -389,15 +389,26 @@ export function RegisterPage() {
             {step === 1 ? (
               <section className="auth__roles">
                 <h3>{t('auth.register.account')}</h3>
-                <TextField
-                  label={t('auth.register.fullName')}
-                  name="fullName"
-                  autoComplete="name"
-                  placeholder="Abebe Bikila"
-                  required
-                  value={form.fullName}
-                  onChange={(e) => patch('fullName')(e.target.value)}
-                />
+                <FormGrid columns={2}>
+                  <TextField
+                    label={t('auth.register.fullName')}
+                    name="fullName"
+                    autoComplete="name"
+                    placeholder="Abebe Bikila"
+                    required
+                    value={form.fullName}
+                    onChange={(e) => patch('fullName')(e.target.value)}
+                  />
+                  <TextField
+                    label={t('auth.register.phone')}
+                    type="tel"
+                    name="phone"
+                    autoComplete="tel"
+                    placeholder="+251 911 000 000"
+                    value={form.phone}
+                    onChange={(e) => patch('phone')(e.target.value)}
+                  />
+                </FormGrid>
                 <TextField
                   label={t('auth.register.email')}
                   type="email"
@@ -408,7 +419,7 @@ export function RegisterPage() {
                   value={form.email}
                   onChange={(e) => patch('email')(e.target.value)}
                 />
-                <div className="mm-password-wrap">
+                <FormGrid columns={2}>
                   <TextField
                     label={t('auth.register.password')}
                     type={showPassword ? 'text' : 'password'}
@@ -418,17 +429,18 @@ export function RegisterPage() {
                     hint={t('auth.register.passwordHint')}
                     value={form.password}
                     onChange={(e) => patch('password')(e.target.value)}
+                    endAdornment={
+                      <button
+                        type="button"
+                        className="mm-password-toggle"
+                        onClick={() => setShowPassword((v) => !v)}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        aria-pressed={showPassword}
+                      >
+                        {showPassword ? 'Hide' : 'Show'}
+                      </button>
+                    }
                   />
-                  <button
-                    type="button"
-                    className="mm-password-toggle"
-                    onClick={() => setShowPassword((v) => !v)}
-                    aria-label="Show or hide password"
-                  >
-                    {showPassword ? 'Hide' : 'Show'}
-                  </button>
-                </div>
-                <div className="mm-password-wrap">
                   <TextField
                     label={t('auth.register.confirmPassword')}
                     type={showConfirmPassword ? 'text' : 'password'}
@@ -437,25 +449,19 @@ export function RegisterPage() {
                     required
                     value={form.confirmPassword}
                     onChange={(e) => patch('confirmPassword')(e.target.value)}
+                    endAdornment={
+                      <button
+                        type="button"
+                        className="mm-password-toggle"
+                        onClick={() => setShowConfirmPassword((v) => !v)}
+                        aria-label={showConfirmPassword ? 'Hide confirmation' : 'Show confirmation'}
+                        aria-pressed={showConfirmPassword}
+                      >
+                        {showConfirmPassword ? 'Hide' : 'Show'}
+                      </button>
+                    }
                   />
-                  <button
-                    type="button"
-                    className="mm-password-toggle"
-                    onClick={() => setShowConfirmPassword((v) => !v)}
-                    aria-label="Show or hide confirmation"
-                  >
-                    {showConfirmPassword ? 'Hide' : 'Show'}
-                  </button>
-                </div>
-                <TextField
-                  label={t('auth.register.phone')}
-                  type="tel"
-                  name="phone"
-                  autoComplete="tel"
-                  placeholder="+251 911 000 000"
-                  value={form.phone}
-                  onChange={(e) => patch('phone')(e.target.value)}
-                />
+                </FormGrid>
               </section>
             ) : null}
 
@@ -646,7 +652,7 @@ export function RegisterPage() {
               {step < 3 ? (
                 <Button type="submit">{isAm ? 'ቀጥል' : 'Continue'}</Button>
               ) : (
-                <Button type="submit" disabled={submitting}>
+                <Button type="submit" loading={submitting} disabled={submitting}>
                   {submitting
                     ? t('auth.register.submitting')
                     : isAm

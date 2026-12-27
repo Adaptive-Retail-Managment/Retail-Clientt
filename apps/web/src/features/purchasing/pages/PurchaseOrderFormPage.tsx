@@ -1,7 +1,20 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
-import { Alert, Button, Card, Skeleton, TextField, useToast } from '../../../components/ui';
+import {
+  Alert,
+  Button,
+  Card,
+  Form,
+  FormActions,
+  FormGrid,
+  FormSection,
+  SelectField,
+  Skeleton,
+  TextAreaField,
+  TextField,
+  useToast,
+} from '../../../components/ui';
 import { formatETB } from '../../dashboard/lib/format';
 import { useBusinessProfile, useActiveProducts } from '../../inventory/hooks/use-inventory';
 import { useWorkspace } from '../../../app/contexts/workspace';
@@ -166,154 +179,164 @@ export function PurchaseOrderFormPage() {
         </div>
       </header>
       <Card>
-        <div className="inv-form">
+        <Form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+          noValidate
+        >
           {error ? <Alert tone="danger">{error}</Alert> : null}
-          <div className="inv-form-row">
-            <label className="field">
-              <span className="field__label">{t('purchasing.form.supplier')}</span>
-              <select
-                className="field__input"
+          <FormSection>
+            <FormGrid columns={2}>
+              <SelectField
+                label={t('purchasing.form.supplier')}
                 value={supplierId}
                 onChange={(e) => setSupplierId(e.target.value)}
-              >
-                <option value="">{t('purchasing.form.pickSupplier')}</option>
-                {(suppliers.data?.items ?? []).map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="field">
-              <span className="field__label">{t('purchasing.common.branch')}</span>
-              <select
-                className="field__input"
+                placeholder={t('purchasing.form.pickSupplier')}
+                required
+                options={(suppliers.data?.items ?? []).map((s) => ({
+                  value: s.id,
+                  label: s.name,
+                }))}
+              />
+              <SelectField
+                label={t('purchasing.common.branch')}
                 value={branchId}
                 onChange={(e) => setBranchId(e.target.value)}
+                placeholder={t('purchasing.form.pickBranch')}
+                required
+                options={(profile.data?.branches ?? []).map((b) => ({
+                  value: b.branchId,
+                  label: b.branchName,
+                }))}
+              />
+            </FormGrid>
+          </FormSection>
+
+          <FormSection title={t('purchasing.form.linesTitle')}>
+            <div className="inv-lines-editor">
+              {lines.map((line, i) => (
+                <div key={i} className="inv-line-row inv-line-row--wide">
+                  <select
+                    className="field__input field__select"
+                    value={line.key}
+                    onChange={(e) =>
+                      setLine(i, {
+                        key: e.target.value,
+                        unitCost:
+                          e.target.value && !line.unitCost
+                            ? String(defaultCostFor(e.target.value, options))
+                            : line.unitCost,
+                      })
+                    }
+                    aria-label={t('purchasing.form.pickProduct')}
+                  >
+                    <option value="">{t('purchasing.form.pickProduct')}</option>
+                    {options.map((o) => (
+                      <option key={o.key} value={o.key}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    className="field__input inv-qty-input"
+                    type="number"
+                    min={0}
+                    step={1}
+                    value={line.orderedQty}
+                    onChange={(e) => setLine(i, { orderedQty: e.target.value })}
+                    placeholder={t('purchasing.form.qty')}
+                    aria-label={t('purchasing.form.qty')}
+                  />
+                  <input
+                    className="field__input inv-qty-input"
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    value={line.unitCost}
+                    onChange={(e) => setLine(i, { unitCost: e.target.value })}
+                    placeholder={t('purchasing.form.unitCost')}
+                    aria-label={t('purchasing.form.unitCost')}
+                  />
+                  <Button
+                    variant="ghost"
+                    className="btn--sm"
+                    onClick={() => setLines((ls) => ls.filter((_, idx) => idx !== i))}
+                    disabled={lines.length === 1}
+                    aria-label="Remove line"
+                  >
+                    ×
+                  </Button>
+                </div>
+              ))}
+              <Button
+                variant="secondary"
+                className="btn--sm"
+                onClick={() => setLines((ls) => [...ls, { key: '', orderedQty: '', unitCost: '' }])}
               >
-                <option value="">{t('purchasing.form.pickBranch')}</option>
-                {(profile.data?.branches ?? []).map((b) => (
-                  <option key={b.branchId} value={b.branchId}>
-                    {b.branchName}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+                {t('purchasing.form.addLine')}
+              </Button>
+            </div>
+          </FormSection>
 
-          <h2 className="inv-card-title">{t('purchasing.form.linesTitle')}</h2>
-          <div className="inv-lines-editor">
-            {lines.map((line, i) => (
-              <div key={i} className="inv-line-row inv-line-row--wide">
-                <select
-                  className="field__input"
-                  value={line.key}
-                  onChange={(e) =>
-                    setLine(i, {
-                      key: e.target.value,
-                      unitCost:
-                        e.target.value && !line.unitCost
-                          ? String(defaultCostFor(e.target.value, options))
-                          : line.unitCost,
-                    })
-                  }
-                  aria-label={t('purchasing.form.pickProduct')}
-                >
-                  <option value="">{t('purchasing.form.pickProduct')}</option>
-                  {options.map((o) => (
-                    <option key={o.key} value={o.key}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  className="field__input inv-qty-input"
-                  type="number"
-                  min={0}
-                  step={1}
-                  value={line.orderedQty}
-                  onChange={(e) => setLine(i, { orderedQty: e.target.value })}
-                  placeholder={t('purchasing.form.qty')}
-                  aria-label={t('purchasing.form.qty')}
-                />
-                <input
-                  className="field__input inv-qty-input"
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  value={line.unitCost}
-                  onChange={(e) => setLine(i, { unitCost: e.target.value })}
-                  placeholder={t('purchasing.form.unitCost')}
-                  aria-label={t('purchasing.form.unitCost')}
-                />
-                <Button
-                  variant="ghost"
-                  className="btn--sm"
-                  onClick={() => setLines((ls) => ls.filter((_, idx) => idx !== i))}
-                  disabled={lines.length === 1}
-                >
-                  ×
-                </Button>
+          <FormSection>
+            <FormGrid columns={3}>
+              <TextField
+                label={t('purchasing.form.discount')}
+                type="number"
+                min={0}
+                step="0.01"
+                value={discount}
+                onChange={(e) => setDiscount(e.target.value)}
+              />
+              <TextField
+                label={t('purchasing.form.tax')}
+                type="number"
+                min={0}
+                step="0.01"
+                value={tax}
+                onChange={(e) => setTax(e.target.value)}
+              />
+              <TextField
+                label={t('purchasing.form.expectedDelivery')}
+                type="date"
+                value={expected}
+                onChange={(e) => setExpected(e.target.value)}
+              />
+            </FormGrid>
+            <TextAreaField
+              label={t('purchasing.form.notes')}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              rows={2}
+            />
+          </FormSection>
+
+          <FormSection title={t('purchasing.form.reviewTotals')}>
+            <dl className="inv-detail-list">
+              <div className="inv-detail-row">
+                <dt>{t('purchasing.order.totals.subtotal')}</dt>
+                <dd>{formatETB(totals.subtotal)}</dd>
               </div>
-            ))}
-            <Button
-              variant="secondary"
-              className="btn--sm"
-              onClick={() => setLines((ls) => [...ls, { key: '', orderedQty: '', unitCost: '' }])}
-            >
-              {t('purchasing.form.addLine')}
-            </Button>
-          </div>
+              <div className="inv-detail-row">
+                <dt>{t('purchasing.order.totals.total')}</dt>
+                <dd>
+                  <strong>{formatETB(totals.total)}</strong>
+                </dd>
+              </div>
+            </dl>
+          </FormSection>
 
-          <div className="inv-form-row">
-            <TextField
-              label={t('purchasing.form.discount')}
-              type="number"
-              value={discount}
-              onChange={(e) => setDiscount(e.target.value)}
-            />
-            <TextField
-              label={t('purchasing.form.tax')}
-              type="number"
-              value={tax}
-              onChange={(e) => setTax(e.target.value)}
-            />
-            <TextField
-              label={t('purchasing.form.expectedDelivery')}
-              type="date"
-              value={expected}
-              onChange={(e) => setExpected(e.target.value)}
-            />
-          </div>
-          <TextField
-            label={t('purchasing.form.notes')}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-          />
-
-          <h2 className="inv-card-title">{t('purchasing.form.reviewTotals')}</h2>
-          <dl className="inv-detail-list">
-            <div className="inv-detail-row">
-              <dt>{t('purchasing.order.totals.subtotal')}</dt>
-              <dd>{formatETB(totals.subtotal)}</dd>
-            </div>
-            <div className="inv-detail-row">
-              <dt>{t('purchasing.order.totals.total')}</dt>
-              <dd>
-                <strong>{formatETB(totals.total)}</strong>
-              </dd>
-            </div>
-          </dl>
-
-          <div className="dialog__actions">
+          <FormActions>
             <Button variant="secondary" onClick={() => navigate(-1)} disabled={busy}>
               {t('purchasing.common.cancel')}
             </Button>
-            <Button onClick={() => void submit()} disabled={busy} loading={busy}>
+            <Button type="submit" disabled={busy} loading={busy}>
               {t('purchasing.form.saveDraft')}
             </Button>
-          </div>
-        </div>
+          </FormActions>
+        </Form>
       </Card>
     </div>
   );

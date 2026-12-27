@@ -8,6 +8,10 @@ import {
   Card,
   Dialog,
   EmptyState,
+  Form,
+  FormGrid,
+  FormSection,
+  SelectField,
   Skeleton,
   Table,
   TBody,
@@ -15,6 +19,7 @@ import {
   TH,
   THead,
   TR,
+  TextAreaField,
   TextField,
   useToast,
 } from '../../../components/ui';
@@ -112,88 +117,85 @@ function ReportDialog({
   };
 
   return (
-    <Dialog open onClose={onClose} title={t('inventory.expiry.reportTitle')}>
-      <div className="inv-form">
-        {error ? <Alert tone="danger">{error}</Alert> : null}
-        <div className="inv-form-row">
-          <label className="field">
-            <span className="field__label">{t('inventory.stocktake.branch')}</span>
-            <select
-              className="field__input"
-              value={branchId}
-              onChange={(e) => setBranchId(e.target.value)}
-            >
-              {branches.map((b) => (
-                <option key={b.branchId} value={b.branchId}>
-                  {b.branchName}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field">
-            <span className="field__label">{t('inventory.expiry.product')}</span>
-            <select
-              className="field__input"
-              value={productKey}
-              onChange={(e) => setProductKey(e.target.value)}
-            >
-              <option value="">{t('inventory.transfer.pickProduct')}</option>
-              {options.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <div className="inv-form-row">
-          <TextField
-            label={t('inventory.expiry.batch')}
-            value={batchLabel}
-            onChange={(e) => setBatchLabel(e.target.value)}
-          />
-          <label className="field">
-            <span className="field__label">{t('inventory.expiry.expiryDate')}</span>
-            <input
-              type="date"
-              className="field__input"
-              value={expiryDate}
-              onChange={(e) => setExpiryDate(e.target.value)}
-            />
-          </label>
-        </div>
-        <div className="inv-form-row">
-          <label className="field">
-            <span className="field__label">{t('inventory.expiry.qty')}</span>
-            <input
-              className="field__input"
-              type="number"
-              min={1}
-              step={1}
-              value={qty}
-              onChange={(e) => setQty(e.target.value)}
-            />
-          </label>
-          <TextField
-            label={t('inventory.expiry.reason')}
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-          />
-        </div>
-        <TextField
-          label={t('inventory.transfer.notes')}
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-        />
-        <div className="dialog__actions">
+    <Dialog
+      open
+      size="md"
+      onClose={onClose}
+      title={t('inventory.expiry.reportTitle')}
+      footer={
+        <>
           <Button variant="secondary" onClick={onClose} disabled={busy}>
             {t('inventory.common.cancel')}
           </Button>
           <Button onClick={() => void submit()} disabled={busy} loading={busy}>
             {t('inventory.expiry.submitReport')}
           </Button>
-        </div>
-      </div>
+        </>
+      }
+    >
+      <Form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+        noValidate
+      >
+        {error ? <Alert tone="danger">{error}</Alert> : null}
+        <FormSection>
+          <FormGrid columns={2}>
+            <SelectField
+              label={t('inventory.stocktake.branch')}
+              value={branchId}
+              onChange={(e) => setBranchId(e.target.value)}
+              required
+              options={branches.map((b) => ({ value: b.branchId, label: b.branchName }))}
+            />
+            <SelectField
+              label={t('inventory.expiry.product')}
+              value={productKey}
+              onChange={(e) => setProductKey(e.target.value)}
+              placeholder={t('inventory.transfer.pickProduct')}
+              required
+              options={options}
+            />
+          </FormGrid>
+          <FormGrid columns={2}>
+            <TextField
+              label={t('inventory.expiry.batch')}
+              value={batchLabel}
+              onChange={(e) => setBatchLabel(e.target.value)}
+            />
+            <TextField
+              label={t('inventory.expiry.expiryDate')}
+              type="date"
+              value={expiryDate}
+              onChange={(e) => setExpiryDate(e.target.value)}
+            />
+          </FormGrid>
+          <FormGrid columns={2}>
+            <TextField
+              label={t('inventory.expiry.qty')}
+              type="number"
+              min={1}
+              step={1}
+              value={qty}
+              onChange={(e) => setQty(e.target.value)}
+              required
+            />
+            <TextField
+              label={t('inventory.expiry.reason')}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+            />
+          </FormGrid>
+          <TextAreaField
+            label={t('inventory.transfer.notes')}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            rows={2}
+          />
+        </FormSection>
+      </Form>
     </Dialog>
   );
 }

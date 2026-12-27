@@ -148,31 +148,32 @@ export function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
-            <div className="mm-password-wrap">
-              <TextField
-                label={t('auth.api.password')}
-                type={showPassword ? 'text' : 'password'}
-                name="password"
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-              <button
-                type="button"
-                className="mm-password-toggle"
-                onClick={() => setShowPassword((v) => !v)}
-                aria-label="Toggle password visibility"
-              >
-                {showPassword ? 'Hide' : 'Show'}
-              </button>
-            </div>
+            <TextField
+              label={t('auth.api.password')}
+              type={showPassword ? 'text' : 'password'}
+              name="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              endAdornment={
+                <button
+                  type="button"
+                  className="mm-password-toggle"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              }
+            />
             {error ? (
               <p className="auth__api-error" role="alert">
                 {error}
               </p>
             ) : null}
-            <Button type="submit" disabled={submitting || !email || !password}>
+            <Button type="submit" loading={submitting} disabled={submitting || !email || !password}>
               {submitting ? t('auth.api.submitting') : t('auth.api.submit')}
             </Button>
             <p className="auth__hint">

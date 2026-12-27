@@ -2,10 +2,16 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import {
+  Alert,
   Badge,
   Button,
+  CheckboxField,
   Dialog,
   EmptyState,
+  Form,
+  FormGrid,
+  FormSection,
+  SelectField,
   Spinner,
   Table,
   TBody,
@@ -375,6 +381,7 @@ export function EmployeesPage() {
 
       <Dialog
         open={formOpen}
+        size="md"
         onClose={() => setFormOpen(false)}
         title={t(
           inviting
@@ -385,84 +392,101 @@ export function EmployeesPage() {
         )}
         footer={
           <>
-            <Button variant="secondary" onClick={() => setFormOpen(false)}>
+            <Button variant="secondary" onClick={() => setFormOpen(false)} disabled={busy}>
               {t('ui.dialog.cancel')}
             </Button>
-            <Button onClick={() => void submitForm()} disabled={busy || !form.fullName.trim()}>
+            <Button
+              onClick={() => void submitForm()}
+              loading={busy}
+              disabled={busy || !form.fullName.trim() || (inviting && !form.email.trim())}
+            >
               {busy ? t('employees.saving') : t('employees.save')}
             </Button>
           </>
         }
       >
-        <div className="employees-form">
-          {formError ? (
-            <p className="employees-form__error" role="alert">
-              {formError}
-            </p>
-          ) : null}
-          <TextField
-            label={t('employees.form.fullName')}
-            value={form.fullName}
-            onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))}
-            required
-          />
-          <TextField
-            label={t('employees.form.email')}
-            type="email"
-            value={form.email}
-            onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-            hint={inviting ? t('employees.form.emailHint') : undefined}
-            required={inviting}
-          />
-          <TextField
-            label={t('employees.form.phone')}
-            value={form.phone}
-            onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
-          />
-          <label className="field">
-            <span className="field__label">{t('employees.form.role')}</span>
-            <select
-              className="field__input"
-              value={form.role}
-              onChange={(e) =>
-                setForm((f) => ({
-                  ...f,
-                  role: e.target.value as EmployeeAccountRole | 'seller',
-                }))
-              }
-            >
-              {ROLE_OPTIONS.map((r) => (
-                <option key={r} value={r}>
-                  {t(`employees.role.${r}` as TranslationKey)}
-                </option>
-              ))}
-            </select>
-            <span className="field__hint">{t('employees.form.roleHint')}</span>
-          </label>
-          <TextField
-            label={t('employees.form.hiredAt')}
-            type="date"
-            value={form.hiredAt}
-            onChange={(e) => setForm((f) => ({ ...f, hiredAt: e.target.value }))}
-          />
-          <fieldset className="employees-branches">
-            <legend className="field__label">{t('employees.form.branches')}</legend>
+        <Form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!busy && form.fullName.trim() && (!inviting || form.email.trim())) {
+              void submitForm();
+            }
+          }}
+          noValidate
+        >
+          {formError ? <Alert tone="danger">{formError}</Alert> : null}
+
+          <FormSection>
+            <TextField
+              label={t('employees.form.fullName')}
+              value={form.fullName}
+              onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))}
+              autoComplete="name"
+              required
+            />
+            <FormGrid columns={2}>
+              <TextField
+                label={t('employees.form.email')}
+                type="email"
+                value={form.email}
+                onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                hint={inviting ? t('employees.form.emailHint') : undefined}
+                autoComplete="email"
+                required={inviting}
+              />
+              <TextField
+                label={t('employees.form.phone')}
+                type="tel"
+                value={form.phone}
+                onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+                autoComplete="tel"
+              />
+            </FormGrid>
+          </FormSection>
+
+          <FormSection>
+            <FormGrid columns={2}>
+              <SelectField
+                label={t('employees.form.role')}
+                value={form.role}
+                onChange={(e) =>
+                  setForm((f) => ({
+                    ...f,
+                    role: e.target.value as EmployeeAccountRole | 'seller',
+                  }))
+                }
+                hint={t('employees.form.roleHint')}
+                options={ROLE_OPTIONS.map((r) => ({
+                  value: r,
+                  label: t(`employees.role.${r}` as TranslationKey),
+                }))}
+              />
+              <TextField
+                label={t('employees.form.hiredAt')}
+                type="date"
+                value={form.hiredAt}
+                onChange={(e) => setForm((f) => ({ ...f, hiredAt: e.target.value }))}
+              />
+            </FormGrid>
+          </FormSection>
+
+          <FormSection title={t('employees.form.branches')}>
             {branches.length === 0 ? (
               <p className="field__hint">{t('employees.form.noBranches')}</p>
             ) : (
-              branches.map((b) => (
-                <label key={b.branchId} className="employees-branches__item">
-                  <input
-                    type="checkbox"
+              <FormGrid columns={2}>
+                {branches.map((b) => (
+                  <CheckboxField
+                    key={b.branchId}
+                    label={b.branchName}
                     checked={form.branchIds.includes(b.branchId)}
                     onChange={() => toggleBranch(b.branchId)}
                   />
-                  {b.branchName}
-                </label>
-              ))
+                ))}
+              </FormGrid>
             )}
-          </fieldset>
-        </div>
+          </FormSection>
+        </Form>
       </Dialog>
 
       <Dialog

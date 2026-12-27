@@ -159,36 +159,54 @@ export function SearchableSelect({
   return (
     <div className={`ss-select${error ? ' ss-select--error' : ''}`} ref={rootRef}>
       {label ? (
-        <label className="field__label" htmlFor={inputId}>
-          {label}
-          {required ? <span aria-hidden="true"> *</span> : null}
+        <label
+          className={`field__label${required ? ' field__label--required' : ''}`}
+          htmlFor={inputId}
+        >
+          <span>{label}</span>
         </label>
       ) : null}
-      <input
-        id={inputId}
-        className="field__input"
-        role="combobox"
-        aria-expanded={open}
-        aria-controls={listId}
-        aria-label={ariaLabel ?? label}
-        aria-autocomplete="list"
-        aria-required={required}
-        aria-invalid={!!error}
-        autoComplete="off"
-        disabled={disabled}
-        placeholder={placeholder}
-        value={display}
-        onFocus={() => {
-          setQuery('');
-          setOpen(true);
-        }}
-        onChange={(e) => {
-          setQuery(e.target.value);
-          setOpen(true);
-          setActiveIndex(-1);
-        }}
-        onKeyDown={onKeyDown}
-      />
+      <div className="ss-select__control">
+        <input
+          id={inputId}
+          className="field__input"
+          role="combobox"
+          aria-expanded={open}
+          aria-controls={listId}
+          aria-label={ariaLabel ?? label}
+          aria-autocomplete="list"
+          aria-required={required}
+          aria-invalid={error ? true : undefined}
+          autoComplete="off"
+          disabled={disabled}
+          placeholder={placeholder}
+          value={display}
+          onFocus={() => {
+            setQuery('');
+            setOpen(true);
+          }}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setOpen(true);
+            setActiveIndex(-1);
+          }}
+          onKeyDown={onKeyDown}
+        />
+        <span className="ss-select__chevron" aria-hidden="true">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </span>
+      </div>
       {open ? (
         <ul className="ss-select__list" id={listId} role="listbox">
           {filteredGroups.map((g, gi) => (
@@ -230,8 +248,12 @@ export function SearchableSelect({
           ) : null}
         </ul>
       ) : null}
-      {hint && !error ? <span className="field__hint">{hint}</span> : null}
-      {error ? <span className="field__error">{error}</span> : null}
+      {hint && !error ? <p className="field__hint">{hint}</p> : null}
+      {error ? (
+        <p className="field__error" role="alert">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }
