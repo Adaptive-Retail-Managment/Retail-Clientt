@@ -176,6 +176,10 @@ export function BusinessContextSwitcher() {
         <span className="context-switcher__branch">{current.branches[0]?.branchName}</span>
       ) : null}
 
+      <Link to="/new-business" className="context-switcher__new">
+        {t('shell.context.newBusiness')}
+      </Link>
+
       {(isDemo ? branches.length > 1 : apiBranchLimit !== null) ? (
         <span className="context-switcher__limit" title={t('demo.plan.branchUsageHint')}>
           {t('demo.plan.branchUsage', {

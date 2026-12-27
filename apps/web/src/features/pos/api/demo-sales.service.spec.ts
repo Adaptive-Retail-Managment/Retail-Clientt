@@ -721,3 +721,126 @@ describe('multi-line reconciliation', () => {
     );
   });
 });
+
+describe('register automation', () => {
+  it('ensureSession resumes the cashier open session idempotently', async () => {
+    const a = await sales.ensureSession(GROCERY, MAIN);
+    const b = await sales.ensureSession(GROCERY, MAIN);
+    expect(b.id).toBe(a.id);
+    expect(a.status).toBe('open');
+    expect(a.openedBy).toBe(CASHIER.userId);
+  });
+
+  it('ensureSession auto-opens from the branch float config when none exists', async () => {
+    const existing = (await sales.getOpenSession(GROCERY, MAIN))!;
+    await sales.closeSession(GROCERY, existing.id, { actualCash: 0 });
+
+    const managerSales = new DemoSalesService(db, MANAGER, queue);
+    await managerSales.updateRegisterConfig(GROCERY, MAIN, { openingFloat: 750 });
+
+    const opened = await sales.ensureSession(GROCERY, MAIN);
+    expect(opened.status).toBe('open');
+    expect(opened.openingFloat).toBe(750);
+    expect(opened.openingSource).toBe('BRANCH');
+    // Float is the opening balance itself — not duplicated as a movement.
+    expect(opened.expectedCash).toBe(750);
+  });
+
+  it('ensureSession refuses to take over another cashiers register', async () => {
+    // The seeded MAIN session belongs to demo-cashier.
+    const managerSales = new DemoSalesService(db, MANAGER, queue);
+    await expect(managerSales.ensureSession(GROCERY, MAIN)).rejects.toThrow(
+      /another cashier|handover/i,
+    );
+  });
+
+  it('recordMovement adjusts expected cash and requires ownership', async () => {
+    const session = (await sales.getOpenSession(GROCERY, MAIN))!;
+    const before = session.expectedCash ?? session.openingFloat;
+
+    await sales.recordMovement(GROCERY, session.id, {
+      type: 'CASH_IN',
+      amount: 200,
+      reason: 'change float',
+    });
+    const after = (await sales.getOpenSession(GROCERY, MAIN))!;
+    expect(after.expectedCash).toBeCloseTo(before + 200, 2);
+
+    const managerSales = new DemoSalesService(db, MANAGER, queue);
+    // Manager may record on the branch register (sales.view oversight).
+    await managerSales.recordMovement(GROCERY, session.id, {
+      type: 'CASH_OUT',
+      amount: 50,
+    });
+    const final = (await sales.getOpenSession(GROCERY, MAIN))!;
+    expect(final.expectedCash).toBeCloseTo(before + 150, 2);
+  });
+
+  it('handoverSession closes with a count and opens an incoming session', async () => {
+    const session = (await sales.getOpenSession(GROCERY, MAIN))!;
+    const expected = session.expectedCash ?? session.openingFloat;
+
+    const result = await sales.handoverSession(GROCERY, session.id, {
+      toMembershipId: MANAGER.userId,
+      actualCash: expected,
+      notes: 'shift swap',
+    });
+
+    expect(result.fromSession.status).toBe('closed');
+    expect(result.fromSession.actualCash).toBe(expected);
+    expect(result.fromSession.difference).toBe(0);
+    expect(result.toSession.status).toBe('open');
+    expect(result.toSession.openedBy).toBe(MANAGER.userId);
+    expect(result.toSession.openingFloat).toBe(expected);
+    expect(result.toSession.openingSource).toBe('HANDOVER');
+    expect(result.handover.variance).toBe(0);
+
+    // The outgoing cashier no longer owns an open session on this branch.
+    expect(await sales.getOpenSession(GROCERY, MAIN)).toBeNull();
+    // The incoming cashier resumes the transferred session.
+    const managerSales = new DemoSalesService(db, MANAGER, queue);
+    const resumed = await managerSales.ensureSession(GROCERY, MAIN);
+    expect(resumed.id).toBe(result.toSession.id);
+
+    const detail = await sales.getSessionDetail(GROCERY, session.id);
+    expect(detail.handovers).toHaveLength(1);
+    expect(detail.handovers[0]!.toMembershipId).toBe(MANAGER.userId);
+  });
+
+  it('split checkout records only the cash component against the drawer', async () => {
+    const session = (await sales.getOpenSession(GROCERY, MAIN))!;
+    const expectedBefore = session.expectedCash ?? session.openingFloat;
+
+    // Total is 368 (320 + 15% tax): 200 cash + 168 card.
+    const { sale } = await sales.checkout(
+      GROCERY,
+      cashCheckout({
+        payments: [
+          { method: 'cash', amount: 200, amountTendered: 500 },
+          { method: 'card', amount: 168 },
+        ],
+      }),
+    );
+
+    expect(sale.cashAmount).toBe(200);
+    expect(sale.payment.method).toBe('cash');
+    expect(sale.payment.changeGiven).toBe(300);
+
+    const after = (await sales.getOpenSession(GROCERY, MAIN))!;
+    expect(after.expectedCash).toBeCloseTo(expectedBefore + 200, 2);
+  });
+
+  it('rejects split payments that do not sum to the total', async () => {
+    await expect(
+      sales.checkout(
+        GROCERY,
+        cashCheckout({
+          payments: [
+            { method: 'cash', amount: 200, amountTendered: 500 },
+            { method: 'card', amount: 100 },
+          ],
+        }),
+      ),
+    ).rejects.toThrow(/add up to the total/i);
+  });
+});

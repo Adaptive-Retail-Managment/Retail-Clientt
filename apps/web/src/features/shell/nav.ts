@@ -25,6 +25,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/app', labelKey: 'nav.overview' },
+  { to: '/app/businesses', labelKey: 'nav.businesses' },
   {
     to: '/app/products',
     labelKey: 'nav.products',

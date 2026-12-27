@@ -178,6 +178,33 @@ export async function apiLogin(credentials: {
   };
 }
 
+/**
+ * POST /v1/auth/forgot-password — always resolves (anti-enumeration): the
+ * server returns the same generic message whether or not the email exists.
+ */
+export async function apiForgotPassword(email: string): Promise<{ message: string }> {
+  const body = await apiRequestOrThrow<unknown>(`${API_V1}/auth/forgot-password`, {
+    method: 'POST',
+    body: { email },
+  });
+  return unwrap<{ message: string }>(body);
+}
+
+/**
+ * POST /v1/auth/reset-password — exchanges the emailed token for a new
+ * password. On success the server revokes all of the user's sessions.
+ */
+export async function apiResetPassword(
+  token: string,
+  newPassword: string,
+): Promise<{ success: boolean; message: string }> {
+  const body = await apiRequestOrThrow<unknown>(`${API_V1}/auth/reset-password`, {
+    method: 'POST',
+    body: { token, newPassword },
+  });
+  return unwrap<{ success: boolean; message: string }>(body);
+}
+
 /** GET /v1/auth/me — current user profile incl. preferredLocale + platformRole. */
 export async function apiGetMe(): Promise<ApiSessionUser & { fullName?: string }> {
   const body = await apiRequestOrThrow<{
@@ -274,6 +301,40 @@ export async function apiResendVerification(email: string): Promise<{ message: s
 export async function apiListMyBusinesses(): Promise<ApiMyBusiness[]> {
   const body = await apiRequestOrThrow<unknown>(`${API_V1}/me/businesses`);
   return unwrap<ApiMyBusiness[]>(body);
+}
+
+export interface ApiPortfolioBusiness {
+  businessId: string;
+  name: string;
+  slug: string;
+  businessType: string;
+  status: string;
+  role: string;
+  isOwner: boolean;
+  joinedAt: string | null;
+  subscription: {
+    planCode: string;
+    planName: string;
+    status: string;
+    billingCycle: string;
+    trialEndsAt: string | null;
+    currentPeriodEnd: string | null;
+  } | null;
+}
+
+export interface ApiPortfolio {
+  businesses: ApiPortfolioBusiness[];
+  discount: {
+    eligibleBusinesses: number;
+    discountPercent: number;
+    tiers: { minBusinesses: number; discountPercent: number }[];
+  };
+}
+
+/** GET /v1/me/portfolio — owner portfolio + multi-business discount tier. */
+export async function apiGetPortfolio(): Promise<ApiPortfolio> {
+  const body = await apiRequestOrThrow<unknown>(`${API_V1}/me/portfolio`);
+  return unwrap<ApiPortfolio>(body);
 }
 
 /**

@@ -177,6 +177,8 @@ export function LoginPage() {
               {submitting ? t('auth.api.submitting') : t('auth.api.submit')}
             </Button>
             <p className="auth__hint">
+              <Link to="/forgot-password">{t('auth.forgot.link')}</Link>
+              {' · '}
               <Link to="/register">{t('auth.register.link')}</Link>
             </p>
           </form>

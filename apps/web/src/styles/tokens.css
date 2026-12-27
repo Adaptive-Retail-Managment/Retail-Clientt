@@ -118,7 +118,9 @@
 /* --- Dark theme ---------------------------------------------------------- */
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  /* Only follow the OS when the user has not explicitly chosen light —
+     index.html always sets data-theme, so an explicit 'light' must win. */
+  :root:not([data-theme='light']) {
     color-scheme: dark;
     --bg: #0b1325;
     --bg-secondary: #111d30;

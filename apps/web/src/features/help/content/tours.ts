@@ -71,13 +71,13 @@ export const HELP_TOURS: readonly TourDef[] = [
     titleKey: 'help.tour.businessBranches.title',
     descriptionKey: 'help.tour.businessBranches.desc',
     roles: ['owner'],
-    startRoute: '/app/settings',
+    startRoute: '/app/businesses',
     estimatedMinutes: 2,
     steps: [
       {
-        id: 'workspace-card',
-        route: '/app/settings',
-        target: '[data-tour="settings-workspace"]',
+        id: 'businesses-header',
+        route: '/app/businesses',
+        target: '[data-tour="businesses-header"]',
         titleKey: 'help.tour.businessBranches.s1.title',
         bodyKey: 'help.tour.businessBranches.s1.body',
         placement: 'bottom',

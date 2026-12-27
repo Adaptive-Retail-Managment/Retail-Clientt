@@ -9,12 +9,23 @@ function unwrap<T>(body: unknown): T {
   return body as T;
 }
 
+export interface PaymentPricingBreakdown {
+  listAmount: number;
+  discountPercent: number;
+  discountAmount: number;
+  finalAmount: number;
+  eligibleBusinesses: number;
+  currency: string;
+}
+
 export interface InitializePaymentResponse {
   txRef: string;
   checkoutUrl: string | null;
   amount: number;
   currency: string;
   status: string;
+  /** Server-computed price breakdown; null for pre-discount attempts. */
+  pricing?: PaymentPricingBreakdown | null;
 }
 
 export interface VerifyPaymentResponse {
@@ -94,6 +105,40 @@ export interface ApiSubscriptionOverview {
     createdAt: string;
     verifiedAt: string | null;
   }[];
+}
+
+export interface ApiPricingQuote {
+  planCode: string;
+  planName: string;
+  listAmount: number;
+  discountPercent: number;
+  discountAmount: number;
+  finalAmount: number;
+  currency: string;
+}
+
+export interface ApiPricingQuotes {
+  billingCycle: 'MONTHLY' | 'ANNUAL';
+  currency: string;
+  eligibleBusinesses: number;
+  discountPercent: number;
+  tiers: { minBusinesses: number; discountPercent: number }[];
+  plans: ApiPricingQuote[];
+}
+
+/**
+ * GET /v1/businesses/{id}/subscription/pricing?billingCycle= — plan price
+ * quotes with the owner's current multi-business discount applied.
+ * Display-only: initialize re-resolves the discount server-side.
+ */
+export async function apiGetSubscriptionPricing(
+  businessId: string,
+  billingCycle: 'MONTHLY' | 'ANNUAL',
+): Promise<ApiPricingQuotes> {
+  const body = await apiRequestOrThrow<unknown>(
+    `${API_V1}/businesses/${encodeURIComponent(businessId)}/subscription/pricing?billingCycle=${billingCycle}`,
+  );
+  return unwrap<ApiPricingQuotes>(body);
 }
 
 /** GET /v1/businesses/{id}/subscription — owner-only overview. */
