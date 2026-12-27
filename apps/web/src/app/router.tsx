@@ -12,6 +12,8 @@ import { DemoEntryPage } from '../features/demo-entry/DemoEntryPage';
 import { SystemStatusPage } from '../features/system-status/pages/SystemStatusPage';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
+import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage';
+import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
 import { VerifyEmailPage } from '../features/auth/pages/VerifyEmailPage';
 import { ResendVerificationPage } from '../features/auth/pages/ResendVerificationPage';
 import { DashboardPage } from '../features/dashboard/pages/DashboardPage';
@@ -104,6 +106,15 @@ const routes = [
   {
     path: '/verify-email',
     element: <VerifyEmailPage />,
+  },
+  {
+    path: '/forgot-password',
+    element: <ForgotPasswordPage />,
+  },
+  {
+    // Password-reset link target from the emailed URL (?token=…).
+    path: '/reset-password',
+    element: <ResetPasswordPage />,
   },
   {
     path: '/resend-verification',

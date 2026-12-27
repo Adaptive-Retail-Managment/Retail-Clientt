@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   apiCreateBusiness,
+  apiForgotPassword,
   apiGetBusinessContext,
   apiGetMe,
   apiListMyBusinesses,
@@ -8,6 +9,7 @@ import {
   apiLogout,
   apiOnboardBusiness,
   apiRefresh,
+  apiResetPassword,
   apiUpdateLocale,
   bindApiAuthTokenProvider,
 } from './api-auth';
@@ -348,5 +350,51 @@ describe('bindApiAuthTokenProvider', () => {
       string
     >;
     expect(headers.Authorization).toBeUndefined();
+  });
+});
+
+describe('password reset endpoints', () => {
+  it('apiForgotPassword POSTs the email to /api/v1/auth/forgot-password', async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(jsonResponse({ message: 'If the email exists, a reset link was sent' })),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await apiForgotPassword('owner@x.example');
+
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('/api/v1/auth/forgot-password');
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body as string)).toEqual({ email: 'owner@x.example' });
+    expect(result.message).toContain('reset link');
+  });
+
+  it('apiResetPassword POSTs token + newPassword to /api/v1/auth/reset-password', async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(jsonResponse({ success: true, message: 'Password reset successfully' })),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await apiResetPassword('tok-123', 'NewPass123!');
+
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('/api/v1/auth/reset-password');
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body as string)).toEqual({
+      token: 'tok-123',
+      newPassword: 'NewPass123!',
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('apiResetPassword surfaces invalid/expired tokens as success:false payloads', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(jsonResponse({ success: false, message: 'Invalid or expired token' })),
+      ),
+    );
+    const result = await apiResetPassword('bad', 'NewPass123!');
+    expect(result.success).toBe(false);
   });
 });

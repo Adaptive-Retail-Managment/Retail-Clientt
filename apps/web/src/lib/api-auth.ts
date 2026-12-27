@@ -178,6 +178,33 @@ export async function apiLogin(credentials: {
   };
 }
 
+/**
+ * POST /v1/auth/forgot-password — always resolves (anti-enumeration): the
+ * server returns the same generic message whether or not the email exists.
+ */
+export async function apiForgotPassword(email: string): Promise<{ message: string }> {
+  const body = await apiRequestOrThrow<unknown>(`${API_V1}/auth/forgot-password`, {
+    method: 'POST',
+    body: { email },
+  });
+  return unwrap<{ message: string }>(body);
+}
+
+/**
+ * POST /v1/auth/reset-password — exchanges the emailed token for a new
+ * password. On success the server revokes all of the user's sessions.
+ */
+export async function apiResetPassword(
+  token: string,
+  newPassword: string,
+): Promise<{ success: boolean; message: string }> {
+  const body = await apiRequestOrThrow<unknown>(`${API_V1}/auth/reset-password`, {
+    method: 'POST',
+    body: { token, newPassword },
+  });
+  return unwrap<{ success: boolean; message: string }>(body);
+}
+
 /** GET /v1/auth/me — current user profile incl. preferredLocale + platformRole. */
 export async function apiGetMe(): Promise<ApiSessionUser & { fullName?: string }> {
   const body = await apiRequestOrThrow<{
