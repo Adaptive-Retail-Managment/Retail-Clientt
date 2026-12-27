@@ -7,8 +7,12 @@ import {
   Badge,
   Button,
   Card,
+  CheckboxField,
   Dialog,
   EmptyState,
+  Form,
+  FormGrid,
+  FormSection,
   Pagination,
   Skeleton,
   Table,
@@ -17,6 +21,7 @@ import {
   TH,
   THead,
   TR,
+  TextAreaField,
   TextField,
   useToast,
 } from '../../../components/ui';
@@ -126,77 +131,97 @@ export function SupplierFormDialog({
   return (
     <Dialog
       open
+      size="md"
       onClose={onClose}
       title={
         supplier ? t('purchasing.supplier.formTitle.edit') : t('purchasing.supplier.formTitle.new')
       }
-    >
-      <div className="inv-form">
-        {error ? <Alert tone="danger">{error}</Alert> : null}
-        <TextField
-          label={t('purchasing.supplier.field.name')}
-          value={form.name}
-          onChange={(e) => set({ name: e.target.value })}
-          required
-        />
-        <div className="inv-form-row">
-          <TextField
-            label={t('purchasing.supplier.field.contactPerson')}
-            value={form.contactPerson}
-            onChange={(e) => set({ contactPerson: e.target.value })}
-          />
-          <TextField
-            label={t('purchasing.supplier.field.phone')}
-            value={form.phone}
-            onChange={(e) => set({ phone: e.target.value })}
-          />
-        </div>
-        <div className="inv-form-row">
-          <TextField
-            label={t('purchasing.supplier.field.email')}
-            value={form.email}
-            onChange={(e) => set({ email: e.target.value })}
-          />
-          <TextField
-            label={t('purchasing.supplier.field.address')}
-            value={form.address}
-            onChange={(e) => set({ address: e.target.value })}
-          />
-        </div>
-        <fieldset className="field">
-          <legend className="field__label">{t('purchasing.supplier.field.industries')}</legend>
-          <div className="inv-form-row">
-            {INDUSTRIES.map((id) => (
-              <label key={id} className="field__checkbox">
-                <input
-                  type="checkbox"
-                  checked={form.industries.includes(id)}
-                  onChange={() => toggleIndustry(id)}
-                />
-                {industryLabel(t, id)}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <TextField
-          label={t('purchasing.supplier.field.paymentTerms')}
-          value={form.paymentTerms}
-          onChange={(e) => set({ paymentTerms: e.target.value })}
-        />
-        <TextField
-          label={t('purchasing.supplier.field.notes')}
-          value={form.notes}
-          onChange={(e) => set({ notes: e.target.value })}
-        />
-        <div className="dialog__actions">
+      footer={
+        <>
           <Button variant="secondary" onClick={onClose} disabled={busy}>
             {t('purchasing.common.cancel')}
           </Button>
           <Button onClick={() => void submit()} disabled={busy} loading={busy}>
             {t('purchasing.common.save')}
           </Button>
-        </div>
-      </div>
+        </>
+      }
+    >
+      <Form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+        noValidate
+      >
+        {error ? <Alert tone="danger">{error}</Alert> : null}
+        <FormSection>
+          <TextField
+            label={t('purchasing.supplier.field.name')}
+            value={form.name}
+            onChange={(e) => set({ name: e.target.value })}
+            autoComplete="organization"
+            required
+          />
+          <FormGrid columns={2}>
+            <TextField
+              label={t('purchasing.supplier.field.contactPerson')}
+              value={form.contactPerson}
+              onChange={(e) => set({ contactPerson: e.target.value })}
+              autoComplete="name"
+            />
+            <TextField
+              label={t('purchasing.supplier.field.phone')}
+              type="tel"
+              value={form.phone}
+              onChange={(e) => set({ phone: e.target.value })}
+              autoComplete="tel"
+            />
+          </FormGrid>
+          <FormGrid columns={2}>
+            <TextField
+              label={t('purchasing.supplier.field.email')}
+              type="email"
+              value={form.email}
+              onChange={(e) => set({ email: e.target.value })}
+              autoComplete="email"
+            />
+            <TextField
+              label={t('purchasing.supplier.field.address')}
+              value={form.address}
+              onChange={(e) => set({ address: e.target.value })}
+              autoComplete="street-address"
+            />
+          </FormGrid>
+        </FormSection>
+
+        <FormSection title={t('purchasing.supplier.field.industries')}>
+          <FormGrid columns={2}>
+            {INDUSTRIES.map((id) => (
+              <CheckboxField
+                key={id}
+                label={industryLabel(t, id)}
+                checked={form.industries.includes(id)}
+                onChange={() => toggleIndustry(id)}
+              />
+            ))}
+          </FormGrid>
+        </FormSection>
+
+        <FormSection>
+          <TextField
+            label={t('purchasing.supplier.field.paymentTerms')}
+            value={form.paymentTerms}
+            onChange={(e) => set({ paymentTerms: e.target.value })}
+          />
+          <TextAreaField
+            label={t('purchasing.supplier.field.notes')}
+            value={form.notes}
+            onChange={(e) => set({ notes: e.target.value })}
+            rows={2}
+          />
+        </FormSection>
+      </Form>
     </Dialog>
   );
 }

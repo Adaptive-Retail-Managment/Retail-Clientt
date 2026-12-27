@@ -181,16 +181,14 @@ export function ResendVerificationPage() {
               placeholder="your@email.com"
               required
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (error) setError(null);
+              }}
+              error={error ?? undefined}
             />
 
-            {error ? (
-              <p className="auth__api-error" role="alert">
-                {error}
-              </p>
-            ) : null}
-
-            <Button type="submit" disabled={submitting}>
+            <Button type="submit" loading={submitting} disabled={submitting}>
               {submitting ? 'Sending...' : isAm ? 'ኮድ አድርጉ' : 'Resend Code'}
             </Button>
           </form>

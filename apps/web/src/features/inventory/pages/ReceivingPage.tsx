@@ -9,6 +9,10 @@ import {
   Card,
   Dialog,
   EmptyState,
+  Form,
+  FormGrid,
+  FormSection,
+  SelectField,
   Skeleton,
   Table,
   TBody,
@@ -16,6 +20,7 @@ import {
   TH,
   THead,
   TR,
+  TextAreaField,
   TextField,
   useToast,
 } from '../../../components/ui';
@@ -172,131 +177,146 @@ function NewReceivingDialog({
   };
 
   return (
-    <Dialog open onClose={onClose} title={t('inventory.receiving.newTitle')}>
-      <div className="inv-form">
-        {error ? <Alert tone="danger">{error}</Alert> : null}
-        <div className="inv-form-row">
-          <label className="field">
-            <span className="field__label">{t('inventory.stocktake.branch')}</span>
-            <select
-              className="field__input"
-              value={branchId}
-              onChange={(e) => setBranchId(e.target.value)}
-            >
-              {branches.map((b) => (
-                <option key={b.branchId} value={b.branchId}>
-                  {b.branchName}
-                </option>
-              ))}
-            </select>
-          </label>
-          <TextField
-            label={t('inventory.receiving.reference')}
-            value={reference}
-            onChange={(e) => setReference(e.target.value)}
-          />
-        </div>
-
-        <div className="inv-lines-editor">
-          {lines.map((line, i) => (
-            <div key={i} className="inv-line-row inv-line-row--wide">
-              <select
-                className="field__input"
-                value={line.productId}
-                onChange={(e) => setLine(i, { productId: e.target.value })}
-                aria-label={t('inventory.transfer.pickProduct')}
-              >
-                <option value="">{t('inventory.transfer.pickProduct')}</option>
-                {productOptions.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-              <input
-                className="field__input inv-qty-input"
-                type="number"
-                min={0}
-                step={1}
-                value={line.expectedQty}
-                onChange={(e) => setLine(i, { expectedQty: e.target.value })}
-                placeholder={t('inventory.receiving.expected')}
-                aria-label={t('inventory.receiving.expected')}
-              />
-              <input
-                className="field__input inv-qty-input"
-                type="number"
-                min={0}
-                step={1}
-                value={line.deliveredQty}
-                onChange={(e) => setLine(i, { deliveredQty: e.target.value })}
-                placeholder={t('inventory.receiving.delivered')}
-                aria-label={t('inventory.receiving.delivered')}
-              />
-              <Button
-                variant="ghost"
-                className="btn--sm"
-                onClick={() => setLines((ls) => ls.filter((_, idx) => idx !== i))}
-                disabled={lines.length === 1}
-              >
-                ×
-              </Button>
-            </div>
-          ))}
-          {lines.map((line, i) =>
-            line.productId ? (
-              <div key={`lot-${i}`} className="inv-line-row inv-line-row--wide">
-                <input
-                  className="field__input inv-qty-input"
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  value={line.unitCost}
-                  onChange={(e) => setLine(i, { unitCost: e.target.value })}
-                  placeholder={t('inventory.receiving.unitCost')}
-                  aria-label={`${t('inventory.receiving.unitCost')} — ${i + 1}`}
-                />
-                <input
-                  className="field__input"
-                  type="text"
-                  value={line.batchNumber}
-                  onChange={(e) => setLine(i, { batchNumber: e.target.value })}
-                  placeholder={t('inventory.receiving.batchNumber')}
-                  aria-label={`${t('inventory.receiving.batchNumber')} — ${i + 1}`}
-                />
-                <input
-                  className="field__input"
-                  type="date"
-                  value={line.expiryDate}
-                  onChange={(e) => setLine(i, { expiryDate: e.target.value })}
-                  aria-label={`${t('inventory.receiving.expiryDate')} — ${i + 1}`}
-                />
-              </div>
-            ) : null,
-          )}
-          <Button
-            variant="secondary"
-            className="btn--sm"
-            onClick={() => setLines((ls) => [...ls, { ...EMPTY_LINE }])}
-          >
-            {t('inventory.transfer.addLine')}
-          </Button>
-        </div>
-
-        <TextField
-          label={t('inventory.transfer.notes')}
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-        />
-        <div className="dialog__actions">
+    <Dialog
+      open
+      size="lg"
+      onClose={onClose}
+      title={t('inventory.receiving.newTitle')}
+      footer={
+        <>
           <Button variant="secondary" onClick={onClose} disabled={busy}>
             {t('inventory.common.cancel')}
           </Button>
           <Button onClick={() => void submit()} disabled={busy} loading={busy}>
             {t('inventory.receiving.create')}
           </Button>
-        </div>
-      </div>
+        </>
+      }
+    >
+      <Form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+        noValidate
+      >
+        {error ? <Alert tone="danger">{error}</Alert> : null}
+        <FormSection>
+          <FormGrid columns={2}>
+            <SelectField
+              label={t('inventory.stocktake.branch')}
+              value={branchId}
+              onChange={(e) => setBranchId(e.target.value)}
+              required
+              options={branches.map((b) => ({ value: b.branchId, label: b.branchName }))}
+            />
+            <TextField
+              label={t('inventory.receiving.reference')}
+              value={reference}
+              onChange={(e) => setReference(e.target.value)}
+              placeholder="e.g. DEL-1004 / PO-2025-01"
+            />
+          </FormGrid>
+        </FormSection>
+
+        <FormSection>
+          <div className="inv-lines-editor">
+            {lines.map((line, i) => (
+              <div key={i} className="inv-line-group">
+                <div className="inv-line-row inv-line-row--wide">
+                  <select
+                    className="field__input field__select"
+                    value={line.productId}
+                    onChange={(e) => setLine(i, { productId: e.target.value })}
+                    aria-label={t('inventory.transfer.pickProduct')}
+                  >
+                    <option value="">{t('inventory.transfer.pickProduct')}</option>
+                    {productOptions.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    className="field__input inv-qty-input"
+                    type="number"
+                    min={0}
+                    step={1}
+                    value={line.expectedQty}
+                    onChange={(e) => setLine(i, { expectedQty: e.target.value })}
+                    placeholder={t('inventory.receiving.expected')}
+                    aria-label={t('inventory.receiving.expected')}
+                  />
+                  <input
+                    className="field__input inv-qty-input"
+                    type="number"
+                    min={0}
+                    step={1}
+                    value={line.deliveredQty}
+                    onChange={(e) => setLine(i, { deliveredQty: e.target.value })}
+                    placeholder={t('inventory.receiving.delivered')}
+                    aria-label={t('inventory.receiving.delivered')}
+                  />
+                  <Button
+                    variant="ghost"
+                    className="btn--sm"
+                    onClick={() => setLines((ls) => ls.filter((_, idx) => idx !== i))}
+                    disabled={lines.length === 1}
+                    aria-label="Remove line"
+                  >
+                    ×
+                  </Button>
+                </div>
+                {line.productId ? (
+                  <div className="inv-line-row inv-line-row--wide">
+                    <input
+                      className="field__input inv-qty-input"
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      value={line.unitCost}
+                      onChange={(e) => setLine(i, { unitCost: e.target.value })}
+                      placeholder={t('inventory.receiving.unitCost')}
+                      aria-label={`${t('inventory.receiving.unitCost')} — ${i + 1}`}
+                    />
+                    <input
+                      className="field__input"
+                      type="text"
+                      value={line.batchNumber}
+                      onChange={(e) => setLine(i, { batchNumber: e.target.value })}
+                      placeholder={t('inventory.receiving.batchNumber')}
+                      aria-label={`${t('inventory.receiving.batchNumber')} — ${i + 1}`}
+                    />
+                    <input
+                      className="field__input"
+                      type="date"
+                      value={line.expiryDate}
+                      onChange={(e) => setLine(i, { expiryDate: e.target.value })}
+                      aria-label={`${t('inventory.receiving.expiryDate')} — ${i + 1}`}
+                    />
+                  </div>
+                ) : null}
+              </div>
+            ))}
+            <Button
+              variant="secondary"
+              className="btn--sm"
+              onClick={() => setLines((ls) => [...ls, { ...EMPTY_LINE }])}
+            >
+              {t('inventory.transfer.addLine')}
+            </Button>
+          </div>
+        </FormSection>
+
+        <FormSection>
+          <TextAreaField
+            label={t('inventory.transfer.notes')}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            rows={2}
+          />
+        </FormSection>
+      </Form>
     </Dialog>
   );
 }

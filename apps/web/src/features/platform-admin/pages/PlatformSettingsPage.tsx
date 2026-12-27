@@ -62,23 +62,31 @@ function SettingEditor({ setting, onSaved }: { setting: PlatformSetting; onSaved
   return (
     <div className="platform-setting-row">
       {isBool ? (
-        <select value={value} onChange={(e) => setValue(e.target.value)} disabled={busy}>
+        <select
+          className="field__input field__select"
+          aria-label={setting.key}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          disabled={busy}
+        >
           <option value="true">{t('platform.common.yes')}</option>
           <option value="false">{t('platform.common.no')}</option>
         </select>
       ) : (
         <input
+          className="field__input"
+          aria-label={setting.key}
           type={isNullableNumber ? 'number' : 'text'}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           disabled={busy}
         />
       )}
-      <Button variant="secondary" onClick={() => void save()} disabled={busy}>
+      <Button variant="secondary" loading={busy} onClick={() => void save()} disabled={busy}>
         {busy ? t('platform.common.working') : t('platform.common.save')}
       </Button>
       {error ? (
-        <span className="platform-muted" role="alert">
+        <span className="field__error" role="alert">
           {error}
         </span>
       ) : null}

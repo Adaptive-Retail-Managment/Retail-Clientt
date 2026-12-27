@@ -234,19 +234,17 @@ export function VerifyEmailPage() {
                 required
                 maxLength={6}
                 value={code}
-                onChange={(e) => handleCodeChange(e.target.value)}
+                onChange={(e) => {
+                  handleCodeChange(e.target.value);
+                  if (error) setError(null);
+                }}
                 inputMode="numeric"
                 pattern="[0-9]{6}"
+                error={error ?? undefined}
               />
             </div>
 
-            {error ? (
-              <p className="auth__api-error" role="alert">
-                {error}
-              </p>
-            ) : null}
-
-            <Button type="submit" disabled={submitting || code.length !== 6}>
+            <Button type="submit" loading={submitting} disabled={submitting || code.length !== 6}>
               {submitting ? t('auth.verify.submitting') : t('auth.verify.submit')}
             </Button>
 

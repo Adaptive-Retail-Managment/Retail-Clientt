@@ -5,6 +5,7 @@ import {
   apiHttpErrorFromResponse,
   parseProblemDetails,
   setAuthTokenProvider,
+  setAuthRefreshHandler,
   unwrapData,
   ApiContractError,
   ApiHttpError,
@@ -23,6 +24,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
   setAuthTokenProvider(undefined);
+  setAuthRefreshHandler(undefined);
   resetApiConfigCache();
   delete window.desktop;
 });
@@ -263,5 +265,49 @@ describe('apiRequestOrThrow', () => {
       vi.fn(() => Promise.reject(new TypeError('down'))),
     );
     await expect(apiRequestOrThrow('/v1/things')).rejects.toMatchObject({ kind: 'network' });
+  });
+
+  it('rotates an expired access token and retries once on 401', async () => {
+    let token: string | null = 'expired-token';
+    setAuthTokenProvider(() => token);
+    const refresh = vi.fn(async () => {
+      token = 'fresh-token';
+      return token;
+    });
+    setAuthRefreshHandler(refresh);
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ detail: 'expired' }, 401))
+      .mockResolvedValueOnce(jsonResponse({ data: { ok: 1 } }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(apiRequestOrThrow('/v1/things')).resolves.toEqual({ data: { ok: 1 } });
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const retryInit = fetchMock.mock.calls[1]![1] as RequestInit;
+    expect((retryInit.headers as Record<string, string>).Authorization).toBe('Bearer fresh-token');
+  });
+
+  it('does not attempt a refresh on 401 when no token was sent', async () => {
+    const refresh = vi.fn(async () => 'fresh-token');
+    setAuthRefreshHandler(refresh);
+    setAuthTokenProvider(() => null);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(jsonResponse({}, 401))),
+    );
+
+    await expect(apiRequestOrThrow('/v1/login')).rejects.toBeInstanceOf(ApiHttpError);
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it('surfaces the original 401 when the refresh fails', async () => {
+    setAuthTokenProvider(() => 'expired-token');
+    setAuthRefreshHandler(async () => null);
+    const fetchMock = vi.fn(() => Promise.resolve(jsonResponse({}, 401)));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(apiRequestOrThrow('/v1/things')).rejects.toBeInstanceOf(ApiHttpError);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

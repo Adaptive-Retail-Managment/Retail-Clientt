@@ -74,9 +74,10 @@ export function ReportFilters({
 
   return (
     <div className="report-filters" role="search" aria-label={t('reports.filters.label')}>
-      <label className="report-filters__field">
-        <span>{t('reports.filters.preset')}</span>
+      <label className="report-filters__field field">
+        <span className="field__label">{t('reports.filters.preset')}</span>
         <select
+          className="field__input field__select"
           value={value.preset}
           onChange={(e) => set({ preset: e.target.value as ReportDatePreset })}
         >
@@ -89,17 +90,19 @@ export function ReportFilters({
       </label>
       {value.preset === 'custom' ? (
         <>
-          <label className="report-filters__field">
-            <span>{t('reports.filters.from')}</span>
+          <label className="report-filters__field field">
+            <span className="field__label">{t('reports.filters.from')}</span>
             <input
+              className="field__input"
               type="date"
               value={value.customFrom ?? ''}
               onChange={(e) => set({ customFrom: e.target.value })}
             />
           </label>
-          <label className="report-filters__field">
-            <span>{t('reports.filters.to')}</span>
+          <label className="report-filters__field field">
+            <span className="field__label">{t('reports.filters.to')}</span>
             <input
+              className="field__input"
               type="date"
               value={value.customTo ?? ''}
               onChange={(e) => set({ customTo: e.target.value })}
@@ -108,9 +111,10 @@ export function ReportFilters({
         </>
       ) : null}
       {show.branch !== false ? (
-        <label className="report-filters__field">
-          <span>{t('reports.filters.branch')}</span>
+        <label className="report-filters__field field">
+          <span className="field__label">{t('reports.filters.branch')}</span>
           <select
+            className="field__input field__select"
             value={value.branchId ?? ''}
             onChange={(e) => set({ branchId: e.target.value || undefined })}
           >
@@ -124,9 +128,10 @@ export function ReportFilters({
         </label>
       ) : null}
       {show.category ? (
-        <label className="report-filters__field">
-          <span>{t('reports.filters.category')}</span>
+        <label className="report-filters__field field">
+          <span className="field__label">{t('reports.filters.category')}</span>
           <select
+            className="field__input field__select"
             value={value.categoryId ?? ''}
             onChange={(e) => set({ categoryId: e.target.value || undefined })}
           >
@@ -140,9 +145,10 @@ export function ReportFilters({
         </label>
       ) : null}
       {show.product ? (
-        <label className="report-filters__field">
-          <span>{t('reports.filters.product')}</span>
+        <label className="report-filters__field field">
+          <span className="field__label">{t('reports.filters.product')}</span>
           <select
+            className="field__input field__select"
             value={value.productId ?? ''}
             onChange={(e) => set({ productId: e.target.value || undefined })}
           >
@@ -156,9 +162,10 @@ export function ReportFilters({
         </label>
       ) : null}
       {show.supplier ? (
-        <label className="report-filters__field">
-          <span>{t('reports.filters.supplier')}</span>
+        <label className="report-filters__field field">
+          <span className="field__label">{t('reports.filters.supplier')}</span>
           <select
+            className="field__input field__select"
             value={value.supplierId ?? ''}
             onChange={(e) => set({ supplierId: e.target.value || undefined })}
           >
@@ -172,9 +179,10 @@ export function ReportFilters({
         </label>
       ) : null}
       {show.status && statusOptions.length > 0 ? (
-        <label className="report-filters__field">
-          <span>{t('reports.filters.status')}</span>
+        <label className="report-filters__field field">
+          <span className="field__label">{t('reports.filters.status')}</span>
           <select
+            className="field__input field__select"
             value={value.status ?? ''}
             onChange={(e) => set({ status: e.target.value || undefined })}
           >
@@ -188,9 +196,10 @@ export function ReportFilters({
         </label>
       ) : null}
       {show.movement && movementOptions.length > 0 ? (
-        <label className="report-filters__field">
-          <span>{t('reports.filters.movementType')}</span>
+        <label className="report-filters__field field">
+          <span className="field__label">{t('reports.filters.movementType')}</span>
           <select
+            className="field__input field__select"
             value={value.movementType ?? ''}
             onChange={(e) => set({ movementType: e.target.value || undefined })}
           >

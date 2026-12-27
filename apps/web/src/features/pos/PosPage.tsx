@@ -740,10 +740,25 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
       {/* Open register dialog (alternate entry from cart header). */}
       <Dialog
         open={registerOpen}
+        size="sm"
         onClose={() => setRegisterOpen(false)}
         title={t('pos.openRegister')}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setRegisterOpen(false)}>
+              {t('inventory.common.cancel')}
+            </Button>
+            <Button onClick={() => void handleOpenRegister()}>{t('pos.openRegister')}</Button>
+          </>
+        }
       >
-        <div className="inv-form">
+        <form
+          className="ui-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void handleOpenRegister();
+          }}
+        >
           <label className="field">
             <span className="field__label">{t('pos.openingFloat')}</span>
             <input
@@ -755,24 +770,32 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
               onChange={(e) => setOpeningFloat(e.target.value)}
             />
           </label>
-
-          <div className="dialog__actions">
-            <Button variant="secondary" onClick={() => setRegisterOpen(false)}>
-              {t('inventory.common.cancel')}
-            </Button>
-
-            <Button onClick={() => void handleOpenRegister()}>{t('pos.openRegister')}</Button>
-          </div>
-        </div>
+        </form>
       </Dialog>
 
       {/* Close register dialog — expected vs counted cash. */}
-      <Dialog open={closeOpen} onClose={() => setCloseOpen(false)} title={t('pos.closeRegister')}>
-        <div className="inv-form">
-          <p className="muted">
-            {t('pos.expectedCashHint')} — {openSession.data?.registerName}
-          </p>
-
+      <Dialog
+        open={closeOpen}
+        size="sm"
+        onClose={() => setCloseOpen(false)}
+        title={t('pos.closeRegister')}
+        description={`${t('pos.expectedCashHint')} — ${openSession.data?.registerName ?? ''}`}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setCloseOpen(false)}>
+              {t('inventory.common.cancel')}
+            </Button>
+            <Button onClick={() => void handleCloseRegister()}>{t('pos.closeRegister')}</Button>
+          </>
+        }
+      >
+        <form
+          className="ui-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void handleCloseRegister();
+          }}
+        >
           <label className="field">
             <span className="field__label">{t('pos.actualCash')}</span>
             <input
@@ -784,26 +807,16 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
               onChange={(e) => setClosingCash(e.target.value)}
             />
           </label>
-
-          <div className="dialog__actions">
-            <Button variant="secondary" onClick={() => setCloseOpen(false)}>
-              {t('inventory.common.cancel')}
-            </Button>
-
-            <Button onClick={() => void handleCloseRegister()}>{t('pos.closeRegister')}</Button>
-          </div>
-        </div>
+        </form>
       </Dialog>
 
       {/* Branch-change guard: cart must be explicitly cleared. */}
       <Dialog
         open={branchGuard}
+        size="sm"
         onClose={() => setBranchGuard(false)}
         title={t('pos.branchChanged')}
-      >
-        <p>{t('pos.branchChangedHint')}</p>
-
-        <div className="dialog__actions">
+        footer={
           <Button
             variant="primary"
             onClick={() => {
@@ -813,7 +826,9 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
           >
             {t('pos.clearCart')}
           </Button>
-        </div>
+        }
+      >
+        <p style={{ margin: 0 }}>{t('pos.branchChangedHint')}</p>
       </Dialog>
     </div>
   );
@@ -871,8 +886,31 @@ function CheckoutDialog({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} title={t('pos.checkoutTitle')}>
-      <div className="inv-form">
+    <Dialog
+      open={open}
+      size="sm"
+      onClose={onClose}
+      title={t('pos.checkoutTitle')}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose} disabled={busy}>
+            {t('inventory.common.cancel')}
+          </Button>
+          <Button onClick={() => void confirm()} disabled={busy || insufficient} loading={busy}>
+            {t('pos.confirmPayment', {
+              amount: formatETB(discountedTotal),
+            })}
+          </Button>
+        </>
+      }
+    >
+      <form
+        className="ui-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!busy && !insufficient) void confirm();
+        }}
+      >
         {!online ? <Alert tone="warning">{t('pos.willQueueOffline')}</Alert> : null}
 
         <div className="pos-pay" role="group" aria-label={t('pos.paymentMethod')}>
@@ -938,19 +976,7 @@ function CheckoutDialog({
             <strong>{formatETB(discountedTotal)}</strong>
           </p>
         )}
-
-        <div className="dialog__actions">
-          <Button variant="secondary" onClick={onClose} disabled={busy}>
-            {t('inventory.common.cancel')}
-          </Button>
-
-          <Button onClick={() => void confirm()} disabled={busy || insufficient} loading={busy}>
-            {t('pos.confirmPayment', {
-              amount: formatETB(discountedTotal),
-            })}
-          </Button>
-        </div>
-      </div>
+      </form>
     </Dialog>
   );
 }

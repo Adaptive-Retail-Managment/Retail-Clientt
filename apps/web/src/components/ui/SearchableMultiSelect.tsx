@@ -135,9 +135,11 @@ export function SearchableMultiSelect({
   return (
     <div className={`ss-select${error ? ' ss-select--error' : ''}`} ref={rootRef}>
       {label ? (
-        <label className="field__label" htmlFor={inputId}>
-          {label}
-          {required ? <span aria-hidden="true"> *</span> : null}
+        <label
+          className={`field__label${required ? ' field__label--required' : ''}`}
+          htmlFor={inputId}
+        >
+          <span>{label}</span>
         </label>
       ) : null}
       <div
@@ -227,8 +229,12 @@ export function SearchableMultiSelect({
           ) : null}
         </ul>
       ) : null}
-      {hint && !error ? <span className="field__hint">{hint}</span> : null}
-      {error ? <span className="field__error">{error}</span> : null}
+      {hint && !error ? <p className="field__hint">{hint}</p> : null}
+      {error ? (
+        <p className="field__error" role="alert">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

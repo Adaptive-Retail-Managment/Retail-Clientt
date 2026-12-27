@@ -8,6 +8,7 @@ import {
   Button,
   Card,
   Dialog,
+  Form,
   Skeleton,
   Table,
   TBody,
@@ -15,7 +16,7 @@ import {
   TH,
   THead,
   TR,
-  TextField,
+  TextAreaField,
   useToast,
 } from '../../../components/ui';
 import { formatETB } from '../../dashboard/lib/format';
@@ -44,20 +45,20 @@ function CancelDialog({
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   return (
-    <Dialog open onClose={onClose} title={t('purchasing.order.cancelTitle')}>
-      <div className="inv-form">
-        <p>{t('purchasing.order.cancelConfirm')}</p>
-        <TextField
-          label={t('purchasing.order.cancelReason')}
-          value={reason}
-          onChange={(e) => setReason(e.target.value)}
-        />
-        <div className="dialog__actions">
+    <Dialog
+      open
+      size="sm"
+      onClose={onClose}
+      title={t('purchasing.order.cancelTitle')}
+      description={t('purchasing.order.cancelConfirm')}
+      footer={
+        <>
           <Button variant="secondary" onClick={onClose} disabled={busy}>
             {t('purchasing.common.cancel')}
           </Button>
           <Button
             variant="danger"
+            loading={busy}
             disabled={busy}
             onClick={async () => {
               setBusy(true);
@@ -66,8 +67,25 @@ function CancelDialog({
           >
             {t('purchasing.order.action.cancel')}
           </Button>
-        </div>
-      </div>
+        </>
+      }
+    >
+      <Form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (busy) return;
+          setBusy(true);
+          await onConfirm(reason.trim() || undefined);
+        }}
+        noValidate
+      >
+        <TextAreaField
+          label={t('purchasing.order.cancelReason')}
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          rows={3}
+        />
+      </Form>
     </Dialog>
   );
 }
@@ -125,10 +143,31 @@ function DeliveryDialog({
   };
 
   return (
-    <Dialog open onClose={onClose} title={t('purchasing.order.delivery.newTitle')}>
-      <div className="inv-form">
+    <Dialog
+      open
+      size="lg"
+      onClose={onClose}
+      title={t('purchasing.order.delivery.newTitle')}
+      description={t('purchasing.order.delivery.newHint')}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose} disabled={busy}>
+            {t('purchasing.common.cancel')}
+          </Button>
+          <Button onClick={() => void submit()} disabled={busy} loading={busy}>
+            {t('purchasing.order.delivery.create')}
+          </Button>
+        </>
+      }
+    >
+      <Form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+        noValidate
+      >
         {error ? <Alert tone="danger">{error}</Alert> : null}
-        <p className="muted">{t('purchasing.order.delivery.newHint')}</p>
         <Table>
           <THead>
             <TR>
@@ -164,20 +203,13 @@ function DeliveryDialog({
             })}
           </TBody>
         </Table>
-        <TextField
+        <TextAreaField
           label={t('purchasing.order.delivery.col.note')}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
+          rows={2}
         />
-        <div className="dialog__actions">
-          <Button variant="secondary" onClick={onClose} disabled={busy}>
-            {t('purchasing.common.cancel')}
-          </Button>
-          <Button onClick={() => void submit()} disabled={busy} loading={busy}>
-            {t('purchasing.order.delivery.create')}
-          </Button>
-        </div>
-      </div>
+      </Form>
     </Dialog>
   );
 }
@@ -234,10 +266,31 @@ function InspectDialog({
   };
 
   return (
-    <Dialog open onClose={onClose} title={t('purchasing.order.delivery.inspectTitle')}>
-      <div className="inv-form">
+    <Dialog
+      open
+      size="lg"
+      onClose={onClose}
+      title={t('purchasing.order.delivery.inspectTitle')}
+      description={t('purchasing.order.delivery.inspectHint')}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose} disabled={busy}>
+            {t('purchasing.common.cancel')}
+          </Button>
+          <Button onClick={() => void submit()} disabled={busy} loading={busy}>
+            {t('purchasing.order.delivery.complete')}
+          </Button>
+        </>
+      }
+    >
+      <Form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+        noValidate
+      >
         {error ? <Alert tone="danger">{error}</Alert> : null}
-        <p className="muted">{t('purchasing.order.delivery.inspectHint')}</p>
         <Table>
           <THead>
             <TR>
@@ -293,15 +346,7 @@ function InspectDialog({
             })}
           </TBody>
         </Table>
-        <div className="dialog__actions">
-          <Button variant="secondary" onClick={onClose} disabled={busy}>
-            {t('purchasing.common.cancel')}
-          </Button>
-          <Button onClick={() => void submit()} disabled={busy} loading={busy}>
-            {t('purchasing.order.delivery.complete')}
-          </Button>
-        </div>
-      </div>
+      </Form>
     </Dialog>
   );
 }

@@ -9,6 +9,10 @@ import {
   Card,
   Dialog,
   EmptyState,
+  Form,
+  FormGrid,
+  FormSection,
+  SelectField,
   Skeleton,
   Table,
   TBody,
@@ -16,7 +20,7 @@ import {
   TH,
   THead,
   TR,
-  TextField,
+  TextAreaField,
   useToast,
 } from '../../../components/ui';
 import { useWorkspace } from '../../../app/contexts/workspace';
@@ -147,100 +151,115 @@ function NewTransferDialog({
   };
 
   return (
-    <Dialog open onClose={onClose} title={t('inventory.transfer.newTitle')}>
-      <div className="inv-form">
-        {error ? <Alert tone="danger">{error}</Alert> : null}
-        <div className="inv-form-row">
-          <label className="field">
-            <span className="field__label">{t('inventory.transfer.from')}</span>
-            <select className="field__input" value={from} onChange={(e) => setFrom(e.target.value)}>
-              {branches.map((b) => (
-                <option key={b.branchId} value={b.branchId}>
-                  {b.branchName}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field">
-            <span className="field__label">{t('inventory.transfer.to')}</span>
-            <select className="field__input" value={to} onChange={(e) => setTo(e.target.value)}>
-              {branches
-                .filter((b) => b.branchId !== from)
-                .map((b) => (
-                  <option key={b.branchId} value={b.branchId}>
-                    {b.branchName}
-                  </option>
-                ))}
-            </select>
-          </label>
-        </div>
-
-        <div className="inv-lines-editor">
-          {lines.map((line, i) => {
-            const [pid, vid] = line.productId.split('|');
-            const bal = pid ? availableFor(pid, vid || undefined) : undefined;
-            return (
-              <div key={i} className="inv-line-row">
-                <select
-                  className="field__input"
-                  value={line.productId}
-                  onChange={(e) => setLine(i, { productId: e.target.value })}
-                  aria-label={t('inventory.transfer.pickProduct')}
-                >
-                  <option value="">{t('inventory.transfer.pickProduct')}</option>
-                  {productOptions.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  className="field__input inv-qty-input"
-                  type="number"
-                  min={1}
-                  step={1}
-                  value={line.qty}
-                  onChange={(e) => setLine(i, { qty: e.target.value })}
-                  placeholder={t('inventory.transfer.qty')}
-                  aria-label={t('inventory.transfer.qty')}
-                />
-                <span className="muted inv-line-stock">
-                  {bal ? t('inventory.transfer.available', { qty: bal.onHand }) : ''}
-                </span>
-                <Button
-                  variant="ghost"
-                  className="btn--sm"
-                  onClick={() => setLines((ls) => ls.filter((_, idx) => idx !== i))}
-                  disabled={lines.length === 1}
-                >
-                  ×
-                </Button>
-              </div>
-            );
-          })}
-          <Button
-            variant="secondary"
-            className="btn--sm"
-            onClick={() => setLines((ls) => [...ls, { productId: '', qty: '' }])}
-          >
-            {t('inventory.transfer.addLine')}
-          </Button>
-        </div>
-
-        <TextField
-          label={t('inventory.transfer.notes')}
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-        />
-        <div className="dialog__actions">
+    <Dialog
+      open
+      size="lg"
+      onClose={onClose}
+      title={t('inventory.transfer.newTitle')}
+      footer={
+        <>
           <Button variant="secondary" onClick={onClose} disabled={busy}>
             {t('inventory.common.cancel')}
           </Button>
           <Button onClick={() => void submit()} disabled={busy} loading={busy}>
             {t('inventory.transfer.submit')}
           </Button>
-        </div>
-      </div>
+        </>
+      }
+    >
+      <Form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+        noValidate
+      >
+        {error ? <Alert tone="danger">{error}</Alert> : null}
+        <FormSection>
+          <FormGrid columns={2}>
+            <SelectField
+              label={t('inventory.transfer.from')}
+              value={from}
+              onChange={(e) => setFrom(e.target.value)}
+              required
+              options={branches.map((b) => ({ value: b.branchId, label: b.branchName }))}
+            />
+            <SelectField
+              label={t('inventory.transfer.to')}
+              value={to}
+              onChange={(e) => setTo(e.target.value)}
+              required
+              options={branches
+                .filter((b) => b.branchId !== from)
+                .map((b) => ({ value: b.branchId, label: b.branchName }))}
+            />
+          </FormGrid>
+        </FormSection>
+
+        <FormSection>
+          <div className="inv-lines-editor">
+            {lines.map((line, i) => {
+              const [pid, vid] = line.productId.split('|');
+              const bal = pid ? availableFor(pid, vid || undefined) : undefined;
+              return (
+                <div key={i} className="inv-line-row">
+                  <select
+                    className="field__input field__select"
+                    value={line.productId}
+                    onChange={(e) => setLine(i, { productId: e.target.value })}
+                    aria-label={t('inventory.transfer.pickProduct')}
+                  >
+                    <option value="">{t('inventory.transfer.pickProduct')}</option>
+                    {productOptions.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    className="field__input inv-qty-input"
+                    type="number"
+                    min={1}
+                    step={1}
+                    value={line.qty}
+                    onChange={(e) => setLine(i, { qty: e.target.value })}
+                    placeholder={t('inventory.transfer.qty')}
+                    aria-label={t('inventory.transfer.qty')}
+                  />
+                  <span className="muted inv-line-stock">
+                    {bal ? t('inventory.transfer.available', { qty: bal.onHand }) : ''}
+                  </span>
+                  <Button
+                    variant="ghost"
+                    className="btn--sm"
+                    onClick={() => setLines((ls) => ls.filter((_, idx) => idx !== i))}
+                    disabled={lines.length === 1}
+                    aria-label="Remove line"
+                  >
+                    ×
+                  </Button>
+                </div>
+              );
+            })}
+            <Button
+              variant="secondary"
+              className="btn--sm"
+              onClick={() => setLines((ls) => [...ls, { productId: '', qty: '' }])}
+            >
+              {t('inventory.transfer.addLine')}
+            </Button>
+          </div>
+        </FormSection>
+
+        <FormSection>
+          <TextAreaField
+            label={t('inventory.transfer.notes')}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            rows={2}
+          />
+        </FormSection>
+      </Form>
     </Dialog>
   );
 }

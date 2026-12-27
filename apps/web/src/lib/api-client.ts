@@ -146,8 +146,20 @@ export async function apiRequestOrThrow<T>(
   options: Parameters<typeof apiRequest<T>>[1] = {},
 ): Promise<T | null> {
   const result = await apiRequest<T>(path, options);
-  if (!result.ok) throw apiHttpErrorFromResponse(result.status, result.body);
-  return result.body;
+  if (result.ok) return result.body;
+
+  // Expired access token → rotate once via the refresh cookie and retry.
+  // Only attempted when a token was actually sent (public endpoints like
+  // login must surface their own 401 untouched) and at most once per call.
+  if (result.status === 401 && authTokenProvider?.() && authRefreshHandler) {
+    const refreshed = await authRefreshHandler().catch(() => null);
+    if (refreshed) {
+      const retry = await apiRequest<T>(path, options);
+      if (retry.ok) return retry.body;
+      throw apiHttpErrorFromResponse(retry.status, retry.body);
+    }
+  }
+  throw apiHttpErrorFromResponse(result.status, result.body);
 }
 
 export { ApiConfigError } from './api-config';
@@ -161,6 +173,18 @@ let authTokenProvider: (() => string | null) | undefined;
 
 export function setAuthTokenProvider(provider: (() => string | null) | undefined): void {
   authTokenProvider = provider;
+}
+
+/**
+ * Optional refresh hook for expired access tokens. Access JWTs are short-
+ * lived (~15 min); without this, any request made after expiry fails 401
+ * until the next full session restore. The provider (api-session) registers
+ * a handler that rotates the token via the httpOnly refresh cookie.
+ */
+let authRefreshHandler: (() => Promise<string | null>) | undefined;
+
+export function setAuthRefreshHandler(handler: (() => Promise<string | null>) | undefined): void {
+  authRefreshHandler = handler;
 }
 
 function requestId(): string {

@@ -9,7 +9,9 @@ import {
   Card,
   Dialog,
   EmptyState,
+  Form,
   Pagination,
+  SelectField,
   Skeleton,
   Table,
   TBody,
@@ -17,6 +19,7 @@ import {
   TH,
   THead,
   TR,
+  TextAreaField,
   TextField,
   useToast,
 } from '../../../components/ui';
@@ -108,52 +111,13 @@ function AdjustDialog({
   };
 
   return (
-    <Dialog open onClose={onClose} title={t('inventory.adjust.title')}>
-      <div className="inv-form">
-        <p>
-          <strong>{balance.productName}</strong>
-          {balance.variantName ? ` — ${balance.variantName}` : ''} · {branchName}
-        </p>
-        <p className="muted">
-          {t('inventory.adjust.current')}: <strong>{balance.onHand}</strong>{' '}
-          {t('inventory.adjust.available')}: <strong>{availableOf(balance)}</strong>
-        </p>
-        {error ? <Alert tone="danger">{error}</Alert> : null}
-        <label className="field">
-          <span className="field__label">{t('inventory.adjust.qtyDelta')}</span>
-          <input
-            className="field__input"
-            type="number"
-            step={1}
-            value={qty}
-            onChange={(e) => setQty(e.target.value)}
-            placeholder={t('inventory.adjust.qtyPlaceholder')}
-          />
-          <span className="field__hint">
-            {t('inventory.adjust.resulting')}: <strong>{resulting}</strong>
-            {wouldGoNegative ? ` — ${t('inventory.adjust.negative')}` : ''}
-          </span>
-        </label>
-        <label className="field">
-          <span className="field__label">{t('inventory.adjust.reason')}</span>
-          <select
-            className="field__input"
-            value={reason}
-            onChange={(e) => setReason(e.target.value as AdjustmentReason)}
-          >
-            {ADJUSTMENT_REASONS.map((r) => (
-              <option key={r} value={r}>
-                {t(`inventory.adjust.reason.${r}` as TranslationKey)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <TextField
-          label={t('inventory.adjust.notes')}
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-        />
-        <div className="dialog__actions">
+    <Dialog
+      open
+      size="sm"
+      onClose={onClose}
+      title={t('inventory.adjust.title')}
+      footer={
+        <>
           <Button variant="secondary" onClick={onClose} disabled={busy}>
             {t('inventory.common.cancel')}
           </Button>
@@ -164,8 +128,54 @@ function AdjustDialog({
           >
             {t('inventory.adjust.confirm')}
           </Button>
+        </>
+      }
+    >
+      <Form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+        noValidate
+      >
+        <div>
+          <p style={{ margin: 0 }}>
+            <strong>{balance.productName}</strong>
+            {balance.variantName ? ` — ${balance.variantName}` : ''} · {branchName}
+          </p>
+          <p className="muted" style={{ margin: '0.25rem 0 0' }}>
+            {t('inventory.adjust.current')}: <strong>{balance.onHand}</strong>{' '}
+            {t('inventory.adjust.available')}: <strong>{availableOf(balance)}</strong>
+          </p>
         </div>
-      </div>
+        {error ? <Alert tone="danger">{error}</Alert> : null}
+        <TextField
+          label={t('inventory.adjust.qtyDelta')}
+          type="number"
+          step={1}
+          value={qty}
+          onChange={(e) => setQty(e.target.value)}
+          placeholder={t('inventory.adjust.qtyPlaceholder')}
+          required
+          hint={`${t('inventory.adjust.resulting')}: ${resulting}`}
+          error={wouldGoNegative ? t('inventory.adjust.negative') : undefined}
+        />
+        <SelectField
+          label={t('inventory.adjust.reason')}
+          value={reason}
+          onChange={(e) => setReason(e.target.value as AdjustmentReason)}
+          options={ADJUSTMENT_REASONS.map((r) => ({
+            value: r,
+            label: t(`inventory.adjust.reason.${r}` as TranslationKey),
+          }))}
+        />
+        <TextAreaField
+          label={t('inventory.adjust.notes')}
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          rows={2}
+        />
+      </Form>
     </Dialog>
   );
 }

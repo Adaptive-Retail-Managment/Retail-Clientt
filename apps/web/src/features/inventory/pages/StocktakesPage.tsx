@@ -9,6 +9,8 @@ import {
   Card,
   Dialog,
   EmptyState,
+  Form,
+  SelectField,
   Skeleton,
   Table,
   TBody,
@@ -16,7 +18,7 @@ import {
   TH,
   THead,
   TR,
-  TextField,
+  TextAreaField,
   useToast,
 } from '../../../components/ui';
 import { useWorkspace } from '../../../app/contexts/workspace';
@@ -79,38 +81,45 @@ function NewStocktakeDialog({
   };
 
   return (
-    <Dialog open onClose={onClose} title={t('inventory.stocktake.newTitle')}>
-      <div className="inv-form">
-        {error ? <Alert tone="danger">{error}</Alert> : null}
-        <label className="field">
-          <span className="field__label">{t('inventory.stocktake.branch')}</span>
-          <select
-            className="field__input"
-            value={branchId}
-            onChange={(e) => setBranchId(e.target.value)}
-          >
-            {branches.map((b) => (
-              <option key={b.branchId} value={b.branchId}>
-                {b.branchName}
-              </option>
-            ))}
-          </select>
-        </label>
-        <TextField
-          label={t('inventory.stocktake.notes')}
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-        />
-        <p className="muted">{t('inventory.stocktake.newHint')}</p>
-        <div className="dialog__actions">
+    <Dialog
+      open
+      size="sm"
+      onClose={onClose}
+      title={t('inventory.stocktake.newTitle')}
+      description={t('inventory.stocktake.newHint')}
+      footer={
+        <>
           <Button variant="secondary" onClick={onClose} disabled={busy}>
             {t('inventory.common.cancel')}
           </Button>
           <Button onClick={() => void submit()} disabled={busy || !branchId} loading={busy}>
             {t('inventory.stocktake.create')}
           </Button>
-        </div>
-      </div>
+        </>
+      }
+    >
+      <Form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+        noValidate
+      >
+        {error ? <Alert tone="danger">{error}</Alert> : null}
+        <SelectField
+          label={t('inventory.stocktake.branch')}
+          value={branchId}
+          onChange={(e) => setBranchId(e.target.value)}
+          required
+          options={branches.map((b) => ({ value: b.branchId, label: b.branchName }))}
+        />
+        <TextAreaField
+          label={t('inventory.stocktake.notes')}
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          rows={3}
+        />
+      </Form>
     </Dialog>
   );
 }
