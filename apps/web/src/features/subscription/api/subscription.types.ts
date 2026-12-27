@@ -85,8 +85,18 @@ export interface SubscriptionSnapshot {
 
 export interface SubscriptionService {
   getSnapshot(businessId: string): Promise<SubscriptionSnapshot>;
-  /** Owner action: start or change plan → creates a pending payment attempt. */
-  initiatePayment(businessId: string, planId: string, cycle: BillingCycle): Promise<PaymentAttempt>;
+  /**
+   * Owner action: start or change plan → creates a pending payment attempt.
+   * `eligibleBusinesses` is the caller's current qualifying-portfolio size —
+   * demo mode uses it for the mirrored multi-business discount; API mode
+   * ignores it because the server resolves pricing authoritatively.
+   */
+  initiatePayment(
+    businessId: string,
+    planId: string,
+    cycle: BillingCycle,
+    opts?: { eligibleBusinesses?: number },
+  ): Promise<PaymentAttempt>;
   /** Owner action: confirm a pending attempt was paid (manual/Chapa callback). */
   confirmPayment(businessId: string, attemptId: string): Promise<PaymentAttempt>;
   /** Owner action: cancel pending attempt. */

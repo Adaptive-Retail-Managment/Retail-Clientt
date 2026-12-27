@@ -105,8 +105,14 @@ export function useSubscription(): SubscriptionState {
 
   const initiatePayment = useCallback(
     (planId: string, cycle: BillingCycle) =>
-      act((s) => s.initiatePayment(businessId!, planId, cycle)),
-    [act, businessId],
+      act((s) =>
+        s.initiatePayment(businessId!, planId, cycle, {
+          // Demo-mode mirror input only — API mode ignores it (the server
+          // resolves the discount from real qualifying businesses).
+          eligibleBusinesses: session.memberships.length,
+        }),
+      ),
+    [act, businessId, session.memberships.length],
   );
   const confirmPayment = useCallback(
     (attemptId: string) => act((s) => s.confirmPayment(businessId!, attemptId)),

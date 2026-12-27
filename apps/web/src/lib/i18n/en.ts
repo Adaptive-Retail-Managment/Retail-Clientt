@@ -1505,6 +1505,39 @@ export const en = {
   'placeholder.back': 'Back to overview',
   'placeholder.plannedBadge': 'Planned',
   'auth.login.backHome': 'Back to home',
+  'auth.forgot.link': 'Forgot password?',
+  'auth.forgot.title': 'Account Recovery',
+  'auth.forgot.lede': 'Reset your password and regain access to your workspace.',
+  'auth.forgot.heading': 'Reset your password',
+  'auth.forgot.subheading': 'Enter your account email and we will send you a secure reset link.',
+  'auth.forgot.submit': 'Send reset link',
+  'auth.forgot.submitting': 'Sending…',
+  'auth.forgot.error.email': 'Enter your email address',
+  'auth.forgot.error.generic': 'Could not send the reset email. Please try again.',
+  'auth.forgot.sent.title': 'Check your inbox',
+  'auth.forgot.sent.body':
+    'If an account exists for {email}, a password reset link is on its way. The link expires soon — check spam if you do not see it.',
+  'auth.forgot.backToLogin': 'Back to sign in',
+  'auth.reset.title': 'Choose a New Password',
+  'auth.reset.lede': 'Set a new password for your account.',
+  'auth.reset.heading': 'New password',
+  'auth.reset.subheading': 'Your reset link is valid for a limited time.',
+  'auth.reset.newPassword': 'New password',
+  'auth.reset.confirmPassword': 'Confirm new password',
+  'auth.reset.submit': 'Reset password',
+  'auth.reset.submitting': 'Resetting…',
+  'auth.reset.error.tooShort': 'Password must be at least 8 characters',
+  'auth.reset.error.mismatch': 'Passwords do not match',
+  'auth.reset.error.invalidToken': 'This reset link is invalid or has expired. Request a new one.',
+  'auth.reset.error.missingToken': 'This reset link is missing its token. Request a new one.',
+  'auth.reset.error.unreachable':
+    'Could not reach the server. Check your connection and try again.',
+  'auth.reset.error.generic': 'Password reset failed. Please try again.',
+  'auth.reset.success.title': 'Password updated',
+  'auth.reset.success.body':
+    'Your password was changed and all sessions were signed out. Sign in with your new password.',
+  'auth.reset.backToLogin': 'Sign in',
+  'auth.reset.requestNew': 'Request a new link',
   'auth.register.link': 'New to MODERN-MANAGE? Create your account',
   'auth.register.title': 'Create your account',
   'auth.register.lede': 'Set up your owner account and first business — it takes about a minute.',
@@ -2318,6 +2351,43 @@ export const en = {
   'platform.settings.col.updated': 'Updated',
   'auth.api.error.unreachable':
     'The live API is not connected yet — the backend has not been deployed. You can explore Demo Mode instead, or try again later.',
+
+  // -- Multi-business portfolio -------------------------------------------
+  'nav.businesses': 'Businesses',
+  'shell.context.newBusiness': '+ New business',
+  'portfolio.title': 'Your businesses',
+  'portfolio.subtitle':
+    'Every business you own or belong to, with its own plan, industry and subscription.',
+  'portfolio.newBusiness': 'New business',
+  'portfolio.loading': 'Loading your businesses…',
+  'portfolio.error': 'Could not load your businesses. Please try again.',
+  'portfolio.discount.title': 'Multi-business discount',
+  'portfolio.discount.body':
+    'You have {count} qualifying businesses — your subscriptions get {percent}% off at checkout. The discount is recalculated each time you pay.',
+  'portfolio.discount.tier': '{min}+ businesses: {percent}% off',
+  'portfolio.col.plan': 'Plan',
+  'portfolio.col.renews': 'Renews / trial ends',
+  'portfolio.open': 'Open',
+  'portfolio.open.active': 'Active workspace',
+  'portfolio.manageSubscription': 'Subscription',
+  'portfolio.role.owner': 'Owner',
+  'portfolio.role.manager': 'Manager',
+  'portfolio.role.cashier': 'Cashier',
+  'portfolio.status.active': 'Active',
+  'portfolio.status.trialing': 'Trial',
+  'portfolio.status.past_due': 'Past due',
+  'portfolio.status.suspended': 'Suspended',
+  'portfolio.status.cancelled': 'Cancelled',
+  'portfolio.status.expired': 'Expired',
+  'portfolio.status.none': 'No plan',
+  'portfolio.empty.title': 'No businesses yet',
+  'portfolio.empty.body': 'Create your first business to start selling.',
+
+  // -- Subscription multi-business discount -------------------------------
+  'subscription.discount.banner':
+    'Multi-business discount: {percent}% off — {count} qualifying businesses in your portfolio.',
+  'subscription.discount.applied': '{percent}% multi-business discount applied',
+  'subscription.discount.listPrice': 'List price',
 } as const;
 
 export type TranslationKey = keyof typeof en;

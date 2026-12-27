@@ -320,3 +320,13 @@
   letter-spacing: 0.05em;
   color: var(--warning, #b45309);
 }
+
+.subscription-discount-banner {
+  margin-bottom: 1rem;
+  border-left: 3px solid var(--success, #16a34a);
+}
+
+.subscription-discount-banner p {
+  margin: 0;
+  font-weight: 600;
+}

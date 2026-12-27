@@ -12,6 +12,8 @@ import { DemoEntryPage } from '../features/demo-entry/DemoEntryPage';
 import { SystemStatusPage } from '../features/system-status/pages/SystemStatusPage';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
+import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage';
+import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
 import { VerifyEmailPage } from '../features/auth/pages/VerifyEmailPage';
 import { ResendVerificationPage } from '../features/auth/pages/ResendVerificationPage';
 import { DashboardPage } from '../features/dashboard/pages/DashboardPage';
@@ -60,6 +62,8 @@ import { EmployeesPage } from '../features/employees/pages/EmployeesPage';
 import { AiInsightsPage } from '../features/ai-insights/pages/AiInsightsPage';
 import { SubscriptionPage } from '../features/subscription/pages/SubscriptionPage';
 import { PaymentReturnPage } from '../features/subscription/pages/PaymentReturnPage';
+import { BusinessesPage } from '../features/businesses/pages/BusinessesPage';
+import { OnboardingPage } from '../features/onboarding/pages/OnboardingPage';
 
 import {
   RequireAuth,
@@ -104,6 +108,15 @@ const routes = [
     element: <VerifyEmailPage />,
   },
   {
+    path: '/forgot-password',
+    element: <ForgotPasswordPage />,
+  },
+  {
+    // Password-reset link target from the emailed URL (?token=…).
+    path: '/reset-password',
+    element: <ResetPasswordPage />,
+  },
+  {
     path: '/resend-verification',
     element: <ResendVerificationPage />,
   },
@@ -115,6 +128,16 @@ const routes = [
   {
     path: '/onboarding',
     element: <Navigate to="/register" replace />,
+  },
+  {
+    // Authenticated "add another business" wizard — standalone page like
+    // /register, guarded by session only (the API enforces ownership).
+    path: '/new-business',
+    element: (
+      <RequireAuth>
+        <OnboardingPage />
+      </RequireAuth>
+    ),
   },
   {
     path: '/app',
@@ -132,6 +155,7 @@ const routes = [
         ),
         children: [
           { index: true, element: <DashboardPage /> },
+          { path: 'businesses', element: <BusinessesPage /> },
           { path: 'products', element: <ProductsPage /> },
           { path: 'products/new', element: <ProductFormPage /> },
           { path: 'products/import', element: <ProductImportPage /> },
