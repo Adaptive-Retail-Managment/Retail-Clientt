@@ -4,7 +4,11 @@ import type { SalesService } from './sales.service';
 import type {
   CheckoutInput,
   CheckoutResult,
+  HandoverResult,
+  RegisterBranchConfig,
+  RegisterCashier,
   RegisterSession,
+  RegisterSessionDetail,
   ReconciliationException,
   Sale,
   SalePage,
@@ -60,6 +64,7 @@ interface ApiSale {
   tax?: number;
   total: number;
   payments?: { method: string; amount: number; status: string }[];
+  changeTotal?: number;
   clientTransactionId?: string;
   createdAt: string;
 }
@@ -75,6 +80,8 @@ interface ApiRegisterSession {
   openedBy?: string;
   openedByName?: string;
   openingFloat: number;
+  openingSource?: string;
+  previousShiftId?: string | null;
   closedByMembershipId?: string | null;
   closedBy?: string | null;
   closedByName?: string | null;
@@ -82,34 +89,54 @@ interface ApiRegisterSession {
   expectedCash?: number;
   actualCash?: number;
   difference?: number;
+  closingNotes?: string | null;
+  requiresReview?: boolean;
+  reviewedAt?: string | null;
   status: string;
-  createdAt?: string;
+  shiftStatus?: string;
   openedAt?: string;
+  createdAt?: string;
 }
 
 function toRegisterSession(s: ApiRegisterSession): RegisterSession {
+  const open = s.shiftStatus
+    ? s.shiftStatus === 'OPEN' || s.shiftStatus === 'CLOSING'
+    : s.status !== 'closed';
   return {
     id: s.id,
     businessId: s.businessId,
     branchId: s.branchId,
+    terminalId: s.terminalId,
     registerName: s.registerName ?? s.registerCode ?? 'Register',
+    registerCode: s.registerCode,
     openedBy: s.openedBy ?? s.cashierMembershipId ?? '',
     openedByName: s.openedByName ?? '',
     openingFloat: s.openingFloat,
+    openingSource: s.openingSource,
+    previousShiftId: s.previousShiftId ?? undefined,
     closedBy: s.closedBy ?? s.closedByMembershipId ?? undefined,
     closedByName: s.closedByName ?? undefined,
     closedAt: s.closedAt,
     expectedCash: s.expectedCash,
     actualCash: s.actualCash,
     difference: s.difference,
-    status: s.status === 'closed' ? 'closed' : 'open',
+    closingNotes: s.closingNotes ?? undefined,
+    requiresReview: s.requiresReview,
+    reviewedAt: s.reviewedAt ?? undefined,
+    shiftStatus: s.shiftStatus as RegisterSession['shiftStatus'],
+    status: open ? 'open' : 'closed',
+    openedAt: s.openedAt,
     createdAt: s.createdAt ?? s.openedAt ?? '',
   };
 }
 
 function toSale(s: ApiSale): Sale {
   const pay = s.payments?.[0];
-  const method = (pay?.method ?? 'CASH').toLowerCase() as 'cash' | 'card';
+  const method = ((pay?.method ?? 'CASH').toLowerCase() === 'cash' ? 'cash' : 'card') as
+    'cash' | 'card';
+  const cashAmount = (s.payments ?? [])
+    .filter((p) => p.method === 'CASH')
+    .reduce((a, p) => a + p.amount, 0);
   return {
     id: s.id,
     receiptNo: s.receiptNo ?? s.receiptNumber ?? s.id,
@@ -137,9 +164,10 @@ function toSale(s: ApiSale): Sale {
     payment: {
       method,
       amountTendered: pay?.amount,
-      changeGiven: 0,
-      status: pay?.status === 'captured' ? 'completed' : 'simulated',
+      changeGiven: s.changeTotal ?? 0,
+      status: pay?.status === 'CAPTURED' ? 'completed' : 'simulated',
     },
+    cashAmount: cashAmount > 0 ? cashAmount : undefined,
     status: s.status === 'voided' ? 'voided' : 'completed',
     clientTransactionId: s.clientTransactionId,
     syncStatus: s.clientTransactionId ? 'synced' : 'synced',
@@ -169,6 +197,14 @@ export class ApiSalesService implements SalesService {
 
   private async post<T>(path: string, body?: unknown): Promise<T> {
     return unwrap<T>(await apiRequestOrThrow<unknown>(path, { method: 'POST', body: body ?? {} }));
+  }
+
+  private async put<T>(path: string, body?: unknown): Promise<T> {
+    return unwrap<T>(await apiRequestOrThrow<unknown>(path, { method: 'PUT', body: body ?? {} }));
+  }
+
+  private async patch<T>(path: string, body?: unknown): Promise<T> {
+    return unwrap<T>(await apiRequestOrThrow<unknown>(path, { method: 'PATCH', body: body ?? {} }));
   }
 
   async listSellable(businessId: string, branchId: string): Promise<SellableItem[]> {
@@ -216,6 +252,37 @@ export class ApiSalesService implements SalesService {
     return items.map(toRegisterSession);
   }
 
+  async getSessionDetail(businessId: string, sessionId: string): Promise<RegisterSessionDetail> {
+    const res = await this.get<
+      ApiRegisterSession & {
+        handovers?: {
+          id: string;
+          fromMembershipId: string;
+          toMembershipId: string;
+          expectedCash: number;
+          actualCash: number;
+          variance: number;
+          notes?: string;
+          createdAt: string;
+        }[];
+      }
+    >(`${base(businessId)}/register-sessions/${encodeURIComponent(sessionId)}`);
+    const { handovers, ...session } = res;
+    return {
+      session: toRegisterSession(session),
+      handovers: (handovers ?? []).map((h) => ({
+        id: h.id,
+        fromMembershipId: h.fromMembershipId,
+        toMembershipId: h.toMembershipId,
+        expectedCash: h.expectedCash,
+        actualCash: h.actualCash,
+        variance: h.variance,
+        notes: h.notes,
+        createdAt: h.createdAt,
+      })),
+    };
+  }
+
   async getOpenSession(businessId: string, branchId: string): Promise<RegisterSession | null> {
     const session = await this.get<ApiRegisterSession | null>(
       `${base(businessId)}/branches/${encodeURIComponent(branchId)}/register-sessions/current`,
@@ -223,13 +290,21 @@ export class ApiSalesService implements SalesService {
     return session ? toRegisterSession(session) : null;
   }
 
+  async ensureSession(businessId: string, branchId: string): Promise<RegisterSession> {
+    const session = await this.post<ApiRegisterSession>(
+      `${base(businessId)}/branches/${encodeURIComponent(branchId)}/register-sessions/ensure`,
+      {},
+    );
+    return toRegisterSession(session);
+  }
+
   async openSession(
     businessId: string,
-    input: { branchId: string; registerName?: string; openingFloat: number },
+    input: { branchId: string; registerName?: string; openingFloat?: number },
   ): Promise<RegisterSession> {
     const session = await this.post<ApiRegisterSession>(
       `${base(businessId)}/branches/${encodeURIComponent(input.branchId)}/register-sessions`,
-      { openingFloat: input.openingFloat },
+      input.openingFloat === undefined ? {} : { openingFloat: input.openingFloat },
     );
     return toRegisterSession(session);
   }
@@ -237,13 +312,102 @@ export class ApiSalesService implements SalesService {
   async closeSession(
     businessId: string,
     sessionId: string,
-    input: { actualCash: number },
+    input: { actualCash: number; notes?: string },
   ): Promise<RegisterSession> {
     const session = await this.post<ApiRegisterSession>(
       `${base(businessId)}/register-sessions/${encodeURIComponent(sessionId)}/close`,
-      { actualCash: input.actualCash },
+      { actualCash: input.actualCash, notes: input.notes },
     );
     return toRegisterSession(session);
+  }
+
+  async recordMovement(
+    businessId: string,
+    sessionId: string,
+    input: { type: 'CASH_IN' | 'CASH_OUT'; amount: number; reason?: string },
+  ): Promise<void> {
+    await this.post(
+      `${base(businessId)}/register-sessions/${encodeURIComponent(sessionId)}/movements`,
+      input,
+    );
+  }
+
+  async handoverSession(
+    businessId: string,
+    sessionId: string,
+    input: { toMembershipId: string; actualCash: number; notes?: string },
+  ): Promise<HandoverResult> {
+    const res = await this.post<{
+      handover: {
+        id: string;
+        fromShiftId: string;
+        toShiftId: string;
+        fromMembershipId: string;
+        toMembershipId: string;
+        expectedCash: number;
+        actualCash: number;
+        variance: number;
+        notes?: string;
+        createdAt: string;
+      };
+      fromSession: ApiRegisterSession;
+      toSession: ApiRegisterSession;
+    }>(`${base(businessId)}/register-sessions/${encodeURIComponent(sessionId)}/handover`, input);
+    return {
+      handover: res.handover,
+      fromSession: toRegisterSession(res.fromSession),
+      toSession: toRegisterSession(res.toSession),
+    };
+  }
+
+  async listOpenSessions(businessId: string, branchId?: string): Promise<RegisterSession[]> {
+    const rows = await this.get<ApiRegisterSession[] | { items: ApiRegisterSession[] }>(
+      `${base(businessId)}/register-sessions/open${qs({ branchId })}`,
+    );
+    const items = Array.isArray(rows) ? rows : (rows.items ?? []);
+    return items.map(toRegisterSession);
+  }
+
+  async listRegisterCashiers(businessId: string, branchId: string): Promise<RegisterCashier[]> {
+    return this.get<RegisterCashier[]>(
+      `${base(businessId)}/branches/${encodeURIComponent(branchId)}/register-cashiers`,
+    );
+  }
+
+  async getRegisterConfig(businessId: string, branchId: string): Promise<RegisterBranchConfig> {
+    return this.get<RegisterBranchConfig>(
+      `${base(businessId)}/branches/${encodeURIComponent(branchId)}/register-config`,
+    );
+  }
+
+  async updateRegisterConfig(
+    businessId: string,
+    branchId: string,
+    input: Partial<{
+      autoOpen: boolean;
+      openingFloat: number | null;
+      varianceReviewThreshold: number;
+      staleHours: number;
+    }>,
+  ): Promise<RegisterBranchConfig> {
+    // The PUT response omits the terminals list — refetch the full config.
+    await this.put(
+      `${base(businessId)}/branches/${encodeURIComponent(branchId)}/register-config`,
+      input,
+    );
+    return this.getRegisterConfig(businessId, branchId);
+  }
+
+  async updateTerminal(
+    businessId: string,
+    branchId: string,
+    terminalId: string,
+    input: { name?: string; defaultOpeningFloat?: number | null },
+  ): Promise<RegisterBranchConfig['terminals'][number]> {
+    return this.patch<RegisterBranchConfig['terminals'][number]>(
+      `${base(businessId)}/branches/${encodeURIComponent(branchId)}/pos-terminals/${encodeURIComponent(terminalId)}`,
+      input,
+    );
   }
 
   async checkout(businessId: string, input: CheckoutInput): Promise<CheckoutResult> {
@@ -252,16 +416,27 @@ export class ApiSalesService implements SalesService {
       (typeof crypto !== 'undefined' && 'randomUUID' in crypto
         ? crypto.randomUUID()
         : `tx-${Date.now()}`);
+    const toBackendMethod = (m: string) => (m === 'cash' ? 'CASH' : 'CARD');
     const body = {
       lines: input.lines.map((l) => ({
         variantId: l.variantId ?? l.productId, // productId fallback rejected server-side if invalid
         quantity: l.qty,
       })),
-      payment: {
-        method: input.payment.method === 'card' ? 'CARD' : 'CASH',
-        amountTendered: input.payment.amountTendered,
-      },
-      discount: input.payment.discount,
+      ...(input.payments?.length
+        ? {
+            payments: input.payments.map((p) => ({
+              method: toBackendMethod(p.method),
+              amount: p.amount,
+              amountTendered: p.amountTendered,
+            })),
+          }
+        : {
+            payment: {
+              method: toBackendMethod(input.payment.method),
+              amountTendered: input.payment.amountTendered,
+            },
+          }),
+      discount: input.payments?.length ? undefined : input.payment.discount,
       idempotencyKey: clientTransactionId,
       clientTransactionId,
       shiftId: input.registerSessionId,

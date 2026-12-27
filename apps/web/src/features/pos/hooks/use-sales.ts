@@ -10,6 +10,8 @@ import type { SalesActor } from '../api/demo-sales.service';
 import type { SalesService } from '../api/sales.service';
 import type {
   ReconciliationException,
+  RegisterBranchConfig,
+  RegisterCashier,
   RegisterSession,
   Sale,
   SalePage,
@@ -41,6 +43,8 @@ export interface SalesContext {
   canViewSales: boolean;
   /** True when the actor may inspect returns / resolve exceptions. */
   canPhysical: boolean;
+  /** Permission check for the active business (UX gating only). */
+  can: (permission: string) => boolean;
   actorName: string;
 }
 
@@ -75,6 +79,7 @@ export function useSalesService(): SalesContext {
     canSell: can('pos.access'),
     canViewSales: can('sales.view') || can('pos.access'),
     canPhysical: can('inventory.manage') || can('inventory.physical'),
+    can,
     actorName: actor.displayName,
   };
 }
@@ -149,6 +154,48 @@ export function useOpenSession(
     [branchId],
   );
   return useResource(service, businessId && branchId ? businessId : null, load, [branchId]);
+}
+
+export function useOpenSessions(
+  service: SalesService | null,
+  businessId: string | null,
+  branchId?: string | null,
+): LoadState<RegisterSession[]> {
+  const load = useCallback(
+    (svc: SalesService, biz: string) => svc.listOpenSessions(biz, branchId ?? undefined),
+    [branchId],
+  );
+  return useResource(service, businessId, load, [branchId]);
+}
+
+export function useRegisterConfig(
+  service: SalesService | null,
+  businessId: string | null,
+  branchId: string | null,
+): LoadState<RegisterBranchConfig> {
+  const load = useCallback(
+    (svc: SalesService, biz: string) =>
+      branchId ? svc.getRegisterConfig(biz, branchId) : Promise.reject(new Error('no branch')),
+    [branchId],
+  );
+  return useResource(service, businessId && branchId ? businessId : null, load, [branchId]);
+}
+
+export function useRegisterCashiers(
+  service: SalesService | null,
+  businessId: string | null,
+  branchId: string | null,
+  enabled = true,
+): LoadState<RegisterCashier[]> {
+  const load = useCallback(
+    (svc: SalesService, biz: string) =>
+      branchId ? svc.listRegisterCashiers(biz, branchId) : Promise.resolve([]),
+    [branchId],
+  );
+  return useResource(service, enabled && businessId && branchId ? businessId : null, load, [
+    branchId,
+    enabled,
+  ]);
 }
 
 export function useSales(

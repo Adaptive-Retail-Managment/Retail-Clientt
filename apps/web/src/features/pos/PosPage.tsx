@@ -10,11 +10,12 @@ import { getBusinessContextService, getCatalogService } from '../../lib/service-
 import type { ProductCategory } from '../catalog/api/catalog.types';
 import { formatETB } from '../dashboard/lib/format';
 import { computeSaleTotals } from './api/pricing';
-import type { Sale } from './api/sales.types';
+import type { RegisterSession, Sale } from './api/sales.types';
 import type { SalesService } from './api/sales.service';
 import {
-  useOpenSession,
   usePendingTransactions,
+  useRegisterCashiers,
+  useRegisterConfig,
   useSalesBusinessProfile,
   useSalesService,
   useSellableItems,
@@ -65,15 +66,28 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
   const [online, setOnline] = useState(() => navigator.onLine);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [receiptSale, setReceiptSale] = useState<Sale | null>(null);
-  const [registerOpen, setRegisterOpen] = useState(false);
-  const [openingFloat, setOpeningFloat] = useState('500');
   const [closingCash, setClosingCash] = useState('');
+  const [closingNotes, setClosingNotes] = useState('');
   const [closeOpen, setCloseOpen] = useState(false);
+  const [handoverOpen, setHandoverOpen] = useState(false);
+  const [handoverCashier, setHandoverCashier] = useState('');
+  const [handoverCash, setHandoverCash] = useState('');
+  const [handoverNotes, setHandoverNotes] = useState('');
+  const [movementOpen, setMovementOpen] = useState(false);
+  const [movementType, setMovementType] = useState<'CASH_IN' | 'CASH_OUT'>('CASH_IN');
+  const [movementAmount, setMovementAmount] = useState('');
+  const [movementReason, setMovementReason] = useState('');
+  const [registerSession, setRegisterSession] = useState<RegisterSession | null>(null);
+  const [sessionStatus, setSessionStatus] = useState<'loading' | 'ready' | 'conflict' | 'error'>(
+    'loading',
+  );
+  const [sessionError, setSessionError] = useState('');
   const [branchGuard, setBranchGuard] = useState(false);
   const prevBranch = useRef(branchId);
 
   const sellable = useSellableItems(service, businessId, branchId);
-  const openSession = useOpenSession(service, businessId, branchId);
+  const registerConfig = useRegisterConfig(service, businessId, branchId);
+  const registerCashiers = useRegisterCashiers(service, businessId, branchId, handoverOpen);
   const pending = usePendingTransactions(service, businessId);
   const profile = useSalesBusinessProfile(businessId);
 
@@ -166,6 +180,50 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
   const memberIds = new Set(session.memberships.map((m) => m.businessId));
   const memberProfiles = profiles.filter((p) => memberIds.has(p.businessId));
 
+  // Automatic register management: entering POS resumes the cashier's open
+  // session or auto-opens one from branch config. Runs once per
+  // business/branch/cashier — an explicit close or handover leaves the gate
+  // up until the cashier chooses to open again (never auto-reopens).
+  const ensureSession = useCallback(async () => {
+    if (!businessId || !branchId || !ctx.canSell) {
+      setRegisterSession(null);
+      setSessionStatus('ready');
+      setSessionError('');
+      return;
+    }
+    setSessionStatus('loading');
+    setSessionError('');
+    try {
+      const s = await service.ensureSession(businessId, branchId);
+      setRegisterSession(s);
+      setSessionStatus('ready');
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : '';
+      setRegisterSession(null);
+      setSessionError(msg);
+      setSessionStatus(/in use|handover|another cashier/i.test(msg) ? 'conflict' : 'error');
+    }
+  }, [service, businessId, branchId, ctx.canSell]);
+
+  const ensureRanFor = useRef('');
+  useEffect(() => {
+    if (!businessId || !branchId) return;
+    const key = `${businessId}|${branchId}|${session.user?.id ?? ''}`;
+    if (ensureRanFor.current === key) return;
+    ensureRanFor.current = key;
+    void ensureSession();
+  }, [businessId, branchId, session.user?.id, ensureSession]);
+
+  /** Quietly re-fetch the caller's open session (post movement/checkout). */
+  const refreshSessionQuietly = useCallback(async () => {
+    if (!businessId || !branchId) return;
+    try {
+      setRegisterSession(await service.getOpenSession(businessId, branchId));
+    } catch {
+      /* keep the last known session */
+    }
+  }, [service, businessId, branchId]);
+
   const filtered = useMemo(() => {
     const items = sellable.data ?? [];
     const q = query.trim().toLowerCase();
@@ -238,31 +296,43 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
 
   const itemCount = cart.reduce((n, l) => n + l.qty, 0);
   const pendingCount = pending.data?.length ?? 0;
-  const hasSession = (openSession.data ?? null) !== null;
+  const hasSession = registerSession !== null;
+
+  const staleHours = registerConfig.data?.staleHours ?? 24;
+  const sessionAgeHours = registerSession?.openedAt
+    ? (Date.now() - new Date(registerSession.openedAt).getTime()) / 3_600_000
+    : 0;
+  const isStale = hasSession && sessionAgeHours > staleHours;
 
   const refreshAll = useCallback(() => {
     sellable.refresh();
-    openSession.refresh();
+    void refreshSessionQuietly();
     pending.refresh();
-  }, [sellable, openSession, pending]);
+  }, [sellable, pending, refreshSessionQuietly]);
 
   const handleCheckout = async (input: {
     method: 'cash' | 'card';
     amountTendered?: number;
     discount?: number;
+    payments?: { method: 'cash' | 'card'; amount?: number; amountTendered?: number }[];
   }) => {
     if (!businessId || !branchId) return;
 
     try {
       const result = await service.checkout(businessId, {
         branchId,
-        registerSessionId: openSession.data?.id,
+        registerSessionId: registerSession?.id,
         lines: cart.map((l) => ({
           productId: l.productId,
           variantId: l.variantId,
           qty: l.qty,
         })),
-        payment: input,
+        payment: {
+          method: input.payments?.some((p) => p.method === 'cash') ? 'cash' : input.method,
+          amountTendered: input.amountTendered,
+          discount: input.discount,
+        },
+        payments: input.payments,
       });
 
       setCart([]);
@@ -278,39 +348,72 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
     }
   };
 
-  const handleOpenRegister = async () => {
-    if (!businessId || !branchId) return;
-
-    try {
-      await service.openSession(businessId, {
-        branchId,
-        openingFloat: Number(openingFloat) || 0,
-      });
-
-      setRegisterOpen(false);
-      openSession.refresh();
-      toast(t('pos.registerOpened'), 'success');
-    } catch (e) {
-      toast(e instanceof Error ? e.message : t('pos.registerOpenFailed'), 'error');
-    }
-  };
-
   const handleCloseRegister = async () => {
-    const currentSession = openSession.data;
-
-    if (!businessId || !currentSession) return;
+    if (!businessId || !registerSession) return;
 
     try {
-      await service.closeSession(businessId, currentSession.id, {
+      await service.closeSession(businessId, registerSession.id, {
         actualCash: Number(closingCash) || 0,
+        notes: closingNotes.trim() || undefined,
       });
 
       setCloseOpen(false);
       setClosingCash('');
-      openSession.refresh();
+      setClosingNotes('');
+      setRegisterSession(null);
+      setSessionStatus('ready');
+      sellable.refresh();
+      pending.refresh();
       toast(t('pos.registerClosed'), 'success');
     } catch (e) {
       toast(e instanceof Error ? e.message : t('pos.registerCloseFailed'), 'error');
+    }
+  };
+
+  const handleHandover = async () => {
+    if (!businessId || !registerSession || !handoverCashier) return;
+
+    try {
+      await service.handoverSession(businessId, registerSession.id, {
+        toMembershipId: handoverCashier,
+        actualCash: Number(handoverCash) || 0,
+        notes: handoverNotes.trim() || undefined,
+      });
+
+      setHandoverOpen(false);
+      setHandoverCashier('');
+      setHandoverCash('');
+      setHandoverNotes('');
+      setRegisterSession(null);
+      setSessionStatus('ready');
+      toast(t('pos.handoverDone'), 'success');
+    } catch (e) {
+      toast(e instanceof Error ? e.message : t('pos.handoverFailed'), 'error');
+    }
+  };
+
+  const handleMovement = async () => {
+    if (!businessId || !registerSession) return;
+    const amount = Number(movementAmount);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      toast(t('pos.movementInvalid'), 'error');
+      return;
+    }
+
+    try {
+      await service.recordMovement(businessId, registerSession.id, {
+        type: movementType,
+        amount,
+        reason: movementReason.trim() || undefined,
+      });
+
+      setMovementOpen(false);
+      setMovementAmount('');
+      setMovementReason('');
+      await refreshSessionQuietly();
+      toast(t('pos.movementDone'), 'success');
+    } catch (e) {
+      toast(e instanceof Error ? e.message : t('pos.movementFailed'), 'error');
     }
   };
 
@@ -448,28 +551,28 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
             <Alert tone="info">{t('pos.selectContext')}</Alert>
           )}
         </div>
-      ) : !hasSession && openSession.status === 'ready' ? (
+      ) : sessionStatus === 'loading' ? (
         <div className="pos-gate">
           <div className="pos-gate__card">
-            <h2>{t('pos.registerRequired')}</h2>
-            <p className="muted">{t('pos.registerRequiredHint')}</p>
+            <p className="muted" role="status">
+              {t('pos.registerOpening')}
+            </p>
+          </div>
+        </div>
+      ) : !hasSession ? (
+        <div className="pos-gate">
+          <div className="pos-gate__card">
+            <h2>
+              {sessionStatus === 'conflict' ? t('pos.registerInUse') : t('pos.registerRequired')}
+            </h2>
+            <p className="muted">
+              {sessionStatus === 'conflict'
+                ? t('pos.registerInUseHint')
+                : sessionError || t('pos.registerRequiredHint')}
+            </p>
 
             {ctx.canSell ? (
-              <div className="inv-form">
-                <label className="field">
-                  <span className="field__label">{t('pos.openingFloat')}</span>
-                  <input
-                    className="field__input"
-                    type="number"
-                    min={0}
-                    step={0.01}
-                    value={openingFloat}
-                    onChange={(e) => setOpeningFloat(e.target.value)}
-                  />
-                </label>
-
-                <Button onClick={() => void handleOpenRegister()}>{t('pos.openRegister')}</Button>
-              </div>
+              <Button onClick={() => void ensureSession()}>{t('pos.openRegister')}</Button>
             ) : (
               <p className="muted">{t('pos.noTillAccess')}</p>
             )}
@@ -587,8 +690,12 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
               <div className="pos-cart__session">
                 {ctx.canSell ? (
                   <>
-                    <Button variant="secondary" onClick={() => setRegisterOpen(true)}>
-                      {t('pos.openRegister')}
+                    <Button variant="secondary" onClick={() => setMovementOpen(true)}>
+                      {t('pos.cashInOut')}
+                    </Button>
+
+                    <Button variant="secondary" onClick={() => setHandoverOpen(true)}>
+                      {t('pos.handover')}
                     </Button>
 
                     <Button variant="ghost" onClick={() => setCloseOpen(true)}>
@@ -605,13 +712,24 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
               </div>
             </div>
 
-            {openSession.data ? (
-              <p className="pos-session muted">
-                {openSession.data.registerName} ·{' '}
-                {t('pos.openedBy', {
-                  name: openSession.data.openedByName,
-                })}
-              </p>
+            {registerSession ? (
+              <>
+                <p className="pos-session muted">
+                  {registerSession.registerName} ·{' '}
+                  {t('pos.openedBy', {
+                    name: registerSession.openedByName,
+                  })}
+                  {registerSession.expectedCash !== undefined
+                    ? ` · ${t('pos.expectedCash')}: ${formatETB(registerSession.expectedCash)}`
+                    : ''}
+                </p>
+
+                {isStale ? (
+                  <Badge tone="warning">
+                    {t('pos.staleSession', { hours: Math.floor(sessionAgeHours) })}
+                  </Badge>
+                ) : null}
+              </>
             ) : null}
 
             {cart.length === 0 ? (
@@ -737,49 +855,13 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
         onClose={() => setReceiptSale(null)}
       />
 
-      {/* Open register dialog (alternate entry from cart header). */}
-      <Dialog
-        open={registerOpen}
-        size="sm"
-        onClose={() => setRegisterOpen(false)}
-        title={t('pos.openRegister')}
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setRegisterOpen(false)}>
-              {t('inventory.common.cancel')}
-            </Button>
-            <Button onClick={() => void handleOpenRegister()}>{t('pos.openRegister')}</Button>
-          </>
-        }
-      >
-        <form
-          className="ui-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void handleOpenRegister();
-          }}
-        >
-          <label className="field">
-            <span className="field__label">{t('pos.openingFloat')}</span>
-            <input
-              className="field__input"
-              type="number"
-              min={0}
-              step={0.01}
-              value={openingFloat}
-              onChange={(e) => setOpeningFloat(e.target.value)}
-            />
-          </label>
-        </form>
-      </Dialog>
-
-      {/* Close register dialog — expected vs counted cash. */}
+      {/* Close register dialog — physical count vs server-expected cash. */}
       <Dialog
         open={closeOpen}
         size="sm"
         onClose={() => setCloseOpen(false)}
         title={t('pos.closeRegister')}
-        description={`${t('pos.expectedCashHint')} — ${openSession.data?.registerName ?? ''}`}
+        description={`${registerSession?.registerName ?? ''} · ${t('pos.expectedCashHint')}`}
         footer={
           <>
             <Button variant="secondary" onClick={() => setCloseOpen(false)}>
@@ -796,6 +878,13 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
             void handleCloseRegister();
           }}
         >
+          {registerSession?.expectedCash !== undefined ? (
+            <p className="pos-totals__row">
+              <span>{t('pos.expectedCash')}</span>
+              <strong>{formatETB(registerSession.expectedCash)}</strong>
+            </p>
+          ) : null}
+
           <label className="field">
             <span className="field__label">{t('pos.actualCash')}</span>
             <input
@@ -805,6 +894,186 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
               step={0.01}
               value={closingCash}
               onChange={(e) => setClosingCash(e.target.value)}
+            />
+          </label>
+
+          {(() => {
+            const actual = Number(closingCash);
+            if (
+              registerSession?.expectedCash === undefined ||
+              !Number.isFinite(actual) ||
+              closingCash === ''
+            ) {
+              return null;
+            }
+            const diff = Math.round((actual - registerSession.expectedCash) * 100) / 100;
+            const threshold = registerConfig.data?.varianceReviewThreshold ?? 100;
+            return (
+              <>
+                <p className="pos-totals__row">
+                  <span>{t('pos.difference')}</span>
+                  <strong>{formatETB(diff)}</strong>
+                </p>
+                {Math.abs(diff) > threshold ? (
+                  <Alert tone="warning">{t('pos.requiresReview')}</Alert>
+                ) : null}
+              </>
+            );
+          })()}
+
+          <label className="field">
+            <span className="field__label">{t('pos.closingNotes')}</span>
+            <input
+              className="field__input"
+              type="text"
+              maxLength={300}
+              value={closingNotes}
+              onChange={(e) => setClosingNotes(e.target.value)}
+              placeholder={t('pos.closingNotesHint')}
+            />
+          </label>
+        </form>
+      </Dialog>
+
+      {/* Cash in/out — manual drawer movements against the open session. */}
+      <Dialog
+        open={movementOpen}
+        size="sm"
+        onClose={() => setMovementOpen(false)}
+        title={t('pos.cashInOut')}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setMovementOpen(false)}>
+              {t('inventory.common.cancel')}
+            </Button>
+            <Button onClick={() => void handleMovement()}>{t('pos.recordMovement')}</Button>
+          </>
+        }
+      >
+        <form
+          className="ui-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void handleMovement();
+          }}
+        >
+          <div className="pos-pay" role="group" aria-label={t('pos.movementType')}>
+            <button
+              type="button"
+              className="pos-pay__option"
+              data-active={movementType === 'CASH_IN' || undefined}
+              onClick={() => setMovementType('CASH_IN')}
+            >
+              {t('pos.cashIn')}
+            </button>
+            <button
+              type="button"
+              className="pos-pay__option"
+              data-active={movementType === 'CASH_OUT' || undefined}
+              onClick={() => setMovementType('CASH_OUT')}
+            >
+              {t('pos.cashOut')}
+            </button>
+          </div>
+
+          <label className="field">
+            <span className="field__label">{t('pos.movementAmount')}</span>
+            <input
+              className="field__input"
+              type="number"
+              min={0}
+              step={0.01}
+              value={movementAmount}
+              onChange={(e) => setMovementAmount(e.target.value)}
+            />
+          </label>
+
+          <label className="field">
+            <span className="field__label">{t('pos.movementReason')}</span>
+            <input
+              className="field__input"
+              type="text"
+              maxLength={200}
+              value={movementReason}
+              onChange={(e) => setMovementReason(e.target.value)}
+            />
+          </label>
+        </form>
+      </Dialog>
+
+      {/* Handover — physical count, close, transfer to another cashier. */}
+      <Dialog
+        open={handoverOpen}
+        size="sm"
+        onClose={() => setHandoverOpen(false)}
+        title={t('pos.handoverTitle')}
+        description={t('pos.handoverHint')}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setHandoverOpen(false)}>
+              {t('inventory.common.cancel')}
+            </Button>
+            <Button onClick={() => void handleHandover()} disabled={!handoverCashier}>
+              {t('pos.handoverConfirm')}
+            </Button>
+          </>
+        }
+      >
+        <form
+          className="ui-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void handleHandover();
+          }}
+        >
+          {registerSession?.expectedCash !== undefined ? (
+            <p className="pos-totals__row">
+              <span>{t('pos.expectedCash')}</span>
+              <strong>{formatETB(registerSession.expectedCash)}</strong>
+            </p>
+          ) : null}
+
+          <label className="field">
+            <span className="field__label">{t('pos.handoverTo')}</span>
+            <select
+              className="field__input"
+              value={handoverCashier}
+              onChange={(e) => setHandoverCashier(e.target.value)}
+            >
+              <option value="">{t('pos.selectCashier')}</option>
+              {(registerCashiers.data ?? [])
+                .filter((c) => c.membershipId !== registerSession?.openedBy)
+                .map((c) => (
+                  <option key={c.membershipId} value={c.membershipId}>
+                    {c.displayName}
+                  </option>
+                ))}
+            </select>
+            {registerCashiers.data?.length === 0 ? (
+              <small className="muted">{t('pos.noCashiers')}</small>
+            ) : null}
+          </label>
+
+          <label className="field">
+            <span className="field__label">{t('pos.actualCash')}</span>
+            <input
+              className="field__input"
+              type="number"
+              min={0}
+              step={0.01}
+              value={handoverCash}
+              onChange={(e) => setHandoverCash(e.target.value)}
+            />
+          </label>
+
+          <label className="field">
+            <span className="field__label">{t('pos.closingNotes')}</span>
+            <input
+              className="field__input"
+              type="text"
+              maxLength={300}
+              value={handoverNotes}
+              onChange={(e) => setHandoverNotes(e.target.value)}
             />
           </label>
         </form>
@@ -851,35 +1120,63 @@ function CheckoutDialog({
     method: 'cash' | 'card';
     amountTendered?: number;
     discount?: number;
+    payments?: { method: 'cash' | 'card'; amount?: number; amountTendered?: number }[];
   }) => void;
 }) {
   const { t } = useTranslation();
-  const [method, setMethod] = useState<'cash' | 'card'>('cash');
+  const [method, setMethod] = useState<'cash' | 'card' | 'split'>('cash');
   const [tendered, setTendered] = useState('');
   const [discount, setDiscount] = useState('');
+  const [cashPart, setCashPart] = useState('');
   const [busy, setBusy] = useState(false);
 
   const tenderedNum = Number(tendered);
   const discountNum = Math.min(Number(discount) || 0, subtotal);
   const discountedTotal = computeSaleTotals(subtotal, discountNum).total;
+  const cashPartNum = Number(cashPart);
+  const cardPartNum =
+    method === 'split' && Number.isFinite(cashPartNum)
+      ? Math.round((discountedTotal - cashPartNum) * 100) / 100
+      : 0;
 
   const change =
-    method === 'cash' && Number.isFinite(tenderedNum)
-      ? Math.round((tenderedNum - discountedTotal) * 100) / 100
+    (method === 'cash' || method === 'split') && Number.isFinite(tenderedNum)
+      ? Math.round((tenderedNum - (method === 'split' ? cashPartNum : discountedTotal)) * 100) / 100
       : null;
 
+  const splitValid =
+    method !== 'split' ||
+    (Number.isFinite(cashPartNum) &&
+      cashPartNum > 0 &&
+      cashPartNum < discountedTotal &&
+      cardPartNum > 0);
+
   const insufficient =
-    method === 'cash' && (!Number.isFinite(tenderedNum) || tenderedNum < discountedTotal);
+    (method === 'cash' && (!Number.isFinite(tenderedNum) || tenderedNum < discountedTotal)) ||
+    (method === 'split' &&
+      (!splitValid || !Number.isFinite(tenderedNum) || tenderedNum < cashPartNum));
 
   const confirm = async () => {
     setBusy(true);
 
     try {
-      onConfirm({
-        method,
-        amountTendered: method === 'cash' ? tenderedNum : undefined,
-        discount: discountNum > 0 ? discountNum : undefined,
-      });
+      if (method === 'split') {
+        onConfirm({
+          method: 'cash',
+          amountTendered: tenderedNum,
+          discount: discountNum > 0 ? discountNum : undefined,
+          payments: [
+            { method: 'cash', amount: cashPartNum, amountTendered: tenderedNum },
+            { method: 'card', amount: cardPartNum },
+          ],
+        });
+      } else {
+        onConfirm({
+          method,
+          amountTendered: method === 'cash' ? tenderedNum : undefined,
+          discount: discountNum > 0 ? discountNum : undefined,
+        });
+      }
     } finally {
       setBusy(false);
     }
@@ -931,9 +1228,19 @@ function CheckoutDialog({
           >
             {t('pos.cardSimulated')}
           </button>
+
+          <button
+            type="button"
+            className="pos-pay__option"
+            data-active={method === 'split' || undefined}
+            onClick={() => setMethod('split')}
+          >
+            {t('pos.split')}
+          </button>
         </div>
 
         {method === 'card' ? <p className="muted">{t('pos.cardSimulatedHint')}</p> : null}
+        {method === 'split' ? <p className="muted">{t('pos.splitHint')}</p> : null}
 
         <label className="field">
           <span className="field__label">{t('pos.discount')}</span>
@@ -948,7 +1255,29 @@ function CheckoutDialog({
           />
         </label>
 
-        {method === 'cash' ? (
+        {method === 'split' ? (
+          <>
+            <label className="field">
+              <span className="field__label">{t('pos.cashPortion')}</span>
+              <input
+                className="field__input"
+                type="number"
+                min={0}
+                max={discountedTotal}
+                step={0.01}
+                value={cashPart}
+                onChange={(e) => setCashPart(e.target.value)}
+              />
+            </label>
+
+            <p className="pos-totals__row">
+              <span>{t('pos.cardPortion')}</span>
+              <strong>{Number.isFinite(cardPartNum) ? formatETB(cardPartNum) : '—'}</strong>
+            </p>
+          </>
+        ) : null}
+
+        {method === 'cash' || method === 'split' ? (
           <>
             <label className="field">
               <span className="field__label">{t('pos.amountTendered')}</span>
@@ -968,7 +1297,13 @@ function CheckoutDialog({
               <strong>{change !== null ? formatETB(Math.max(0, change)) : '—'}</strong>
             </p>
 
-            {insufficient ? <Alert tone="danger">{t('pos.insufficientPayment')}</Alert> : null}
+            {insufficient && (method === 'cash' || !splitValid) ? (
+              <Alert tone="danger">
+                {method === 'split' && !splitValid
+                  ? t('pos.splitInvalid')
+                  : t('pos.insufficientPayment')}
+              </Alert>
+            ) : null}
           </>
         ) : (
           <p className="pos-totals__row pos-totals__row--total">

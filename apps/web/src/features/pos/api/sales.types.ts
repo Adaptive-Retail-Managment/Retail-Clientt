@@ -8,6 +8,7 @@
  */
 
 export type PaymentMethod = 'cash' | 'card';
+export type BackendPaymentMethod = 'CASH' | 'CARD' | 'BANK_TRANSFER' | 'MOBILE_MONEY';
 export type SaleStatus = 'completed' | 'voided';
 export type SyncStatus = 'synced' | 'pending_sync' | 'rejected';
 
@@ -55,6 +56,8 @@ export interface Sale {
   tax: number;
   total: number;
   payment: SalePayment;
+  /** Cash component of the sale in ETB — for split payments this is less than total. */
+  cashAmount?: number;
   status: SaleStatus;
   /** Idempotency key — set for offline-originated sales. */
   clientTransactionId?: string;
@@ -62,24 +65,95 @@ export interface Sale {
   createdAt: string;
 }
 
+export interface RegisterMovement {
+  id: string;
+  type: 'FLOAT_IN' | 'FLOAT_OUT' | 'CASH_IN' | 'CASH_OUT' | 'SALE' | 'REFUND';
+  /** Positive magnitude; direction comes from `type`. */
+  amount: number;
+  reason?: string;
+  createdBy?: string;
+  createdAt: string;
+}
+
 export interface RegisterSession {
   id: string;
   businessId: string;
   branchId: string;
+  terminalId?: string;
   /** Display label, e.g. 'Register 1'. */
   registerName: string;
+  registerCode?: string;
   openedBy: string;
   openedByName: string;
   openingFloat: number;
+  /** Where the float came from: MANUAL | TERMINAL | BRANCH | HANDOVER | DEFAULT. */
+  openingSource?: string;
+  previousShiftId?: string;
   closedBy?: string;
   closedByName?: string;
   closedAt?: string;
-  /** Computed at close: float + cash sales - cash refunds. */
+  /** Computed at close (or live for open sessions): float + signed cash movements. */
   expectedCash?: number;
   actualCash?: number;
   difference?: number;
+  closingNotes?: string;
+  /** True when |variance| exceeded the branch review threshold at close. */
+  requiresReview?: boolean;
+  reviewedAt?: string;
+  shiftStatus?: 'OPEN' | 'CLOSING' | 'CLOSED' | 'RECONCILED';
   status: 'open' | 'closed';
+  openedAt?: string;
   createdAt: string;
+  /** Demo-mode only: in-session cash movements (backend uses ShiftCashMovement). */
+  movements?: RegisterMovement[];
+  /** Demo-mode only: handover record that created this session, if any. */
+  handover?: RegisterHandover;
+}
+
+export interface RegisterHandover {
+  id: string;
+  /** Present on handover results; session-detail payloads omit them. */
+  fromShiftId?: string;
+  toShiftId?: string;
+  fromMembershipId: string;
+  toMembershipId: string;
+  expectedCash: number;
+  actualCash: number;
+  variance: number;
+  notes?: string;
+  createdAt: string;
+}
+
+export interface RegisterBranchConfig {
+  autoOpen: boolean;
+  openingFloat: number | null;
+  varianceReviewThreshold: number;
+  staleHours: number;
+  terminals: {
+    id: string;
+    code: string;
+    name: string;
+    status: string;
+    defaultOpeningFloat: number | null;
+  }[];
+}
+
+export interface RegisterCashier {
+  membershipId: string;
+  displayName: string;
+  role: string;
+  isOwner: boolean;
+}
+
+export interface HandoverResult {
+  handover: RegisterHandover;
+  fromSession: RegisterSession;
+  toSession: RegisterSession;
+}
+
+export interface RegisterSessionDetail {
+  session: RegisterSession;
+  handovers: RegisterHandover[];
 }
 
 export type ReturnStatus = 'approved' | 'rejected';
@@ -200,6 +274,13 @@ export interface CheckoutLineInput {
   qty: number;
 }
 
+export interface CheckoutPaymentPart {
+  method: PaymentMethod;
+  /** Portion of the sale total covered by this payment (split payments). */
+  amount?: number;
+  amountTendered?: number;
+}
+
 export interface CheckoutInput {
   branchId: string;
   registerSessionId?: string;
@@ -210,6 +291,8 @@ export interface CheckoutInput {
     /** Optional authorized order-level discount (ETB). */
     discount?: number;
   };
+  /** Split tender — when set, takes precedence over `payment`. */
+  payments?: CheckoutPaymentPart[];
   /** Client-generated idempotency key (offline sales). */
   clientTransactionId?: string;
 }
