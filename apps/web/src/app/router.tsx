@@ -61,6 +61,7 @@ import { SettingsPage } from '../features/settings/pages/SettingsPage';
 import { EmployeesPage } from '../features/employees/pages/EmployeesPage';
 import { AiInsightsPage } from '../features/ai-insights/pages/AiInsightsPage';
 import { SubscriptionPage } from '../features/subscription/pages/SubscriptionPage';
+import { PaymentInitializePage } from '../features/subscription/pages/PaymentInitializePage';
 import { PaymentReturnPage } from '../features/subscription/pages/PaymentReturnPage';
 import { BusinessesPage } from '../features/businesses/pages/BusinessesPage';
 import { OnboardingPage } from '../features/onboarding/pages/OnboardingPage';
@@ -110,6 +111,11 @@ const routes = [
     // Chapa browser return URL — verifies server-side, never trusts params.
     path: '/payment/return',
     element: <PaymentReturnPage />,
+  },
+  {
+    // Payment initialization for registration flow — redirects to Chapa checkout.
+    path: '/payment/initialize',
+    element: <PaymentInitializePage />,
   },
   {
     path: '/onboarding',

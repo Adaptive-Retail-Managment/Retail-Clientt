@@ -239,6 +239,7 @@ export function RegisterPage() {
         timezone: 'Africa/Addis_Ababa',
       });
 
+      // Redirect to payment initialization with registration data
       const search = new URLSearchParams({
         userId: created.membership.userId,
         email: form.email.trim(),
@@ -246,8 +247,9 @@ export function RegisterPage() {
         planCode: planId,
         billingCycle: cycle === 'yearly' ? 'ANNUAL' : 'MONTHLY',
         idempotencyKey,
+        source: 'registration',
       });
-      navigate(`/verify-email?${search.toString()}`, { replace: true });
+      navigate(`/payment/initialize?${search.toString()}`, { replace: true });
     } catch (err) {
       setError(
         err instanceof ApiHttpError && (err.kind === 'conflict' || err.kind === 'not_found')

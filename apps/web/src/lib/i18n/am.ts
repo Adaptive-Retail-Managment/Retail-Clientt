@@ -589,6 +589,11 @@ export const am: Record<TranslationKey, string> = {
   'catalog.categories.toast.created': 'ምድብ "{name}" ተፈጥሯል።',
   'catalog.categories.toast.archived': 'ምድብ "{name}" በማከማቻ ተቀምጧል።',
   'catalog.categories.toast.restored': 'ምድብ "{name}" ተመልሷል።',
+  'catalog.categories.industryTitle': 'የዘርፍ ምድቦች',
+  'catalog.categories.industrySub':
+    'የመደበኛ {industry} {count} ምድቦች እስካሁን በዝርዝርዎ ውስጥ የሉም — በአንድ ጠቅታ ያክሉ።',
+  'catalog.categories.addAll': 'ሁሉንም ጨምር',
+  'catalog.categories.toast.addedAll': '{count} ምድቦች ተጨምረዋል።',
 
   // -- Inventory management -------------------------------------------------
   'inventory.tabs.label': 'የእቃ ክምችት ክፍሎች',
@@ -1387,6 +1392,14 @@ export const am: Record<TranslationKey, string> = {
   'auth.verify.backLogin': 'ወደ መግቢያ ተመለስ',
   'auth.verify.error.invalid': 'የተሳሳተ ወይም ጊዜው ያለፈ የማረጋገጫ ኮድ',
   'auth.verify.error.generic': 'ኢሜይል ማረጋገጥ አልተሳካም። እባክዎ እንደገና ይሞክሩ።',
+  'payment.initialize.loading': 'ክፍያ እየቀረብ ነው…',
+  'payment.initialize.loadingBody': 'የደህንነት ክፍያዎን እያከናውን ነው።',
+  'payment.initialize.redirecting': 'ወደ ክፍያ እየተሸገርን ነው…',
+  'payment.initialize.redirectingBody': 'ወደ ክፍያ አቅራቢው ይሸጋሉ።',
+  'payment.initialize.missingParams': 'የሚፈለግ መረጃ ጠፍቷል። እባክዎ እንደገና ይመዝገቡ።',
+  'payment.initialize.noCheckoutUrl': 'ክፍያ አቅራቢውን ማስጀመር አልተቻልም። እባክዎ እንደገና ይሞክሩ።',
+  'payment.initialize.error': 'ክፍያ ማስጀመር አልተሳካም። እባክዎ እንደገና ይሞክሩ።',
+  'payment.initialize.back': 'ተመለስ',
   'payment.return.verifying': 'ክፍያዎ እየተረጋገጠ ነው…',
   'payment.return.verifyingBody': 'ግብይቱን ከክፍያ አቅራቢው ጋር እያረጋገጥን ነው። እባክዎ ይህን ገጽ አይዝጉ።',
   'payment.return.success': 'ክፍያው ተሳክቷል',

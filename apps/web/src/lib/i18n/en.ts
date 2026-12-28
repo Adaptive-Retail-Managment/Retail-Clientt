@@ -805,6 +805,11 @@ export const en = {
   'catalog.categories.toast.created': 'Category "{name}" was created.',
   'catalog.categories.toast.archived': 'Category "{name}" was archived.',
   'catalog.categories.toast.restored': 'Category "{name}" was restored.',
+  'catalog.categories.industryTitle': 'Industry categories',
+  'catalog.categories.industrySub':
+    '{count} standard {industry} categories are not in your list yet — add them in one click.',
+  'catalog.categories.addAll': 'Add all',
+  'catalog.categories.toast.addedAll': '{count} categories were added.',
 
   // -- Inventory management -------------------------------------------------
   'inventory.tabs.label': 'Inventory sections',
@@ -1643,6 +1648,14 @@ export const en = {
   'auth.verify.backLogin': 'Back to Login',
   'auth.verify.error.invalid': 'Invalid or expired verification code',
   'auth.verify.error.generic': 'Failed to verify email. Please try again.',
+  'payment.initialize.loading': 'Initializing payment…',
+  'payment.initialize.loadingBody': 'We are setting up your secure payment.',
+  'payment.initialize.redirecting': 'Redirecting to payment…',
+  'payment.initialize.redirectingBody': 'You will be redirected to the payment provider.',
+  'payment.initialize.missingParams': 'Missing required information. Please try registering again.',
+  'payment.initialize.noCheckoutUrl': 'Payment provider could not be initialized. Please try again.',
+  'payment.initialize.error': 'Failed to initialize payment. Please try again.',
+  'payment.initialize.back': 'Back',
   'payment.return.verifying': 'Confirming your payment…',
   'payment.return.verifyingBody':
     'We are verifying the transaction with the payment provider. Please do not close this page.',
