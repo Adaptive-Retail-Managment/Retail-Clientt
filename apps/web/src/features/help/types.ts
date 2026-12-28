@@ -5,9 +5,10 @@ import type { IndustryId } from '../onboarding/api/onboarding.service';
  * SELLER is intentionally excluded — sellers are physical workers without a
  * digital login and are only described inside Employee documentation.
  */
-export type HelpRole = 'platform_owner' | 'owner' | 'manager' | 'cashier';
+export type HelpRole = 'platform_owner' | 'owner' | 'manager' | 'cashier' | 'guest';
 
 export type TourId =
+  | 'registration'
   | 'business-setup'
   | 'business-branches'
   | 'products-add-import'

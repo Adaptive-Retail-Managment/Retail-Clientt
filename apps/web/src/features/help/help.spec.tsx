@@ -38,9 +38,9 @@ afterEach(() => {
 });
 
 describe('help content integrity', () => {
-  it('covers all 13 guided walkthroughs', () => {
-    expect(HELP_TOURS).toHaveLength(13);
-    expect(new Set(HELP_TOURS.map((t) => t.id)).size).toBe(13);
+  it('covers all 14 guided walkthroughs', () => {
+    expect(HELP_TOURS).toHaveLength(14);
+    expect(new Set(HELP_TOURS.map((t) => t.id)).size).toBe(14);
   });
 
   it('resolves every i18n key referenced by tours', () => {

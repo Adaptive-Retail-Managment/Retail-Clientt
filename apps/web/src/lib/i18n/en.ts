@@ -2774,6 +2774,25 @@ export const en = {
   'help.tour.businessBranches.s3.title': 'Account & preferences',
   'help.tour.businessBranches.s3.body':
     'Language, theme, your role and subscription links live in Settings. Owners can re-run business setup from here.',
+  'help.tour.registration.title': 'Registration walkthrough',
+  'help.tour.registration.desc':
+    'A quick tour of the three-step signup form — account, business and your first branch.',
+  'help.tour.registration.s1.title': 'Step 1 — Your account',
+  'help.tour.registration.s1.body':
+    'Enter your full name, phone (optional), email and a password of at least 8 characters. You will verify the email after signup.',
+  'help.tour.registration.s2.title': 'Step 2 — Business & industry',
+  'help.tour.registration.s2.body':
+    'Name your business and pick the industry that fits — grocery, fashion, pharmacy or cosmetics. Modern Manage adapts its catalog and reports to it. Press Continue to reveal this step.',
+  'help.tour.registration.s2.tip':
+    'The form has three steps — use the step buttons at the top or Continue to move between them.',
+  'help.tour.registration.s3.title': 'Step 3 — First branch & plan',
+  'help.tour.registration.s3.body':
+    'Name your first branch, choose a subscription plan and billing cycle, then review the summary before submitting. Press Continue to reveal this step.',
+  'help.tour.registration.s4.title': 'Create your account',
+  'help.tour.registration.s4.body':
+    'Submit the form to create your owner account, business, branch and subscription trial. We email you a verification link to finish setup.',
+  'help.tour.registration.s4.tip':
+    'You can skip or exit this tour at any time — it never fills or submits the form.',
   'help.tour.productsAddImport.title': 'Adding & importing products',
   'help.tour.productsAddImport.desc': 'Create a product by hand or bulk-import from a spreadsheet.',
   'help.tour.productsAddImport.s1.title': 'Product catalog',
