@@ -69,18 +69,8 @@ import {
   RequireAuth,
   RequireModuleAccess,
   RequirePermission,
-  RequirePlatformOwner,
 } from './guards';
 import { POS_PERMISSION } from '../features/shell/nav';
-import { PlatformLayout } from '../features/platform-admin/components/PlatformLayout';
-import { PlatformOverviewPage } from '../features/platform-admin/pages/PlatformOverviewPage';
-import { PlatformBusinessesPage } from '../features/platform-admin/pages/PlatformBusinessesPage';
-import { PlatformBusinessDetailPage } from '../features/platform-admin/pages/PlatformBusinessDetailPage';
-import { PlatformUsersPage } from '../features/platform-admin/pages/PlatformUsersPage';
-import { PlatformSubscriptionsPage } from '../features/platform-admin/pages/PlatformSubscriptionsPage';
-import { PlatformPaymentsPage } from '../features/platform-admin/pages/PlatformPaymentsPage';
-import { PlatformAuditLogsPage } from '../features/platform-admin/pages/PlatformAuditLogsPage';
-import { PlatformSettingsPage } from '../features/platform-admin/pages/PlatformSettingsPage';
 
 const routes = [
   {
