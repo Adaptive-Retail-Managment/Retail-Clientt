@@ -237,24 +237,20 @@ export function RegisterPage() {
     setSubmitting(true);
     setError(null);
     try {
-      const nameParts = form.fullName.trim().split(' ');
-      const firstName = nameParts[0] || '';
-      const lastName = nameParts.slice(1).join(' ') || '';
-
       await apiOnboardBusiness({
         name: form.businessName.trim(),
         slug: businessSlugFor(form.businessName),
         type: INDUSTRY_TO_BUSINESS_TYPE[form.industry],
         ownerEmail: form.email.trim(),
-        ownerFirstName: firstName,
-        ownerLastName: lastName,
+        ownerFirstName: form.firstName.trim(),
+        ownerLastName: form.lastName.trim(),
         ownerPassword: form.password,
         ownerPhone: form.phone.trim(),
         defaultBranchName: form.branchName.trim() || 'Main',
         defaultBranchCode: branchCodeFor(form.branchName.trim() || 'Main'),
         defaultCurrency: 'ETB',
         timezone: 'Africa/Addis_Ababa',
-        planCode: selectedPlan.code,
+        planCode: planId,
         billingCycle: cycle.toUpperCase() as 'MONTHLY' | 'ANNUAL',
       });
 
@@ -424,25 +420,34 @@ export function RegisterPage() {
                 <h3>{t('auth.register.account')}</h3>
                 <FormGrid columns={2}>
                   <TextField
-                    label={t('auth.register.fullName')}
-                    name="fullName"
-                    autoComplete="name"
-                    placeholder="Abebe Bikila"
+                    label="First Name"
+                    name="firstName"
+                    autoComplete="given-name"
+                    placeholder="Abebe"
                     required
-                    value={form.fullName}
-                    onChange={(e) => patch('fullName')(e.target.value)}
+                    value={form.firstName}
+                    onChange={(e) => patch('firstName')(e.target.value)}
                   />
                   <TextField
-                    label={t('auth.register.phone')}
-                    type="tel"
-                    name="phone"
-                    autoComplete="tel"
-                    placeholder="+251 911 000 000"
+                    label="Last Name"
+                    name="lastName"
+                    autoComplete="family-name"
+                    placeholder="Bikila"
                     required
-                    value={form.phone}
-                    onChange={(e) => patch('phone')(e.target.value)}
+                    value={form.lastName}
+                    onChange={(e) => patch('lastName')(e.target.value)}
                   />
                 </FormGrid>
+                <TextField
+                  label={t('auth.register.phone')}
+                  type="tel"
+                  name="phone"
+                  autoComplete="tel"
+                  placeholder="+251 911 000 000"
+                  required
+                  value={form.phone}
+                  onChange={(e) => patch('phone')(e.target.value)}
+                />
                 <TextField
                   label={t('auth.register.email')}
                   type="email"
@@ -624,7 +629,7 @@ export function RegisterPage() {
                 <dl className="mm-register-summary">
                   <div>
                     <dt>{isAm ? 'ባለቤት' : 'Owner'}</dt>
-                    <dd>{form.fullName || '—'}</dd>
+                    <dd>{`${form.firstName} ${form.lastName}` || '—'}</dd>
                   </div>
                   <div>
                     <dt>{isAm ? 'ኢሜይል' : 'Email'}</dt>

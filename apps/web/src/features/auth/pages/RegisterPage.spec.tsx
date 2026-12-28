@@ -33,7 +33,8 @@ function renderRegister() {
 }
 
 function fillValidForm() {
-  fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: 'Owner One' } });
+  fireEvent.change(screen.getByLabelText(/first name/i), { target: { value: 'Owner' } });
+  fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'One' } });
   fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'o@x.example' } });
   fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'secret123' } });
   fireEvent.change(screen.getByLabelText(/confirm password/i), {
@@ -106,7 +107,8 @@ describe('RegisterPage', () => {
 
   it('rejects mismatched passwords without calling the API', async () => {
     renderRegister();
-    fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: 'Owner One' } });
+    fireEvent.change(screen.getByLabelText(/first name/i), { target: { value: 'Owner' } });
+    fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'One' } });
     fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'o@x.example' } });
     fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'secret123' } });
     fireEvent.change(screen.getByLabelText(/confirm password/i), {
