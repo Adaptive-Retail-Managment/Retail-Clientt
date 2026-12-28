@@ -437,16 +437,6 @@ export function RegisterPage() {
                   value={form.email}
                   onChange={(e) => patch('email')(e.target.value)}
                 />
-                <TextField
-                  label="Phone Number"
-                  type="tel"
-                  name="phone"
-                  autoComplete="tel"
-                  placeholder="+251 911 000 000"
-                  required
-                  value={form.phone}
-                  onChange={(e) => patch('phone')(e.target.value)}
-                />
                 <FormGrid columns={2}>
                   <TextField
                     label={t('auth.register.password')}
