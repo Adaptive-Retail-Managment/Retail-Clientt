@@ -175,7 +175,10 @@ describe('DashboardPage — role-aware content', () => {
     await waitForDashboard();
 
     await waitFor(
-      () => expect(screen.getByRole('region', { name: 'Get your business set up' })).toBeInTheDocument(),
+      () =>
+        expect(
+          screen.getByRole('region', { name: 'Get your business set up' }),
+        ).toBeInTheDocument(),
       { timeout: 30000 },
     );
     expect(screen.getByRole('link', { name: /^Inventory/ })).toBeInTheDocument();
