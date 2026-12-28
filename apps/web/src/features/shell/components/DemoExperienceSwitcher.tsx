@@ -5,7 +5,7 @@ import { useSession, roleHasPermission, type AppRole } from '../../../app/contex
 import { useWorkspace } from '../../../app/contexts/workspace';
 import { NAV_ITEMS, POS_ROUTE } from '../nav';
 import type { TranslationKey } from '../../../lib/i18n/en';
-import { SUBSCRIPTION_PLANS, findPlan } from '../../subscription/api/subscription-plans';
+import { SUBSCRIPTION_PLANS } from '../../subscription/api/subscription-plans';
 import {
   setDemoPlanId,
   useDemoPlanId,
@@ -82,12 +82,10 @@ export function DemoExperienceSwitcher() {
     applyAndRedirect(nextRole, planId);
   };
 
-  const plan = findPlan(planId);
-
   return (
     <div className="demo-switcher">
       <label className="demo-switcher__field">
-        <span className="demo-switcher__label">{t('demo.experience.plan')}</span>
+        <span className="visually-hidden">{t('demo.experience.plan')}</span>
         <select
           className="demo-switcher__select"
           value={planId}
@@ -102,7 +100,7 @@ export function DemoExperienceSwitcher() {
         </select>
       </label>
       <label className="demo-switcher__field">
-        <span className="demo-switcher__label">{t('demo.experience.role')}</span>
+        <span className="visually-hidden">{t('demo.experience.role')}</span>
         <select
           className="demo-switcher__select"
           value={role}
@@ -116,14 +114,6 @@ export function DemoExperienceSwitcher() {
           ))}
         </select>
       </label>
-      {plan ? (
-        <span
-          className="demo-switcher__summary"
-          title={`${plan.monthlyEtb} ETB/mo · ${t(plan.taglineKey as TranslationKey)}`}
-        >
-          {t(plan.nameKey as TranslationKey)} · {role}
-        </span>
-      ) : null}
       {notice ? (
         <span className="demo-switcher__notice" role="status">
           {notice}{' '}

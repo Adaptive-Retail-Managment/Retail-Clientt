@@ -180,7 +180,7 @@ export function BusinessContextSwitcher() {
         {t('shell.context.newBusiness')}
       </Link>
 
-      {(isDemo ? branches.length > 1 : apiBranchLimit !== null) ? (
+      {overLimit ? (
         <span className="context-switcher__limit" title={t('demo.plan.branchUsageHint')}>
           {t('demo.plan.branchUsage', {
             used: branches.length,
