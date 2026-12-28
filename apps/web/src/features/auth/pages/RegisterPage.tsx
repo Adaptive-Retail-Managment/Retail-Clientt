@@ -106,8 +106,7 @@ const INDUSTRIES: { id: IndustryId; label: string; icon: ReactNode }[] = [
 ];
 
 interface FormState {
-  firstName: string;
-  lastName: string;
+  fullName: string;
   email: string;
   password: string;
   confirmPassword: string;
@@ -118,8 +117,7 @@ interface FormState {
 }
 
 const EMPTY_FORM: FormState = {
-  firstName: '',
-  lastName: '',
+  fullName: '',
   email: '',
   password: '',
   confirmPassword: '',
@@ -236,8 +234,7 @@ export function RegisterPage() {
         slug: businessSlugFor(form.businessName),
         type: INDUSTRY_TO_BUSINESS_TYPE[form.industry],
         ownerEmail: form.email.trim(),
-        ownerFirstName: form.firstName.trim(),
-        ownerLastName: form.lastName.trim(),
+        ownerFullName: form.fullName.trim(),
         ownerPassword: form.password,
         ownerPhone: form.phone.trim(),
         defaultBranchName: form.branchName.trim() || 'Main',
@@ -414,22 +411,22 @@ export function RegisterPage() {
                 <h3>{t('auth.register.account')}</h3>
                 <FormGrid columns={2}>
                   <TextField
-                    label="First Name"
-                    name="firstName"
-                    autoComplete="given-name"
-                    placeholder="Abebe"
+                    label={t('auth.register.fullName')}
+                    name="fullName"
+                    autoComplete="name"
+                    placeholder="Abebe Bikila"
                     required
-                    value={form.firstName}
-                    onChange={(e) => patch('firstName')(e.target.value)}
+                    value={form.fullName}
+                    onChange={(e) => patch('fullName')(e.target.value)}
                   />
                   <TextField
-                    label="Last Name"
-                    name="lastName"
-                    autoComplete="family-name"
-                    placeholder="Bikila"
-                    required
-                    value={form.lastName}
-                    onChange={(e) => patch('lastName')(e.target.value)}
+                    label={t('auth.register.phone')}
+                    type="tel"
+                    name="phone"
+                    autoComplete="tel"
+                    placeholder="+251 911 000 000"
+                    value={form.phone}
+                    onChange={(e) => patch('phone')(e.target.value)}
                   />
                 </FormGrid>
                 <TextField
