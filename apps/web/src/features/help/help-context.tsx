@@ -161,7 +161,9 @@ export function HelpProvider({ children }: { children: ReactNode }) {
 
   const canSeeTour = useCallback(
     (tour: TourDef) => {
-      if (role === null) return false;
+      // Signed-out visitors (e.g. the registration page) only see
+      // guest-scoped tours; permission/plan checks don't apply to them.
+      if (role === null) return (tour.roles as readonly string[]).includes('guest');
       if (!tour.roles.includes(role)) return false;
       if (tour.requiredAnyPermissions && !tour.requiredAnyPermissions.some((p) => can(p))) {
         return false;

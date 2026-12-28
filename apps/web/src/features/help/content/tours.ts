@@ -1,12 +1,59 @@
 import type { TourDef, TourId } from '../types';
 
 /**
- * All 13 interactive guided walkthroughs for Modern Manage.
+ * All 14 interactive guided walkthroughs for Modern Manage.
  * Every tour uses stable `[data-tour="..."]` selectors with graceful fallback
  * when an element is hidden (for example, inside a collapsed menu or modal),
  * and NEVER submits sales, payments, purchases, or other consequential forms.
  */
 export const HELP_TOURS: readonly TourDef[] = [
+  {
+    // Pre-auth walkthrough for the public registration form. 'guest' is the
+    // only role that sees it — signed-in users never do.
+    id: 'registration',
+    category: 'getting-started',
+    titleKey: 'help.tour.registration.title',
+    descriptionKey: 'help.tour.registration.desc',
+    roles: ['guest'],
+    startRoute: '/register',
+    estimatedMinutes: 2,
+    steps: [
+      {
+        id: 'account',
+        route: '/register',
+        target: '[data-tour="register-step-account"]',
+        titleKey: 'help.tour.registration.s1.title',
+        bodyKey: 'help.tour.registration.s1.body',
+        placement: 'bottom',
+      },
+      {
+        id: 'business',
+        route: '/register',
+        target: '[data-tour="register-step-business"]',
+        titleKey: 'help.tour.registration.s2.title',
+        bodyKey: 'help.tour.registration.s2.body',
+        tipKey: 'help.tour.registration.s2.tip',
+        placement: 'bottom',
+      },
+      {
+        id: 'branch-plan',
+        route: '/register',
+        target: '[data-tour="register-step-branch"]',
+        titleKey: 'help.tour.registration.s3.title',
+        bodyKey: 'help.tour.registration.s3.body',
+        placement: 'bottom',
+      },
+      {
+        id: 'submit',
+        route: '/register',
+        target: '[data-tour="register-actions"]',
+        titleKey: 'help.tour.registration.s4.title',
+        bodyKey: 'help.tour.registration.s4.body',
+        tipKey: 'help.tour.registration.s4.tip',
+        placement: 'top',
+      },
+    ],
+  },
   {
     id: 'business-setup',
     category: 'getting-started',

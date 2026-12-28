@@ -2655,6 +2655,23 @@ export const am: Record<TranslationKey, string> = {
   'help.tour.businessBranches.s3.title': 'መለያ እና ምርጫዎች',
   'help.tour.businessBranches.s3.body':
     'ቋንቋ፣ ገጽታ፣ ሚናዎ እና የምዝገባ አገናኞች በቅንብሮች ውስጥ ናቸው። ባለቤቶች ከዚህ የንግድ ማዘጋጀትን እንደገና ማስኬድ ይችላሉ።',
+  'help.tour.registration.title': 'የምዝገባ ጉዞ',
+  'help.tour.registration.desc': 'የሶስት-ደረጃ የምዝገባ ቅጽ ጉዞ — መለያ፣ ንግድ እና የመጀመሪያ ቅርንጫፍ።',
+  'help.tour.registration.s1.title': 'ደረጃ 1 — መለያዎ',
+  'help.tour.registration.s1.body':
+    'ሙሉ ስምዎን፣ ስልክዎን (አማራጭ)፣ ኢሜይልዎን እና ቢያንስ 8 ቁምፊዎች ያለው የይለፍ ቃል ያስገቡ። ከምዝገባ በኋላ ኢሜይልዎን ያረጋግጣሉ።',
+  'help.tour.registration.s2.title': 'ደረጃ 2 — ንግድ እና ዘርፍ',
+  'help.tour.registration.s2.body':
+    'ንግድዎን ይስሙ እና የሚስማማውን ዘርፍ ይምረጡ — ምግብ፣ ፋሽን፣ ፋርማሲ ወይም የውበት ዕቃዎች። ዘመናዊ ማኔጅ ካታሎግውን እና ሪፖርቶቹን ከዚያ ጋር ያስማማል። ለማየት ቀጥል የሚለውን ይጫኑ።',
+  'help.tour.registration.s2.tip': 'ቅጹ ሶስት ደረጃዎች አሉት — ለመንቀሳቀስ ከላይኛው የደረጃ አዝራሮችን ወይም ቀጥልን ይጠቀሙ።',
+  'help.tour.registration.s3.title': 'ደረጃ 3 — የመጀመሪያ ቅርንጫፍ እና ዕቅድ',
+  'help.tour.registration.s3.body':
+    'የመጀመሪያ ቅርንጫፍዎን ይስሙ፣ የደንበኝነት ዕቅድ እና የክፍያ ዑደት ይምረጡ፣ ከዚያም ከማስገባትዎ በፊት ማጠቃለያውን ይገምግሙ። ለማየት ቀጥል የሚለውን ይጫኑ።',
+  'help.tour.registration.s4.title': 'መለያዎን ይፍጠሩ',
+  'help.tour.registration.s4.body':
+    'ቅጹን በማስገባት የባለቤት መለያዎን፣ ንግድዎን፣ ቅርንጫፍዎን እና የደንበኝነት ሙከራ ይፍጠራሉ። ማጠናቀቂያ አገናኝ ለመላክ ኢሜይል እናሳውቅዎታለን።',
+  'help.tour.registration.s4.tip':
+    'ይህን ጉዞ በማንኛውም ጊዜ መዝለል ወይም መውጣት ይችላሉ — ቅጹን ፈጽሞ አይሙላም ወይም አያስገባም።',
   'help.tour.productsAddImport.title': 'እቃ መጨመር እና ማስመጣት',
   'help.tour.productsAddImport.desc': 'እቃ በእጅ ይፍጠሩ ወይም ከስፕሬድሺት በጅምላ ያስመጡ።',
   'help.tour.productsAddImport.s1.title': 'የእቃ ካታሎግ',

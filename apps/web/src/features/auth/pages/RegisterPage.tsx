@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { getServiceMode } from '../../../lib/service-mode';
@@ -20,6 +20,8 @@ import {
 } from '../../onboarding/api/api-onboarding.service';
 import type { IndustryId } from '../../onboarding/api/onboarding.service';
 import type { TranslationKey } from '../../../lib/i18n/en';
+import { useHelp } from '../../help/help-context';
+import { GuidedTour } from '../../help/components/GuidedTour';
 import '../auth.css';
 
 const INDUSTRIES: { id: IndustryId; label: string; icon: ReactNode }[] = [
@@ -152,6 +154,24 @@ export function RegisterPage() {
   const idempotencyKey = useState(() => `reg-${crypto.randomUUID()}`)[0];
   const selectedPlan = findPlan(planId) ?? SUBSCRIPTION_PLANS[1]!;
   const amountDue = cycle === 'yearly' ? selectedPlan.yearlyEtb : selectedPlan.monthlyEtb;
+
+  const { startTour, storage: helpStorage, ready: helpReady } = useHelp();
+
+  // Auto-start the guest registration walkthrough once per browser session.
+  // Skipping or finishing is persisted per anonymous user, so it never
+  // nags — and demo mode redirects to /demo before this can run.
+  useEffect(() => {
+    if (!apiMode || !helpReady) return;
+    if (sessionStorage.getItem('arp.help.registration.auto') === '1') return;
+    if (
+      helpStorage.completedTours.includes('registration') ||
+      helpStorage.skippedTours.includes('registration')
+    ) {
+      return;
+    }
+    sessionStorage.setItem('arp.help.registration.auto', '1');
+    startTour('registration');
+  }, [apiMode, helpReady, helpStorage, startTour]);
 
   if (!apiMode) {
     return <Navigate to="/demo" replace />;
@@ -387,7 +407,7 @@ export function RegisterPage() {
             noValidate
           >
             {step === 1 ? (
-              <section className="auth__roles">
+              <section className="auth__roles" data-tour="register-step-account">
                 <h3>{t('auth.register.account')}</h3>
                 <FormGrid columns={2}>
                   <TextField
@@ -466,7 +486,7 @@ export function RegisterPage() {
             ) : null}
 
             {step === 2 ? (
-              <section className="auth__roles">
+              <section className="auth__roles" data-tour="register-step-business">
                 <h3>{t('auth.register.business')}</h3>
                 <TextField
                   label={t('auth.register.businessName')}
@@ -507,7 +527,7 @@ export function RegisterPage() {
             ) : null}
 
             {step === 3 ? (
-              <section className="auth__roles">
+              <section className="auth__roles" data-tour="register-step-branch">
                 <h3>{isAm ? 'የመጀመሪያ ቅርንጫፍ' : 'First branch'}</h3>
                 <TextField
                   label={t('auth.register.branchName')}
@@ -635,7 +655,7 @@ export function RegisterPage() {
               </p>
             ) : null}
 
-            <div className="mm-step-actions">
+            <div className="mm-step-actions" data-tour="register-actions">
               {step > 1 ? (
                 <Button
                   type="button"
@@ -669,6 +689,7 @@ export function RegisterPage() {
           </footer>
         </section>
       </div>
+      <GuidedTour />
     </main>
   );
 }
