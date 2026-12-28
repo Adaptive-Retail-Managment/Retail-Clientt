@@ -12,6 +12,7 @@ import {
 } from '../../inventory/api/demo-inventory.service';
 import type { StockBalance } from '../../inventory/api/inventory.types';
 import { allCatalogSeeds } from './catalog.seed';
+import { industryCategoriesFor } from './industry-categories';
 import { searchProductTemplates } from './product-catalog';
 import {
   ATTRIBUTE_FIELD_KEYS,
@@ -249,8 +250,45 @@ export class DemoCatalogService implements CatalogService {
 
   async listCategories(businessId: string): Promise<ProductCategory[]> {
     await this.ensureSeeded();
-    const all = await this.db.getAll<ProductCategory>(DEMO_STORES.categories, businessId);
+    let all = await this.db.getAll<ProductCategory>(DEMO_STORES.categories, businessId);
+    // Businesses created in demo mode (unlike the four seeded demo
+    // businesses) start with no categories — give them the standard
+    // industry tree on first access, mirroring API onboarding seeding.
+    if (all.length === 0) {
+      all = await this.seedIndustryCategories(businessId);
+    }
     return all.sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
+  }
+
+  /**
+   * Insert the industry's standard category tree for a business that has
+   * none. Two passes so children resolve parentId — same shape as the
+   * backend IndustrySeedService. Idempotent: deterministic ids and `put`,
+   * and it only runs while the business has zero categories.
+   */
+  private async seedIndustryCategories(businessId: string): Promise<ProductCategory[]> {
+    const industry = await this.industryFor(businessId);
+    const seeds = industryCategoriesFor(industry);
+    if (seeds.length === 0) return [];
+    const byKey = new Map<string, ProductCategory>();
+    const created: ProductCategory[] = [];
+    for (const pass of [false, true]) {
+      for (const seed of seeds.filter((s) => Boolean(s.parentKey) === pass)) {
+        const category: ProductCategory = {
+          id: `cat-demo-seed-${businessId}-${seed.key}`,
+          businessId,
+          parentId: seed.parentKey ? byKey.get(seed.parentKey)?.id : undefined,
+          name: seed.name,
+          slug: seed.key,
+          sortOrder: seed.sortOrder,
+          status: 'active',
+        };
+        await this.db.put(DEMO_STORES.categories, category);
+        byKey.set(seed.key, category);
+        created.push(category);
+      }
+    }
+    return created;
   }
 
   async listBrands(businessId: string): Promise<string[]> {
