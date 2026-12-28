@@ -67,6 +67,18 @@
   padding: var(--space-4);
 }
 
+.fashion-stock-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.fashion-stock-grid h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+}
+
 .dashboard-actions {
   display: flex;
   flex-wrap: wrap;

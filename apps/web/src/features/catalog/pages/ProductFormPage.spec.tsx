@@ -214,6 +214,19 @@ describe('ProductFormPage — selection-first UX', () => {
     expect(screen.getByLabelText('Shelf life (days)')).toBeInTheDocument();
   });
 
+  it('explains size and color variants for fashion products', async () => {
+    renderForm('/app/products/new', 'biz-demo-fashion');
+    await enterCustomProduct();
+    expect(
+      await screen.findByText('Use variants to track each size and color separately.'),
+    ).toBeInTheDocument();
+    const grouping = screen.getByText('Catalog grouping (optional)');
+    expect(grouping.closest('details')).not.toHaveAttribute('open');
+    fireEvent.click(grouping);
+    expect(grouping.closest('details')).toHaveAttribute('open');
+    expect(screen.getByLabelText('Category')).toBeInTheDocument();
+  });
+
   it('shows industry-specific attribute dropdowns for grocery', async () => {
     renderForm();
     await enterCustomProduct();

@@ -730,3 +730,9 @@
   padding-top: var(--space-4, 1rem);
   border-top: 1px solid var(--border, #e2e8f0);
 }
+
+.catalog-form__grouping summary {
+  cursor: pointer;
+  color: var(--text-muted);
+  margin-bottom: var(--space-2);
+}

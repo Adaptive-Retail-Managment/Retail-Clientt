@@ -269,6 +269,8 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
   /** Template category hint awaiting the async category list to resolve. */
   const [pendingCategoryHint, setPendingCategoryHint] = useState<string | null>(null);
 
+  const CategoryGroup = industry === 'fashion' ? 'details' : 'div';
+
   const categoryOptions = useMemo(
     () =>
       categories.filter((c) => c.status === 'active').map((c) => ({ value: c.id, label: c.name })),
@@ -815,35 +817,6 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                 required
               />
               <SearchableSelect
-                label={t('catalog.form.category')}
-                value={form.categoryId}
-                onChange={onCategoryPick}
-                options={categoryOptions}
-                allowCustom
-                customLabel={(q) => t('catalog.form.newCategory', { name: q })}
-                placeholder={t('catalog.filters.allCategories')}
-              />
-              {pendingCategory ? (
-                <div className="catalog-form__pending">
-                  <span>{t('catalog.form.newCategoryConfirm', { name: pendingCategory })}</span>
-                  <Button
-                    variant="secondary"
-                    className="btn--sm"
-                    loading={creatingCategory}
-                    onClick={confirmNewCategory}
-                  >
-                    {t('catalog.form.createCategory')}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    className="btn--sm"
-                    onClick={() => setPendingCategory('')}
-                  >
-                    {t('catalog.form.cancel')}
-                  </Button>
-                </div>
-              ) : null}
-              <SearchableSelect
                 label={t('catalog.form.brand')}
                 value={form.brand}
                 onChange={onBrandPick}
@@ -859,7 +832,47 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                 onChange={(v) => set('productTypeKey', v)}
                 options={productTypeOptions}
                 placeholder={t('catalog.form.productTypePlaceholder')}
+                hint={industry === 'fashion' ? t('catalog.form.productTypeHint') : undefined}
               />
+              <CategoryGroup className="catalog-form__grouping">
+                {industry === 'fashion' ? (
+                  <summary>
+                    {t('catalog.form.categoryOptional')}
+                    {form.categoryId
+                      ? ` ? ${categories.find((c) => c.id === form.categoryId)?.name ?? ''}`
+                      : ''}
+                  </summary>
+                ) : null}
+                <SearchableSelect
+                  label={t('catalog.form.category')}
+                  value={form.categoryId}
+                  onChange={onCategoryPick}
+                  options={categoryOptions}
+                  allowCustom
+                  customLabel={(q) => t('catalog.form.newCategory', { name: q })}
+                  placeholder={t('catalog.filters.allCategories')}
+                />
+                {pendingCategory ? (
+                  <div className="catalog-form__pending">
+                    <span>{t('catalog.form.newCategoryConfirm', { name: pendingCategory })}</span>
+                    <Button
+                      variant="secondary"
+                      className="btn--sm"
+                      loading={creatingCategory}
+                      onClick={confirmNewCategory}
+                    >
+                      {t('catalog.form.createCategory')}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      className="btn--sm"
+                      onClick={() => setPendingCategory('')}
+                    >
+                      {t('catalog.form.cancel')}
+                    </Button>
+                  </div>
+                ) : null}
+              </CategoryGroup>
               <SearchableSelect
                 label={t('catalog.form.unit')}
                 labelAdornment={<ContextualHelp termId="unit" />}
@@ -1060,6 +1073,9 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
               />
               <span>{t('catalog.form.variantsEnable')}</span>
             </label>
+            {industry === 'fashion' ? (
+              <p className="form-section__empty">{t('catalog.form.fashionVariantsHint')}</p>
+            ) : null}
             {!variantsEnabled ? (
               <p className="form-section__empty">{t('catalog.form.variantsDisabledHint')}</p>
             ) : (

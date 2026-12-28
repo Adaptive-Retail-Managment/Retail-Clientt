@@ -161,6 +161,12 @@ export const en = {
   'dashboard.context.email': 'Email',
   'dashboard.context.none': 'Not provided',
   'dashboard.date.today': 'Today',
+  'dashboard.fashion.title': 'Size and color stock',
+  'dashboard.fashion.scope':
+    'Available units at this branch across the first 50 active products. Sizes and colors are separate totals.',
+  'dashboard.fashion.error': 'Could not load fashion stock.',
+  'dashboard.fashion.empty': 'No variant stock balances are available for this branch yet.',
+  'dashboard.fashion.noAttributes': 'No size or color details recorded.',
   'dashboard.actions.title': 'Quick actions',
   'dashboard.summary.title': 'Overview',
   'dashboard.summary.todaySales': "Today's sales",
@@ -719,6 +725,9 @@ export const en = {
   'catalog.form.name': 'Product name',
   'catalog.form.sku': 'SKU / product ID',
   'catalog.form.skuHint': 'Unique within this business.',
+  'catalog.form.categoryOptional': 'Catalog grouping (optional)',
+  'catalog.form.productTypeHint':
+    'Choose the product type to show relevant details such as sizes and colors.',
   'catalog.form.category': 'Category',
   'catalog.form.brand': 'Brand',
   'catalog.form.brandPlaceholder': 'Search or type a new brand…',
@@ -759,6 +768,7 @@ export const en = {
   'catalog.form.variantAttrs': 'Attributes',
   'catalog.form.variantAttrsHint': 'e.g. material=cotton; fit=regular',
   'catalog.form.removeVariant': 'Remove',
+  'catalog.form.fashionVariantsHint': 'Use variants to track each size and color separately.',
   'catalog.form.variantsEnable': 'This product has variants (size, color, volume, etc.)',
   'catalog.form.variantsDisabledHint':
     'Variants are off — this sells as a single SKU. Existing variants are archived when you save.',

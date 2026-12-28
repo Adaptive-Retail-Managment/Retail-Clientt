@@ -415,7 +415,7 @@ export function DashboardPage({ businessContext, dashboard }: DashboardPageProps
       </details>
 
       {industryWidgets.map((Widget, i) => (
-        <Widget key={i} profile={profile} />
+        <Widget key={`${profile.businessId}-${profile.branchId}-${i}`} profile={profile} />
       ))}
     </main>
   );
