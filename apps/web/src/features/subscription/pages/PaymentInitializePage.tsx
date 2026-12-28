@@ -21,7 +21,6 @@ export function PaymentInitializePage() {
   const planCode = params.get('planCode');
   const billingCycle = params.get('billingCycle') as 'MONTHLY' | 'ANNUAL' | null;
   const idempotencyKey = params.get('idempotencyKey');
-  const source = params.get('source');
 
   useEffect(() => {
     if (!businessId || !planCode || !billingCycle) {
@@ -68,7 +67,7 @@ export function PaymentInitializePage() {
             <button
               type="button"
               className="btn btn--primary"
-              onClick={() => navigate(source === 'registration' ? '/register' : '/app')}
+              onClick={() => navigate('/register')}
             >
               {t('payment.initialize.back')}
             </button>

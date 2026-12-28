@@ -247,7 +247,6 @@ export function RegisterPage() {
         planCode: planId,
         billingCycle: cycle === 'yearly' ? 'ANNUAL' : 'MONTHLY',
         idempotencyKey,
-        source: 'registration',
       });
       navigate(`/payment/initialize?${search.toString()}`, { replace: true });
     } catch (err) {
