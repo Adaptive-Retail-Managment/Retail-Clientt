@@ -21,7 +21,6 @@
   background: var(--ed-ivory);
   color: var(--ed-ink);
   font-family: var(--font-family);
-  overflow-x: clip;
 }
 
 .ed-container {

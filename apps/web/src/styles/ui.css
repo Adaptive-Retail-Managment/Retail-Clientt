@@ -1156,7 +1156,7 @@ details.dropdown[open] .dropdown__menu {
   position: absolute;
   top: calc(100% + var(--space-1));
   inset-inline-end: 0;
-  z-index: 60;
+  z-index: 100;
   min-width: 11rem;
   margin: 0;
   padding: var(--space-1);
