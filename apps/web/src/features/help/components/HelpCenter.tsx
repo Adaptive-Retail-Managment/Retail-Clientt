@@ -127,9 +127,7 @@ export function HelpCenter() {
         {t(`help.category.${article.category}` as TranslationKey)}
       </span>
       <strong>{t(article.titleKey as TranslationKey)}</strong>
-      <span className="help-article-card__summary">
-        {t(article.summaryKey as TranslationKey)}
-      </span>
+      <span className="help-article-card__summary">{t(article.summaryKey as TranslationKey)}</span>
       {storage.viewedArticles.includes(article.id) ? (
         <span className="help-article-card__read">{t('help.center.read')}</span>
       ) : null}
@@ -249,9 +247,7 @@ export function HelpCenter() {
                     className="btn btn--secondary btn--sm"
                     onClick={() => startTour(tour.id)}
                   >
-                    {done || progress
-                      ? t('help.center.restartTour')
-                      : t('help.center.startTour')}
+                    {done || progress ? t('help.center.restartTour') : t('help.center.startTour')}
                   </button>
                 </li>
               );
@@ -276,9 +272,7 @@ export function HelpCenter() {
                 {t(`help.category.${openArticle.category}` as TranslationKey)}
               </span>
               <h3>{t(openArticle.titleKey as TranslationKey)}</h3>
-              <p className="help-article__summary">
-                {t(openArticle.summaryKey as TranslationKey)}
-              </p>
+              <p className="help-article__summary">{t(openArticle.summaryKey as TranslationKey)}</p>
               {t(openArticle.bodyKey as TranslationKey)
                 .split(/\n{2,}/)
                 .map((para: string, i: number) => (
@@ -316,7 +310,11 @@ export function HelpCenter() {
             </article>
           ) : (
             <>
-              <div className="help-center__cats" role="group" aria-label={t('help.center.categories')}>
+              <div
+                className="help-center__cats"
+                role="group"
+                aria-label={t('help.center.categories')}
+              >
                 <button
                   type="button"
                   className={`help-center__cat${category === 'all' ? ' help-center__cat--active' : ''}`}
@@ -335,9 +333,7 @@ export function HelpCenter() {
                   </button>
                 ))}
               </div>
-              <div className="help-article-grid">
-                {filteredArticles.map(renderArticleCard)}
-              </div>
+              <div className="help-article-grid">{filteredArticles.map(renderArticleCard)}</div>
               {filteredArticles.length === 0 ? (
                 <p className="help-center__empty">{t('help.center.noResults')}</p>
               ) : null}

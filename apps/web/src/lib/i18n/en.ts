@@ -2537,10 +2537,8 @@ export const en = {
   /* ------------------------- Contextual help -------------------------- */
   'help.ctx.sellingPrice.title': 'Selling Price',
   'help.ctx.sellingPrice.summary': 'The amount the customer pays for a product.',
-  'help.ctx.sellingPrice.meaning':
-    'The final price shown at the till and charged to the customer.',
-  'help.ctx.sellingPrice.why':
-    'It determines your revenue and must cover cost plus profit.',
+  'help.ctx.sellingPrice.meaning': 'The final price shown at the till and charged to the customer.',
+  'help.ctx.sellingPrice.why': 'It determines your revenue and must cover cost plus profit.',
   'help.ctx.sellingPrice.example': '250.00',
   'help.ctx.sellingPrice.after':
     'The price is saved on the product and used by the POS and reports automatically.',
@@ -2551,8 +2549,7 @@ export const en = {
   'help.ctx.costPrice.why':
     'Reports use it to calculate gross profit — selling price minus cost price.',
   'help.ctx.costPrice.example': '180.00',
-  'help.ctx.costPrice.after':
-    'Stored with the product; profit reports subtract it from each sale.',
+  'help.ctx.costPrice.after': 'Stored with the product; profit reports subtract it from each sale.',
   'help.ctx.openingFloat.title': 'Opening Float',
   'help.ctx.openingFloat.summary': 'The starting cash amount placed in the register.',
   'help.ctx.openingFloat.meaning':
@@ -2596,8 +2593,7 @@ export const en = {
   'help.ctx.sku.title': 'SKU',
   'help.ctx.sku.summary': 'Stock Keeping Unit — a unique code for the product.',
   'help.ctx.sku.meaning': 'A short unique identifier you or the system assigns to each item.',
-  'help.ctx.sku.why':
-    'It keeps products distinct in stock, sales and purchasing records.',
+  'help.ctx.sku.why': 'It keeps products distinct in stock, sales and purchasing records.',
   'help.ctx.sku.example': 'GRC-RICE-5KG',
   'help.ctx.sku.after': 'Saved with the product; must stay unique in your catalog.',
   'help.ctx.reorderLevel.title': 'Reorder Level',
@@ -2607,17 +2603,14 @@ export const en = {
   'help.ctx.reorderLevel.why':
     'It powers low-stock alerts on the dashboard and in inventory reports.',
   'help.ctx.reorderLevel.example': '10',
-  'help.ctx.reorderLevel.after':
-    'Stock at or below this level shows as low stock across the app.',
+  'help.ctx.reorderLevel.after': 'Stock at or below this level shows as low stock across the app.',
   'help.ctx.unit.title': 'Unit of Measure',
   'help.ctx.unit.summary': 'How the product is counted and sold — piece, box, kg…',
   'help.ctx.unit.meaning':
     'The unit stock quantities are tracked in, e.g. piece, pack, kilogram or litre.',
-  'help.ctx.unit.why':
-    'Quantities, purchases and sales are all recorded in this unit.',
+  'help.ctx.unit.why': 'Quantities, purchases and sales are all recorded in this unit.',
   'help.ctx.unit.example': 'piece',
-  'help.ctx.unit.after':
-    'All stock movements for the product use this unit going forward.',
+  'help.ctx.unit.after': 'All stock movements for the product use this unit going forward.',
   'help.ctx.compareAtPrice.title': 'Compare-at Price',
   'help.ctx.compareAtPrice.summary': 'The original/higher price shown next to a sale price.',
   'help.ctx.compareAtPrice.meaning':
@@ -2641,8 +2634,7 @@ export const en = {
   'help.ctx.supplier.title': 'Supplier',
   'help.ctx.supplier.summary': 'A business you buy stock from.',
   'help.ctx.purchaseOrder.title': 'Purchase Order',
-  'help.ctx.purchaseOrder.summary':
-    'A request to a supplier to deliver products at agreed prices.',
+  'help.ctx.purchaseOrder.summary': 'A request to a supplier to deliver products at agreed prices.',
   'help.ctx.productImport.title': 'Product Import',
   'help.ctx.productImport.summary':
     'Bulk-create products from a CSV/Excel file instead of typing them one by one.',
@@ -2682,8 +2674,7 @@ export const en = {
   'help.article.inventoryBasics.body':
     'Stock is tracked per branch. Sales reduce stock automatically; purchases and receiving add to it.\n\n- Adjustments correct quantities with a mandatory reason (damage, miscount…).\n- Transfers move stock between branches.\n- Stocktakes compare physical counts with the system.\n- Receiving confirms deliveries against purchase orders.\n- Expiry (pharmacy) quarantines out-of-date stock.\n\nEvery change appears in the movements history, so stock is always explainable.',
   'help.article.purchasing.title': 'Suppliers and purchasing',
-  'help.article.purchasing.summary':
-    'How purchase orders restock your shelves.',
+  'help.article.purchasing.summary': 'How purchase orders restock your shelves.',
   'help.article.purchasing.body':
     'Add suppliers first — a purchase order needs one.\n\n1. Create a purchase order: pick the supplier, add product lines with quantities and unit costs.\n2. Submit it for approval if your process requires it.\n3. When goods arrive, receive the delivery — quantities can be adjusted for short shipments.\n4. Received stock is added to inventory automatically.\n\nPurchasing keeps a full event history per order for accountability.',
   'help.article.register.title': 'Register sessions: open, close, handover',
@@ -2702,18 +2693,15 @@ export const en = {
   'help.article.salariesExpenses.body':
     'Gross profit ignores operating costs. To see true profitability you need salaries and expenses recorded.\n\n- Employee records track who works for you and their role; salary figures live in the employee record where the plan supports it.\n- Purchasing costs land in stock value and cost of goods sold.\n- Net profit reports subtract operating expenses from gross profit.\n\nKeep employee and expense records current — profit reports are only as accurate as their inputs.',
   'help.article.aiInsights.title': 'Understanding AI Insights',
-  'help.article.aiInsights.summary':
-    'What the insights feed shows and how to act on it.',
+  'help.article.aiInsights.summary': 'What the insights feed shows and how to act on it.',
   'help.article.aiInsights.body':
     'AI Insights analyzes your sales, stock and catalog to surface observations: fast-moving items, stockout risks, slow movers and anomalies.\n\nRecommendations are suggestions — review each one and decide. Dismissing or acting on a recommendation is recorded so the feed learns your preferences.\n\nInsights respect your role: only owners see business-wide analysis.',
   'help.article.subscription.title': 'Subscription plans and billing',
-  'help.article.subscription.summary':
-    'How plans, trials and payments work.',
+  'help.article.subscription.summary': 'How plans, trials and payments work.',
   'help.article.subscription.body':
     'Your plan decides which features are unlocked — catalog size, branches, employees, purchasing, reports depth and AI insights.\n\nPlans can be monthly or yearly. Trials grant full access until the trial end date. Payments are processed through Chapa; the subscription page shows your current plan, renewal date and payment history.\n\nWhen a plan changes, entitlements update immediately — some menus may appear or disappear.',
   'help.article.platformAdmin.title': 'Platform administration',
-  'help.article.platformAdmin.summary':
-    'The platform console for Modern Manage operators.',
+  'help.article.platformAdmin.summary': 'The platform console for Modern Manage operators.',
   'help.article.platformAdmin.body':
     'The /platform area is for the platform owner only. It manages businesses across the platform, users, subscriptions, payments and audit logs.\n\nEverything here is platform-scoped — business owners never see it. Access is enforced by the backend; the UI simply hides it from non-platform roles.',
   'help.article.troubleshootPos.title': 'Troubleshooting POS problems',
@@ -2759,7 +2747,7 @@ export const en = {
     'Learn the dashboard, navigation, business switcher and help tools.',
   'help.tour.businessSetup.s1.title': 'Welcome to your dashboard',
   'help.tour.businessSetup.s1.body':
-    'This is your command center — today\'s sales, stock alerts, pending orders and quick links to every module live here.',
+    "This is your command center — today's sales, stock alerts, pending orders and quick links to every module live here.",
   'help.tour.businessSetup.s2.title': 'Main navigation',
   'help.tour.businessSetup.s2.body':
     'The sidebar shows only the modules your role and plan allow. Cashiers see a simpler workspace focused on the POS.',
@@ -2769,7 +2757,8 @@ export const en = {
   'help.tour.businessSetup.s4.title': 'Getting-started checklist',
   'help.tour.businessSetup.s4.body':
     'This checklist tracks real setup progress. Each step links to the right screen — or start a guided walkthrough.',
-  'help.tour.businessSetup.s4.tip': 'Steps complete only when you do the real work — not by watching this tour.',
+  'help.tour.businessSetup.s4.tip':
+    'Steps complete only when you do the real work — not by watching this tour.',
   'help.tour.businessSetup.s5.title': 'Help is always here',
   'help.tour.businessSetup.s5.body':
     'This button opens the Help Center: searchable articles, FAQs and every guided walkthrough available to your role.',
@@ -2786,8 +2775,7 @@ export const en = {
   'help.tour.businessBranches.s3.body':
     'Language, theme, your role and subscription links live in Settings. Owners can re-run business setup from here.',
   'help.tour.productsAddImport.title': 'Adding & importing products',
-  'help.tour.productsAddImport.desc':
-    'Create a product by hand or bulk-import from a spreadsheet.',
+  'help.tour.productsAddImport.desc': 'Create a product by hand or bulk-import from a spreadsheet.',
   'help.tour.productsAddImport.s1.title': 'Product catalog',
   'help.tour.productsAddImport.s1.body':
     'All your products live here with search, filters and stock status at a glance.',
@@ -2797,14 +2785,16 @@ export const en = {
   'help.tour.productsAddImport.s3.title': 'Import in bulk',
   'help.tour.productsAddImport.s3.body':
     'Already have a spreadsheet? Import maps columns to product fields and previews errors before saving.',
-  'help.tour.productsAddImport.s3.tip': 'Import is plan-gated in some modes — the button only appears when available.',
+  'help.tour.productsAddImport.s3.tip':
+    'Import is plan-gated in some modes — the button only appears when available.',
   'help.tour.productsAddImport.s4.title': 'The basics',
   'help.tour.productsAddImport.s4.body':
     'Name, category, brand, product type and unit define the product. Product type controls which extra fields appear.',
   'help.tour.productsAddImport.s5.title': 'Pricing',
   'help.tour.productsAddImport.s5.body':
     'Cost price feeds profit reports; selling price is what customers pay. The "?" icons explain every field.',
-  'help.tour.productsAddImport.s5.tip': 'Nothing is saved until you press Create/Save — this tour never submits forms.',
+  'help.tour.productsAddImport.s5.tip':
+    'Nothing is saved until you press Create/Save — this tour never submits forms.',
   'help.tour.productsCategories.title': 'Categories, types & attributes',
   'help.tour.productsCategories.desc':
     'Organize your catalog with categories, product types and variants.',
@@ -2826,7 +2816,8 @@ export const en = {
   'help.tour.inventoryStock.s2.title': 'Stock levels',
   'help.tour.inventoryStock.s2.body':
     'Current quantities per branch with low-stock flags. Adjustments here always require a reason.',
-  'help.tour.inventoryStock.s2.tip': 'Stock changes only through recorded movements — nothing silently changes quantities.',
+  'help.tour.inventoryStock.s2.tip':
+    'Stock changes only through recorded movements — nothing silently changes quantities.',
   'help.tour.inventoryStock.s3.title': 'Movements',
   'help.tour.inventoryStock.s3.body':
     'Every stock change is logged: sales, purchases, adjustments, transfers and receiving.',
@@ -2845,10 +2836,10 @@ export const en = {
   'help.tour.suppliersPurchasing.s3.title': 'Creating an order',
   'help.tour.suppliersPurchasing.s3.body':
     'Pick a supplier, add product lines with quantities and costs. Review before submitting — this tour never sends orders.',
-  'help.tour.suppliersPurchasing.s3.tip': 'Receiving a delivery is what actually adds stock to inventory.',
+  'help.tour.suppliersPurchasing.s3.tip':
+    'Receiving a delivery is what actually adds stock to inventory.',
   'help.tour.posSales.title': 'POS & sales',
-  'help.tour.posSales.desc':
-    'The till: catalog, cart, checkout, payments and receipts.',
+  'help.tour.posSales.desc': 'The till: catalog, cart, checkout, payments and receipts.',
   'help.tour.posSales.s1.title': 'POS workspace',
   'help.tour.posSales.s1.body':
     'The header shows business/branch, online status and pending offline syncs.',
@@ -2870,11 +2861,9 @@ export const en = {
     'The register opens with the float configured for this branch — it becomes the baseline for closing checks.',
   'help.tour.registerSession.s2.tip': 'Expected cash at closing = float + cash sales − payouts.',
   'help.tour.registerSession.s3.title': 'Cart & totals',
-  'help.tour.registerSession.s3.body':
-    'Every sale updates the expected drawer total in real time.',
+  'help.tour.registerSession.s3.body': 'Every sale updates the expected drawer total in real time.',
   'help.tour.employees.title': 'Employee management',
-  'help.tour.employees.desc':
-    'Staff records, roles, branch assignment and invites.',
+  'help.tour.employees.desc': 'Staff records, roles, branch assignment and invites.',
   'help.tour.employees.s1.title': 'Team directory',
   'help.tour.employees.s1.body':
     'Everyone who works for you — managers, cashiers and sellers without logins.',
@@ -2883,12 +2872,12 @@ export const en = {
     'Create records directly or invite people to digital accounts with manager/cashier roles.',
   'help.tour.employees.s2.tip': 'Sellers never log in — they are records only.',
   'help.tour.salariesExpenses.title': 'Salaries & expenses',
-  'help.tour.salariesExpenses.desc':
-    'How staff costs and expenses reach your profit numbers.',
+  'help.tour.salariesExpenses.desc': 'How staff costs and expenses reach your profit numbers.',
   'help.tour.salariesExpenses.s1.title': 'Reports & profit',
   'help.tour.salariesExpenses.s1.body':
     'Net profit subtracts operating costs — salaries and expenses — from gross profit.',
-  'help.tour.salariesExpenses.s1.tip': 'Accurate employee and expense records make profit reports trustworthy.',
+  'help.tour.salariesExpenses.s1.tip':
+    'Accurate employee and expense records make profit reports trustworthy.',
   'help.tour.salariesExpenses.s2.title': 'Purchasing costs',
   'help.tour.salariesExpenses.s2.body':
     'What you pay suppliers lands in stock value and cost of goods sold.',
@@ -2896,8 +2885,7 @@ export const en = {
   'help.tour.salariesExpenses.s3.body':
     'Employee records hold role, branch and salary details where your plan supports them.',
   'help.tour.reports.title': 'Reports & financial performance',
-  'help.tour.reports.desc':
-    'Sales, inventory, product, purchasing and branch reports.',
+  'help.tour.reports.desc': 'Sales, inventory, product, purchasing and branch reports.',
   'help.tour.reports.s1.title': 'Reports workspace',
   'help.tour.reports.s1.body':
     'These tabs cover sales, stock, products, purchasing, branches and activity — filtered by your permissions.',
@@ -2906,8 +2894,7 @@ export const en = {
     'Revenue, transactions and trends over time — the heartbeat of the business.',
   'help.tour.reports.s2.tip': 'Reports only include data your role is allowed to see.',
   'help.tour.reports.s3.title': 'Inventory report',
-  'help.tour.reports.s3.body':
-    'Stock valuation, movement and aging across branches.',
+  'help.tour.reports.s3.body': 'Stock valuation, movement and aging across branches.',
   'help.tour.aiInsights.title': 'AI Insights tour',
   'help.tour.aiInsights.desc': 'What the insights feed shows and how to use it.',
   'help.tour.aiInsights.s1.title': 'Insights feed',

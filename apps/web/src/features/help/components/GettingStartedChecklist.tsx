@@ -122,9 +122,7 @@ export function GettingStartedChecklist({
                 </span>
               </div>
               {done ? <Badge tone="success">{t('help.checklist.doneBadge')}</Badge> : null}
-              {unavailable ? (
-                <Badge tone="warning">{t('help.checklist.lockedBadge')}</Badge>
-              ) : null}
+              {unavailable ? <Badge tone="warning">{t('help.checklist.lockedBadge')}</Badge> : null}
               {!done && !unavailable ? (
                 <div className="gs-checklist__actions">
                   {showTour ? (
@@ -133,10 +131,7 @@ export function GettingStartedChecklist({
                     </Button>
                   ) : null}
                   {item.optional ? (
-                    <Button
-                      variant="ghost"
-                      onClick={() => skipItem(item.id as ChecklistItemId)}
-                    >
+                    <Button variant="ghost" onClick={() => skipItem(item.id as ChecklistItemId)}>
                       {t('help.checklist.skipOptional')}
                     </Button>
                   ) : null}

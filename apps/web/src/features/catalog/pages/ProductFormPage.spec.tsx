@@ -133,7 +133,9 @@ describe('ProductFormPage — selection-first UX', () => {
 
     // Product-type filter narrows the catalogue to matching templates.
     openSelect('Product type');
-    fireEvent.change(screen.getByRole('combobox', { name: 'Product type' }), { target: { value: 'dairy' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Product type' }), {
+      target: { value: 'dairy' },
+    });
     fireEvent.click(await screen.findByRole('button', { name: 'Dairy Products' }));
     await waitFor(() => {
       expect(screen.queryByRole('button', { name: /Teff \(1 kg\)/ })).not.toBeInTheDocument();
@@ -304,7 +306,9 @@ describe('ProductFormPage — industry adaptation', () => {
     renderForm('/app/products/new', 'biz-demo-pharmacy');
     await enterCustomProduct();
     openSelect('Unit');
-    fireEvent.change(screen.getByRole('combobox', { name: 'Unit' }), { target: { value: 'strip' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Unit' }), {
+      target: { value: 'strip' },
+    });
     expect(await screen.findByRole('button', { name: /Strip/ })).toBeInTheDocument();
   });
 
@@ -348,7 +352,9 @@ describe('ProductFormPage — industry adaptation', () => {
     renderForm('/app/products/new', 'biz-demo-grocery');
     await pickTemplate(/Teff \(1 kg\)/);
     await waitFor(() => {
-      expect(screen.getByRole('combobox', { name: 'Product type' })).toHaveValue('Grains & Cereals');
+      expect(screen.getByRole('combobox', { name: 'Product type' })).toHaveValue(
+        'Grains & Cereals',
+      );
     });
   });
 });

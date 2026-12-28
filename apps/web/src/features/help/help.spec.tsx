@@ -127,9 +127,7 @@ describe('help storage', () => {
     expect(loadHelpStorage(null).completedTours).toEqual(['employees']);
     expect(loadHelpStorage('nobody')).toEqual(EMPTY_HELP_STORAGE);
 
-    const key = Object.keys(window.localStorage).find((k) =>
-      k.includes('arp.help.v1.'),
-    )!;
+    const key = Object.keys(window.localStorage).find((k) => k.includes('arp.help.v1.'))!;
     window.localStorage.setItem(key, '{not json');
     expect(loadHelpStorage(null)).toEqual(EMPTY_HELP_STORAGE);
   });

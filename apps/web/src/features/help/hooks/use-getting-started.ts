@@ -374,9 +374,7 @@ export function useGettingStarted(
 
   const skipItem = useCallback(
     (id: ChecklistItemId) => {
-      updatePrefs((p) =>
-        p.skipped.includes(id) ? p : { ...p, skipped: [...p.skipped, id] },
-      );
+      updatePrefs((p) => (p.skipped.includes(id) ? p : { ...p, skipped: [...p.skipped, id] }));
     },
     [updatePrefs],
   );

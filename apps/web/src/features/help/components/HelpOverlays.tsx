@@ -15,11 +15,7 @@ export function HelpOverlays() {
       <GuidedTour />
       {helpCenterOpen ? (
         <>
-          <div
-            className="help-center__scrim"
-            onClick={closeHelpCenter}
-            aria-hidden="true"
-          />
+          <div className="help-center__scrim" onClick={closeHelpCenter} aria-hidden="true" />
           <HelpCenter />
         </>
       ) : null}

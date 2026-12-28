@@ -87,8 +87,7 @@ export function ContextualHelp({ termId }: { termId: string }) {
           ) : null}
           {def.afterSubmitKey ? (
             <p className="ctx-help__row">
-              <strong>{t('help.ctx.afterSubmit')}</strong>{' '}
-              {t(def.afterSubmitKey as TranslationKey)}
+              <strong>{t('help.ctx.afterSubmit')}</strong> {t(def.afterSubmitKey as TranslationKey)}
             </p>
           ) : null}
           {industryTip ? <p className="ctx-help__industry">{industryTip}</p> : null}

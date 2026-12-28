@@ -16,10 +16,7 @@ import { getBusinessContextService } from '../../lib/service-factories';
 import { demoPlanAllows } from '../../features/subscription/api/demo-plan-store';
 import { apiPlanAllows } from '../../features/subscription/api/plan-entitlements';
 import type { IndustryId } from '../onboarding/api/onboarding.service';
-import {
-  loadHelpStorage,
-  saveHelpStorage,
-} from './lib/help-storage';
+import { loadHelpStorage, saveHelpStorage } from './lib/help-storage';
 import { HELP_TOURS, getTourById } from './content/tours';
 import { HELP_ARTICLES, HELP_FAQS } from './content/articles';
 import {
@@ -97,9 +94,7 @@ export function HelpProvider({ children }: { children: ReactNode }) {
   const userId = session.status === 'authenticated' ? (session.user?.id ?? null) : null;
   const isPlatformOwner = session.user?.platformRole === 'PLATFORM_OWNER';
 
-  const [storage, setStorage] = useState<HelpStorageState>(() =>
-    loadHelpStorage(userId),
-  );
+  const [storage, setStorage] = useState<HelpStorageState>(() => loadHelpStorage(userId));
   const [ready, setReady] = useState(false);
   const [industry, setIndustry] = useState<IndustryId | null>(null);
   const [activeTourId, setActiveTourId] = useState<TourId | null>(null);
@@ -168,10 +163,7 @@ export function HelpProvider({ children }: { children: ReactNode }) {
     (tour: TourDef) => {
       if (role === null) return false;
       if (!tour.roles.includes(role)) return false;
-      if (
-        tour.requiredAnyPermissions &&
-        !tour.requiredAnyPermissions.some((p) => can(p))
-      ) {
+      if (tour.requiredAnyPermissions && !tour.requiredAnyPermissions.some((p) => can(p))) {
         return false;
       }
       if (tour.planFeatures && !planAllows(tour.planFeatures)) return false;
@@ -180,10 +172,7 @@ export function HelpProvider({ children }: { children: ReactNode }) {
     [role, can, planAllows],
   );
 
-  const visibleTours = useMemo(
-    () => HELP_TOURS.filter(canSeeTour),
-    [canSeeTour],
-  );
+  const visibleTours = useMemo(() => HELP_TOURS.filter(canSeeTour), [canSeeTour]);
 
   const visibleArticles = useMemo(
     () =>

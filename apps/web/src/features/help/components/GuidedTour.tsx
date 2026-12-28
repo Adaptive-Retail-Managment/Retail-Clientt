@@ -25,10 +25,7 @@ const POPOVER_WIDTH = 340;
 const POPOVER_GAP = 14;
 const VIEWPORT_MARGIN = 12;
 
-type TargetState =
-  | { kind: 'pending' }
-  | { kind: 'found'; rect: DOMRect }
-  | { kind: 'missing' };
+type TargetState = { kind: 'pending' } | { kind: 'found'; rect: DOMRect } | { kind: 'missing' };
 
 function useStepTarget(step: TourStepDef | undefined, runId: number): TargetState {
   const location = useLocation();
@@ -214,11 +211,7 @@ export function GuidedTour() {
         />
       ) : null}
       {/* Click-catcher keeps pointer events off the page behind the tour. */}
-      <div
-        className="guided-tour__backdrop"
-        onClick={() => exitTour()}
-        aria-hidden="true"
-      />
+      <div className="guided-tour__backdrop" onClick={() => exitTour()} aria-hidden="true" />
 
       <div
         ref={cardRef}
@@ -226,7 +219,10 @@ export function GuidedTour() {
         style={{ top: pos.top, left: pos.left, width: POPOVER_WIDTH }}
       >
         <header className="guided-tour__head">
-          <div className="guided-tour__progress" aria-label={t('help.tour.progress', { current: stepIndex + 1, total })}>
+          <div
+            className="guided-tour__progress"
+            aria-label={t('help.tour.progress', { current: stepIndex + 1, total })}
+          >
             {Array.from({ length: total }, (_, i) => (
               <span
                 key={i}

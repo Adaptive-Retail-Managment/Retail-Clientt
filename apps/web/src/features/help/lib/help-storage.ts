@@ -55,10 +55,7 @@ export function saveHelpStorage(userId: string | null | undefined, state: HelpSt
   }
 }
 
-export function isTourCompleted(
-  state: HelpStorageState,
-  tourId: TourId,
-): boolean {
+export function isTourCompleted(state: HelpStorageState, tourId: TourId): boolean {
   return state.completedTours.includes(tourId);
 }
 

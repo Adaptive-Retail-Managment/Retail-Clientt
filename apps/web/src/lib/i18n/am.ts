@@ -2371,8 +2371,7 @@ export const am: Record<TranslationKey, string> = {
   'help.tour.exit': 'እገዛ ጉዞ ውጣ',
   'help.tour.restart': 'እንደገና ጀምር',
   'help.tour.finish': 'ተጠናቋል',
-  'help.tour.elementMissing':
-    'ይህ የማያያዣው ክፍል አሁን አይገኝም — ማብራሪያው አሁንም ይሰራል።',
+  'help.tour.elementMissing': 'ይህ የማያያዣው ክፍል አሁን አይገኝም — ማብራሪያው አሁንም ይሰራል።',
   'help.ctx.open': 'ስለ {term} እገዛ',
   'help.ctx.meaning': 'ምን ማለት ነው፡',
   'help.ctx.whyNeeded': 'ለምን ያስፈልጋል፡',
@@ -2430,81 +2429,58 @@ export const am: Record<TranslationKey, string> = {
     'የግሮሰሪ ምክር፡ ክፍሎችን እና ብዛቶችን ይከታተሉ — እቃ በቁርጥራጭ፣ በሳጥን ወይም በኪሎግራም ሊሸጥ ይችላል።',
   'help.industry.grocery.product':
     'የግሮሰሪ ምክር፡ ትክክለኛውን ክፍል (ቁርጥራጭ፣ ሳጥን፣ ኪግ) ይምረጡ እና ለሚበላሽ እቃዎች የመቅለጫ ዘመን ያስቀምጡ።',
-  'help.industry.grocery.attrs':
-    'የግሮሰሪ ምክር፡ ክብደት፣ የመቅለጫ ቀን እና የአቅራቢ ቡድን ለምግብ እቃ ክምችት አስፈላጊ ናቸው።',
+  'help.industry.grocery.attrs': 'የግሮሰሪ ምክር፡ ክብደት፣ የመቅለጫ ቀን እና የአቅራቢ ቡድን ለምግብ እቃ ክምችት አስፈላጊ ናቸው።',
   'help.industry.grocery.inventory':
     'የግሮሰሪ ምክር፡ ለሚበላሽ እቃዎች መደበኛ ቆጠራ እና ቀድሞ የሚያበቃ መጀመሪያ ክፍል መሸጥ ያስፈልጋል።',
   'help.industry.fashion.overview':
     'የፋሽን ምክር፡ አብዛኛዎቹ እቃዎች በመጠን እና በቀለም ይመጣሉ — እያንዳንዱን ጥምረት ለመከታተል የልዩነት አማራጮችን ይጠቀሙ።',
   'help.industry.fashion.product':
     'የፋሽን ምክር፡ በ5 መጠኖች × 3 ቀለሞች የሚገኝ ሸሚዝ አንድ የምርት ስም ያለው 15 የልዩነት አማራጮች ይሆናል።',
-  'help.industry.fashion.attrs':
-    'የፋሽን ምክር፡ መጠን፣ ቀለም፣ ጨርቅ እና ቅርጽ ደንበኞች የሚፈልጏቸው ባህሪያት ናቸው።',
-  'help.industry.fashion.inventory':
-    'የፋሽን ምክር፡ እቃ ክምችት በየልዩነት ይከታተላል — "መከሃከለኛ / ሰማያዊ" ሊለጠፍ ይችላል።',
-  'help.industry.pharmacy.overview':
-    'የፋርማሲ ምክር፡ መድሃኒቶች በባች እና በመቅለጫ ቀን መከታተል ያስፈልጋል።',
-  'help.industry.pharmacy.product':
-    'የፋርማሲ ምክር፡ ስልጠና፣ ቅርፅ (ጠብታ/ሶስ) እና አምራች ይመዝግቡ።',
-  'help.industry.pharmacy.attrs':
-    'የፋርማሲ ምክር፡ የመድሃኒት መጠን፣ ዓይነት እና ሕክምናዊ ምድብ ካታሎግዎን ያደራጃሉ።',
-  'help.industry.pharmacy.inventory':
-    'የፋርማሲ ምክር፡ ያለፈ ወይም የተተወ እቃ በየጊዜ ማብቂያ ትር ውስጥ ይተወሳል።',
+  'help.industry.fashion.attrs': 'የፋሽን ምክር፡ መጠን፣ ቀለም፣ ጨርቅ እና ቅርጽ ደንበኞች የሚፈልጏቸው ባህሪያት ናቸው።',
+  'help.industry.fashion.inventory': 'የፋሽን ምክር፡ እቃ ክምችት በየልዩነት ይከታተላል — "መከሃከለኛ / ሰማያዊ" ሊለጠፍ ይችላል።',
+  'help.industry.pharmacy.overview': 'የፋርማሲ ምክር፡ መድሃኒቶች በባች እና በመቅለጫ ቀን መከታተል ያስፈልጋል።',
+  'help.industry.pharmacy.product': 'የፋርማሲ ምክር፡ ስልጠና፣ ቅርፅ (ጠብታ/ሶስ) እና አምራች ይመዝግቡ።',
+  'help.industry.pharmacy.attrs': 'የፋርማሲ ምክር፡ የመድሃኒት መጠን፣ ዓይነት እና ሕክምናዊ ምድብ ካታሎግዎን ያደራጃሉ።',
+  'help.industry.pharmacy.inventory': 'የፋርማሲ ምክር፡ ያለፈ ወይም የተተወ እቃ በየጊዜ ማብቂያ ትር ውስጥ ይተወሳል።',
   'help.industry.cosmetics.overview':
     'የውበት ምክር፡ እቃዎች በአምራች እና በድርብ ይመደባሉ — እያንዳንዱ ድርብ የልዩነት አማራጭ ይሆናል።',
   'help.industry.cosmetics.product':
     'የውበት ምክር፡ በ8 ድርቦች የሚገኝ ሬባሽት አንድ ምርት እና እያንዳንዱ ድርብ የራሱ SKU አለው።',
-  'help.industry.cosmetics.attrs':
-    'የውበት ምክር፡ ድርብ፣ ጨርቅ፣ መጠን እና የቆይታ አይነት ተራ ባህሪያት ናቸው።',
-  'help.industry.cosmetics.inventory':
-    'የውበት ምክር፡ እቃ ክምችት በድርብ ይከታተላል — ተወዳጅ ድርብ ሊለጠፍ ይችላል።',
+  'help.industry.cosmetics.attrs': 'የውበት ምክር፡ ድርብ፣ ጨርቅ፣ መጠን እና የቆይታ አይነት ተራ ባህሪያት ናቸው።',
+  'help.industry.cosmetics.inventory': 'የውበት ምክር፡ እቃ ክምችት በድርብ ይከታተላል — ተወዳጅ ድርብ ሊለጠፍ ይችላል።',
 
   /* ------------------------- Contextual help -------------------------- */
   'help.ctx.sellingPrice.title': 'የሽያጭ ዋጋ',
   'help.ctx.sellingPrice.summary': 'ደንበኛው ለእቃው የሚከፍልበት መጠን።',
-  'help.ctx.sellingPrice.meaning':
-    'በሻጭ ቤት እና ለደንበኛው የሚከፈልበት መጨረሻ ዋጋ።',
-  'help.ctx.sellingPrice.why':
-    'ገቢዎን ይወስናል እና ወጪዎን ከትርፍ ጋር ማካለፍ አለበት።',
+  'help.ctx.sellingPrice.meaning': 'በሻጭ ቤት እና ለደንበኛው የሚከፈልበት መጨረሻ ዋጋ።',
+  'help.ctx.sellingPrice.why': 'ገቢዎን ይወስናል እና ወጪዎን ከትርፍ ጋር ማካለፍ አለበት።',
   'help.ctx.sellingPrice.example': '250.00',
-  'help.ctx.sellingPrice.after':
-    'ዋጋው በእቃው ላይ ይቀመጣል እና በPOS እና ሪፖርቶች በራስ-ሰር ይጠቅማል።',
+  'help.ctx.sellingPrice.after': 'ዋጋው በእቃው ላይ ይቀመጣል እና በPOS እና ሪፖርቶች በራስ-ሰር ይጠቅማል።',
   'help.ctx.costPrice.title': 'የወጪ ዋጋ',
   'help.ctx.costPrice.summary': 'ንግድ እቃውን ለማግኘት የከፈለበት መጠን።',
-  'help.ctx.costPrice.meaning':
-    'በአቅራቢው ለእያንዳንዱ ክፍል የከፈሉት፣ ማጓጓዣ ወጪ ካስገቡት።',
-  'help.ctx.costPrice.why':
-    'ሪፖርቶች የማሸጊያ ትርፍን ለማስላት ይጠቀማሉ — የሽያጭ ዋጋ በወጪ ዋጋ ይቀንሳል።',
+  'help.ctx.costPrice.meaning': 'በአቅራቢው ለእያንዳንዱ ክፍል የከፈሉት፣ ማጓጓዣ ወጪ ካስገቡት።',
+  'help.ctx.costPrice.why': 'ሪፖርቶች የማሸጊያ ትርፍን ለማስላት ይጠቀማሉ — የሽያጭ ዋጋ በወጪ ዋጋ ይቀንሳል።',
   'help.ctx.costPrice.example': '180.00',
-  'help.ctx.costPrice.after':
-    'ከእቃው ጋር ይቀመጣል፤ ሪፖርቶች ከእያንዳንዱ ሽያጭ ይቀንሳሉ።',
+  'help.ctx.costPrice.after': 'ከእቃው ጋር ይቀመጣል፤ ሪፖርቶች ከእያንዳንዱ ሽያጭ ይቀንሳሉ።',
   'help.ctx.openingFloat.title': 'የመክፈቻ ገንዘብ',
   'help.ctx.openingFloat.summary': 'ወደ መዝገብ የሚቀመጥ የመጀመሪያ ገንዘብ መጠን።',
-  'help.ctx.openingFloat.meaning':
-    'የሺፍት መጀመሪያ ለመወሰን የሚጫኑት ጥሬ ገንዘብ።',
-  'help.ctx.openingFloat.why':
-    'የመዝጊያ ቆጠራ ከሽያጭዎች ጋር በማነጻጸር እጥረት ወይም ትርፍ ይፈልጋል።',
+  'help.ctx.openingFloat.meaning': 'የሺፍት መጀመሪያ ለመወሰን የሚጫኑት ጥሬ ገንዘብ።',
+  'help.ctx.openingFloat.why': 'የመዝጊያ ቆጠራ ከሽያጭዎች ጋር በማነጻጸር እጥረት ወይም ትርፍ ይፈልጋል።',
   'help.ctx.openingFloat.example': '500.00',
-  'help.ctx.openingFloat.after':
-    'ክፍለ-ጊዜው በዚህ መጠን ይከፈታል እና ለማስተላለፊያ ምርመራ ይመዘገባል።',
+  'help.ctx.openingFloat.after': 'ክፍለ-ጊዜው በዚህ መጠን ይከፈታል እና ለማስተላለፊያ ምርመራ ይመዘገባል።',
   'help.ctx.closingCash.title': 'የመዝጊያ ገንዘብ / ትክክለኛ ገንዘብ',
   'help.ctx.closingCash.summary': 'ወደ መዝገብ ሲዘጋ የተቆጠረው ትክክለኛ ገንዘብ።',
-  'help.ctx.closingCash.meaning':
-    'የክፍለ-ጊዜውን ሲያጠናቅቁ በተንካሳው የቆጠሩት — ብር እና ድመቅ።',
-  'help.ctx.closingCash.why':
-    'ከሚጠበቀው ገንዘብ (ገንዘብ + ጥሬ ሽያጮች − ክፍያዎች) ጋር ለማወዳደር ይጠቅማል።',
+  'help.ctx.closingCash.meaning': 'የክፍለ-ጊዜውን ሲያጠናቅቁ በተንካሳው የቆጠሩት — ብር እና ድመቅ።',
+  'help.ctx.closingCash.why': 'ከሚጠበቀው ገንዘብ (ገንዘብ + ጥሬ ሽያጮች − ክፍያዎች) ጋር ለማወዳደር ይጠቅማል።',
   'help.ctx.closingCash.example': '4,750.00',
-  'help.ctx.closingCash.after':
-    'ልዩነቱ በክፍለ-ጊዜው ላይ ለግምገማ እና ማስተላለፊያ ይመዘገባል።',
+  'help.ctx.closingCash.after': 'ልዩነቱ በክፍለ-ጊዜው ላይ ለግምገማ እና ማስተላለፊያ ይመዘገባል።',
   'help.ctx.stockAdjustment.title': 'የእቃ ክምችት ማስተካከያ',
   'help.ctx.stockAdjustment.summary': 'የእቃ ክምችት ብዛት ላይ የተመዘገበ ማስተካከያ።',
   'help.ctx.stockAdjustment.meaning':
     'የአካል ቆጠራ ከስርዓቱ ጋር ሲለያይ ይጠቀሙ — ጉዳት፣ ስርቆት፣ የተሳሳተ ቆጠራ ወይም የተገኘ እቃ።',
-  'help.ctx.stockAdjustment.why':
-    'የእቃ ክምችት ሁሉም ለውጥ ሊከታተል ይገባል፣ ስለዚህ ማስተካከያዎች ሁልጊዜ ምክንያት ያስፈልጋል።',
+  'help.ctx.stockAdjustment.why': 'የእቃ ክምችት ሁሉም ለውጥ ሊከታተል ይገባል፣ ስለዚህ ማስተካከያዎች ሁልጊዜ ምክንያት ያስፈልጋል።',
   'help.ctx.stockAdjustment.example': '-2 (ሁለት ክፍሎች ተጎድተዋል)',
-  'help.ctx.stockAdjustment.after':
-    'አዲሱ ብዛት ይቀመጣል እና ማስተካከያው በእቃ ክምችት እንቅስቃሴ ታሪክ ይታያል።',
+  'help.ctx.stockAdjustment.after': 'አዲሱ ብዛት ይቀመጣል እና ማስተካከያው በእቃ ክምችት እንቅስቃሴ ታሪክ ይታያል።',
   'help.ctx.grossProfit.title': 'ጥሬ ትርፍ',
   'help.ctx.grossProfit.summary': 'ገቢ በተሸጡ እቃዎች ወጪ ይቀነሳል።',
   'help.ctx.netProfit.title': 'ቨጥረት ትርፍ',
@@ -2513,69 +2489,52 @@ export const am: Record<TranslationKey, string> = {
   'help.ctx.productType.summary': 'የእቃው አይነት — ባህሪያትን እና የልዩነት አማራጮችን ይወስናል።',
   'help.ctx.productType.meaning':
     '"መደበኛ"፣ "ሚበላሽ" ወይም የኢንዱስትሪ አይነት በሚለይ የእቃውን ገጽታ የሚቀጥሉ ተጨማሪ መስኮች ይወስናል።',
-  'help.ctx.productType.why':
-    'ለዚህ እቃ የሚቀርቡ ተጨማሪ መስኮችን እና የልዩነት አማራጮችን ይቆጣጠራል።',
+  'help.ctx.productType.why': 'ለዚህ እቃ የሚቀርቡ ተጨማሪ መስኮችን እና የልዩነት አማራጮችን ይቆጣጠራል።',
   'help.ctx.productType.example': 'ሚበላሽ የምግብ እቃ',
-  'help.ctx.productType.after':
-    'ቅጹ ተጨማሪ ባህሪ መስኮችን ያሳያል፤ ሪፖርቶች በአይነት ይመደባሉ።',
+  'help.ctx.productType.after': 'ቅጹ ተጨማሪ ባህሪ መስኮችን ያሳያል፤ ሪፖርቶች በአይነት ይመደባሉ።',
   'help.ctx.sku.title': 'SKU',
   'help.ctx.sku.summary': 'የእቃ ማቆያ ኮድ — ለእቃው ልዩ ኮድ።',
   'help.ctx.sku.meaning': 'እርስዎ ወይም ስርዓቱ ለእያንዳንዱ እቃ የሚመድበው አጭር ልዩ መለያ።',
-  'help.ctx.sku.why':
-    'እቃዎችን በእቃ ክምችት፣ ሽያጭ እና ግዢ መዝገቦች ውስጥ ልዩ ያደርጋል።',
+  'help.ctx.sku.why': 'እቃዎችን በእቃ ክምችት፣ ሽያጭ እና ግዢ መዝገቦች ውስጥ ልዩ ያደርጋል።',
   'help.ctx.sku.example': 'GRC-RICE-5KG',
   'help.ctx.sku.after': 'ከእቃው ጋር ይቀመጣል፤ በካታሎግዎ ውስጥ ልዩ መሆን አለበት።',
   'help.ctx.reorderLevel.title': 'የማስተካከያ ደረጃ',
   'help.ctx.reorderLevel.summary': 'ከዚህ ብዛት በታች ሲደርስ የእቃ ክምችት ማንቂያ የሚነሳው።',
-  'help.ctx.reorderLevel.meaning':
-    'ይገኝ ያለ እቃ ክምችት ወደዚህ ቁጥር ሲደርስ እቃው ለመሙላት ይሰማል።',
-  'help.ctx.reorderLevel.why':
-    'በዳሽቦርዱ እና በእቃ ክምችት ሪፖርቶች ውስጥ ዝቅተኛ እቃ ማንቂያዎችን ያጎላል።',
+  'help.ctx.reorderLevel.meaning': 'ይገኝ ያለ እቃ ክምችት ወደዚህ ቁጥር ሲደርስ እቃው ለመሙላት ይሰማል።',
+  'help.ctx.reorderLevel.why': 'በዳሽቦርዱ እና በእቃ ክምችት ሪፖርቶች ውስጥ ዝቅተኛ እቃ ማንቂያዎችን ያጎላል።',
   'help.ctx.reorderLevel.example': '10',
-  'help.ctx.reorderLevel.after':
-    'በዚህ ደረጃ እና ከዚህ በታች ያለ እቃ በመተግበሪያው ሁሉ በዝቅተኛ ይታያል።',
+  'help.ctx.reorderLevel.after': 'በዚህ ደረጃ እና ከዚህ በታች ያለ እቃ በመተግበሪያው ሁሉ በዝቅተኛ ይታያል።',
   'help.ctx.unit.title': 'የመለኪያ ክፍል',
   'help.ctx.unit.summary': 'እቃው የሚቆጠርበት እና የሚሸጠው — ቁርጥራጭ፣ ሳጥን፣ ኪግ…',
-  'help.ctx.unit.meaning':
-    'የእቃ ክምችት ብዛቶች የሚከታተሉበት፣ ለምሳሌ ቁርጥራጭ፣ ፓክ፣ ኪሎግራም ወይም ሊትር።',
-  'help.ctx.unit.why':
-    'ብዛቶች፣ ግዢዎች እና ሽያጮች ሁሉ በዚህ ክፍል ይመዘገባሉ።',
+  'help.ctx.unit.meaning': 'የእቃ ክምችት ብዛቶች የሚከታተሉበት፣ ለምሳሌ ቁርጥራጭ፣ ፓክ፣ ኪሎግራም ወይም ሊትር።',
+  'help.ctx.unit.why': 'ብዛቶች፣ ግዢዎች እና ሽያጮች ሁሉ በዚህ ክፍል ይመዘገባሉ።',
   'help.ctx.unit.example': 'ቁርጥራጭ',
   'help.ctx.unit.after': 'የእቃው ሁሉም እቃ ክምችት እንቅስቃሴዎች በዚህ ክፍል ይጠቀማሉ።',
   'help.ctx.compareAtPrice.title': 'የማወዳደሪያ ዋጋ',
   'help.ctx.compareAtPrice.summary': 'ከሽያጭ ዋጋ አጠገብ የሚታየው የመጀመሪያ/ከፍተኛ ዋጋ።',
-  'help.ctx.compareAtPrice.meaning':
-    'ቅናሽ ለማሳየት የሚያገለግል ምልክት ዋጋ — ደንበኛው የሽያጭ ዋጋውን ነው የሚከፍለው።',
+  'help.ctx.compareAtPrice.meaning': 'ቅናሽ ለማሳየት የሚያገለግል ምልክት ዋጋ — ደንበኛው የሽያጭ ዋጋውን ነው የሚከፍለው።',
   'help.ctx.compareAtPrice.why': 'ቅናሾችን በካታሎጎች እና ደረሰኞች ላይ ያሳያል።',
   'help.ctx.compareAtPrice.example': '300.00',
-  'help.ctx.compareAtPrice.after':
-    'UI እንደሚደግፈው በሰረዛ-የተባለ ዋጋ ይታያል፤ ገቢ አይጎዳም።',
+  'help.ctx.compareAtPrice.after': 'UI እንደሚደግፈው በሰረዛ-የተባለ ዋጋ ይታያል፤ ገቢ አይጎዳም።',
   'help.ctx.variants.title': 'የልዩነት አማራጮች',
-  'help.ctx.variants.summary':
-    'አንድ እቃ ሊሸጣቸው የሚችል ስሪቶች — የተለያዩ መጠን፣ ቀለም፣ ድርብ ወይም ባች።',
+  'help.ctx.variants.summary': 'አንድ እቃ ሊሸጣቸው የሚችል ስሪቶች — የተለያዩ መጠን፣ ቀለም፣ ድርብ ወይም ባች።',
   'help.ctx.employeeRole.title': 'የሰራተኛ ሚና',
   'help.ctx.employeeRole.summary': 'ሰራተኛው በመተግበሪያው ውስጥ ምን ማድረግ እንደሚችል።',
   'help.ctx.employeeRole.meaning':
     'ሥራ አስፈፃሚ ቅርንጫፍ ኦፕሬሽኖችን ያካሂዳል፤ ካሽር የPOS ስራ ያደርጋል፤ ሼልር በመግቢያ የሌለው የሱቅ ሠራተኛ ነው።',
-  'help.ctx.employeeRole.why':
-    'ሚናው ሰራተኛው የሚደርስባቸውን ምናሌዎች፣ ገጾች እና ድርጊቶች ይወስናል።',
+  'help.ctx.employeeRole.why': 'ሚናው ሰራተኛው የሚደርስባቸውን ምናሌዎች፣ ገጾች እና ድርጊቶች ይወስናል።',
   'help.ctx.employeeRole.example': 'ካሽር',
-  'help.ctx.employeeRole.after':
-    'ሰራተኛው ግብዣውን ካቀበለ በኋላ ፍቃዶች ወዲያውኑ ይተገበራሉ።',
+  'help.ctx.employeeRole.after': 'ሰራተኛው ግብዣውን ካቀበለ በኋላ ፍቃዶች ወዲያውኑ ይተገበራሉ።',
   'help.ctx.supplier.title': 'አቅራቢ',
   'help.ctx.supplier.summary': 'እቃ የሚገዙበት ንግድ።',
   'help.ctx.purchaseOrder.title': 'የግዢ ትዕዛዝ',
-  'help.ctx.purchaseOrder.summary':
-    'አቅራቢዎችን በተስማማ ዋጋዎች እቃዎችን ለማድረስ የሚጠይቅ ጥያቄ።',
+  'help.ctx.purchaseOrder.summary': 'አቅራቢዎችን በተስማማ ዋጋዎች እቃዎችን ለማድረስ የሚጠይቅ ጥያቄ።',
   'help.ctx.productImport.title': 'የእቃ ማስመጣት',
-  'help.ctx.productImport.summary':
-    'አንድ በአንድ በማስገባት ይልቅ ከCSV/Excel ፋይል ብዙ እቃዎችን መፍጠር።',
+  'help.ctx.productImport.summary': 'አንድ በአንድ በማስገባት ይልቅ ከCSV/Excel ፋይል ብዙ እቃዎችን መፍጠር።',
   'help.ctx.aiInsights.title': 'የAI ግንዛቤዎች',
-  'help.ctx.aiInsights.summary':
-    'ስለ ሽያጭ፣ እቃ ክምችት እና እድሉ በንግድዎ ውስጥ የተሰበሩ ምልክቶች።',
+  'help.ctx.aiInsights.summary': 'ስለ ሽያጭ፣ እቃ ክምችት እና እድሉ በንግድዎ ውስጥ የተሰበሩ ምልክቶች።',
   'help.ctx.subscriptionPlan.title': 'የምዝገባ ዕቅድ',
-  'help.ctx.subscriptionPlan.summary':
-    'ንግድዎ የትኞችን ባህሪያት እንደሚጠቀም የሚወስነው ደረጃ።',
+  'help.ctx.subscriptionPlan.summary': 'ንግድዎ የትኞችን ባህሪያት እንደሚጠቀም የሚወስነው ደረጃ።',
   'help.ctx.branch.title': 'ቅርንጫፍ',
   'help.ctx.branch.summary': 'የንግድዎ አካል አካባቢ።',
 
@@ -2586,8 +2545,7 @@ export const am: Record<TranslationKey, string> = {
   'help.article.gettingStarted.body':
     'MODERN MANAGE በትክክለኛ ቅደም ተከተል ሲዘጋጅ ይሻላል።\n\n1. የንግድ መገለጫዎን እና ኢንዱስትሪዎን ያረጋግጡ — የእቃ አይነቶችን እና ሪፖርቶችን ይወስናሉ።\n2. የቅርንጫፍዎ ከላይኛው አሞሌ መረጥ መሆኑን ያረጋግጡ።\n3. የመጀመሪያውን እቃ ይጨምሩ (ወይም በጅምላ ያስመጡ)።\n4. የመጀመሪያ እቃ ክምችት ይመዝገቡ እና ስርዓቱ ትክክል እንዲሆን።\n5. አቅራቢ ይጨምሩ እና እቃ ለመሙላት የግዢ ትዕዛዝ ይፍጠሩ።\n6. POS ክፈት፣ መዝገብ በገንዘብ ይክፈቱ እና የመጀመሪያ ሽያጭዎን ያጠናቅቁ።\n\nየዳሽቦርድ ዝርዝር እያንዳንዱን ደረጃ ስለሚያከናውኑት እውነተኛ ስራ በራስ-ሰር ይከታተላል።',
   'help.article.importProducts.title': 'እቃዎችን በጅምላ ማስመጣት',
-  'help.article.importProducts.summary':
-    'ከCSV ወይም Excel ፋይል ብዙ እቃዎችን በአንድ ጊዜ መፍጠር።',
+  'help.article.importProducts.summary': 'ከCSV ወይም Excel ፋይል ብዙ እቃዎችን በአንድ ጊዜ መፍጠር።',
   'help.article.importProducts.body':
     'የእቃ ማስመጣት አስርያይ ከስፕሬድሺት አንብቦ አምዶችን ወደ የእቃ መስኮች ይዛውራል።\n\n- የሚጠበቁ አምዶችን ለማየት አብነቱን ያውርዱ።\n- እያንዳንዱን አምድ ወደ የእቃ መስክ (ስም፣ SKU፣ ዋጋዎች፣ ክፍል…) ያዛዥሩ።\n- ቅድመ እይታውን ይገምግሙ — ስህተት ያላቸው ረድፎች ከመቼው ከመቀመጣቸው በፊት ይዘርዝራሉ።\n- ለማረጋገጥ እቃዎቹን ይፍጠሩ፤ ድግግሞሾች ይገለጻሉ፣ በጸጥታ አይጣፉም።\n\nማስመጣት በተወሰኑ ሁነታዎች እና በAPI ሁነታ ውስጥ ከኋላኛ የሚያገኘውን የማስመጣት endpoint ሲኖር ይገኛል።',
   'help.article.catalogVariants.title': 'ምድቦች፣ አይነቶች፣ ባህሪያት እና የልዩነት አማራጮች',
@@ -2596,8 +2554,7 @@ export const am: Record<TranslationKey, string> = {
   'help.article.catalogVariants.body':
     'ምድቦች እቃዎችን ለማሰስ፣ ለማጣራት እና ሪፖርቶችን ለማድረግ ይደራጃሉ። የእቃ አይነቶች (በኢንዱስትሪ) እባሪው ምን ተጨማሪ ባህሪያት እንደሚያከሉ ይወስናሉ — ለፋሽን መጠን እና ቀለም፣ ለውበት ድርብ ወይም ለፋርማሲ ጥንካሬ።\n\nየልዩነት አማራጮች እነዚያ ባህሪያት ውህደቶች የሚሸጡ ስሪቶች ናቸው። "T-shirt" እቃ በመጠኖች S–XL እና በቀለሞች ጥቁር/ነጭ 8 የልዩነት አማራጮች ይሆናል፣ እያንዳንዱ የራሱ SKU፣ ዋጋ እና እቃ ክምችት አለው። በየእቃ ቅጹ ላይ የልዩነት አማራጮችን ያንቁ፣ የባህሪ እሴቶችን ይምረጡ እና ጥምረቶችን ይፍጠሩ።',
   'help.article.pricingProfit.title': 'ዋጋዎች፣ ማርጂኖች እና ትርፍ',
-  'help.article.pricingProfit.summary':
-    'የሽያጭ ዋጋ፣ የወጪ ዋጋ፣ ጥሬ ትርፍ እና ቨጥረት ትርፍ ምን ማለት እንደሆኑ።',
+  'help.article.pricingProfit.summary': 'የሽያጭ ዋጋ፣ የወጪ ዋጋ፣ ጥሬ ትርፍ እና ቨጥረት ትርፍ ምን ማለት እንደሆኑ።',
   'help.article.pricingProfit.body':
     'የሽያጭ ዋጋ ደንበኛው የሚከፍለው ነው። የወጪ ዋጋ እቃው የወጣዎት ነው።\n\nጥሬ ትርፍ = ገቢ − የተሸጡ እቃዎች ወጪ። ዋጋዎችዎ የከፈሉትን ያሽፋሉ የሚለውን ያሳያል።\n\nቨጥረት ትርፍ = ጥሬ ትርፍ − የስራ ወጪዎች (ደመወዝ፣ ኪራይ፣ ሌሎች ወጪዎች)። ይህ እውነተኛው የመጨረሻ ውጤት ነው።\n\nየወጪ ዋጋዎችን በእቃዎች እና ግዢዎች ላይ ትክክል ያድርጉ — ሁሉም ሪፖርት በእነሱ ላይ ይመስረታል።',
   'help.article.inventoryBasics.title': 'የእቃ ክምችት መሠረቶች',
@@ -2606,48 +2563,39 @@ export const am: Record<TranslationKey, string> = {
   'help.article.inventoryBasics.body':
     'እቃ ክምችት በቅርንጫፍ ይከታተላል። ሽያጮች እቃ ክምችት በራስ-ሰር ይቀንሳሉ፤ ግዢዎች እና መቀበያዎች ያክማሉ።\n\n- ማስተካከያዎች በግዴታ ምክንያት (ጉዳት፣ የተሳሳተ ቆጠራ…) ብዛቶችን ያስተካክላሉ።\n- ማስተላለፊያዎች እቃ ክምችት በቅርንጫፎች መካከል ያዛውራሉ።\n- ቆጠራዎች የአካል ቆጠራን ከስርዓት ጋር ያወዳድራሉ።\n- መቀበያ የማድረሻዎችን በግዢ ትዕዛዝ ያረጋግጣል።\n- የመቅለጫ ቀን (ፋርማሲ) ያለፈ እቃ ክምችት ከሽያጭ ያግዳል።\n\nየእያንዳንዱ ለውጥ በእንቅስቃሴ ታሪክ ይታያል — እቃ ክምችት ሁልጊዜ ሊገለጽ ይችላል።',
   'help.article.purchasing.title': 'አቅራቢዎች እና ግዢ',
-  'help.article.purchasing.summary':
-    'የግዢ ትዕዛዞች መደርደርዎን እንዴት እንደሚያስቀምጡ።',
+  'help.article.purchasing.summary': 'የግዢ ትዕዛዞች መደርደርዎን እንዴት እንደሚያስቀምጡ።',
   'help.article.purchasing.body':
     'በመጀመሪያ አቅራቢዎችን ያክሉ — የግዢ ትዕዛዝ አንድ ያስፈልገዋል።\n\n1. የግዢ ትዕዛዝ ይፍጠሩ፡ አቅራቢውን ይምረጡ፣ በብዛት እና በእያንዳንዱ ክፍል ወጪ የእቃ መስመሮችን ይጨምሩ።\n2. የእርስዎ ሂደት ካስፈለገ ለማጽደቅ ያስገቡ።\n3. እቃዎች ሲደርሱ፣ ማድረሻውን ይቀበሉ — ብዛቶች ለቀነሰ ማድረሻ ሊስተካከሉ ይችላሉ።\n4. የተቀበሉ እቃ ክምችት በራስ-ሰር ይጨመራል።\n\nግዢ ለእያንዳንዱ ትዕዛዝ ሙሉ የዝግጅት ታሪክ ያቆያል።',
   'help.article.register.title': 'የመዝገብ ክፍለ-ጊዜዎች፡ መክፈቻ፣ መዝጊያ፣ ማስተላለፊያ',
-  'help.article.register.summary':
-    'ለPOS የጥሬ ገንዘብ መዝገብ ቁጥጥር — ገንዘብ፣ የሚጠበቀው ገንዘብ እና ማስተላለፊያዎች።',
+  'help.article.register.summary': 'ለPOS የጥሬ ገንዘብ መዝገብ ቁጥጥር — ገንዘብ፣ የሚጠበቀው ገንዘብ እና ማስተላለፊያዎች።',
   'help.article.register.body':
     'እያንዳንዱ የካሽር ሺፍት በመክፈቻ ገንዘብ መዝገቡን በመክፈት ይጀምራል — የገጹን መጀመሪያ የሚያኖሩት ጥሬ ገንዘብ።\n\nሲከፈት፣ ጥሬ ሽያጮች ወደ ገጹ ይጨምራሉ እና ክፍያዎች ይቀንሳሉ። መዝጊያው ለትክክለኛው የተቆጠረ ገንዘብ ይጠይቃል፤ መተግበሪያው ከሚጠበቀው ገንዘብ (ገንዘብ + ጥሬ ሽያጮች − ክፍያዎች) ጋር ያወዳድራል እና ማንኛውንም ልዩነት ይመዘገባል።\n\nማስተላለፊያ ማን እንደከፈተ እና እንደዘጋ ይመዘገባል — ልዩነቶች ሁልጊዜ ሊገለጹ ይችላሉ።',
   'help.article.roles.title': 'ሚናዎች እና ፍቃዶች',
-  'help.article.roles.summary':
-    'ባለቤቶች፣ ሥራ አስፈፃሚዎች፣ ካሽሮች፣ ሼልሮች እና የመድረክ ባለቤት ምን ማድረግ እንደሚችሉ።',
+  'help.article.roles.summary': 'ባለቤቶች፣ ሥራ አስፈፃሚዎች፣ ካሽሮች፣ ሼልሮች እና የመድረክ ባለቤት ምን ማድረግ እንደሚችሉ።',
   'help.article.roles.body':
     'ባለቤት — የንግድ ሙሉ ቁጥጥር፡ ቅንብሮች፣ ካታሎግ፣ እቃ ክምችት፣ ግዢ፣ ሰራተኞች፣ ሪፖርቶች፣ AI እና ምዝገባ።\n\nሥራ አስፈፃሚ — የተመደበባቸውን ቅርንጫፍ ኦፕሬሽኖች ያስተዳድራል፡ እቃ ክምችት፣ መቀበያ፣ የግዢ ዝግጅት፣ የቅርንጫፍ ሪፖርቶች እና POS።\n\nካሽር — የPOS ስራ ያደርጋል፡ ሽያጮች፣ ክፍያዎች፣ የመዝገብ ክፍለ-ጊዜዎች እና ደረሰኞች።\n\nሼልር — በመግቢያ ስርዓት የሌለው የሱቅ ሠራተኛ። ለመዝገብ እና ለመርሐግብር ብቻ ሰራተኞችን ውስጥ ያክሉ።\n\nየመድረክ ባለቤት — እራሱን የMODERN MANAGE መድረክ ያስተዳድራል፣ አንድን ንግድ አይደለም።',
   'help.article.salariesExpenses.title': 'ደመወዞች፣ ወጪዎች እና ቨጥረት ትርፍ',
-  'help.article.salariesExpenses.summary':
-    'የሰራተኛ ወጪዎች እና ወጪዎች ለትርፍ ቁጥሮችዎ እንዴት እንደሚደርሱ።',
+  'help.article.salariesExpenses.summary': 'የሰራተኛ ወጪዎች እና ወጪዎች ለትርፍ ቁጥሮችዎ እንዴት እንደሚደርሱ።',
   'help.article.salariesExpenses.body':
     'ጥሬ ትርፍ የስራ ወጪዎችን አይጨምርም። እውነተኛ ትርፍን ለማየት ደመወዞች እና ወጪዎች መመዘገብ ያስፈልጋል።\n\n- የሰራተኛ መዝገቦች ማን እንደሚሰራ እና ሚናቸውን ይከታተላሉ፤ የደመወዝ መረጃዎች በሰራተኛ መዝገብ ውስጥ በዕቅዱ ሲደግፍ ይኖራሉ።\n- የግዢ ወጪዎች በእቃ ክምችት ዋጋ እና በተሸጡ እቃዎች ወጪ ይገባሉ።\n- ቨጥረት ትርፍ ሪፖርቶች የስራ ወጪዎችን ከጥሬ ትርፍ ይቀንሳሉ።\n\nየሰራተኛ እና ወጪ መዝገቦችን ወቅታዊ ያድርጉ — ሪፖርቶች ከግቤቶቻቸው ብቻ ትክክለኛ ናቸው።',
   'help.article.aiInsights.title': 'የAI ግንዛቤዎችን መረዳት',
-  'help.article.aiInsights.summary':
-    'የግንዛቤዎች መዝገብ ምን እንደሚያሳይ እና እንዴት እንደሚጠቀሙ።',
+  'help.article.aiInsights.summary': 'የግንዛቤዎች መዝገብ ምን እንደሚያሳይ እና እንዴት እንደሚጠቀሙ።',
   'help.article.aiInsights.body':
     'AI ግንዛቤዎች ሽያጭዎን፣ እቃ ክምችትዎን እና ካታሎግዎን በመተንተን ምልክቶችን ያሳያሉ፡ በፍጥነት የሚሸጡ እቃዎች፣ የእቃ ክምችት ማብቂያ ስጋቶች፣ የሚመረቱ እቃዎች እና ልዩነቶች።\n\nምክሮች ጥቆማዎች ናቸው — እያንዳንዱን ይገምግሙ እና ይወስኑ። ማስተዋወቂያውን መቅረጽ ወይም ማከናወን የሚመዘገበው መመሪያው ምርጫዎችዎን እንዲማር ነው።\n\nግንዛቤዎች ሚናዎን ያከብራሉ፡ ንግድ አቀፍ ትንተና የሚያዩ ባለቤቶች ብቻ ናቸው።',
   'help.article.subscription.title': 'የምዝገባ ዕቅዶች እና ክፍያ',
-  'help.article.subscription.summary':
-    'ዕቅዶች፣ ሙከራዎች እና ክፍያዎች እንዴት እንደሚሰሩ።',
+  'help.article.subscription.summary': 'ዕቅዶች፣ ሙከራዎች እና ክፍያዎች እንዴት እንደሚሰሩ።',
   'help.article.subscription.body':
     'ዕቅድዎ የትኞች ባህሪያት እንደሚከፈቱ ይወስናል — የካታሎግ መጠን፣ ቅርንጫፎች፣ ሰራተኞች፣ ግዢ፣ የሪፖርት ጥልቀት እና AI ግንዛቤዎች።\n\nዕቅዶች ወርሃዊ ወይም ዓመታዊ ሊሆኑ ይችላሉ። ሙከራዎች እስከ የሙከራ መጨረሻ ቀን ድረስ ሙሉ መዳረሻ ይሰጣሉ። ክፍያዎች በChapa ይተላለፋሉ፤ የምዝገባ ገጹ የአሁኑን ዕቅድ፣ የእድሳት ቀን እና የክፍያ ታሪክ ያሳያል።\n\nዕቅድ ሲቀየር፣ ፍቃዶች ወዲያውኑ ይዘመናሉ — አንዳንድ ምናሌዎች ሊታዩ ወይም ሊደበቁ ይችላሉ።',
   'help.article.platformAdmin.title': 'የመድረክ አስተዳደር',
-  'help.article.platformAdmin.summary':
-    'የMODERN MANAGE ኦፕሬተሮች የመድረክ ኮንሶል።',
+  'help.article.platformAdmin.summary': 'የMODERN MANAGE ኦፕሬተሮች የመድረክ ኮንሶል።',
   'help.article.platformAdmin.body':
     'የ/platform አካባቢ ለመድረክ ባለቤት ብቻ ነው። በመድረኩ ላይ ባሉ ንግዶችን፣ ተጠቃሚዎችን፣ ምዝገባዎችን፣ ክፍያዎችን እና የኦዲት መዝገቦችን ያስተዳድራል።\n\nእዚህ ያለው ሁሉም የመድረክ ወሰን ነው — የንግድ ባለቤቶች በጭራሽ አይደርሱበትም። መዳረሻ በኋላ የተጠበቀ ነው፤ UI ከስርጭት ሚናዎች ይደብቃል።',
   'help.article.troubleshootPos.title': 'የPOS ችግሮችን መፍታት',
-  'help.article.troubleshootPos.summary':
-    'መሸጥ አልቻለም፣ እቃ ክምችት አልቋል፣ ከመስመር ውጪ ሁነታ እና የመዝገብ ችግሮች።',
+  'help.article.troubleshootPos.summary': 'መሸጥ አልቻለም፣ እቃ ክምችት አልቋል፣ ከመስመር ውጪ ሁነታ እና የመዝገብ ችግሮች።',
   'help.article.troubleshootPos.body':
     'ሽያጭ ማጠናቀቅ አልቻለም — የመዝገብ ክፍለ-ጊዜ ክፍት መሆኑን እና እቃው በንቁ ቅርንጫፍ ላይ እቃ ክምችት እንዳለው ያረጋግጡ። የተሰናበቱ የልዩነት አማራጮች መሸጥ አይችሉም።\n\nከመስመር ውጪ ሁነታ — ሽያጮች በአካባቢው ይቆጠራሉ እና ግንኙነት ሲመለስ ይመሳሰላሉ። በPOS ሄደር ውስጥ የምሳሌ ባጅን ይከታተሉ።\n\nመዝገብ ተቆልፏል — በመክፈቻ ገንዘብ የተከፈተ ክፍለ-ጊዜ ያስፈልግዎታል።\n\nየተሳሳተ ቅርንጫፍ — በPOS ሄደር ውስጥ የቅርንጫፍ መምረጫን ይጠቀሙ፤ መቀየሩ በዲዛይን ገበያውን ያጸዳል።',
   'help.article.troubleshootAccess.title': 'መዳረሻ፣ ዕቅዶች እና የማይታዩ ምናሌዎች',
-  'help.article.troubleshootAccess.summary':
-    'ገጽ ወይም ባህሪ ለሚናዎ ወይም ለዕቅድዎ ለምን እንዳይገኝ።',
+  'help.article.troubleshootAccess.summary': 'ገጽ ወይም ባህሪ ለሚናዎ ወይም ለዕቅድዎ ለምን እንዳይገኝ።',
   'help.article.troubleshootAccess.body':
     'መዳረሻ ተከልክሏል — ሚናዎ ፍቃዱን አልሰጠም። ካሽሮች POS ብቻ ያያሉ፤ ሥራ አስፈፃሚዎች የቅርንጫፍ ኦፕሬሽኖችን፤ ባለቤቶች ሁሉንም። የበለጠ መዳረሻ ካስፈለገዎት ባለቤትዎን ይጠይቁ።\n\nበዕቅድ ተቆልፏል — ባህሪው አለ ግን ምዝገባዎ አልያዘመውም። በምዝገባ ገጽ ያሻሽሉ።\n\nየማይታይ ምናሌ — ምናሌዎች ሚናዎን እና ዕቅድዎን ብቻ ያሳያሉ። ሞዱል ከጎደለ፣ መጀመሪያ ሚናዎን ከዚያ ዕቅድዎን ያረጋግጡ።',
 
@@ -2679,8 +2627,7 @@ export const am: Record<TranslationKey, string> = {
 
   /* ------------------------------ Tours --------------------------------- */
   'help.tour.businessSetup.title': 'የንግድ ማዘጋጀት እና ዳሽቦርድ ጉዞ',
-  'help.tour.businessSetup.desc':
-    'ዳሽቦርዱን፣ ምናሌውን፣ የንግድ መቀያየሪያን እና የእገዛ መሣሪያዎችን ይወቁ።',
+  'help.tour.businessSetup.desc': 'ዳሽቦርዱን፣ ምናሌውን፣ የንግድ መቀያየሪያን እና የእገዛ መሣሪያዎችን ይወቁ።',
   'help.tour.businessSetup.s1.title': 'ወደ ዳሽቦርድዎ እንኳን በደህና መጡ',
   'help.tour.businessSetup.s1.body':
     'ይህ የትእዛዝ ማዕከልዎ ነው — የዛሬ ሽያጮች፣ የእቃ ክምችት ማንቂያዎች፣ በመጠባበቅ ላይ ያሉ ትዕዛዞች እና ወደ እያንዳንዱ ሞዱል ፈጣን አገናኞች እዚህ ናቸው።',
@@ -2698,8 +2645,7 @@ export const am: Record<TranslationKey, string> = {
   'help.tour.businessSetup.s5.body':
     'ይህ ቁልፍ የእገዛ ማዕከልን ይከፍታል፡ ሊፈለጉ የሚችሉ ጽሑፎች፣ ጥያቄዎች እና ለሚናዎ የሚገኙ ሁሉም የእገዛ ጉዞዎች።',
   'help.tour.businessBranches.title': 'የንግድ እና ቅርንጫፍ አስተዳደር',
-  'help.tour.businessBranches.desc':
-    'የንግድ መገለጫዎን፣ ቅርንጫፎችዎን እና የስራ ቦታ ቅንብሮችዎን ይገምግሙ።',
+  'help.tour.businessBranches.desc': 'የንግድ መገለጫዎን፣ ቅርንጫፎችዎን እና የስራ ቦታ ቅንብሮችዎን ይገምግሙ።',
   'help.tour.businessBranches.s1.title': 'የእርስዎ ንግዶች',
   'help.tour.businessBranches.s1.body':
     'ይህ ገጽ ከእርስዎ ጋር የሚሰሩትን ወይም የሚደራጁትን ንግዶች ይዘርዝራል — እያንዳንዳቸው የራሳቸው ፕላን፣ ኢንዱስትሪ እና ደንበኝነት ያላቸው።',
@@ -2710,11 +2656,9 @@ export const am: Record<TranslationKey, string> = {
   'help.tour.businessBranches.s3.body':
     'ቋንቋ፣ ገጽታ፣ ሚናዎ እና የምዝገባ አገናኞች በቅንብሮች ውስጥ ናቸው። ባለቤቶች ከዚህ የንግድ ማዘጋጀትን እንደገና ማስኬድ ይችላሉ።',
   'help.tour.productsAddImport.title': 'እቃ መጨመር እና ማስመጣት',
-  'help.tour.productsAddImport.desc':
-    'እቃ በእጅ ይፍጠሩ ወይም ከስፕሬድሺት በጅምላ ያስመጡ።',
+  'help.tour.productsAddImport.desc': 'እቃ በእጅ ይፍጠሩ ወይም ከስፕሬድሺት በጅምላ ያስመጡ።',
   'help.tour.productsAddImport.s1.title': 'የእቃ ካታሎግ',
-  'help.tour.productsAddImport.s1.body':
-    'ሁሉም እቃዎችዎ እዚህ በፍለጋ፣ በማጣሪያ እና በእይታ የእቃ ክምችት ሁኔታ ይገኛሉ።',
+  'help.tour.productsAddImport.s1.body': 'ሁሉም እቃዎችዎ እዚህ በፍለጋ፣ በማጣሪያ እና በእይታ የእቃ ክምችት ሁኔታ ይገኛሉ።',
   'help.tour.productsAddImport.s2.title': 'እቃ ይጨምሩ',
   'help.tour.productsAddImport.s2.body':
     'ይህ የእቃ ቅጹን ይከፍታል — ስም፣ ምድብ፣ ዋጋዎች፣ የእቃ ክምችት ቅንብሮች እና የኢንዱስትሪ ባህሪያት።',
@@ -2730,8 +2674,7 @@ export const am: Record<TranslationKey, string> = {
     'የወጪ ዋጋ የማሸጊያ ሪፖርቶችን ያጎላል፤ የሽያጭ ዋጋ ደንበኛው የሚከፍለው ነው። "?" ምልክቶች እያንዳንዱን መስክ ያብራራሉ።',
   'help.tour.productsAddImport.s5.tip': 'የፍጠር/አስቀምጥ እስኪጫኑ ድረስ ምንም አይቀመጥም — ይህ ጉዞ ቅጾችን በፍጹም አይልክም።',
   'help.tour.productsCategories.title': 'ምድቦች፣ አይነቶች እና ባህሪያት',
-  'help.tour.productsCategories.desc':
-    'ካታሎግዎን በምድቦች፣ የእቃ አይነቶች እና በልዩነት አማራጮች ያደራጁ።',
+  'help.tour.productsCategories.desc': 'ካታሎግዎን በምድቦች፣ የእቃ አይነቶች እና በልዩነት አማራጮች ያደራጁ።',
   'help.tour.productsCategories.s1.title': 'ምድቦች',
   'help.tour.productsCategories.s1.body':
     'ምድቦች እቃዎችን ለማሰስ፣ ለማጣራት እና ሪፖርቶችን ለማድረግ ይደራጃሉ። እዚህ ይፍጠሩ እና ይሰይሙ።',
@@ -2758,11 +2701,9 @@ export const am: Record<TranslationKey, string> = {
   'help.tour.inventoryStock.s4.body':
     'የፋርማሲ ንግዶች በዚህ ባች እና የመቅለጫ ቀን ይከታተላሉ፤ ያለፈ እቃ ክምችት ከሽያጭ ይከልከላል።',
   'help.tour.suppliersPurchasing.title': 'አቅራቢዎች እና ግዢ',
-  'help.tour.suppliersPurchasing.desc':
-    'አቅራቢዎችን እና እቃ ክምችትዎን የሚያስቀምጡ የግዢ ትዕዛዞችን ያስተዳድሩ።',
+  'help.tour.suppliersPurchasing.desc': 'አቅራቢዎችን እና እቃ ክምችትዎን የሚያስቀምጡ የግዢ ትዕዛዞችን ያስተዳድሩ።',
   'help.tour.suppliersPurchasing.s1.title': 'አቅራቢዎች',
-  'help.tour.suppliersPurchasing.s1.body':
-    'እቃ የሚገዙበትን ንግዶች ይመዝገቡ — የእውቂያ ዝርዝሮች እና የክፍያ ውሎች።',
+  'help.tour.suppliersPurchasing.s1.body': 'እቃ የሚገዙበትን ንግዶች ይመዝገቡ — የእውቂያ ዝርዝሮች እና የክፍያ ውሎች።',
   'help.tour.suppliersPurchasing.s2.title': 'የግዢ ትዕዛዞች',
   'help.tour.suppliersPurchasing.s2.body':
     'ትዕዛዞች በንድፍ → ማጽደቅ → ማድረሻ → መቀበያ ያልፋሉ። እያንዳንዱ ደረጃ ይመዘገባል።',
@@ -2771,21 +2712,16 @@ export const am: Record<TranslationKey, string> = {
     'አቅራቢ ይምረጡ፣ በብዛት እና በወጪ የእቃ መስመሮችን ይጨምሩ። ከማስገባትዎ በፊት ይገምግሙ — ይህ ጉዞ ትዕዛዞችን በፍጹም አይልክም።',
   'help.tour.suppliersPurchasing.s3.tip': 'ማድረሻን መቀበል ነው እቃ ክምችትን በእውነት የሚጨምረው።',
   'help.tour.posSales.title': 'POS እና ሽያጮች',
-  'help.tour.posSales.desc':
-    'የሻጭ ቤት፡ ካታሎግ፣ ገበያ፣ ማረጋገጫ፣ ክፍያዎች እና ደረሰኞች።',
+  'help.tour.posSales.desc': 'የሻጭ ቤት፡ ካታሎግ፣ ገበያ፣ ማረጋገጫ፣ ክፍያዎች እና ደረሰኞች።',
   'help.tour.posSales.s1.title': 'የPOS ስራ ቦታ',
-  'help.tour.posSales.s1.body':
-    'ሄደሩ ንግድ/ቅርንጫፍ፣ የመስመር ሁኔታ እና በመጠባበቅ ላይ ያሉ ከመስመር ውጪ ምሳሌዎችን ያሳያል።',
+  'help.tour.posSales.s1.body': 'ሄደሩ ንግድ/ቅርንጫፍ፣ የመስመር ሁኔታ እና በመጠባበቅ ላይ ያሉ ከመስመር ውጪ ምሳሌዎችን ያሳያል።',
   'help.tour.posSales.s2.title': 'የእቃ ካታሎግ',
-  'help.tour.posSales.s2.body':
-    'እቃ ለማከል ይንኩ። እቃ ክምችት የሌላቸው እቃዎች በራስ-ሰር ይሰናከላሉ።',
+  'help.tour.posSales.s2.body': 'እቃ ለማከል ይንኩ። እቃ ክምችት የሌላቸው እቃዎች በራስ-ሰር ይሰናከላሉ።',
   'help.tour.posSales.s3.title': 'ገበያ እና ማረጋገጫ',
-  'help.tour.posSales.s3.body':
-    'ብዛቶችን ያስተካክሉ፣ ጥሬ ወይም ካርድ ይምረጡ፣ ክፍያ ይውሰዱ እና ደረሰኝ ያትሙ ወይም ያጋሩ።',
+  'help.tour.posSales.s3.body': 'ብዛቶችን ያስተካክሉ፣ ጥሬ ወይም ካርድ ይምረጡ፣ ክፍያ ይውሰዱ እና ደረሰኝ ያትሙ ወይም ያጋሩ።',
   'help.tour.posSales.s3.tip': 'ከመስመር ውጪ የተደረጉ ሽያጮች በአስተማማኝነት ይቆጠራሉ እና ሲገናኙ ይመሳሰላሉ።',
   'help.tour.registerSession.title': 'መዝገብ መክፈቻ፣ መዝጊያ እና ማስተላለፊያ',
-  'help.tour.registerSession.desc':
-    'የጥሬ ገንዘብ ክፍለ-ጊዜዎች፡ መክፈቻ ገንዘብ፣ የሚጠበቀው ገንዘብ እና የመዝጊያ ቆጠራዎች።',
+  'help.tour.registerSession.desc': 'የጥሬ ገንዘብ ክፍለ-ጊዜዎች፡ መክፈቻ ገንዘብ፣ የሚጠበቀው ገንዘብ እና የመዝጊያ ቆጠራዎች።',
   'help.tour.registerSession.s1.title': 'የመዝገብ መቆጣጠሪያዎች',
   'help.tour.registerSession.s1.body':
     'መዝገቡ ለሺፍትዎ በራስ-ሰር ይከፈታል — የመዝጊያ እና የማስተላለፊያ መቆጣጠሪያዎች እዚህ ናቸው፣ በተጨማሪም ለቆጠሩ ከመስመር ውጪ ሽያጮች ምሳሌ።',
@@ -2794,44 +2730,33 @@ export const am: Record<TranslationKey, string> = {
     'መዝገቡ ለዚህ ቅርንጫፍ ከተዋቀረው ገንዘብ ጋር ይከፈታል — ይህ ለመዝጊያ ምርመራዎች የነባ መስመር ይሆናል።',
   'help.tour.registerSession.s2.tip': 'በመዝጊያ፣ የሚጠበቀው ገንዘብ = ገንዘብ + ጥሬ ሽያጮች − ክፍያዎች።',
   'help.tour.registerSession.s3.title': 'ገበያ እና ድምሮች',
-  'help.tour.registerSession.s3.body':
-    'እያንዳንዱ ሽያጭ የሚጠበቀውን የገጹ ጠቅላላ በእውነተኛ ጊዜ ያዘምናል።',
+  'help.tour.registerSession.s3.body': 'እያንዳንዱ ሽያጭ የሚጠበቀውን የገጹ ጠቅላላ በእውነተኛ ጊዜ ያዘምናል።',
   'help.tour.employees.title': 'የሰራተኞች አስተዳደር',
-  'help.tour.employees.desc':
-    'የሰራተኛ መዝገቦች፣ ሚናዎች፣ የቅርንጫፍ ምደባ እና ግብዣዎች።',
+  'help.tour.employees.desc': 'የሰራተኛ መዝገቦች፣ ሚናዎች፣ የቅርንጫፍ ምደባ እና ግብዣዎች።',
   'help.tour.employees.s1.title': 'የቡድን ማውጫ',
-  'help.tour.employees.s1.body':
-    'ከእርስዎ ጋር የሚሰሩ ሁሉም ሰዎች — ሥራ አስፈፃሚዎች፣ ካሽሮች እና በመግቢያ የሌላቸው ሼልሮች።',
+  'help.tour.employees.s1.body': 'ከእርስዎ ጋር የሚሰሩ ሁሉም ሰዎች — ሥራ አስፈፃሚዎች፣ ካሽሮች እና በመግቢያ የሌላቸው ሼልሮች።',
   'help.tour.employees.s2.title': 'ሰራተኛ መጨመር',
-  'help.tour.employees.s2.body':
-    'መዝገቦችን በቀጥታ ይፍጠሩ ወይም ሰዎችን በሥራ አስፈፃሚ/ካሽር ሚናዎች ወደ ዲጂታል መለያዎች ይጋብዙ።',
+  'help.tour.employees.s2.body': 'መዝገቦችን በቀጥታ ይፍጠሩ ወይም ሰዎችን በሥራ አስፈፃሚ/ካሽር ሚናዎች ወደ ዲጂታል መለያዎች ይጋብዙ።',
   'help.tour.employees.s2.tip': 'ሼልሮች በፍጹም አይገቡም — ለመዝገብ ብቻ ናቸው።',
   'help.tour.salariesExpenses.title': 'ደመወዞች እና ወጪዎች',
-  'help.tour.salariesExpenses.desc':
-    'የሰራተኛ ወጪዎች እና ወጪዎች ለትርፍ ቁጥሮችዎ እንዴት እንደሚደርሱ።',
+  'help.tour.salariesExpenses.desc': 'የሰራተኛ ወጪዎች እና ወጪዎች ለትርፍ ቁጥሮችዎ እንዴት እንደሚደርሱ።',
   'help.tour.salariesExpenses.s1.title': 'ሪፖርቶች እና ትርፍ',
-  'help.tour.salariesExpenses.s1.body':
-    'ቨጥረት ትርፍ የስራ ወጪዎችን — ደመወዞችን እና ወጪዎችን — ከጥሬ ትርፍ ይቀንሳል።',
+  'help.tour.salariesExpenses.s1.body': 'ቨጥረት ትርፍ የስራ ወጪዎችን — ደመወዞችን እና ወጪዎችን — ከጥሬ ትርፍ ይቀንሳል።',
   'help.tour.salariesExpenses.s1.tip': 'ትክክለኛ የሰራተኛ እና ወጪ መዝገቦች ሪፖርቶችን አስተማማኝ ያደርጉታል።',
   'help.tour.salariesExpenses.s2.title': 'የግዢ ወጪዎች',
-  'help.tour.salariesExpenses.s2.body':
-    'ለአቅራቢዎች የሚከፍሉት በእቃ ክምችት ዋጋ እና በተሸጡ እቃዎች ወጪ ይገባል።',
+  'help.tour.salariesExpenses.s2.body': 'ለአቅራቢዎች የሚከፍሉት በእቃ ክምችት ዋጋ እና በተሸጡ እቃዎች ወጪ ይገባል።',
   'help.tour.salariesExpenses.s3.title': 'የቡድን መዝገቦች',
-  'help.tour.salariesExpenses.s3.body':
-    'የሰራተኛ መዝገቦች ሚና፣ ቅርንጫፍ እና የደመወዝ ዝርዝሮችን በዕቅዱ ሲደግፍ ይይዛሉ።',
+  'help.tour.salariesExpenses.s3.body': 'የሰራተኛ መዝገቦች ሚና፣ ቅርንጫፍ እና የደመወዝ ዝርዝሮችን በዕቅዱ ሲደግፍ ይይዛሉ።',
   'help.tour.reports.title': 'ሪፖርቶች እና የፋይናንስ አፈጻጸም',
-  'help.tour.reports.desc':
-    'የሽያጭ፣ እቃ ክምችት፣ እቃ፣ ግዢ፣ ቅርንጫፍ እና እንቅስቃሴ ሪፖርቶች።',
+  'help.tour.reports.desc': 'የሽያጭ፣ እቃ ክምችት፣ እቃ፣ ግዢ፣ ቅርንጫፍ እና እንቅስቃሴ ሪፖርቶች።',
   'help.tour.reports.s1.title': 'የሪፖርቶች ስራ ቦታ',
   'help.tour.reports.s1.body':
     'እነዚህ ትሮች ሽያጭ፣ እቃ ክምችት፣ እቃዎች፣ ግዢ፣ ቅርንጫፎች እና እንቅስቃሴን ይሸፍናሉ — በፍቃዶችዎ ይጣራሉ።',
   'help.tour.reports.s2.title': 'የሽያጭ ሪፖርት',
-  'help.tour.reports.s2.body':
-    'ገቢ፣ ግብይቶች እና በጊዜ ላይ አዝማሚያዎች — የንግድው ልብ።',
+  'help.tour.reports.s2.body': 'ገቢ፣ ግብይቶች እና በጊዜ ላይ አዝማሚያዎች — የንግድው ልብ።',
   'help.tour.reports.s2.tip': 'ሪፖርቶች ሚናዎ መመልከት የሚፈቀደውን መረጃ ብቻ ያካትታሉ።',
   'help.tour.reports.s3.title': 'የእቃ ክምችት ሪፖርት',
-  'help.tour.reports.s3.body':
-    'የእቃ ክምችት እውሳኔ፣ እንቅስቃሴ እና እድሜ በቅርንጫፎች።',
+  'help.tour.reports.s3.body': 'የእቃ ክምችት እውሳኔ፣ እንቅስቃሴ እና እድሜ በቅርንጫፎች።',
   'help.tour.aiInsights.title': 'የAI ግንዛቤዎች ጉዞ',
   'help.tour.aiInsights.desc': 'የግንዛቤዎች መዝገብ ምን እንደሚያሳይ እና እንዴት እንደሚጠቀሙ።',
   'help.tour.aiInsights.s1.title': 'የግንዛቤዎች መዝገብ',
@@ -2841,11 +2766,9 @@ export const am: Record<TranslationKey, string> = {
   'help.tour.subscription.title': 'የምዝገባ አስተዳደር',
   'help.tour.subscription.desc': 'ዕቅዶች፣ ሙከራዎች፣ ክፍያዎች እና ፍቃዶች።',
   'help.tour.subscription.s1.title': 'የምዝገባ ገጽ',
-  'help.tour.subscription.s1.body':
-    'የአሁኑ ዕቅድዎ፣ የእድሳት ቀንዎ፣ የክፍያ ታሪክዎ እና የማሻሻያ አማራጮች እዚህ ናቸው።',
+  'help.tour.subscription.s1.body': 'የአሁኑ ዕቅድዎ፣ የእድሳት ቀንዎ፣ የክፍያ ታሪክዎ እና የማሻሻያ አማራጮች እዚህ ናቸው።',
   'help.tour.subscription.s2.title': 'የዕቅድ ማ',
-  'help.tour.subscription.s2.body':
-    'የላይኛው አሞሌ ክብብ የንቁ ዕቅድዎን ያሳያል — ለማስተዳደር ይጫኑት።',
+  'help.tour.subscription.s2.body': 'የላይኛው አሞሌ ክብብ የንቁ ዕቅድዎን ያሳያል — ለማስተዳደር ይጫኑት።',
   'help.tour.subscription.s2.tip': 'ዕቅድ መቀየር የባህሪ መዳረሻን ወዲያውኑ ያዘምናል።',
 
   // -- Multi-business portfolio -------------------------------------------
