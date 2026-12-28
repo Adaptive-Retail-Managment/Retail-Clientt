@@ -65,11 +65,7 @@ import { PaymentReturnPage } from '../features/subscription/pages/PaymentReturnP
 import { BusinessesPage } from '../features/businesses/pages/BusinessesPage';
 import { OnboardingPage } from '../features/onboarding/pages/OnboardingPage';
 
-import {
-  RequireAuth,
-  RequireModuleAccess,
-  RequirePermission,
-} from './guards';
+import { RequireAuth, RequireModuleAccess, RequirePermission } from './guards';
 import { POS_PERMISSION } from '../features/shell/nav';
 
 const routes = [
