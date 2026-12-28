@@ -26,12 +26,12 @@ export function ThemeToggle({ onDark = false, className }: ThemeToggleProps) {
     >
       {isDark ? (
         <svg
-          width="17"
-          height="17"
+          width="18"
+          height="18"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.9"
+          strokeWidth="1.8"
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
@@ -41,12 +41,12 @@ export function ThemeToggle({ onDark = false, className }: ThemeToggleProps) {
         </svg>
       ) : (
         <svg
-          width="17"
-          height="17"
+          width="18"
+          height="18"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.9"
+          strokeWidth="1.8"
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"

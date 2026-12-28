@@ -242,7 +242,7 @@ export function LandingPage() {
 
           <div className="ed-nav-actions">
             <ThemeToggle onDark />
-            <LanguageSwitcher />
+            <LanguageSwitcher onDark />
             <Link to="/login" className="ed-btn ed-btn--ghost" onClick={handleSignInClick}>
               {t('landing.nav.signIn')}
             </Link>

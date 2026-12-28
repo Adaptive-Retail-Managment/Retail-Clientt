@@ -1118,32 +1118,45 @@ details.dropdown[open] .dropdown__menu {
 .language-switcher__trigger {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  justify-content: center;
+  width: 36px;
+  height: 36px;
   border: 1px solid var(--border);
   background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+  padding: 0;
+  border-radius: var(--radius-md);
   cursor: pointer;
+  transition:
+    color var(--motion-fast),
+    border-color var(--motion-fast);
 }
 
 .language-switcher__trigger:hover {
-  background: var(--surface-muted);
+  color: var(--brand-teal);
+  border-color: var(--brand-teal);
 }
 
-.language-switcher__caret {
-  font-size: 0.7em;
-  color: var(--text-muted);
+.language-switcher__trigger--on-dark {
+  background: rgb(255 255 255 / 10%);
+  border-color: rgb(193 209 224 / 24%);
+  color: #f5f8fb;
+}
+
+.language-switcher__trigger--on-dark:hover {
+  background: rgb(255 255 255 / 18%);
+  border-color: rgb(193 209 224 / 45%);
+}
+
+.language-switcher__trigger svg {
+  flex-shrink: 0;
 }
 
 .language-switcher__menu {
   position: absolute;
   top: calc(100% + var(--space-1));
   inset-inline-end: 0;
-  z-index: 60;
+  z-index: 100;
   min-width: 11rem;
   margin: 0;
   padding: var(--space-1);
