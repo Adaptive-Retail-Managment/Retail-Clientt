@@ -271,8 +271,6 @@ describe('apiOnboardBusiness', () => {
     timezone: 'Africa/Addis_Ababa',
     ownerFullName: 'John Doe',
     ownerPhone: '+251911000000',
-    planCode: 'growth',
-    billingCycle: 'MONTHLY' as const,
   };
 
   it('POSTs the onboarding DTO to /api/v1/businesses/onboarding', async () => {

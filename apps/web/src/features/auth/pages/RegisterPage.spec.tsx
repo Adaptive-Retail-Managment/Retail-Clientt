@@ -39,6 +39,7 @@ function fillValidForm() {
   fireEvent.change(screen.getByLabelText(/confirm password/i), {
     target: { value: 'secret123' },
   });
+  fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: '+251911000000' } });
   fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
 
   fireEvent.change(screen.getByLabelText(/business name/i), { target: { value: 'Selam Mart' } });
@@ -108,6 +109,7 @@ describe('RegisterPage', () => {
     fireEvent.change(screen.getByLabelText(/confirm password/i), {
       target: { value: 'different' },
     });
+    fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: '+251911000000' } });
 
     fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
 

@@ -241,8 +241,6 @@ export function RegisterPage() {
         defaultBranchCode: branchCodeFor(form.branchName.trim() || 'Main'),
         defaultCurrency: 'ETB',
         timezone: 'Africa/Addis_Ababa',
-        planCode: planId,
-        billingCycle: cycle === 'yearly' ? 'ANNUAL' : 'MONTHLY',
       });
 
       // Registration complete - redirect to dashboard with 14-day trial active
