@@ -810,11 +810,6 @@ export const en = {
     '{count} standard {industry} categories are not in your list yet — add them in one click.',
   'catalog.categories.addAll': 'Add all',
   'catalog.categories.toast.addedAll': '{count} categories were added.',
-  'catalog.categories.industryTitle': 'Industry categories',
-  'catalog.categories.industrySub':
-    '{count} standard {industry} categories are not in your list yet — add them in one click.',
-  'catalog.categories.addAll': 'Add all',
-  'catalog.categories.toast.addedAll': '{count} categories were added.',
 
   // -- Inventory management -------------------------------------------------
   'inventory.tabs.label': 'Inventory sections',
@@ -1658,7 +1653,8 @@ export const en = {
   'payment.initialize.redirecting': 'Redirecting to payment…',
   'payment.initialize.redirectingBody': 'You will be redirected to the payment provider.',
   'payment.initialize.missingParams': 'Missing required information. Please try registering again.',
-  'payment.initialize.noCheckoutUrl': 'Payment provider could not be initialized. Please try again.',
+  'payment.initialize.noCheckoutUrl':
+    'Payment provider could not be initialized. Please try again.',
   'payment.initialize.error': 'Failed to initialize payment. Please try again.',
   'payment.initialize.back': 'Back',
   'payment.return.verifying': 'Confirming your payment…',
