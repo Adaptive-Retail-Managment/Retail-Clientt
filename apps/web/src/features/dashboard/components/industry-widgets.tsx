@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import type { IndustryId } from '../../onboarding/api/onboarding.service';
 import type { BusinessProfile } from '../api/business-context.service';
+import { PharmacyExpiryOverview } from './PharmacyExpiryOverview';
 import { GroceryExpiryOverview } from './GroceryExpiryOverview';
 import { FashionStockOverview } from './FashionStockOverview';
 
@@ -12,6 +13,6 @@ const EMPTY: IndustryWidget[] = [];
 export const INDUSTRY_WIDGETS: Record<IndustryId, IndustryWidget[]> = {
   grocery: [GroceryExpiryOverview],
   fashion: [FashionStockOverview],
-  pharmacy: EMPTY,
+  pharmacy: [PharmacyExpiryOverview],
   cosmetics: EMPTY,
 };
