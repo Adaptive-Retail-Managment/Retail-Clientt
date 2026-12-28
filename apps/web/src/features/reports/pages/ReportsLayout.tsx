@@ -21,6 +21,7 @@ const TABS: TabDef[] = [
   { to: '/app/reports/inventory', labelKey: 'reports.tabs.inventory', requires: 'branch' },
   { to: '/app/reports/products', labelKey: 'reports.tabs.products', requires: 'branch' },
   { to: '/app/reports/purchasing', labelKey: 'reports.tabs.purchasing', requires: 'purchasing' },
+  { to: '/app/reports/profit-loss', labelKey: 'reports.tabs.profitLoss', requires: 'branch' },
   { to: '/app/reports/branches', labelKey: 'reports.tabs.branches', requires: 'branch' },
   { to: '/app/reports/activity', labelKey: 'reports.tabs.activity', requires: 'branch' },
 ];
