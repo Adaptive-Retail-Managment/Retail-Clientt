@@ -76,7 +76,7 @@ function renderForm(path = '/app/products/new', businessId = 'biz-demo-grocery')
 
 /** Open a SearchableSelect combobox and return its input. */
 function openSelect(label: string | RegExp) {
-  const input = screen.getByLabelText(label);
+  const input = screen.getByRole('combobox', { name: label });
   fireEvent.focus(input);
   return input;
 }
@@ -133,7 +133,9 @@ describe('ProductFormPage — selection-first UX', () => {
 
     // Product-type filter narrows the catalogue to matching templates.
     openSelect('Product type');
-    fireEvent.change(screen.getByLabelText('Product type'), { target: { value: 'dairy' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Product type' }), {
+      target: { value: 'dairy' },
+    });
     fireEvent.click(await screen.findByRole('button', { name: 'Dairy Products' }));
     await waitFor(() => {
       expect(screen.queryByRole('button', { name: /Teff \(1 kg\)/ })).not.toBeInTheDocument();
@@ -176,10 +178,10 @@ describe('ProductFormPage — selection-first UX', () => {
 
     // Unit: grocery units come from shared reference data.
     openSelect('Unit');
-    fireEvent.change(screen.getByLabelText('Unit'), { target: { value: 'kg' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Unit' }), { target: { value: 'kg' } });
     fireEvent.click(await screen.findByRole('button', { name: /Kilogram/ }));
     await waitFor(() => {
-      expect(screen.getByLabelText('Unit')).toHaveValue('Kilogram (kg)');
+      expect(screen.getByRole('combobox', { name: 'Unit' })).toHaveValue('Kilogram (kg)');
     });
   });
 
@@ -304,7 +306,9 @@ describe('ProductFormPage — industry adaptation', () => {
     renderForm('/app/products/new', 'biz-demo-pharmacy');
     await enterCustomProduct();
     openSelect('Unit');
-    fireEvent.change(screen.getByLabelText('Unit'), { target: { value: 'strip' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Unit' }), {
+      target: { value: 'strip' },
+    });
     expect(await screen.findByRole('button', { name: /Strip/ })).toBeInTheDocument();
   });
 
@@ -348,7 +352,9 @@ describe('ProductFormPage — industry adaptation', () => {
     renderForm('/app/products/new', 'biz-demo-grocery');
     await pickTemplate(/Teff \(1 kg\)/);
     await waitFor(() => {
-      expect(screen.getByLabelText('Product type')).toHaveValue('Grains & Cereals');
+      expect(screen.getByRole('combobox', { name: 'Product type' })).toHaveValue(
+        'Grains & Cereals',
+      );
     });
   });
 });
@@ -368,7 +374,7 @@ describe('ProductFormPage — structured industry attributes', () => {
 
     // Sunscreen is a sun-care type: SPF applies, makeup/hair fields hide.
     openSelect('Product type');
-    fireEvent.change(screen.getByLabelText('Product type'), {
+    fireEvent.change(screen.getByRole('combobox', { name: 'Product type' }), {
       target: { value: 'sunscreen' },
     });
     fireEvent.click(await screen.findByRole('button', { name: 'Sunscreen' }));
@@ -390,7 +396,7 @@ describe('ProductFormPage — structured industry attributes', () => {
     });
 
     openSelect('Product type');
-    fireEvent.change(screen.getByLabelText('Product type'), {
+    fireEvent.change(screen.getByRole('combobox', { name: 'Product type' }), {
       target: { value: 'medical-devices' },
     });
     fireEvent.click(await screen.findByRole('button', { name: 'Medical Devices' }));

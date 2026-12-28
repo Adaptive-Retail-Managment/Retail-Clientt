@@ -5,6 +5,7 @@ import { useTranslation } from '../../../lib/i18n/i18n';
 import { ROLE_PERMISSIONS, useSession } from '../../../app/contexts/session';
 import { useWorkspace } from '../../../app/contexts/workspace';
 import { NAV_ITEMS, POS_PERMISSION, POS_ROUTE } from '../nav';
+import { useHelp } from '../../help/help-context';
 
 function canSee(item: (typeof NAV_ITEMS)[number], permissions: readonly string[]): boolean {
   if (item.anyOf) return item.anyOf.some((p) => permissions.includes(p));
@@ -112,6 +113,7 @@ export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate?: () =
   const { t } = useTranslation();
   const { session } = useSession();
   const { workspace } = useWorkspace();
+  const { openHelpCenter } = useHelp();
   // Resolve the caller's role for the active business. Before a business is
   // selected (or while the context switcher loads), fall back to the first
   // membership so navigation isn't empty — real multi-business membership
@@ -126,6 +128,7 @@ export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate?: () =
     <aside
       className={`app-sidebar${open ? ' app-sidebar--open' : ''}`}
       aria-label={t('shell.navLabel')}
+      data-tour="sidebar-nav"
     >
       <div className="app-sidebar__brand">
         <span className="app-sidebar__logo" aria-hidden="true">
@@ -154,6 +157,25 @@ export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate?: () =
               </NavLink>
             </li>
           ))}
+          <li>
+            <button
+              type="button"
+              className="app-sidebar__link app-sidebar__link--help"
+              onClick={() => {
+                onNavigate?.();
+                openHelpCenter();
+              }}
+            >
+              <span className="app-sidebar__icon">
+                <svg {...ICON_PROPS}>
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" />
+                  <path d="M12 17h.01" />
+                </svg>
+              </span>
+              {t('help.nav.helpCenter')}
+            </button>
+          </li>
         </ul>
       </nav>
 

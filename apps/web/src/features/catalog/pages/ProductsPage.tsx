@@ -179,7 +179,7 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
 
   return (
     <div className="catalog-page">
-      <header className="page-header">
+      <header className="page-header" data-tour="products-header">
         <div>
           <h1>{t('catalog.title')}</h1>
           <p className="page-header__sub">{t('catalog.subtitle')}</p>
@@ -189,12 +189,20 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
             {t('catalog.categories.manage')}
           </Button>
           {canManage && getServiceMode() === 'api' ? (
-            <Button variant="secondary" onClick={() => navigate('/app/products/import')}>
+            <Button
+              variant="secondary"
+              data-tour="products-import-btn"
+              onClick={() => navigate('/app/products/import')}
+            >
               {t('catalog.import.open')}
             </Button>
           ) : null}
           {canManage ? (
-            <Button variant="primary" onClick={() => navigate('/app/products/new')}>
+            <Button
+              variant="primary"
+              data-tour="products-add-btn"
+              onClick={() => navigate('/app/products/new')}
+            >
               {t('catalog.addProduct')}
             </Button>
           ) : null}

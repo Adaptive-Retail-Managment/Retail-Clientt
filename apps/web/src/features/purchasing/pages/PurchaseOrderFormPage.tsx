@@ -22,6 +22,7 @@ import { useOrder, usePurchasingService, useSuppliers } from '../hooks/use-purch
 import { DemoPurchasingError } from '../api/demo-purchasing.service';
 import type { Product } from '../../catalog/api/catalog.types';
 import type { PurchaseOrderLineInput } from '../api/purchasing.types';
+import { ContextualHelp } from '../../help/components/ContextualHelp';
 
 interface DraftLine {
   /** 'productId' or 'productId|variantId' */
@@ -173,9 +174,12 @@ export function PurchaseOrderFormPage() {
 
   return (
     <div className="page-stack">
-      <header className="page-header">
+      <header className="page-header" data-tour="po-form-header">
         <div>
-          <h1>{isEdit ? t('purchasing.form.title.edit') : t('purchasing.form.title.new')}</h1>
+          <h1>
+            {isEdit ? t('purchasing.form.title.edit') : t('purchasing.form.title.new')}
+            <ContextualHelp termId="purchaseOrder" />
+          </h1>
         </div>
       </header>
       <Card>
@@ -191,6 +195,7 @@ export function PurchaseOrderFormPage() {
             <FormGrid columns={2}>
               <SelectField
                 label={t('purchasing.form.supplier')}
+                labelAdornment={<ContextualHelp termId="supplier" />}
                 value={supplierId}
                 onChange={(e) => setSupplierId(e.target.value)}
                 placeholder={t('purchasing.form.pickSupplier')}

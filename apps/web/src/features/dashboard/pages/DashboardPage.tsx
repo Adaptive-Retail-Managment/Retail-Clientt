@@ -14,7 +14,7 @@ import { useActivePermissions } from '../../../app/hooks/use-permissions';
 import { useWorkspace } from '../../../app/contexts/workspace';
 import { useSession } from '../../../app/contexts/session';
 import { useNotifications } from '../../notifications/hooks/use-notifications';
-import { SetupChecklist } from '../components/SetupChecklist';
+import { GettingStartedChecklist } from '../../help/components/GettingStartedChecklist';
 import { formatETB } from '../lib/format';
 import { intlTagFor } from '../../../lib/format';
 import { DashboardSection, SummaryCard } from '../components/SummaryCard';
@@ -200,7 +200,7 @@ export function DashboardPage({ businessContext, dashboard }: DashboardPageProps
 
   return (
     <main className="dashboard-page">
-      <header className="dashboard-header">
+      <header className="dashboard-header" data-tour="dashboard-header">
         <div className="dashboard-header__main">
           <p className="dashboard-header__eyebrow">{t('dashboard.welcome')}</p>
           <h1 className="dashboard-header__business">{profile.businessName}</h1>
@@ -229,7 +229,7 @@ export function DashboardPage({ businessContext, dashboard }: DashboardPageProps
       </header>
 
       {role === 'owner' ? (
-        <SetupChecklist
+        <GettingStartedChecklist
           businessId={profile.businessId}
           hasBusiness
           hasBranch={profile.branches.length > 0}

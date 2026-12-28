@@ -10,6 +10,8 @@ import { Breadcrumbs } from './components/Breadcrumbs';
 import { BusinessContextSwitcher } from './components/BusinessContextSwitcher';
 import { DemoExperienceSwitcher } from './components/DemoExperienceSwitcher';
 import { PlanIndicator } from './components/PlanIndicator';
+import { HelpOverlays } from '../help/components/HelpOverlays';
+import { useHelp } from '../help/help-context';
 import './shell.css';
 
 /**
@@ -20,6 +22,7 @@ import './shell.css';
 export function AppLayout() {
   const { t } = useTranslation();
   const { session, signOut } = useSession();
+  const { openHelpCenter } = useHelp();
   const [navOpen, setNavOpen] = useState(false);
 
   // A PLATFORM_OWNER with no business memberships has no workspace context —
@@ -67,6 +70,30 @@ export function AppLayout() {
             ) : null}
             <PlanIndicator />
             <BusinessContextSwitcher />
+            <button
+              type="button"
+              className="app-topbar__icon-btn help-trigger"
+              data-tour="topbar-help"
+              aria-label={t('help.center.open')}
+              title={t('help.center.open')}
+              onClick={() => openHelpCenter()}
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" />
+                <path d="M12 17h.01" />
+              </svg>
+            </button>
             <Link
               to="/app/notifications"
               className="app-topbar__icon-btn"
@@ -108,6 +135,7 @@ export function AppLayout() {
           <Outlet />
         </main>
       </div>
+      <HelpOverlays />
     </div>
   );
 }

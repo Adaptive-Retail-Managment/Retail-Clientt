@@ -45,11 +45,11 @@ export function ReportsLayout() {
 
   return (
     <div className="reports-layout">
-      <header className="reports-header">
+      <header className="reports-header" data-tour="reports-header">
         <h1>{t('reports.title')}</h1>
         <p className="reports-header__sub">{t('reports.subtitle')}</p>
       </header>
-      <nav className="reports-tabs" aria-label={t('reports.tabs.label')}>
+      <nav className="reports-tabs" aria-label={t('reports.tabs.label')} data-tour="reports-tabs">
         {tabs.map((tab) => (
           <NavLink
             key={tab.to}
