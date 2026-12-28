@@ -108,6 +108,7 @@ export const ROLE_PERMISSIONS: Record<AppRole, readonly string[]> = {
     'purchasing.manage',
     'suppliers.manage',
     'employees.manage',
+    'expenses.manage',
     'reports.view',
     'ai.insights',
     'sales.view',

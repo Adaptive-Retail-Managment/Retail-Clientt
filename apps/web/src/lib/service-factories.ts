@@ -35,6 +35,9 @@ import type { NotificationsService } from '../features/notifications/api/notific
 import { DemoNotificationsService } from '../features/notifications/api/demo-notifications.service';
 import type { EmployeesService } from '../features/employees/api/employees.types';
 import { DemoEmployeesService } from '../features/employees/api/demo-employees.service';
+import type { FinanceService } from '../features/finance/api/finance.service';
+import { ApiFinanceService } from '../features/finance/api/api-finance.service';
+import { DemoFinanceService } from '../features/finance/api/demo-finance.service';
 import type { AiInsightsService } from '../features/ai-insights/api/ai-insights.types';
 import { DemoAiInsightsService } from '../features/ai-insights/api/demo-ai-insights.service';
 import type { SubscriptionService } from '../features/subscription/api/subscription.types';
@@ -168,6 +171,43 @@ export function createEmployeesService(actor: ReportsActor): EmployeesService {
   if (getServiceMode() === 'api')
     return unavailableService<EmployeesService>('ApiEmployeesService');
   return new DemoEmployeesService(actor);
+}
+
+/**
+ * Finance — expenses, salary tracking, supplier payments and financial
+ * reports. Demo mode aggregates the same sales/purchasing/catalog services
+ * reports use, so dashboard and Reports figures always agree.
+ */
+export function createFinanceService(actor: ReportsActor): FinanceService {
+  if (getServiceMode() === 'api') return new ApiFinanceService();
+  const db = getDemoDatabase();
+  const inv = new DemoInventoryService(db, actor);
+  const sales = new DemoSalesService(db, actor, new OfflineQueue(getOfflineStore()));
+  const purchasing = new DemoPurchasingService(db, actor, {
+    catalog: defaultCatalogService,
+    inventory: inv,
+  });
+  const context = getBusinessContextService();
+  return new DemoFinanceService(actor, {
+    sales,
+    purchasing,
+    catalog: defaultCatalogService,
+    employees: new DemoEmployeesService(actor),
+    getBranchName: async (branchId) => {
+      // Demo branch ids are namespaced per business profile; resolve via the
+      // active business context (best-effort — falls back to the raw id).
+      try {
+        const profiles = await context.listProfiles();
+        for (const p of profiles) {
+          const hit = p.branches.find((b) => b.branchId === branchId);
+          if (hit) return hit.branchName;
+        }
+      } catch {
+        /* name resolution is cosmetic in demo */
+      }
+      return undefined;
+    },
+  });
 }
 
 /**

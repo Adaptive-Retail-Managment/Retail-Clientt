@@ -181,18 +181,6 @@ export function SettingsPage() {
         <Card className="settings-card">
           <DesktopDownload variant="card" />
         </Card>
-
-        <Card className="settings-card">
-          <h2>{t('settings.unavailable.title')}</h2>
-          <p className="settings-card__sub">{t('settings.unavailable.sub')}</p>
-          <ul className="settings-unavailable">
-            <li>{t('settings.unavailable.business')}</li>
-            <li>{t('settings.unavailable.billing')}</li>
-            <li>{t('settings.unavailable.users')}</li>
-            <li>{t('settings.unavailable.tax')}</li>
-          </ul>
-          <p className="settings-note">{t('settings.unavailable.note')}</p>
-        </Card>
       </div>
     </main>
   );

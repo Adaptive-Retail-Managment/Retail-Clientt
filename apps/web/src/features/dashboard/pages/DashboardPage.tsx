@@ -22,6 +22,7 @@ import { SalesChart } from '../components/SalesChart';
 import { ActivityList } from '../components/ActivityList';
 import { ModuleGrid } from '../components/ModuleGrid';
 import { INDUSTRY_WIDGETS } from '../components/industry-widgets';
+import { FinancialOverview } from '../../finance/components/FinancialOverview';
 import '../dashboard.css';
 
 interface DashboardPageProps {
@@ -260,31 +261,6 @@ export function DashboardPage({ businessContext, dashboard }: DashboardPageProps
         </DashboardSection>
       ) : null}
 
-      <DashboardSection titleKey="dashboard.context.title">
-        <dl className="context-grid">
-          <div>
-            <dt>{t('dashboard.context.business')}</dt>
-            <dd>{profile.businessName}</dd>
-          </div>
-          <div>
-            <dt>{t('dashboard.context.industry')}</dt>
-            <dd>{industryNameKey ? t(industryNameKey) : '—'}</dd>
-          </div>
-          <div>
-            <dt>{t('dashboard.context.branch')}</dt>
-            <dd>{profile.branchName}</dd>
-          </div>
-          <div>
-            <dt>{t('dashboard.context.contact')}</dt>
-            <dd>
-              {(profile.contactPhone ?? profile.contactEmail)
-                ? [profile.contactPhone, profile.contactEmail].filter(Boolean).join(' · ')
-                : t('dashboard.context.none')}
-            </dd>
-          </div>
-        </dl>
-      </DashboardSection>
-
       <section aria-label={t('dashboard.summary.title')} className="summary-grid">
         <SummaryCard
           icon={<MetricIcon kind="sales" />}
@@ -326,6 +302,10 @@ export function DashboardPage({ businessContext, dashboard }: DashboardPageProps
           />
         ) : null}
       </section>
+
+      <DashboardSection titleKey="finance.overview.title">
+        <FinancialOverview />
+      </DashboardSection>
 
       {attentionItems.length > 0 ? (
         <DashboardSection titleKey="dashboard.attention.title">

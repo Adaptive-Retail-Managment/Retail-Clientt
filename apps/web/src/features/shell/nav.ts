@@ -52,6 +52,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
     planFeatures: ['subscription.feature.employees'],
   },
   {
+    to: '/app/expenses',
+    labelKey: 'nav.expenses',
+    permission: 'expenses.manage',
+    planFeatures: ['subscription.feature.expenses'],
+  },
+  {
     to: '/app/reports',
     labelKey: 'nav.reports',
     anyOf: ['reports.view', 'reports.branch'],

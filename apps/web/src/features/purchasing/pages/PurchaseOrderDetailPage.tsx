@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
@@ -17,6 +17,7 @@ import {
   THead,
   TR,
   TextAreaField,
+  TextField,
   useToast,
 } from '../../../components/ui';
 import { formatETB } from '../../dashboard/lib/format';
@@ -33,6 +34,10 @@ import { DemoInventoryError } from '../../inventory/api/demo-inventory.service';
 import type { PurchaseOrder } from '../api/purchasing.types';
 import type { ReceivingRecord } from '../../inventory/api/inventory.types';
 import { orderTone } from './PurchasingOverviewPage';
+import { useFinanceAccess } from '../../finance/hooks/use-finance';
+import { DemoFinanceError } from '../../finance/api/demo-finance.service';
+import type { SupplierPaymentSummary } from '../../finance/api/finance.types';
+import { formatDateTime } from '../../../lib/format';
 
 function CancelDialog({
   onClose,
@@ -351,6 +356,235 @@ function InspectDialog({
   );
 }
 
+const PAYMENT_METHODS = ['CASH', 'CARD', 'BANK_TRANSFER', 'MOBILE_MONEY'] as const;
+
+/**
+ * Supplier payments card — total/paid/balance plus full & partial payment
+ * history. Payments settle the inventory liability only: they never create
+ * an operating expense and never change stock or valuation.
+ */
+function SupplierPaymentsCard({
+  businessId,
+  orderId,
+  payable,
+}: {
+  businessId: string;
+  orderId: string;
+  payable: boolean;
+}) {
+  const { t } = useTranslation();
+  const { push } = useToast();
+  const { service, canView, canPaySuppliers } = useFinanceAccess();
+  const [summary, setSummary] = useState<SupplierPaymentSummary | null>(null);
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [payOpen, setPayOpen] = useState(false);
+  const [amount, setAmount] = useState('');
+  const [method, setMethod] = useState<(typeof PAYMENT_METHODS)[number]>('BANK_TRANSFER');
+  const [paidAt, setPaidAt] = useState(new Date().toISOString().slice(0, 10));
+  const [reference, setReference] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const load = useMemo(
+    () => async () => {
+      try {
+        setSummary(await service.getSupplierPaymentSummary(businessId, orderId));
+        setState('ready');
+      } catch {
+        setState('error');
+      }
+    },
+    [service, businessId, orderId],
+  );
+
+  useEffect(() => {
+    if (!canView) return;
+    void load();
+  }, [canView, load]);
+
+  if (!canView) return null;
+
+  const submitPayment = async () => {
+    const value = Number(amount);
+    if (!(value > 0)) {
+      setFormError(t('supplierPayments.error.amount'));
+      return;
+    }
+    setBusy(true);
+    setFormError(null);
+    try {
+      const next = await service.recordSupplierPayment(businessId, orderId, {
+        amount: value,
+        method,
+        paidAt: paidAt || undefined,
+        reference: reference.trim() || undefined,
+      });
+      setSummary(next);
+      setPayOpen(false);
+      setAmount('');
+      setReference('');
+      push(t('supplierPayments.toast.recorded'), 'success');
+    } catch (e) {
+      setFormError(e instanceof DemoFinanceError ? e.message : t('supplierPayments.error.generic'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const tone =
+    summary?.status === 'PAID' ? 'success' : summary?.status === 'PARTIAL' ? 'info' : 'warning';
+
+  return (
+    <Card>
+      <div
+        className="inv-card-title"
+        style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+      >
+        <h2 className="inv-card-title" style={{ margin: 0 }}>
+          {t('supplierPayments.title')}
+        </h2>
+        {payable && canPaySuppliers && summary && summary.balance > 0 ? (
+          <Button
+            variant="secondary"
+            className="btn--sm"
+            onClick={() => {
+              setAmount(String(summary.balance));
+              setFormError(null);
+              setPayOpen(true);
+            }}
+          >
+            {t('supplierPayments.actions.record')}
+          </Button>
+        ) : null}
+      </div>
+      {state === 'loading' ? (
+        <Skeleton height="4rem" />
+      ) : state === 'error' || !summary ? (
+        <p className="muted">{t('supplierPayments.error.generic')}</p>
+      ) : (
+        <>
+          <dl className="inv-detail-list">
+            <div className="inv-detail-row">
+              <dt>{t('supplierPayments.total')}</dt>
+              <dd>{formatETB(summary.total)}</dd>
+            </div>
+            <div className="inv-detail-row">
+              <dt>{t('supplierPayments.paid')}</dt>
+              <dd>{formatETB(summary.paid)}</dd>
+            </div>
+            <div className="inv-detail-row">
+              <dt>{t('supplierPayments.balance')}</dt>
+              <dd>
+                <strong>{formatETB(summary.balance)}</strong>{' '}
+                <Badge tone={tone}>
+                  {t(`supplierPayments.status.${summary.status.toLowerCase()}` as TranslationKey)}
+                </Badge>
+              </dd>
+            </div>
+          </dl>
+          <p className="muted">{t('supplierPayments.note')}</p>
+          {summary.payments.length === 0 ? (
+            <p className="muted">{t('supplierPayments.empty')}</p>
+          ) : (
+            <Table>
+              <THead>
+                <TR>
+                  <TH>{t('supplierPayments.col.number')}</TH>
+                  <TH>{t('supplierPayments.col.date')}</TH>
+                  <TH>{t('supplierPayments.col.method')}</TH>
+                  <TH>{t('supplierPayments.col.amount')}</TH>
+                </TR>
+              </THead>
+              <TBody>
+                {summary.payments.map((p) => (
+                  <TR key={p.id}>
+                    <TD>{p.number ?? '—'}</TD>
+                    <TD>{p.paidAt ? formatDateTime(p.paidAt) : '—'}</TD>
+                    <TD>{p.method ?? '—'}</TD>
+                    <TD>{formatETB(p.amount)}</TD>
+                  </TR>
+                ))}
+              </TBody>
+            </Table>
+          )}
+        </>
+      )}
+
+      <Dialog
+        open={payOpen}
+        size="sm"
+        onClose={() => setPayOpen(false)}
+        title={t('supplierPayments.dialog.title')}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setPayOpen(false)} disabled={busy}>
+              {t('ui.dialog.cancel')}
+            </Button>
+            <Button onClick={() => void submitPayment()} loading={busy} disabled={busy}>
+              {busy ? t('supplierPayments.saving') : t('supplierPayments.dialog.submit')}
+            </Button>
+          </>
+        }
+      >
+        <Form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!busy) void submitPayment();
+          }}
+          noValidate
+        >
+          {formError ? <Alert tone="danger">{formError}</Alert> : null}
+          {summary ? (
+            <p className="field__hint">
+              {t('supplierPayments.dialog.balance', { amount: formatETB(summary.balance) })}
+            </p>
+          ) : null}
+          <div
+            className="form-grid"
+            style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}
+          >
+            <TextField
+              label={t('supplierPayments.form.amount')}
+              type="number"
+              min="0.01"
+              step="0.01"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              required
+            />
+            <TextField
+              label={t('supplierPayments.form.date')}
+              type="date"
+              value={paidAt}
+              onChange={(e) => setPaidAt(e.target.value)}
+              required
+            />
+          </div>
+          <label className="field">
+            <span className="field__label">{t('supplierPayments.form.method')}</span>
+            <select
+              className="field__input"
+              value={method}
+              onChange={(e) => setMethod(e.target.value as typeof method)}
+            >
+              {PAYMENT_METHODS.map((m) => (
+                <option key={m} value={m}>
+                  {m.replace(/_/g, ' ')}
+                </option>
+              ))}
+            </select>
+          </label>
+          <TextField
+            label={t('supplierPayments.form.reference')}
+            value={reference}
+            onChange={(e) => setReference(e.target.value)}
+          />
+        </Form>
+      </Dialog>
+    </Card>
+  );
+}
+
 /** Purchase order detail — lifecycle actions, lines, deliveries, history. */
 export function PurchaseOrderDetailPage() {
   const { t } = useTranslation();
@@ -540,6 +774,14 @@ export function PurchaseOrderDetailPage() {
           </dl>
         </Card>
       </div>
+
+      {businessId ? (
+        <SupplierPaymentsCard
+          businessId={businessId}
+          orderId={po.id}
+          payable={po.status !== 'draft' && po.status !== 'cancelled'}
+        />
+      ) : null}
 
       <Card>
         <h2 className="inv-card-title">{t('purchasing.order.linesTitle')}</h2>

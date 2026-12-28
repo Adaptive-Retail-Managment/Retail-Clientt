@@ -54,11 +54,14 @@ import { SalesReportPage } from '../features/reports/pages/SalesReportPage';
 import { InventoryReportPage } from '../features/reports/pages/InventoryReportPage';
 import { ProductReportPage } from '../features/reports/pages/ProductReportPage';
 import { PurchasingReportPage } from '../features/reports/pages/PurchasingReportPage';
+import { ProfitLossReportPage } from '../features/reports/pages/ProfitLossReportPage';
 import { BranchComparisonPage } from '../features/reports/pages/BranchComparisonPage';
 import { ActivityReportPage } from '../features/reports/pages/ActivityReportPage';
 import { NotificationsPage } from '../features/notifications/pages/NotificationsPage';
 import { SettingsPage } from '../features/settings/pages/SettingsPage';
 import { EmployeesPage } from '../features/employees/pages/EmployeesPage';
+import { SalaryPage } from '../features/employees/pages/SalaryPage';
+import { ExpensesPage } from '../features/finance/pages/ExpensesPage';
 import { AiInsightsPage } from '../features/ai-insights/pages/AiInsightsPage';
 import { SubscriptionPage } from '../features/subscription/pages/SubscriptionPage';
 import { PaymentInitializePage } from '../features/subscription/pages/PaymentInitializePage';
@@ -193,6 +196,7 @@ const routes = [
               { path: 'inventory', element: <InventoryReportPage /> },
               { path: 'products', element: <ProductReportPage /> },
               { path: 'purchasing', element: <PurchasingReportPage /> },
+              { path: 'profit-loss', element: <ProfitLossReportPage /> },
               { path: 'branches', element: <BranchComparisonPage /> },
               { path: 'activity', element: <ActivityReportPage /> },
             ],
@@ -200,6 +204,8 @@ const routes = [
           { path: 'notifications', element: <NotificationsPage /> },
           { path: 'settings', element: <SettingsPage /> },
           { path: 'employees', element: <EmployeesPage /> },
+          { path: 'employees/salary', element: <SalaryPage /> },
+          { path: 'expenses', element: <ExpensesPage /> },
           { path: 'ai-insights', element: <AiInsightsPage /> },
           { path: 'subscription', element: <SubscriptionPage /> },
         ],

@@ -66,6 +66,12 @@ export const PLAN_COMPARISON_ROWS: readonly PlanComparisonRow[] = [
     featureKey: 'subscription.feature.employees',
   },
   {
+    key: 'expenses',
+    labelKey: 'subscription.compare.row.expenses',
+    kind: 'feature',
+    featureKey: 'subscription.feature.expenses',
+  },
+  {
     key: 'aiInsights',
     labelKey: 'subscription.compare.row.aiInsights',
     kind: 'feature',

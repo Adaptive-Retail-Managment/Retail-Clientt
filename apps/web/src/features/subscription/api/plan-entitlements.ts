@@ -23,6 +23,7 @@ const FRONTEND_TO_BACKEND: Record<string, string> = {
   'subscription.feature.reportsBasic': 'reports_basic',
   'subscription.feature.multiBranch': 'multi_branch',
   'subscription.feature.employees': 'employees',
+  'subscription.feature.expenses': 'expenses',
   'subscription.feature.aiInsights': 'ai_insights',
   'subscription.feature.prioritySupport': 'priority_support',
 };

@@ -65,7 +65,6 @@ export function AppLayout() {
               className="app-topbar__icon-btn help-trigger"
               data-tour="topbar-help"
               aria-label={t('help.center.open')}
-              title={t('help.center.open')}
               onClick={() => openHelpCenter()}
             >
               <svg
@@ -88,7 +87,6 @@ export function AppLayout() {
               to="/app/notifications"
               className="app-topbar__icon-btn"
               aria-label={t('nav.notifications')}
-              title={t('nav.notifications')}
             >
               <svg
                 width="18"
