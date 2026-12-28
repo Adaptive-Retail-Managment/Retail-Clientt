@@ -957,14 +957,16 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                 />
                 <span>{t('catalog.form.perishable')}</span>
               </label>
-              <TextField
-                label={t('catalog.form.shelfLife')}
-                type="number"
-                min="0"
-                value={form.shelfLifeDays}
-                onChange={(e) => set('shelfLifeDays', e.target.value)}
-                hint={t('catalog.form.shelfLifeHint')}
-              />
+              {form.isPerishable || form.shelfLifeDays !== '' ? (
+                <TextField
+                  label={t('catalog.form.shelfLife')}
+                  type="number"
+                  min="0"
+                  value={form.shelfLifeDays}
+                  onChange={(e) => set('shelfLifeDays', e.target.value)}
+                  hint={t('catalog.form.shelfLifeHint')}
+                />
+              ) : null}
               <TextField
                 label={t('catalog.form.reorderLevel')}
                 type="number"

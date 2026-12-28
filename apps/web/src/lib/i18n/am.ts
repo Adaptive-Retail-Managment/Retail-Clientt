@@ -8,6 +8,7 @@ export const am: Record<TranslationKey, string> = {
   'app.name': 'MODERN-MANAGE',
   'app.tagline': 'የሽያጭ ዘዴ',
   'nav.status': 'የመድረኩ ሁኔታ',
+  'nav.more': 'ተጨማሪ መሳሪያዎች',
   'nav.overview': 'አጠቃላይ እይታ',
   'nav.products': 'እቃዎች',
   'nav.inventory': 'እቃ ክምችት',

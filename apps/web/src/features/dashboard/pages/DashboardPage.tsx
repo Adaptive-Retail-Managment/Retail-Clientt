@@ -359,14 +359,14 @@ export function DashboardPage({ businessContext, dashboard }: DashboardPageProps
         <SalesChart points={data.salesSeries} />
       </DashboardSection>
 
-      <div className="dashboard-columns">
-        <DashboardSection titleKey="dashboard.activity.title">
-          <ActivityList items={data.activity} />
-        </DashboardSection>
-        <DashboardSection titleKey="dashboard.modules.title">
-          <ModuleGrid modules={visibleModules} />
-        </DashboardSection>
-      </div>
+      <DashboardSection titleKey="dashboard.activity.title">
+        <ActivityList items={data.activity} />
+      </DashboardSection>
+
+      <details className="ui-card dashboard-section dashboard-more-tools">
+        <summary>{t('dashboard.modules.title')}</summary>
+        <ModuleGrid modules={visibleModules} />
+      </details>
 
       {industryWidgets.map((Widget, i) => (
         <Widget key={i} profile={profile} />

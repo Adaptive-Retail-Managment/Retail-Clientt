@@ -206,6 +206,14 @@ describe('ProductFormPage — selection-first UX', () => {
     });
   });
 
+  it('shows shelf life when a product is marked perishable', async () => {
+    renderForm();
+    await enterCustomProduct();
+    expect(screen.queryByLabelText('Shelf life (days)')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Perishable product' }));
+    expect(screen.getByLabelText('Shelf life (days)')).toBeInTheDocument();
+  });
+
   it('shows industry-specific attribute dropdowns for grocery', async () => {
     renderForm();
     await enterCustomProduct();
