@@ -19,7 +19,6 @@ import {
   useSalesReport,
   type ReportState as ReportLoadState,
 } from '../hooks/use-reports';
-import { useReportFilterOptions } from '../hooks/use-report-options';
 import { formatDateTime } from '../utils/report-utils';
 import type { ActivityKind } from '../api/reports.types';
 import type { TranslationKey } from '../../../lib/i18n/en';
@@ -39,7 +38,6 @@ const KIND_KEY: Record<ActivityKind, TranslationKey> = {
 export function ReportsOverviewPage() {
   const { t, locale } = useTranslation();
   const ctx = useReportsService();
-  const options = useReportFilterOptions(ctx.businessId, ctx.actor);
 
   const todayQuery = {
     ...toQuery({ ...EMPTY_FILTERS, preset: 'today' }),
@@ -119,7 +117,7 @@ export function ReportsOverviewPage() {
         </ReportState>
       </div>
 
-      <div className="reports-grid-2">
+      <div>
         <ReportSection
           titleKey="reports.overview.activityTitle"
           subtitleKey="reports.overview.activitySub"
@@ -140,22 +138,6 @@ export function ReportsOverviewPage() {
               ))}
             </ul>
           </ReportState>
-        </ReportSection>
-
-        <ReportSection titleKey="reports.overview.quickTitle">
-          <nav className="report-quicklinks">
-            <Link to="/app/reports/sales">{t('reports.tabs.sales')}</Link>
-            <Link to="/app/reports/inventory">{t('reports.tabs.inventory')}</Link>
-            <Link to="/app/reports/products">{t('reports.tabs.products')}</Link>
-            {ctx.canViewPurchasing ? (
-              <Link to="/app/reports/purchasing">{t('reports.tabs.purchasing')}</Link>
-            ) : null}
-            <Link to="/app/reports/branches">{t('reports.tabs.branches')}</Link>
-            <Link to="/app/reports/activity">{t('reports.tabs.activity')}</Link>
-          </nav>
-          {options.branches.length > 1 && !ctx.canViewBusiness ? (
-            <p className="report-note">{t('reports.branchScope.note')}</p>
-          ) : null}
         </ReportSection>
       </div>
     </div>

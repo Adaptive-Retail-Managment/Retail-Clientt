@@ -18,7 +18,6 @@ import { IntroStep } from '../steps/IntroStep';
 import { BusinessInfoStep } from '../steps/BusinessInfoStep';
 import { IndustryStep } from '../steps/IndustryStep';
 import { BranchStep } from '../steps/BranchStep';
-import { PreferencesStep } from '../steps/PreferencesStep';
 import { ReviewStep, CompleteStep } from '../steps/ReviewStep';
 import { clearOnboardingDraft, loadOnboardingDraft, saveOnboardingDraft } from '../lib/draft';
 import { registerDemoBusiness } from '../../dashboard/api/demo-business-registry';
@@ -26,14 +25,13 @@ import { useSession } from '../../../app/contexts/session';
 import { useWorkspace } from '../../../app/contexts/workspace';
 import '../../../styles/onboarding.css';
 
-type StepId = 'intro' | 'business' | 'industry' | 'branch' | 'preferences' | 'review' | 'complete';
+type StepId = 'intro' | 'business' | 'industry' | 'branch' | 'review' | 'complete';
 
 const STEP_ORDER: readonly StepId[] = [
   'intro',
   'business',
   'industry',
   'branch',
-  'preferences',
   'review',
   'complete',
 ];
@@ -43,13 +41,12 @@ const STEP_LABEL_KEY = {
   business: 'onboarding.step.business',
   industry: 'onboarding.step.industry',
   branch: 'onboarding.step.branch',
-  preferences: 'onboarding.step.preferences',
   review: 'onboarding.step.review',
   complete: 'onboarding.step.complete',
 } as const;
 
 /** Steps that show the Back/Continue footer (intro and complete have their own CTAs). */
-const NAV_STEPS = new Set<StepId>(['business', 'industry', 'branch', 'preferences', 'review']);
+const NAV_STEPS = new Set<StepId>(['business', 'industry', 'branch', 'review']);
 
 const EMPTY_BUSINESS: BusinessInfo = {
   name: '',
@@ -120,7 +117,7 @@ export function OnboardingPage({ service }: OnboardingPageProps) {
     setIndustry(draft.industry);
     setBranch(draft.branch);
     setDraft(null);
-    goTo(draft.step);
+    goTo(draft.step === 'preferences' ? 'review' : draft.step);
   };
 
   const discardDraft = () => {
@@ -143,10 +140,7 @@ export function OnboardingPage({ service }: OnboardingPageProps) {
         break;
       case 'branch':
         setBranchAttempted(true);
-        if (Object.keys(validateBranchInfo(branch)).length === 0) goTo('preferences');
-        break;
-      case 'preferences':
-        goTo('review');
+        if (Object.keys(validateBranchInfo(branch)).length === 0) goTo('review');
         break;
       case 'review':
         void handleSubmit();
@@ -231,7 +225,7 @@ export function OnboardingPage({ service }: OnboardingPageProps) {
         {step !== 'complete' ? (
           <>
             <ol className="onboarding-steps" aria-label={t('onboarding.title')}>
-              {STEP_ORDER.slice(0, 6).map((s, i) => (
+              {STEP_ORDER.slice(0, -1).map((s, i) => (
                 <li
                   key={s}
                   className="onboarding-steps__item"
@@ -247,7 +241,7 @@ export function OnboardingPage({ service }: OnboardingPageProps) {
               ))}
             </ol>
             <p className="onboarding-progress">
-              {t('onboarding.progress', { current: stepIndex + 1, total: 6 })}
+              {t('onboarding.progress', { current: stepIndex + 1, total: STEP_ORDER.length - 1 })}
             </p>
           </>
         ) : null}
@@ -289,7 +283,6 @@ export function OnboardingPage({ service }: OnboardingPageProps) {
         {step === 'branch' ? (
           <BranchStep value={branch} errors={branchErrors} onChange={patchBranch} />
         ) : null}
-        {step === 'preferences' ? <PreferencesStep /> : null}
         {step === 'review' && industry ? (
           <ReviewStep
             data={{ business, industry, defaultBranch: branch }}

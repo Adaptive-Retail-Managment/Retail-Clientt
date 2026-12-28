@@ -10,6 +10,7 @@ import {
   FormGrid,
   FormSection,
   SelectField,
+  SearchableSelect,
   Skeleton,
   TextAreaField,
   TextField,
@@ -223,27 +224,44 @@ export function PurchaseOrderFormPage() {
             <div className="inv-lines-editor">
               {lines.map((line, i) => (
                 <div key={i} className="inv-line-row inv-line-row--wide">
-                  <select
-                    className="field__input field__select"
-                    value={line.key}
-                    onChange={(e) =>
-                      setLine(i, {
-                        key: e.target.value,
-                        unitCost:
-                          e.target.value && !line.unitCost
-                            ? String(defaultCostFor(e.target.value, options))
-                            : line.unitCost,
-                      })
-                    }
-                    aria-label={t('purchasing.form.pickProduct')}
-                  >
-                    <option value="">{t('purchasing.form.pickProduct')}</option>
-                    {options.map((o) => (
-                      <option key={o.key} value={o.key}>
-                        {o.label}
-                      </option>
-                    ))}
-                  </select>
+                  {profile.data?.industry === 'cosmetics' ? (
+                    <SearchableSelect
+                      aria-label={t('purchasing.form.pickProduct')}
+                      value={line.key}
+                      placeholder={t('purchasing.form.pickProduct')}
+                      options={options
+                        .filter((o) => o.key === line.key || !lines.some((l) => l.key === o.key))
+                        .map((o) => ({ value: o.key, label: o.label }))}
+                      onChange={(key) =>
+                        setLine(i, {
+                          key,
+                          unitCost: key ? String(defaultCostFor(key, options)) : '',
+                        })
+                      }
+                    />
+                  ) : (
+                    <select
+                      className="field__input field__select"
+                      value={line.key}
+                      onChange={(e) =>
+                        setLine(i, {
+                          key: e.target.value,
+                          unitCost:
+                            e.target.value && !line.unitCost
+                              ? String(defaultCostFor(e.target.value, options))
+                              : line.unitCost,
+                        })
+                      }
+                      aria-label={t('purchasing.form.pickProduct')}
+                    >
+                      <option value="">{t('purchasing.form.pickProduct')}</option>
+                      {options.map((o) => (
+                        <option key={o.key} value={o.key}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                   <input
                     className="field__input inv-qty-input"
                     type="number"

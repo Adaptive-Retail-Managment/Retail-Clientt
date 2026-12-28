@@ -18,6 +18,8 @@ import { DemoCatalogError } from '../api/demo-catalog.service';
 import { getBusinessContextService, getCatalogService } from '../../../lib/service-factories';
 import type { IndustryId } from '../../onboarding/api/onboarding.service';
 import { useCatalogT } from '../lib/catalog-i18n';
+import { cosmeticsFieldVisible, cosmeticsVariantAxis } from '../api/cosmetics-form';
+import { isBrandRelevantToIndustry } from '../api/brand-reference';
 import type { CatalogService } from '../api/catalog.service';
 import type {
   AttributeDefRef,
@@ -269,6 +271,8 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
   /** Template category hint awaiting the async category list to resolve. */
   const [pendingCategoryHint, setPendingCategoryHint] = useState<string | null>(null);
 
+  const CategoryGroup = industry === 'fashion' || industry === 'cosmetics' ? 'details' : 'div';
+
   const categoryOptions = useMemo(
     () =>
       categories.filter((c) => c.status === 'active').map((c) => ({ value: c.id, label: c.name })),
@@ -288,6 +292,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
     ];
     const push = (name: string, label: string) => {
       const k = name.toLowerCase();
+      if (!isBrandRelevantToIndustry(name, industry)) return;
       if (!seen.has(k)) {
         seen.add(k);
         opts.push({ value: name, label });
@@ -299,8 +304,12 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
       push(r.name, r.countryOfOrigin ? `${r.name} — ${r.countryOfOrigin}` : r.name);
     }
     for (const b of brands) push(b, b);
+    // Keep an existing product's brand visible even if it is outside the current industry.
+    if (form.brand && !seen.has(form.brand.toLowerCase())) {
+      opts.push({ value: form.brand, label: form.brand });
+    }
     return opts;
-  }, [brands, brandRefs, t]);
+  }, [brands, brandRefs, industry, form.brand, t]);
 
   const unitOptions = useMemo(
     () => units.map((u) => ({ value: u.code, label: catT.unit(u.code, u.name) })),
@@ -322,11 +331,12 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
     () =>
       attrDefs.filter(
         (def) =>
-          !form.productTypeKey ||
-          !def.productTypeKeys?.length ||
-          def.productTypeKeys.includes(form.productTypeKey),
+          (industry !== 'cosmetics' || cosmeticsFieldVisible(form.productTypeKey, def.key)) &&
+          (!form.productTypeKey ||
+            !def.productTypeKeys?.length ||
+            def.productTypeKeys.includes(form.productTypeKey)),
       ),
-    [attrDefs, form.productTypeKey],
+    [attrDefs, form.productTypeKey, industry],
   );
 
   /**
@@ -340,7 +350,13 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
     const recommended = form.productTypeKey
       ? (VARIANT_AXIS_KEYS_BY_TYPE[form.productTypeKey] ?? [])
       : [];
-    const keys = [...new Set([...flagged, ...recommended])];
+    const keys = [...new Set([...flagged, ...recommended])].filter(
+      (key) =>
+        industry !== 'cosmetics' ||
+        (Boolean(form.productTypeKey) &&
+          cosmeticsVariantAxis(key) &&
+          cosmeticsFieldVisible(form.productTypeKey, key)),
+    );
     return keys.map((key) => {
       const def = attrDefs.find((d) => d.key === key);
       const options =
@@ -358,8 +374,13 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
   }, [visibleAttrDefs, attrDefs, form.productTypeKey, t, catT, industry]);
 
   const industryAttrDefs = useMemo(
-    () => visibleAttrDefs.filter((d) => !d.isVariantAxis),
-    [visibleAttrDefs],
+    () =>
+      visibleAttrDefs.filter((d) =>
+        industry === 'cosmetics'
+          ? !variantsEnabled || !variantAxes.some((axis) => axis.key === d.key)
+          : !d.isVariantAxis,
+      ),
+    [visibleAttrDefs, industry, variantsEnabled, variantAxes],
   );
 
   const applyTemplate = (tplId: string) => {
@@ -815,35 +836,6 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                 required
               />
               <SearchableSelect
-                label={t('catalog.form.category')}
-                value={form.categoryId}
-                onChange={onCategoryPick}
-                options={categoryOptions}
-                allowCustom
-                customLabel={(q) => t('catalog.form.newCategory', { name: q })}
-                placeholder={t('catalog.filters.allCategories')}
-              />
-              {pendingCategory ? (
-                <div className="catalog-form__pending">
-                  <span>{t('catalog.form.newCategoryConfirm', { name: pendingCategory })}</span>
-                  <Button
-                    variant="secondary"
-                    className="btn--sm"
-                    loading={creatingCategory}
-                    onClick={confirmNewCategory}
-                  >
-                    {t('catalog.form.createCategory')}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    className="btn--sm"
-                    onClick={() => setPendingCategory('')}
-                  >
-                    {t('catalog.form.cancel')}
-                  </Button>
-                </div>
-              ) : null}
-              <SearchableSelect
                 label={t('catalog.form.brand')}
                 value={form.brand}
                 onChange={onBrandPick}
@@ -859,7 +851,47 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                 onChange={(v) => set('productTypeKey', v)}
                 options={productTypeOptions}
                 placeholder={t('catalog.form.productTypePlaceholder')}
+                hint={industry === 'fashion' ? t('catalog.form.productTypeHint') : undefined}
               />
+              <CategoryGroup className="catalog-form__grouping">
+                {industry === 'fashion' || industry === 'cosmetics' ? (
+                  <summary>
+                    {t('catalog.form.categoryOptional')}
+                    {form.categoryId
+                      ? ` ? ${categories.find((c) => c.id === form.categoryId)?.name ?? ''}`
+                      : ''}
+                  </summary>
+                ) : null}
+                <SearchableSelect
+                  label={t('catalog.form.category')}
+                  value={form.categoryId}
+                  onChange={onCategoryPick}
+                  options={categoryOptions}
+                  allowCustom
+                  customLabel={(q) => t('catalog.form.newCategory', { name: q })}
+                  placeholder={t('catalog.filters.allCategories')}
+                />
+                {pendingCategory ? (
+                  <div className="catalog-form__pending">
+                    <span>{t('catalog.form.newCategoryConfirm', { name: pendingCategory })}</span>
+                    <Button
+                      variant="secondary"
+                      className="btn--sm"
+                      loading={creatingCategory}
+                      onClick={confirmNewCategory}
+                    >
+                      {t('catalog.form.createCategory')}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      className="btn--sm"
+                      onClick={() => setPendingCategory('')}
+                    >
+                      {t('catalog.form.cancel')}
+                    </Button>
+                  </div>
+                ) : null}
+              </CategoryGroup>
               <SearchableSelect
                 label={t('catalog.form.unit')}
                 labelAdornment={<ContextualHelp termId="unit" />}
@@ -957,14 +989,16 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                 />
                 <span>{t('catalog.form.perishable')}</span>
               </label>
-              <TextField
-                label={t('catalog.form.shelfLife')}
-                type="number"
-                min="0"
-                value={form.shelfLifeDays}
-                onChange={(e) => set('shelfLifeDays', e.target.value)}
-                hint={t('catalog.form.shelfLifeHint')}
-              />
+              {form.isPerishable || form.shelfLifeDays !== '' ? (
+                <TextField
+                  label={t('catalog.form.shelfLife')}
+                  type="number"
+                  min="0"
+                  value={form.shelfLifeDays}
+                  onChange={(e) => set('shelfLifeDays', e.target.value)}
+                  hint={t('catalog.form.shelfLifeHint')}
+                />
+              ) : null}
               <TextField
                 label={t('catalog.form.reorderLevel')}
                 type="number"
@@ -977,60 +1011,62 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
             </div>
           </Card>
 
-          <Card>
-            <h2 className="form-section__title">{t('catalog.industry.title')}</h2>
-            {industryAttrDefs.length === 0 ? (
-              <p className="form-section__empty">{t('catalog.form.noAttributes')}</p>
-            ) : (
-              <div className="form-grid">
-                {industryAttrDefs.map((def) => {
-                  const label = I18N_ATTR_KEYS.has(def.key)
-                    ? t(`catalog.industry.${def.key}` as Parameters<typeof t>[0])
-                    : def.label;
-                  const options = (def.options ?? []).map((o) => ({
-                    value: o.value,
-                    label: catT.option(industry, def.key, o.value, o.label),
-                  }));
-                  if (def.dataType === 'MULTI_SELECT') {
+          {industry !== 'cosmetics' || form.productTypeKey ? (
+            <Card>
+              <h2 className="form-section__title">{t('catalog.industry.title')}</h2>
+              {industryAttrDefs.length === 0 ? (
+                <p className="form-section__empty">{t('catalog.form.noAttributes')}</p>
+              ) : (
+                <div className="form-grid">
+                  {industryAttrDefs.map((def) => {
+                    const label = I18N_ATTR_KEYS.has(def.key)
+                      ? t(`catalog.industry.${def.key}` as Parameters<typeof t>[0])
+                      : def.label;
+                    const options = (def.options ?? []).map((o) => ({
+                      value: o.value,
+                      label: catT.option(industry, def.key, o.value, o.label),
+                    }));
+                    if (def.dataType === 'MULTI_SELECT') {
+                      return (
+                        <SearchableMultiSelect
+                          key={def.key}
+                          label={label}
+                          values={splitAttrValues(form.attributes[def.key])}
+                          onChange={(v) => setAttribute(def.key, v.join(', '))}
+                          options={options}
+                          allowCustom
+                          customLabel={(q) => t('catalog.form.useValue', { value: q })}
+                          placeholder={t('catalog.form.multiPlaceholder')}
+                        />
+                      );
+                    }
+                    const isSelect = def.dataType === 'SELECT' && (def.options?.length ?? 0) > 0;
+                    if (isSelect) {
+                      return (
+                        <SearchableSelect
+                          key={def.key}
+                          label={label}
+                          value={form.attributes[def.key] ?? ''}
+                          onChange={(v) => setAttribute(def.key, v)}
+                          options={options}
+                          allowCustom
+                          customLabel={(q) => t('catalog.form.useValue', { value: q })}
+                        />
+                      );
+                    }
                     return (
-                      <SearchableMultiSelect
-                        key={def.key}
-                        label={label}
-                        values={splitAttrValues(form.attributes[def.key])}
-                        onChange={(v) => setAttribute(def.key, v.join(', '))}
-                        options={options}
-                        allowCustom
-                        customLabel={(q) => t('catalog.form.useValue', { value: q })}
-                        placeholder={t('catalog.form.multiPlaceholder')}
-                      />
-                    );
-                  }
-                  const isSelect = def.dataType === 'SELECT' && (def.options?.length ?? 0) > 0;
-                  if (isSelect) {
-                    return (
-                      <SearchableSelect
+                      <TextField
                         key={def.key}
                         label={label}
                         value={form.attributes[def.key] ?? ''}
-                        onChange={(v) => setAttribute(def.key, v)}
-                        options={options}
-                        allowCustom
-                        customLabel={(q) => t('catalog.form.useValue', { value: q })}
+                        onChange={(e) => setAttribute(def.key, e.target.value)}
                       />
                     );
-                  }
-                  return (
-                    <TextField
-                      key={def.key}
-                      label={label}
-                      value={form.attributes[def.key] ?? ''}
-                      onChange={(e) => setAttribute(def.key, e.target.value)}
-                    />
-                  );
-                })}
-              </div>
-            )}
-          </Card>
+                  })}
+                </div>
+              )}
+            </Card>
+          ) : null}
 
           <Card data-tour="product-form-variants">
             <div className="form-section__header">
@@ -1056,8 +1092,17 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                 checked={variantsEnabled}
                 onChange={(e) => setVariantsEnabled(e.target.checked)}
               />
-              <span>{t('catalog.form.variantsEnable')}</span>
+              <span>
+                {t(
+                  industry === 'cosmetics'
+                    ? 'catalog.form.cosmeticsVariants'
+                    : 'catalog.form.variantsEnable',
+                )}
+              </span>
             </label>
+            {industry === 'fashion' ? (
+              <p className="form-section__empty">{t('catalog.form.fashionVariantsHint')}</p>
+            ) : null}
             {!variantsEnabled ? (
               <p className="form-section__empty">{t('catalog.form.variantsDisabledHint')}</p>
             ) : (

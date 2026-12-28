@@ -71,6 +71,17 @@
   gap: 2px;
 }
 
+.app-sidebar__more summary {
+  cursor: pointer;
+  padding: var(--space-2) var(--space-3);
+  color: var(--sidebar-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.app-sidebar__more ul {
+  padding-inline-start: var(--space-3);
+}
+
 .app-sidebar__link {
   display: flex;
   align-items: center;

@@ -26,7 +26,7 @@ import { restoreAllDemoData } from '../../../lib/demo/restore';
 import type { InventoryActor } from '../../inventory/api/demo-inventory.service';
 import { formatETB } from '../../dashboard/lib/format';
 import { isLowStock, stockAtBranch } from '../api/demo-catalog.service';
-import { getCatalogService } from '../../../lib/service-factories';
+import { getBusinessContextService, getCatalogService } from '../../../lib/service-factories';
 import { getServiceMode } from '../../../lib/service-mode';
 import type { CatalogService } from '../api/catalog.service';
 import type { CatalogQuery, Product, ProductSort, ProductStatus } from '../api/catalog.types';
@@ -75,6 +75,21 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
   const canManage = can('catalog.manage');
   const businessId = workspace.activeBusinessId;
   const branchId = workspace.activeBranchId;
+  const [industry, setIndustry] = useState<string | null>(null);
+  useEffect(() => {
+    if (!businessId) return;
+    let cancelled = false;
+    void getBusinessContextService()
+      .getContext(businessId)
+      .then((profile) => {
+        if (!cancelled) setIndustry(profile.industry);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [businessId]);
+  const cosmetics = industry === 'cosmetics';
 
   // Actor for the coordinated demo restore — same membership resolution as
   // the feature hooks; fails closed (empty permissions) without a membership.
@@ -317,7 +332,7 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
               <THead>
                 <TR>
                   <TH>{t('catalog.table.product')}</TH>
-                  <TH>{t('catalog.table.id')}</TH>
+                  {!cosmetics ? <TH>{t('catalog.table.id')}</TH> : null}
                   <TH>{t('catalog.table.sku')}</TH>
                   <TH>{t('catalog.table.category')}</TH>
                   <TH>{t('catalog.table.price')}</TH>
@@ -337,6 +352,9 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
                           <Link to={`/app/products/${p.id}`} className="product-cell__link">
                             {p.name}
                           </Link>
+                          {cosmetics && p.brand ? (
+                            <span className="product-cell__meta">{p.brand}</span>
+                          ) : null}
                           {p.variants.length > 0 ? (
                             <span className="product-cell__meta">
                               {t('catalog.variants.count', { count: p.variants.length })}
@@ -345,11 +363,13 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
                         </span>
                       </span>
                     </TD>
-                    <TD>
-                      <code className="sku" title={p.id}>
-                        {p.id.slice(0, 8)}…
-                      </code>
-                    </TD>
+                    {!cosmetics ? (
+                      <TD>
+                        <code className="sku" title={p.id}>
+                          {p.id.slice(0, 8)}…
+                        </code>
+                      </TD>
+                    ) : null}
                     <TD>
                       <code className="sku">{p.sku}</code>
                     </TD>

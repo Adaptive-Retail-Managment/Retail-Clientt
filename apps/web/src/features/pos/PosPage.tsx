@@ -239,6 +239,7 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
       return (
         i.name.toLowerCase().includes(q) ||
         i.sku.toLowerCase().includes(q) ||
+        (i.variantSku ?? '').toLowerCase().includes(q) ||
         (i.variantName ?? '').toLowerCase().includes(q)
       );
     });

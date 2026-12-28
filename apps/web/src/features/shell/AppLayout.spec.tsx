@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { I18nProvider } from '../../lib/i18n/i18n';
@@ -40,6 +40,7 @@ function renderShell(initialPath = '/app') {
             <Route path="/app" element={<AppLayout />}>
               <Route index element={<div>dashboard</div>} />
               <Route path="products" element={<div>products</div>} />
+              <Route path="settings" element={<div>settings</div>} />
             </Route>
           </Routes>
         </WorkspaceProvider>
@@ -65,6 +66,21 @@ afterEach(() => {
 });
 
 describe('AppLayout navigation', () => {
+  it('expands additional tools and keeps the current tool visible on direct entry', async () => {
+    mockSession = authenticated('owner');
+    const { unmount } = renderShell();
+    await screen.findByRole('link', { name: 'Overview' });
+    const more = screen.getByText('More tools').closest('details');
+    expect(more).not.toHaveAttribute('open');
+    fireEvent.click(screen.getByText('More tools'));
+    expect(more).toHaveAttribute('open');
+    unmount();
+
+    renderShell('/app/settings');
+    await screen.findByText('More tools');
+    expect(screen.getByText('More tools').closest('details')).toHaveAttribute('open');
+  });
+
   it('owner sees all management modules plus the POS entry', async () => {
     mockSession = authenticated('owner');
     renderShell();

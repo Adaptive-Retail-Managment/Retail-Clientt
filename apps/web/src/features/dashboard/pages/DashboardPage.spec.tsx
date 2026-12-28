@@ -123,6 +123,34 @@ describe('DashboardPage — workspace context', () => {
 });
 
 describe('DashboardPage — role-aware content', () => {
+  it('expands the full list of business tools on demand', async () => {
+    renderPage();
+    await waitForDashboard();
+    const summary = screen.getByText('All business tools');
+    const details = summary.closest('details');
+    expect(details).not.toHaveAttribute('open');
+    fireEvent.click(summary);
+    expect(details).toHaveAttribute('open');
+    expect(screen.getByRole('link', { name: /Sales . POS/ })).toHaveAttribute('href', '/pos');
+  });
+
+  it('shows owner shortcuts and keeps manager shortcuts focused on branch work', async () => {
+    const owner = renderPage();
+    await waitForDashboard();
+    expect(screen.getByRole('link', { name: 'Add product' })).toHaveAttribute(
+      'href',
+      '/app/products/new',
+    );
+    expect(screen.getByRole('link', { name: 'Expenses' })).toHaveAttribute('href', '/app/expenses');
+    owner.unmount();
+
+    renderPage({ role: 'manager' });
+    await waitForDashboard();
+    expect(screen.queryByRole('link', { name: 'Add product' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Expenses' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open POS' })).toHaveAttribute('href', '/pos');
+  });
+
   it('owner sees real module links including the POS entry', async () => {
     renderPage();
     await waitForDashboard();
@@ -163,9 +191,13 @@ describe('DashboardPage — role-aware content', () => {
     renderPage();
     await waitForDashboard();
 
-    expect(
-      await screen.findByRole('region', { name: 'Get your business set up' }, { timeout: 30000 }),
-    ).toBeInTheDocument();
+    await waitFor(
+      () =>
+        expect(
+          screen.getByRole('region', { name: 'Get your business set up' }),
+        ).toBeInTheDocument(),
+      { timeout: 30000 },
+    );
     expect(screen.getByRole('link', { name: /^Inventory/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /^Business settings/ })).toBeInTheDocument();
   });
