@@ -94,8 +94,6 @@ describe('RegisterPage', () => {
       defaultBranchCode: 'MAIN-BRANCH',
       defaultCurrency: 'ETB',
       timezone: 'Africa/Addis_Ababa',
-      planCode: 'growth',
-      billingCycle: 'MONTHLY',
     });
     expect(payload.slug).toMatch(/^selam-mart-[a-z0-9]+$/);
 
