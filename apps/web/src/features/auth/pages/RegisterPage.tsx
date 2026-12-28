@@ -179,7 +179,7 @@ export function RegisterPage() {
     setForm((f) => ({ ...f, [key]: value }));
 
   const goToStep2 = () => {
-    if (!form.firstName.trim() || !form.lastName.trim() || !form.email.trim() || !form.phone.trim() || form.password.length < 8) {
+    if (!form.fullName.trim() || !form.email.trim() || !form.phone.trim() || form.password.length < 8) {
       setError(t('auth.register.error.required'));
       return;
     }
@@ -209,8 +209,7 @@ export function RegisterPage() {
     if (submitting) return;
 
     if (
-      !form.firstName.trim() ||
-      !form.lastName.trim() ||
+      !form.fullName.trim() ||
       !form.email.trim() ||
       !form.phone.trim() ||
       form.password.length < 8 ||
@@ -423,6 +422,7 @@ export function RegisterPage() {
                     name="phone"
                     autoComplete="tel"
                     placeholder="+251 911 000 000"
+                    required
                     value={form.phone}
                     onChange={(e) => patch('phone')(e.target.value)}
                   />
