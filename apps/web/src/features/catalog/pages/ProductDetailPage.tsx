@@ -119,6 +119,15 @@ export function ProductDetailPage({ service = getCatalogService() }: ProductDeta
   }
 
   const attributeEntries = Object.entries(product.attributes ?? {});
+  const variantExtraAttributes = (v: (typeof product.variants)[number]) => {
+    const values = Object.values(v.attributes ?? {}).join(', ');
+    return product.industry === 'cosmetics' &&
+      values.trim().toLowerCase() === v.name.trim().toLowerCase()
+      ? ''
+      : values;
+  };
+  const showVariantAttributes =
+    product.industry !== 'cosmetics' || product.variants.some((v) => variantExtraAttributes(v));
 
   return (
     <div className="catalog-detail">
@@ -155,12 +164,14 @@ export function ProductDetailPage({ service = getCatalogService() }: ProductDeta
         <Card>
           <h2 className="form-section__title">{t('catalog.detail.info')}</h2>
           <dl className="detail-list">
-            <div>
-              <dt>{t('catalog.detail.productId')}</dt>
-              <dd>
-                <code className="sku">{product.id}</code>
-              </dd>
-            </div>
+            {product.industry !== 'cosmetics' ? (
+              <div>
+                <dt>{t('catalog.detail.productId')}</dt>
+                <dd>
+                  <code className="sku">{product.id}</code>
+                </dd>
+              </div>
+            ) : null}
             <div>
               <dt>{t('catalog.table.category')}</dt>
               <dd>{categoryName}</dd>
@@ -226,10 +237,12 @@ export function ProductDetailPage({ service = getCatalogService() }: ProductDeta
                 <dd>{formatETB(product.compareAtPrice)}</dd>
               </div>
             ) : null}
-            <div>
-              <dt>{t('catalog.form.currency')}</dt>
-              <dd>{product.currency}</dd>
-            </div>
+            {product.industry !== 'cosmetics' ? (
+              <div>
+                <dt>{t('catalog.form.currency')}</dt>
+                <dd>{product.currency}</dd>
+              </div>
+            ) : null}
           </dl>
         </Card>
 
@@ -276,7 +289,7 @@ export function ProductDetailPage({ service = getCatalogService() }: ProductDeta
                 <TR>
                   <TH>{t('catalog.form.variantName')}</TH>
                   <TH>{t('catalog.table.sku')}</TH>
-                  <TH>{t('catalog.form.variantAttrs')}</TH>
+                  {showVariantAttributes ? <TH>{t('catalog.form.variantAttrs')}</TH> : null}
                   <TH>{t('catalog.form.variantPrice')}</TH>
                   <TH>{t('catalog.form.costPrice')}</TH>
                   <TH>{t('catalog.detail.onHand')}</TH>
@@ -290,7 +303,7 @@ export function ProductDetailPage({ service = getCatalogService() }: ProductDeta
                     <TD>
                       <code className="sku">{v.sku}</code>
                     </TD>
-                    <TD>{v.attributes ? Object.values(v.attributes).join(', ') : '—'}</TD>
+                    {showVariantAttributes ? <TD>{variantExtraAttributes(v) || '—'}</TD> : null}
                     <TD>{v.sellingPrice !== undefined ? formatETB(v.sellingPrice) : '—'}</TD>
                     <TD>{v.costPrice !== undefined ? formatETB(v.costPrice) : '—'}</TD>
                     <TD>

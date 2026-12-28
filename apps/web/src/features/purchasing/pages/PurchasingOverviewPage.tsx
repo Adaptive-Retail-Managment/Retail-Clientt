@@ -124,35 +124,37 @@ export function PurchasingOverviewPage() {
           value={String(s?.partiallyReceived ?? 0)}
           loading={loading}
         />
-        <SummaryCard
-          icon={<Icon kind="received" />}
-          labelKey="purchasing.summary.completedOrders"
-          value={String(s?.completedOrders ?? 0)}
-          loading={loading}
-        />
-        <SummaryCard
-          icon={<Icon kind="units" />}
-          labelKey="purchasing.summary.outstandingUnits"
-          value={String(s?.outstandingUnits ?? 0)}
-          loading={loading}
-        />
-        <SummaryCard
-          icon={<Icon kind="received" />}
-          labelKey="purchasing.summary.receivedThisMonth"
-          value={String(s?.receivedThisMonth ?? 0)}
-          loading={loading}
-        />
       </div>
+      <details className="ui-card">
+        <summary>{t('purchasing.summary.more')}</summary>
+        <div className="summary-grid">
+          <SummaryCard
+            icon={<Icon kind="received" />}
+            labelKey="purchasing.summary.completedOrders"
+            value={String(s?.completedOrders ?? 0)}
+            loading={loading}
+          />
+          <SummaryCard
+            icon={<Icon kind="units" />}
+            labelKey="purchasing.summary.outstandingUnits"
+            value={String(s?.outstandingUnits ?? 0)}
+            loading={loading}
+          />
+          <SummaryCard
+            icon={<Icon kind="received" />}
+            labelKey="purchasing.summary.receivedThisMonth"
+            value={String(s?.receivedThisMonth ?? 0)}
+            loading={loading}
+          />
+        </div>
+      </details>
 
       <div className="inv-overview-cols">
         <DashboardSection titleKey={'purchasing.overview.recentActivity' as TranslationKey}>
           {events.status === 'loading' || events.status === 'idle' ? (
             <Skeleton height="8rem" />
           ) : events.status === 'error' || !events.data?.length ? (
-            <EmptyState
-              title={t('purchasing.overview.noActivity')}
-              description={t('purchasing.overview.noActivity')}
-            />
+            <EmptyState title={t('purchasing.overview.noActivity')} description="" />
           ) : (
             <ul className="purchasing-event-list">
               {events.data.slice(0, 10).map((e) => (

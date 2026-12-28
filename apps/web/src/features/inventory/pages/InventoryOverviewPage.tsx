@@ -10,6 +10,8 @@ import {
   useMovements,
 } from '../hooks/use-inventory';
 import type { InventorySummary } from '../api/inventory.types';
+import type { IndustryId } from '../../onboarding/api/onboarding.service';
+import { STOCK_METRIC_ORDER, type StockMetric } from '../lib/stock-metric-order';
 
 function SummaryCard({
   label,
@@ -30,6 +32,51 @@ function SummaryCard({
   );
 }
 
+function StockMetrics({
+  summary: s,
+  industry,
+}: {
+  summary: InventorySummary;
+  industry: IndustryId;
+}) {
+  const { t } = useTranslation();
+  const values: Record<StockMetric, number> = {
+    items: s.totalItems,
+    units: s.totalUnits,
+    available: s.availableUnits,
+    lowStock: s.lowStockItems,
+    outOfStock: s.outOfStockItems,
+    quarantined: s.quarantinedUnits,
+    pendingWork: s.pendingStocktakes + s.pendingTransfers + s.pendingReceiving,
+    expiringSoon: s.expiringSoonItems,
+  };
+  const cards = (metrics: readonly StockMetric[]) =>
+    metrics.map((metric) => (
+      <SummaryCard
+        key={metric}
+        label={t(`inventory.summary.${metric}` as TranslationKey)}
+        value={values[metric]}
+        tone={
+          values[metric] > 0 && metric === 'outOfStock'
+            ? 'danger'
+            : values[metric] > 0 && ['lowStock', 'quarantined', 'expiringSoon'].includes(metric)
+              ? 'warning'
+              : undefined
+        }
+      />
+    ));
+  const order = STOCK_METRIC_ORDER[industry];
+  return (
+    <>
+      <div className="inv-summary-grid">{cards(order.slice(0, 4))}</div>
+      <details className="ui-card">
+        <summary>{t('inventory.summary.more')}</summary>
+        <div className="inv-summary-grid">{cards(order.slice(4))}</div>
+      </details>
+    </>
+  );
+}
+
 function PendingRow({ to, label, count }: { to: string; label: string; count: number }) {
   if (count === 0) return null;
   return (
@@ -41,9 +88,9 @@ function PendingRow({ to, label, count }: { to: string; label: string; count: nu
 }
 
 /**
- * Inventory overview — headline metrics for the active business/branch plus
+ * Inventory overview â€” headline metrics for the active business/branch plus
  * pending workflow queues and the latest stock movements. All numbers come
- * from InventoryService.getSummary / listMovements — no hardcoded stats.
+ * from InventoryService.getSummary / listMovements â€” no hardcoded stats.
  */
 export function InventoryOverviewPage() {
   const { t } = useTranslation();
@@ -85,35 +132,7 @@ export function InventoryOverviewPage() {
         <EmptyState title={t('inventory.error.title')} description={t('inventory.error.body')} />
       ) : (
         <>
-          <div className="inv-summary-grid">
-            <SummaryCard label={t('inventory.summary.items')} value={s.totalItems} />
-            <SummaryCard label={t('inventory.summary.units')} value={s.totalUnits} />
-            <SummaryCard label={t('inventory.summary.available')} value={s.availableUnits} />
-            <SummaryCard
-              label={t('inventory.summary.lowStock')}
-              value={s.lowStockItems}
-              tone={s.lowStockItems > 0 ? 'warning' : undefined}
-            />
-            <SummaryCard
-              label={t('inventory.summary.outOfStock')}
-              value={s.outOfStockItems}
-              tone={s.outOfStockItems > 0 ? 'danger' : undefined}
-            />
-            <SummaryCard
-              label={t('inventory.summary.quarantined')}
-              value={s.quarantinedUnits}
-              tone={s.quarantinedUnits > 0 ? 'warning' : undefined}
-            />
-            <SummaryCard
-              label={t('inventory.summary.pendingWork')}
-              value={s.pendingStocktakes + s.pendingTransfers + s.pendingReceiving}
-            />
-            <SummaryCard
-              label={t('inventory.summary.expiringSoon')}
-              value={s.expiringSoonItems}
-              tone={s.expiringSoonItems > 0 ? 'warning' : undefined}
-            />
-          </div>
+          <StockMetrics summary={s} industry={profile.data?.industry ?? 'grocery'} />
 
           <div className="inv-overview-cols">
             <Card>
@@ -142,7 +161,7 @@ export function InventoryOverviewPage() {
                   />
                 ) : null}
                 {s.pendingStocktakes + s.pendingTransfers + s.pendingReceiving === 0 &&
-                s.expiringSoonItems === 0 ? (
+                (profile.data?.industry !== 'pharmacy' || s.expiringSoonItems === 0) ? (
                   <p className="muted">{t('inventory.overview.allClear')}</p>
                 ) : null}
               </div>
@@ -156,9 +175,9 @@ export function InventoryOverviewPage() {
                     <li key={m.id} className="inv-movement-item">
                       <div>
                         <strong>{m.productName}</strong>
-                        {m.variantName ? <span className="muted"> — {m.variantName}</span> : null}
+                        {m.variantName ? <span className="muted"> â€” {m.variantName}</span> : null}
                         <div className="muted inv-movement-meta">
-                          {new Date(m.createdAt).toLocaleString()} · {m.performedBy}
+                          {new Date(m.createdAt).toLocaleString()} Â· {m.performedBy}
                         </div>
                       </div>
                       <div className="inv-movement-qty">

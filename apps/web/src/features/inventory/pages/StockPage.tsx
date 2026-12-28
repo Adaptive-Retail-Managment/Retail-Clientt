@@ -200,6 +200,7 @@ export function StockPage({
   const businessId = workspace.activeBusinessId;
 
   const profile = useBusinessProfile(businessId);
+  const cosmetics = profile.data?.industry === 'cosmetics';
   const [categories, setCategories] = useState<ProductCategory[]>([]);
   useEffect(() => {
     if (!businessId) return;
@@ -364,9 +365,9 @@ export function StockPage({
                   <TH>{t('inventory.stock.col.product')}</TH>
                   <TH>{t('inventory.stock.col.category')}</TH>
                   <TH>{t('inventory.stock.col.branch')}</TH>
-                  <TH>{t('inventory.stock.col.onHand')}</TH>
+                  {!cosmetics ? <TH>{t('inventory.stock.col.onHand')}</TH> : null}
                   <TH>{t('inventory.stock.col.available')}</TH>
-                  <TH>{t('inventory.stock.col.reorder')}</TH>
+                  {!cosmetics ? <TH>{t('inventory.stock.col.reorder')}</TH> : null}
                   <TH>{t('inventory.stock.col.status')}</TH>
                   <TH>{t('inventory.stock.col.updated')}</TH>
                   {ctx.canPhysical ? <TH /> : null}
@@ -387,11 +388,23 @@ export function StockPage({
                     </TD>
                     <TD>{categories.find((c) => c.id === b.categoryId)?.name ?? '—'}</TD>
                     <TD>{branchName(b.branchId)}</TD>
-                    <TD>{b.onHand}</TD>
-                    <TD>{availableOf(b)}</TD>
-                    <TD>{b.reorderLevel ?? '—'}</TD>
+                    {!cosmetics ? <TD>{b.onHand}</TD> : null}
+                    <TD>
+                      {availableOf(b)}
+                      {cosmetics ? (
+                        <div className="muted">
+                          {t('inventory.stock.col.onHand')}: {b.onHand}
+                        </div>
+                      ) : null}
+                    </TD>
+                    {!cosmetics ? <TD>{b.reorderLevel ?? '—'}</TD> : null}
                     <TD>
                       <StatusBadge balance={b} />
+                      {cosmetics && b.reorderLevel != null ? (
+                        <div className="muted">
+                          {t('inventory.stock.col.reorder')}: {b.reorderLevel}
+                        </div>
+                      ) : null}
                       {b.quarantined > 0 ? (
                         <div className="muted">
                           {t('inventory.stock.quarantinedQty', { qty: b.quarantined })}

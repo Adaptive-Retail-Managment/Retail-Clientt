@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from '../../../lib/i18n/i18n';
-import { Table, THead, TBody, TR, TH, TD } from '../../../components/ui';
+import { Button, Table, THead, TBody, TR, TH, TD } from '../../../components/ui';
+import { useBusinessProfile } from '../../inventory/hooks/use-inventory';
 import { CsvButton, KpiCard, ReportSection, ReportState, etb, num } from '../components/report-ui';
 import {
   EMPTY_FILTERS,
@@ -16,6 +17,9 @@ import { downloadCsv, toCsv } from '../utils/report-utils';
 export function ProductReportPage() {
   const { t, locale } = useTranslation();
   const ctx = useReportsService();
+  const profile = useBusinessProfile(ctx.businessId);
+  const cosmetics = profile.data?.industry === 'cosmetics';
+  const [ranking, setRanking] = useState<'revenue' | 'units'>('revenue');
   const options = useReportFilterOptions(ctx.businessId, ctx.actor);
   const [filters, setFilters] = useState<ReportFilterState>(() => ({
     ...EMPTY_FILTERS,
@@ -36,7 +40,7 @@ export function ProductReportPage() {
       t('reports.products.csv.returned'),
       t('reports.products.csv.transactions'),
     ];
-    const rows = d.topSellers.map((r) => [
+    const rows = (cosmetics && ranking === 'units' ? d.topByUnits : d.topSellers).map((r) => [
       r.name,
       r.sku,
       r.categoryName ?? '',
@@ -115,17 +119,43 @@ export function ProductReportPage() {
             </div>
 
             <ReportSection
-              titleKey="reports.products.topSellers"
+              titleKey={
+                cosmetics && ranking === 'units'
+                  ? 'reports.products.topByUnits'
+                  : 'reports.products.topSellers'
+              }
               subtitleKey="reports.products.topSellersSub"
-              actions={<CsvButton onExport={exportCsv} />}
+              actions={
+                <>
+                  {cosmetics ? (
+                    <div className="dashboard-actions">
+                      <Button
+                        variant={ranking === 'revenue' ? 'primary' : 'secondary'}
+                        onClick={() => setRanking('revenue')}
+                      >
+                        {t('reports.products.topSellers')}
+                      </Button>
+                      <Button
+                        variant={ranking === 'units' ? 'primary' : 'secondary'}
+                        onClick={() => setRanking('units')}
+                      >
+                        {t('reports.products.topByUnits')}
+                      </Button>
+                    </div>
+                  ) : null}
+                  <CsvButton onExport={exportCsv} />
+                </>
+              }
             >
-              {sellerTable(d.topSellers)}
+              {sellerTable(cosmetics && ranking === 'units' ? d.topByUnits : d.topSellers)}
             </ReportSection>
 
             <div className="reports-grid-2">
-              <ReportSection titleKey="reports.products.topByUnits">
-                {sellerTable(d.topByUnits)}
-              </ReportSection>
+              {!cosmetics ? (
+                <ReportSection titleKey="reports.products.topByUnits">
+                  {sellerTable(d.topByUnits)}
+                </ReportSection>
+              ) : null}
               <ReportSection titleKey="reports.products.byCategory">
                 {d.byCategory.length === 0 ? (
                   <p className="report-note">{t('reports.products.noCategoryData')}</p>

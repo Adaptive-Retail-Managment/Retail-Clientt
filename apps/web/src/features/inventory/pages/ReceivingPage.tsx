@@ -13,6 +13,7 @@ import {
   FormGrid,
   FormSection,
   SelectField,
+  SearchableSelect,
   Skeleton,
   Table,
   TBody,
@@ -74,6 +75,7 @@ function NewReceivingDialog({
   defaultBranchId,
   products,
   preset,
+  cosmetics,
   onClose,
   onCreated,
 }: {
@@ -82,6 +84,7 @@ function NewReceivingDialog({
   defaultBranchId: string | null;
   products: Product[];
   preset?: ReceivingPreset | null;
+  cosmetics?: boolean;
   onClose: () => void;
   onCreated: (record: ReceivingRecord) => void;
 }) {
@@ -224,19 +227,32 @@ function NewReceivingDialog({
             {lines.map((line, i) => (
               <div key={i} className="inv-line-group">
                 <div className="inv-line-row inv-line-row--wide">
-                  <select
-                    className="field__input field__select"
-                    value={line.productId}
-                    onChange={(e) => setLine(i, { productId: e.target.value })}
-                    aria-label={t('inventory.transfer.pickProduct')}
-                  >
-                    <option value="">{t('inventory.transfer.pickProduct')}</option>
-                    {productOptions.map((o) => (
-                      <option key={o.value} value={o.value}>
-                        {o.label}
-                      </option>
-                    ))}
-                  </select>
+                  {cosmetics ? (
+                    <SearchableSelect
+                      aria-label={t('inventory.transfer.pickProduct')}
+                      placeholder={t('inventory.transfer.pickProduct')}
+                      value={line.productId}
+                      options={productOptions.filter(
+                        (o) =>
+                          o.value === line.productId || !lines.some((l) => l.productId === o.value),
+                      )}
+                      onChange={(productId) => setLine(i, { productId })}
+                    />
+                  ) : (
+                    <select
+                      className="field__input field__select"
+                      value={line.productId}
+                      onChange={(e) => setLine(i, { productId: e.target.value })}
+                      aria-label={t('inventory.transfer.pickProduct')}
+                    >
+                      <option value="">{t('inventory.transfer.pickProduct')}</option>
+                      {productOptions.map((o) => (
+                        <option key={o.value} value={o.value}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                   <input
                     className="field__input inv-qty-input"
                     type="number"
@@ -613,6 +629,7 @@ export function ReceivingPage({
           defaultBranchId={workspace.activeBranchId}
           products={[...products.data, ...extraProducts]}
           preset={dialogPreset}
+          cosmetics={profile.data.industry === 'cosmetics'}
           onClose={() => {
             setCreating(false);
             setDialogPreset(null);

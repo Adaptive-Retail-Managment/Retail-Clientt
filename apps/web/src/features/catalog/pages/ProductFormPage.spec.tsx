@@ -81,6 +81,12 @@ function openSelect(label: string | RegExp) {
   return input;
 }
 
+async function pickProductType(name: string) {
+  const input = openSelect('Product type');
+  fireEvent.change(input, { target: { value: name } });
+  fireEvent.click(await screen.findByRole('button', { name: new RegExp('^' + name + '$', 'i') }));
+}
+
 /** Leave the choose-a-product step via the custom-product path. */
 async function enterCustomProduct() {
   fireEvent.click(await screen.findByRole('button', { name: /Create custom product/ }));
@@ -183,6 +189,25 @@ describe('ProductFormPage — selection-first UX', () => {
     await waitFor(() => {
       expect(screen.getByRole('combobox', { name: 'Unit' })).toHaveValue('Kilogram (kg)');
     });
+  });
+
+  it.each([
+    ['biz-demo-grocery', 'Coca-Cola', 'Nike'],
+    ['biz-demo-fashion', 'Nike', 'Pfizer'],
+    ['biz-demo-pharmacy', 'Pfizer', 'Maybelline'],
+    ['biz-demo-cosmetics', 'Maybelline', 'Coca-Cola'],
+  ])('shows brands for %s only', async (businessId, expected, other) => {
+    renderForm('/app/products/new', businessId);
+    await enterCustomProduct();
+    const input = openSelect('Brand');
+    fireEvent.change(input, { target: { value: expected } });
+    expect(
+      await screen.findByRole('button', { name: new RegExp(expected + '.*United States') }),
+    ).toBeInTheDocument();
+    fireEvent.change(input, { target: { value: other } });
+    expect(
+      screen.queryByRole('button', { name: new RegExp(other + '.*United States') }),
+    ).not.toBeInTheDocument();
   });
 
   it('offers industry brand references and an unbranded option', async () => {
@@ -307,6 +332,7 @@ describe('ProductFormPage — industry adaptation', () => {
       // Industry resolves async from the business context — enter the
       // details step via the custom-product path, then wait for a field.
       await enterCustomProduct();
+      if (businessId === 'biz-demo-cosmetics') await pickProductType('Sunscreen');
       await waitFor(() => {
         expect(screen.getByLabelText(present[0]!)).toBeInTheDocument();
       });
@@ -384,29 +410,27 @@ describe('ProductFormPage — structured industry attributes', () => {
   it('scopes attribute fields by the selected product type', async () => {
     renderForm('/app/products/new', 'biz-demo-cosmetics');
     await enterCustomProduct();
-    // No product type chosen yet — every cosmetics attribute is visible.
-    // (Shade is a variant axis and never renders in this grid.)
-    await waitFor(() => {
-      expect(screen.getByLabelText('SPF')).toBeInTheDocument();
-    });
-    expect(screen.queryByLabelText('Shade')).not.toBeInTheDocument();
-    expect(screen.getByLabelText('Hair type')).toBeInTheDocument();
-    expect(screen.getByLabelText('Fragrance type')).toBeInTheDocument();
-
-    // Sunscreen is a sun-care type: SPF applies, makeup/hair fields hide.
-    openSelect('Product type');
-    fireEvent.change(screen.getByRole('combobox', { name: 'Product type' }), {
-      target: { value: 'sunscreen' },
-    });
-    fireEvent.click(await screen.findByRole('button', { name: 'Sunscreen' }));
+    expect(screen.queryByLabelText('SPF')).not.toBeInTheDocument();
+    await pickProductType('Sunscreen');
     await waitFor(() => {
       expect(screen.queryByLabelText('Hair type')).not.toBeInTheDocument();
     });
     expect(screen.queryByLabelText('Fragrance type')).not.toBeInTheDocument();
     expect(screen.getByLabelText('SPF')).toBeInTheDocument();
-    // Unrestricted attributes (volume, intended use) stay visible.
+    // Relevant sunscreen fields stay visible.
     expect(screen.getByLabelText('Volume')).toBeInTheDocument();
     expect(screen.getByLabelText('Intended use')).toBeInTheDocument();
+  });
+
+  it('shows shade once for a makeup product and moves it to variants when enabled', async () => {
+    renderForm('/app/products/new', 'biz-demo-cosmetics');
+    await enterCustomProduct();
+    await pickProductType('Face Makeup');
+    expect(await screen.findByLabelText('Shade')).toBeInTheDocument();
+    expect(screen.queryByLabelText('SPF')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(/different shades or sizes/i));
+    expect(screen.getAllByLabelText('Shade')).toHaveLength(1);
+    expect(screen.getByLabelText('Finish')).toBeInTheDocument();
   });
 
   it('hides pharmacy medicine fields for medical-device product types', async () => {
@@ -432,6 +456,7 @@ describe('ProductFormPage — structured industry attributes', () => {
   it('stores multi-select values and restores them when editing', async () => {
     const service = renderForm('/app/products/new', 'biz-demo-cosmetics');
     await enterCustomProduct();
+    await pickProductType('Skincare');
 
     const input = await screen.findByLabelText('Intended use');
     fireEvent.focus(input);

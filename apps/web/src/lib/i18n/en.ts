@@ -167,12 +167,21 @@ export const en = {
   'dashboard.fashion.error': 'Could not load fashion stock.',
   'dashboard.fashion.empty': 'No variant stock balances are available for this branch yet.',
   'dashboard.fashion.noAttributes': 'No size or color details recorded.',
+  'dashboard.grocery.stockTitle': 'Perishable stock',
+  'dashboard.grocery.stockHint':
+    'Perishable products at or below their reorder level in this branch.',
+  'dashboard.grocery.stockEmpty': 'No low-stock perishable products found.',
+  'dashboard.grocery.stockLink': 'View stock',
   'dashboard.grocery.expiry': 'Food expiry watch',
   'dashboard.grocery.expiryHint':
     'Reported or verified expiry dates through the next 30 days, including overdue items.',
   'dashboard.grocery.noExpiry': 'No upcoming or overdue expiry reports for this branch.',
   'dashboard.grocery.expired': 'Overdue',
   'dashboard.grocery.viewExpiry': 'View expiry reports',
+  'dashboard.cosmetics.title': 'Beauty stock by brand and shade',
+  'dashboard.cosmetics.scope':
+    'Available units at this branch across the first 50 active products. Brand and shade totals are separate.',
+  'dashboard.cosmetics.empty': 'No matching stock details recorded.',
   'dashboard.actions.title': 'Quick actions',
   'dashboard.summary.title': 'Overview',
   'dashboard.summary.todaySales': "Today's sales",
@@ -775,6 +784,7 @@ export const en = {
   'catalog.form.variantAttrsHint': 'e.g. material=cotton; fit=regular',
   'catalog.form.removeVariant': 'Remove',
   'catalog.form.fashionVariantsHint': 'Use variants to track each size and color separately.',
+  'catalog.form.cosmeticsVariants': 'This product comes in different shades or sizes',
   'catalog.form.variantsEnable': 'This product has variants (size, color, volume, etc.)',
   'catalog.form.variantsDisabledHint':
     'Variants are off — this sells as a single SKU. Existing variants are archived when you save.',
@@ -846,6 +856,7 @@ export const en = {
   'inventory.common.back': 'Back',
   'inventory.common.cancelStocktake': 'Cancel stocktake',
 
+  'inventory.summary.more': 'More stock details',
   'inventory.summary.items': 'Stock items',
   'inventory.summary.units': 'Units on hand',
   'inventory.summary.available': 'Available units',
@@ -1178,6 +1189,7 @@ export const en = {
   'purchasing.common.optional': 'optional',
   'purchasing.overview.title': 'Purchasing overview',
   'purchasing.overview.subtitle': 'Suppliers, purchase orders and incoming deliveries at a glance.',
+  'purchasing.summary.more': 'More purchasing details',
   'purchasing.summary.activeSuppliers': 'Active suppliers',
   'purchasing.summary.draftOrders': 'Draft orders',
   'purchasing.summary.pendingApproval': 'Pending approval',

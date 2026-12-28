@@ -26,7 +26,7 @@ import { FinancialOverview } from '../../finance/components/FinancialOverview';
 import '../dashboard.css';
 
 interface DashboardPageProps {
-  /** Injectable services — tests pass failing/empty mocks. */
+  /** Injectable services â€” tests pass failing/empty mocks. */
   businessContext?: BusinessContextService;
   dashboard?: DashboardService;
 }
@@ -138,7 +138,7 @@ export function DashboardPage({ businessContext, dashboard }: DashboardPageProps
     branchId: workspace.activeBranchId,
     reloadToken,
   });
-  // Real, permission-scoped attention feed — same service the
+  // Real, permission-scoped attention feed â€” same service the
   // notifications center uses; never fabricated counts.
   const notifications = useNotifications();
 
@@ -214,7 +214,7 @@ export function DashboardPage({ businessContext, dashboard }: DashboardPageProps
   const { summary } = data;
   const lowStockCount = summary?.inventory?.lowStock ?? 0;
 
-  // Cashier role: the dashboard collapses to a POS-focused landing — no
+  // Cashier role: the dashboard collapses to a POS-focused landing â€” no
   // management metrics the role cannot act on.
   if (role === 'cashier') {
     return (
@@ -264,18 +264,18 @@ export function DashboardPage({ businessContext, dashboard }: DashboardPageProps
         <SummaryCard
           icon={<MetricIcon kind="sales" />}
           labelKey="dashboard.summary.todaySales"
-          value={summary?.todaySales != null ? formatETB(summary.todaySales) : '—'}
+          value={summary?.todaySales != null ? formatETB(summary.todaySales) : 'â€”'}
         />
         <SummaryCard
           icon={<MetricIcon kind="transactions" />}
           labelKey="dashboard.summary.transactions"
-          value={summary?.transactionsToday != null ? String(summary.transactionsToday) : '—'}
+          value={summary?.transactionsToday != null ? String(summary.transactionsToday) : 'â€”'}
           hint={t('dashboard.summary.transactionsHint')}
         />
         <SummaryCard
           icon={<MetricIcon kind="inventory" />}
           labelKey="dashboard.summary.inventory"
-          value={summary?.inventory ? String(summary.inventory.totalSkus) : '—'}
+          value={summary?.inventory ? String(summary.inventory.totalSkus) : 'â€”'}
           hint={
             summary?.inventory
               ? t('dashboard.summary.inventoryHint', { total: summary.inventory.totalSkus })
@@ -285,7 +285,7 @@ export function DashboardPage({ businessContext, dashboard }: DashboardPageProps
         <SummaryCard
           icon={<MetricIcon kind="lowstock" />}
           labelKey="dashboard.summary.lowStock"
-          value={summary?.inventory ? String(lowStockCount) : '—'}
+          value={summary?.inventory ? String(lowStockCount) : 'â€”'}
           hint={
             summary?.inventory
               ? t('dashboard.summary.lowStockHint', { count: lowStockCount })
@@ -339,7 +339,9 @@ export function DashboardPage({ businessContext, dashboard }: DashboardPageProps
             <Link to="/app/inventory/receiving">{t('dashboard.ops.receiving')}</Link>
             <Link to="/app/inventory/stocktakes">{t('dashboard.ops.stocktakes')}</Link>
             <Link to="/app/inventory/transfers">{t('dashboard.ops.transfers')}</Link>
-            <Link to="/app/inventory/expiry">{t('dashboard.ops.expiry')}</Link>
+            {profile.industry === 'pharmacy' ? (
+              <Link to="/app/inventory/expiry">{t('dashboard.ops.expiry')}</Link>
+            ) : null}
             <Link to="/app/sales">{t('dashboard.ops.sales')}</Link>
             <Link to="/app/purchasing/orders/new">{t('dashboard.ops.orders')}</Link>
           </div>
@@ -383,7 +385,7 @@ export function DashboardPage({ businessContext, dashboard }: DashboardPageProps
         </DashboardSection>
       ) : null}
 
-      {summary && summary.lowStockItems.length > 0 ? (
+      {profile.industry !== 'fashion' && summary && summary.lowStockItems.length > 0 ? (
         <DashboardSection titleKey="dashboard.lowStock.title" badgeKey="dashboard.demoBadge">
           <ul className="low-stock-list">
             {summary.lowStockItems.map((item) => (

@@ -524,3 +524,19 @@ export const DEMO_BRAND_REFERENCES: Record<IndustryId, BrandReference[]> = {
     ref('mentholatum', 'Mentholatum', 'Japan'),
   ],
 };
+
+/** Unknown names remain available as business-specific brands. */
+export function isBrandRelevantToIndustry(name: string, industry: IndustryId): boolean {
+  const normalize = (value: string) =>
+    value
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]/g, '');
+  const key = normalize(name);
+  if (!key) return true;
+  const industries = (Object.keys(DEMO_BRAND_REFERENCES) as IndustryId[]).filter((id) =>
+    DEMO_BRAND_REFERENCES[id].some((brand) => normalize(brand.name) === key),
+  );
+  return industries.length === 0 || industries.includes(industry);
+}
