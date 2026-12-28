@@ -69,6 +69,18 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('FashionStockOverview', () => {
+  it('includes stock from later catalog pages', async () => {
+    mocks.listProducts
+      .mockResolvedValueOnce({ items: [{ ...product, variants: [] }], total: 2 })
+      .mockResolvedValueOnce({ items: [product], total: 2 });
+    render(view());
+    expect(await screen.findByText('Blue')).toBeInTheDocument();
+    expect(mocks.listProducts).toHaveBeenCalledWith('business', {
+      status: 'active',
+      page: 2,
+      pageSize: 50,
+    });
+  });
   it('retries a failed load and updates when the branch changes', async () => {
     mocks.listProducts.mockRejectedValueOnce(new Error('Unavailable')).mockResolvedValue({
       items: [product],

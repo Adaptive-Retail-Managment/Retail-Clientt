@@ -21,15 +21,26 @@ export function FashionStockOverview({ profile }: { profile: BusinessProfile }) 
     if (!canRead || !branchId) return;
     let cancelled = false;
     setState({ status: 'loading' });
-    void getCatalogService()
-      .listProducts(businessId, { status: 'active', page: 1, pageSize: 50 })
-      .then((page) => {
-        if (!cancelled)
-          setState({ status: 'ready', stock: summarizeFashionStock(page.items, branchId) });
-      })
-      .catch(() => {
-        if (!cancelled) setState({ status: 'error' });
-      });
+    const load = async () => {
+      const service = getCatalogService();
+      const products = [] as Awaited<ReturnType<typeof service.listProducts>>['items'];
+      let page = 1;
+      while (!cancelled) {
+        const result = await service.listProducts(businessId, {
+          status: 'active',
+          page,
+          pageSize: 50,
+        });
+        products.push(...result.items);
+        if (!result.items.length || products.length >= result.total) break;
+        page++;
+      }
+      if (!cancelled)
+        setState({ status: 'ready', stock: summarizeFashionStock(products, branchId) });
+    };
+    void load().catch(() => {
+      if (!cancelled) setState({ status: 'error' });
+    });
     return () => {
       cancelled = true;
     };

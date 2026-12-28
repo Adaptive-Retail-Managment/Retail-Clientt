@@ -18,7 +18,11 @@ export function ProductReportPage() {
   const { t, locale } = useTranslation();
   const ctx = useReportsService();
   const profile = useBusinessProfile(ctx.businessId);
-  const cosmetics = profile.data?.industry === 'cosmetics';
+  const compactRanking =
+    profile.data?.industry === 'fashion' ||
+    profile.data?.industry === 'cosmetics' ||
+    profile.data?.industry === 'pharmacy' ||
+    profile.data?.industry === 'grocery';
   const [ranking, setRanking] = useState<'revenue' | 'units'>('revenue');
   const options = useReportFilterOptions(ctx.businessId, ctx.actor);
   const [filters, setFilters] = useState<ReportFilterState>(() => ({
@@ -40,7 +44,7 @@ export function ProductReportPage() {
       t('reports.products.csv.returned'),
       t('reports.products.csv.transactions'),
     ];
-    const rows = (cosmetics && ranking === 'units' ? d.topByUnits : d.topSellers).map((r) => [
+    const rows = (compactRanking && ranking === 'units' ? d.topByUnits : d.topSellers).map((r) => [
       r.name,
       r.sku,
       r.categoryName ?? '',
@@ -120,14 +124,14 @@ export function ProductReportPage() {
 
             <ReportSection
               titleKey={
-                cosmetics && ranking === 'units'
+                compactRanking && ranking === 'units'
                   ? 'reports.products.topByUnits'
                   : 'reports.products.topSellers'
               }
               subtitleKey="reports.products.topSellersSub"
               actions={
                 <>
-                  {cosmetics ? (
+                  {compactRanking ? (
                     <div className="dashboard-actions">
                       <Button
                         variant={ranking === 'revenue' ? 'primary' : 'secondary'}
@@ -147,11 +151,11 @@ export function ProductReportPage() {
                 </>
               }
             >
-              {sellerTable(cosmetics && ranking === 'units' ? d.topByUnits : d.topSellers)}
+              {sellerTable(compactRanking && ranking === 'units' ? d.topByUnits : d.topSellers)}
             </ReportSection>
 
             <div className="reports-grid-2">
-              {!cosmetics ? (
+              {!compactRanking ? (
                 <ReportSection titleKey="reports.products.topByUnits">
                   {sellerTable(d.topByUnits)}
                 </ReportSection>

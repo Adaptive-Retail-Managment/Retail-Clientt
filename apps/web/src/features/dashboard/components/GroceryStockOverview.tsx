@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useActivePermissions } from '../../../app/hooks/use-permissions';
 import { useTranslation } from '../../../lib/i18n/i18n';
+import { legacyPerishable } from '../../catalog/api/grocery-form';
 import { getCatalogService } from '../../../lib/service-factories';
 import type { BusinessProfile } from '../api/business-context.service';
 import { DashboardSection } from './SummaryCard';
@@ -36,7 +37,11 @@ export function GroceryStockOverview({ profile }: { profile: BusinessProfile }) 
         });
         total = result.total;
         for (const p of result.items) {
-          if (p.industry !== 'grocery' || !p.isPerishable) continue;
+          if (
+            p.industry !== 'grocery' ||
+            !(p.isPerishable ?? legacyPerishable(String(p.attributes?.perishable ?? '')))
+          )
+            continue;
           const balances = p.variants.length
             ? p.variants.filter((v) => v.status === 'active').flatMap((v) => v.stockByBranch)
             : p.stockByBranch;

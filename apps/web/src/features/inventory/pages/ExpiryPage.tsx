@@ -12,6 +12,7 @@ import {
   FormGrid,
   FormSection,
   SelectField,
+  SearchableSelect,
   Skeleton,
   Table,
   TBody,
@@ -30,6 +31,7 @@ import {
   useExpiryReports,
   useInventoryService,
 } from '../hooks/use-inventory';
+import { filterExpiryReports } from '../lib/expiry-view';
 import type { ExpiryReport, ExpiryReportStatus } from '../api/inventory.types';
 import { DemoInventoryError } from '../api/demo-inventory.service';
 import type { Product } from '../../catalog/api/catalog.types';
@@ -150,13 +152,13 @@ function ReportDialog({
               required
               options={branches.map((b) => ({ value: b.branchId, label: b.branchName }))}
             />
-            <SelectField
+            <SearchableSelect
               label={t('inventory.expiry.product')}
               value={productKey}
-              onChange={(e) => setProductKey(e.target.value)}
+              onChange={setProductKey}
               placeholder={t('inventory.transfer.pickProduct')}
-              required
               options={options}
+              required
             />
           </FormGrid>
           <FormGrid columns={2}>
@@ -246,7 +248,11 @@ export function ExpiryPage({
     }
   };
 
-  const items = reports.data ?? [];
+  const [statusFilter, setStatusFilter] = useState('open');
+  const [branchFilter, setBranchFilter] = useState('current');
+  const [search, setSearch] = useState('');
+  const branch = branchFilter === 'current' ? workspace.activeBranchId : branchFilter;
+  const items = filterExpiryReports(reports.data ?? [], branch, statusFilter, search);
 
   return (
     <div className="page-stack">
@@ -263,14 +269,49 @@ export function ExpiryPage({
       {error ? <Alert tone="danger">{error}</Alert> : null}
 
       <Card>
+        <div className="inv-filters">
+          <TextField
+            label={t('inventory.expiry.search')}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <SelectField
+            label={t('inventory.expiry.col.branch')}
+            value={branchFilter}
+            onChange={(e) => setBranchFilter(e.target.value)}
+            options={[
+              ...(workspace.activeBranchId
+                ? [{ value: 'current', label: t('sales.activeBranch') }]
+                : []),
+              { value: '', label: t('inventory.stock.allBranches') },
+            ]}
+          />
+          <SelectField
+            label={t('inventory.expiry.col.status')}
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            options={[
+              { value: 'open', label: t('inventory.expiry.open') },
+              { value: 'all', label: t('inventory.expiry.all') },
+              ...(['reported', 'verified', 'quarantined', 'released', 'disposed'] as const).map(
+                (status) => ({
+                  value: status,
+                  label: t(`inventory.expiry.status.${status}`),
+                }),
+              ),
+            ]}
+          />
+        </div>
         {reports.status === 'loading' || reports.status === 'idle' ? (
           <Skeleton height="20rem" />
         ) : reports.status === 'error' ? (
           <EmptyState title={t('inventory.error.title')} description={t('inventory.error.body')} />
         ) : items.length === 0 ? (
           <EmptyState
-            title={t('inventory.expiry.empty')}
-            description={t('inventory.expiry.emptyHint')}
+            title={t(
+              (reports.data ?? []).length ? 'inventory.expiry.noMatches' : 'inventory.expiry.empty',
+            )}
+            description={(reports.data ?? []).length ? '' : t('inventory.expiry.emptyHint')}
           />
         ) : (
           <Table>

@@ -18,6 +18,9 @@ import { DemoCatalogError } from '../api/demo-catalog.service';
 import { getBusinessContextService, getCatalogService } from '../../../lib/service-factories';
 import type { IndustryId } from '../../onboarding/api/onboarding.service';
 import { useCatalogT } from '../lib/catalog-i18n';
+import { groceryFieldVisible, groceryVariantAxis, legacyPerishable } from '../api/grocery-form';
+import { fashionFieldVisible, fashionVariantAxis } from '../api/fashion-form';
+import { pharmacyFieldVisible, pharmacyVariantAxis } from '../api/pharmacy-form';
 import { cosmeticsFieldVisible, cosmeticsVariantAxis } from '../api/cosmetics-form';
 import { isBrandRelevantToIndustry } from '../api/brand-reference';
 import type { CatalogService } from '../api/catalog.service';
@@ -271,7 +274,13 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
   /** Template category hint awaiting the async category list to resolve. */
   const [pendingCategoryHint, setPendingCategoryHint] = useState<string | null>(null);
 
-  const CategoryGroup = industry === 'fashion' || industry === 'cosmetics' ? 'details' : 'div';
+  const CategoryGroup =
+    industry === 'fashion' ||
+    industry === 'cosmetics' ||
+    industry === 'pharmacy' ||
+    industry === 'grocery'
+      ? 'details'
+      : 'div';
 
   const categoryOptions = useMemo(
     () =>
@@ -331,7 +340,10 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
     () =>
       attrDefs.filter(
         (def) =>
+          (industry !== 'fashion' || fashionFieldVisible(form.productTypeKey, def.key)) &&
           (industry !== 'cosmetics' || cosmeticsFieldVisible(form.productTypeKey, def.key)) &&
+          (industry !== 'pharmacy' || pharmacyFieldVisible(form.productTypeKey, def.key)) &&
+          (industry !== 'grocery' || groceryFieldVisible(form.productTypeKey, def.key)) &&
           (!form.productTypeKey ||
             !def.productTypeKeys?.length ||
             def.productTypeKeys.includes(form.productTypeKey)),
@@ -350,12 +362,19 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
     const recommended = form.productTypeKey
       ? (VARIANT_AXIS_KEYS_BY_TYPE[form.productTypeKey] ?? [])
       : [];
-    const keys = [...new Set([...flagged, ...recommended])].filter(
-      (key) =>
-        industry !== 'cosmetics' ||
-        (Boolean(form.productTypeKey) &&
-          cosmeticsVariantAxis(key) &&
-          cosmeticsFieldVisible(form.productTypeKey, key)),
+    const keys = [...new Set([...flagged, ...recommended])].filter((key) =>
+      industry === 'fashion'
+        ? fashionVariantAxis(form.productTypeKey, key)
+        : industry === 'grocery'
+          ? Boolean(form.productTypeKey) &&
+            groceryVariantAxis(key) &&
+            groceryFieldVisible(form.productTypeKey, key)
+          : industry === 'pharmacy'
+            ? Boolean(form.productTypeKey) && pharmacyVariantAxis(key)
+            : industry !== 'cosmetics' ||
+              (Boolean(form.productTypeKey) &&
+                cosmeticsVariantAxis(key) &&
+                cosmeticsFieldVisible(form.productTypeKey, key)),
     );
     return keys.map((key) => {
       const def = attrDefs.find((d) => d.key === key);
@@ -376,7 +395,10 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
   const industryAttrDefs = useMemo(
     () =>
       visibleAttrDefs.filter((d) =>
-        industry === 'cosmetics'
+        industry === 'fashion' ||
+        industry === 'cosmetics' ||
+        industry === 'pharmacy' ||
+        industry === 'grocery'
           ? !variantsEnabled || !variantAxes.some((axis) => axis.key === d.key)
           : !d.isVariantAxis,
       ),
@@ -399,6 +421,10 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
         productType: tpl.productType,
         productTypeKey: tpl.typeKey ?? f.productTypeKey,
         sku: f.sku.trim() ? f.sku : suggestSku(tpl.name),
+        isPerishable:
+          industry === 'grocery'
+            ? (legacyPerishable(tpl.attributes?.perishable) ?? f.isPerishable)
+            : f.isPerishable,
         attributes: { ...f.attributes, ...(tpl.attributes ?? {}) },
       };
     });
@@ -446,7 +472,12 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
         sellingPrice: String(product.sellingPrice),
         compareAtPrice: product.compareAtPrice !== undefined ? String(product.compareAtPrice) : '',
         unit: product.unit,
-        isPerishable: product.isPerishable ?? false,
+        isPerishable:
+          product.isPerishable ??
+          (product.industry === 'grocery'
+            ? legacyPerishable(String(product.attributes?.perishable ?? ''))
+            : undefined) ??
+          false,
         shelfLifeDays: product.shelfLifeDays !== undefined ? String(product.shelfLifeDays) : '',
         reorderLevel: product.reorderLevel !== undefined ? String(product.reorderLevel) : '',
         // The default variant mirrors the product fields — only editable
@@ -589,6 +620,8 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
             attributes: parseAttributes(v.attributes),
           }))
       : [];
+    const attributes = { ...form.attributes };
+    if (industry === 'grocery') delete attributes.perishable;
     return {
       name: form.name,
       description: form.description || undefined,
@@ -601,13 +634,13 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
       sellingPrice: sell ?? 0,
       compareAtPrice: compare,
       unit: form.unit || 'piece',
-      isPerishable: form.isPerishable || undefined,
+      isPerishable: industry === 'grocery' ? form.isPerishable : form.isPerishable || undefined,
       shelfLifeDays: shelf,
       reorderLevel: reorder,
-      attributes: Object.keys(form.attributes).length > 0 ? form.attributes : undefined,
+      attributes: Object.keys(attributes).length > 0 ? attributes : undefined,
       variants,
     };
-  }, [form, variantsEnabled]);
+  }, [form, variantsEnabled, industry]);
 
   const validate = (): boolean => {
     const next: Record<string, string> = {};
@@ -854,7 +887,10 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                 hint={industry === 'fashion' ? t('catalog.form.productTypeHint') : undefined}
               />
               <CategoryGroup className="catalog-form__grouping">
-                {industry === 'fashion' || industry === 'cosmetics' ? (
+                {industry === 'fashion' ||
+                industry === 'cosmetics' ||
+                industry === 'pharmacy' ||
+                industry === 'grocery' ? (
                   <summary>
                     {t('catalog.form.categoryOptional')}
                     {form.categoryId
@@ -981,15 +1017,17 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
             <h2 className="form-section__title">{t('catalog.form.sectionInventory')}</h2>
             <p className="form-section__empty">{t('catalog.form.noStockNote')}</p>
             <div className="form-grid">
-              <label className="field field--checkbox">
-                <input
-                  type="checkbox"
-                  checked={form.isPerishable}
-                  onChange={(e) => set('isPerishable', e.target.checked)}
-                />
-                <span>{t('catalog.form.perishable')}</span>
-              </label>
-              {form.isPerishable || form.shelfLifeDays !== '' ? (
+              {industry !== 'fashion' ? (
+                <label className="field field--checkbox">
+                  <input
+                    type="checkbox"
+                    checked={form.isPerishable}
+                    onChange={(e) => set('isPerishable', e.target.checked)}
+                  />
+                  <span>{t('catalog.form.perishable')}</span>
+                </label>
+              ) : null}
+              {industry !== 'fashion' && (form.isPerishable || form.shelfLifeDays !== '') ? (
                 <TextField
                   label={t('catalog.form.shelfLife')}
                   type="number"
@@ -1011,7 +1049,11 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
             </div>
           </Card>
 
-          {industry !== 'cosmetics' || form.productTypeKey ? (
+          {(industry !== 'fashion' &&
+            industry !== 'cosmetics' &&
+            industry !== 'pharmacy' &&
+            industry !== 'grocery') ||
+          form.productTypeKey ? (
             <Card>
               <h2 className="form-section__title">{t('catalog.industry.title')}</h2>
               {industryAttrDefs.length === 0 ? (
@@ -1096,7 +1138,11 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                 {t(
                   industry === 'cosmetics'
                     ? 'catalog.form.cosmeticsVariants'
-                    : 'catalog.form.variantsEnable',
+                    : industry === 'pharmacy'
+                      ? 'catalog.form.pharmacyVariants'
+                      : industry === 'grocery'
+                        ? 'catalog.form.groceryVariants'
+                        : 'catalog.form.variantsEnable',
                 )}
               </span>
             </label>

@@ -200,7 +200,11 @@ export function StockPage({
   const businessId = workspace.activeBusinessId;
 
   const profile = useBusinessProfile(businessId);
-  const cosmetics = profile.data?.industry === 'cosmetics';
+  const compactStock =
+    profile.data?.industry === 'fashion' ||
+    profile.data?.industry === 'cosmetics' ||
+    profile.data?.industry === 'pharmacy' ||
+    profile.data?.industry === 'grocery';
   const [categories, setCategories] = useState<ProductCategory[]>([]);
   useEffect(() => {
     if (!businessId) return;
@@ -365,9 +369,9 @@ export function StockPage({
                   <TH>{t('inventory.stock.col.product')}</TH>
                   <TH>{t('inventory.stock.col.category')}</TH>
                   <TH>{t('inventory.stock.col.branch')}</TH>
-                  {!cosmetics ? <TH>{t('inventory.stock.col.onHand')}</TH> : null}
+                  {!compactStock ? <TH>{t('inventory.stock.col.onHand')}</TH> : null}
                   <TH>{t('inventory.stock.col.available')}</TH>
-                  {!cosmetics ? <TH>{t('inventory.stock.col.reorder')}</TH> : null}
+                  {!compactStock ? <TH>{t('inventory.stock.col.reorder')}</TH> : null}
                   <TH>{t('inventory.stock.col.status')}</TH>
                   <TH>{t('inventory.stock.col.updated')}</TH>
                   {ctx.canPhysical ? <TH /> : null}
@@ -388,19 +392,19 @@ export function StockPage({
                     </TD>
                     <TD>{categories.find((c) => c.id === b.categoryId)?.name ?? '—'}</TD>
                     <TD>{branchName(b.branchId)}</TD>
-                    {!cosmetics ? <TD>{b.onHand}</TD> : null}
+                    {!compactStock ? <TD>{b.onHand}</TD> : null}
                     <TD>
                       {availableOf(b)}
-                      {cosmetics ? (
+                      {compactStock ? (
                         <div className="muted">
                           {t('inventory.stock.col.onHand')}: {b.onHand}
                         </div>
                       ) : null}
                     </TD>
-                    {!cosmetics ? <TD>{b.reorderLevel ?? '—'}</TD> : null}
+                    {!compactStock ? <TD>{b.reorderLevel ?? '—'}</TD> : null}
                     <TD>
                       <StatusBadge balance={b} />
-                      {cosmetics && b.reorderLevel != null ? (
+                      {compactStock && b.reorderLevel != null ? (
                         <div className="muted">
                           {t('inventory.stock.col.reorder')}: {b.reorderLevel}
                         </div>

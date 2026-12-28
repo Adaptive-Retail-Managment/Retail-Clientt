@@ -252,18 +252,44 @@ describe('ProductFormPage — selection-first UX', () => {
     expect(screen.getByLabelText('Category')).toBeInTheDocument();
   });
 
+  it('keeps footwear size separate from clothing size and hides expiry fields', async () => {
+    renderForm('/app/products/new', 'biz-demo-fashion');
+    await enterCustomProduct();
+    await pickProductType('Footwear');
+    expect(await screen.findByLabelText('Shoe size')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Size')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Clothing type')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Perishable product')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(/This product has variants/));
+    expect(screen.getAllByLabelText('Shoe size')).toHaveLength(1);
+    expect(screen.getAllByLabelText('Color')).toHaveLength(1);
+  });
+
   it('shows industry-specific attribute dropdowns for grocery', async () => {
     renderForm();
     await enterCustomProduct();
-    // Grocery attrs load async from reference data; all are dropdowns now.
+    await pickProductType('Grains & Cereals');
     await waitFor(() => {
       expect(screen.getByLabelText('Packaging')).toBeInTheDocument();
     });
-    expect(screen.getByLabelText('Perishable')).toBeInTheDocument();
+    expect(screen.getByLabelText('Perishable product')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Perishable')).not.toBeInTheDocument();
     expect(screen.getByLabelText('Storage')).toBeInTheDocument();
     // Pharmacy-only fields must not appear.
     expect(screen.queryByLabelText('Strength')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('SPF')).not.toBeInTheDocument();
+  });
+
+  it('keeps grocery perishability in one field and moves pack weight to variants', async () => {
+    renderForm();
+    await enterCustomProduct();
+    await pickProductType('Grains & Cereals');
+    expect(await screen.findByLabelText('Weight / size')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Perishable')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('Perishable product'));
+    expect(screen.getByLabelText('Shelf life (days)')).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(/different weights or volumes/i));
+    expect(screen.getAllByLabelText('Weight / size')).toHaveLength(1);
   });
 
   it('creates a product without stock and offers a receive-stock action', async () => {
@@ -302,15 +328,15 @@ describe('ProductFormPage — industry adaptation', () => {
   const cases: { businessId: string; present: string[]; absent: string[] }[] = [
     {
       businessId: 'biz-demo-grocery',
-      present: ['Packaging', 'Perishable', 'Storage', 'Weight / size'],
+      present: ['Packaging', 'Perishable product', 'Storage', 'Weight / size'],
       absent: ['Strength', 'SPF', 'Size', 'Shade'],
     },
     {
       businessId: 'biz-demo-fashion',
       // Size/Color are variant axes — they live in the variants section,
       // not the product-level Industry Details grid.
-      present: ['Material', 'Target / gender', 'Clothing type', 'Fit'],
-      absent: ['Strength', 'SPF', 'Perishable', 'Pack size', 'Size', 'Color'],
+      present: ['Material', 'Target / gender', 'Fit'],
+      absent: ['Strength', 'SPF', 'Perishable', 'Pack size', 'Clothing type'],
     },
     {
       businessId: 'biz-demo-pharmacy',
@@ -332,7 +358,13 @@ describe('ProductFormPage — industry adaptation', () => {
       // Industry resolves async from the business context — enter the
       // details step via the custom-product path, then wait for a field.
       await enterCustomProduct();
+      if (businessId === 'biz-demo-fashion') {
+        await pickProductType("Men's Clothing");
+        fireEvent.click(screen.getByLabelText(/This product has variants/));
+      }
+      if (businessId === 'biz-demo-grocery') await pickProductType('Grains & Cereals');
       if (businessId === 'biz-demo-cosmetics') await pickProductType('Sunscreen');
+      if (businessId === 'biz-demo-pharmacy') await pickProductType('Tablets');
       await waitFor(() => {
         expect(screen.getByLabelText(present[0]!)).toBeInTheDocument();
       });
@@ -436,9 +468,8 @@ describe('ProductFormPage — structured industry attributes', () => {
   it('hides pharmacy medicine fields for medical-device product types', async () => {
     renderForm('/app/products/new', 'biz-demo-pharmacy');
     await enterCustomProduct();
-    await waitFor(() => {
-      expect(screen.getByLabelText('Strength')).toBeInTheDocument();
-    });
+    await pickProductType('Tablets');
+    expect(await screen.findByLabelText('Strength')).toBeInTheDocument();
 
     openSelect('Product type');
     fireEvent.change(screen.getByRole('combobox', { name: 'Product type' }), {
@@ -451,6 +482,18 @@ describe('ProductFormPage — structured industry attributes', () => {
     expect(screen.queryByLabelText('Form')).not.toBeInTheDocument();
     // Storage applies to all pharmacy types.
     expect(screen.getByLabelText('Storage')).toBeInTheDocument();
+  });
+
+  it('keeps pharmacy product details separate from pack-size variants', async () => {
+    renderForm('/app/products/new', 'biz-demo-pharmacy');
+    await enterCustomProduct();
+    expect(screen.queryByLabelText('Strength')).not.toBeInTheDocument();
+    await pickProductType('Tablets');
+    expect(await screen.findByLabelText('Strength')).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(/different pack sizes/i));
+    expect(screen.getAllByLabelText('Pack size')).toHaveLength(1);
+    expect(screen.getByLabelText('Strength')).toBeInTheDocument();
+    expect(screen.getByLabelText('Form')).toBeInTheDocument();
   });
 
   it('stores multi-select values and restores them when editing', async () => {

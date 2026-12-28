@@ -224,7 +224,10 @@ export function PurchaseOrderFormPage() {
             <div className="inv-lines-editor">
               {lines.map((line, i) => (
                 <div key={i} className="inv-line-row inv-line-row--wide">
-                  {profile.data?.industry === 'cosmetics' ? (
+                  {profile.data?.industry === 'fashion' ||
+                  profile.data?.industry === 'grocery' ||
+                  profile.data?.industry === 'cosmetics' ||
+                  profile.data?.industry === 'pharmacy' ? (
                     <SearchableSelect
                       aria-label={t('purchasing.form.pickProduct')}
                       value={line.key}

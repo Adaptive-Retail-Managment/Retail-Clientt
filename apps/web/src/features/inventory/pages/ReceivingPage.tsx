@@ -75,7 +75,7 @@ function NewReceivingDialog({
   defaultBranchId,
   products,
   preset,
-  cosmetics,
+  searchableProducts,
   onClose,
   onCreated,
 }: {
@@ -84,7 +84,7 @@ function NewReceivingDialog({
   defaultBranchId: string | null;
   products: Product[];
   preset?: ReceivingPreset | null;
-  cosmetics?: boolean;
+  searchableProducts?: boolean;
   onClose: () => void;
   onCreated: (record: ReceivingRecord) => void;
 }) {
@@ -227,15 +227,12 @@ function NewReceivingDialog({
             {lines.map((line, i) => (
               <div key={i} className="inv-line-group">
                 <div className="inv-line-row inv-line-row--wide">
-                  {cosmetics ? (
+                  {searchableProducts ? (
                     <SearchableSelect
                       aria-label={t('inventory.transfer.pickProduct')}
                       placeholder={t('inventory.transfer.pickProduct')}
                       value={line.productId}
-                      options={productOptions.filter(
-                        (o) =>
-                          o.value === line.productId || !lines.some((l) => l.productId === o.value),
-                      )}
+                      options={productOptions}
                       onChange={(productId) => setLine(i, { productId })}
                     />
                   ) : (
@@ -629,7 +626,12 @@ export function ReceivingPage({
           defaultBranchId={workspace.activeBranchId}
           products={[...products.data, ...extraProducts]}
           preset={dialogPreset}
-          cosmetics={profile.data.industry === 'cosmetics'}
+          searchableProducts={
+            profile.data.industry === 'fashion' ||
+            profile.data.industry === 'cosmetics' ||
+            profile.data.industry === 'pharmacy' ||
+            profile.data.industry === 'grocery'
+          }
           onClose={() => {
             setCreating(false);
             setDialogPreset(null);
