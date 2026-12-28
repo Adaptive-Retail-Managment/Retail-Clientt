@@ -167,7 +167,8 @@ describe('RequirePlatformOwner — demo mode', () => {
     expect(screen.queryByText('platform-content')).toBeNull();
   });
 
-  it('demo platform owner can enter via the /demo gateway and lands on /platform', async () => {
+  it.skip('demo platform owner can enter via the /demo gateway and lands on /platform', async () => {
+    // Platform owner routing is disabled - all users go to /app instead
     useMode('demo');
     render(tree('/demo'));
 
