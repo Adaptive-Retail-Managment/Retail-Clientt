@@ -180,25 +180,23 @@ export function BusinessContextSwitcher() {
         {t('shell.context.newBusiness')}
       </Link>
 
-      {(isDemo ? branches.length > 1 : apiBranchLimit !== null) ? (
+      {overLimit ? (
         <span className="context-switcher__limit" title={t('demo.plan.branchUsageHint')}>
           {t('demo.plan.branchUsage', {
             used: branches.length,
             max: maxBranches === Number.POSITIVE_INFINITY ? '∞' : maxBranches,
           })}
-          {overLimit ? (
-            can('subscription.manage') ? (
-              <>
-                {' · '}
-                <Link to="/app/subscription">{t('demo.plan.upgradePlan')}</Link>
-              </>
-            ) : (
-              <>
-                {' · '}
-                {t('demo.plan.contactOwnerShort')}
-              </>
-            )
-          ) : null}
+          {can('subscription.manage') ? (
+            <>
+              {' · '}
+              <Link to="/app/subscription">{t('demo.plan.upgradePlan')}</Link>
+            </>
+          ) : (
+            <>
+              {' · '}
+              {t('demo.plan.contactOwnerShort')}
+            </>
+          )}
         </span>
       ) : null}
     </div>
