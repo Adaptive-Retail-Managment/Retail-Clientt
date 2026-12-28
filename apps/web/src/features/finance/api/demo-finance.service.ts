@@ -137,8 +137,10 @@ export class DemoFinanceService implements FinanceService {
   }
 
   private canRead(): boolean {
-    return this.actor.permissions.includes('reports.view') ||
-      this.actor.permissions.includes('reports.branch');
+    return (
+      this.actor.permissions.includes('reports.view') ||
+      this.actor.permissions.includes('reports.branch')
+    );
   }
 
   private businessWide(): boolean {
@@ -148,7 +150,9 @@ export class DemoFinanceService implements FinanceService {
   /** Effective branch filter: explicit wins, else restricted actor's branches. */
   private branchScope(range?: FinanceDateRange): { in?: string[]; unrestricted: boolean } {
     if (this.businessWide()) {
-      return range?.branchId ? { in: [range.branchId], unrestricted: false } : { unrestricted: true };
+      return range?.branchId
+        ? { in: [range.branchId], unrestricted: false }
+        : { unrestricted: true };
     }
     const ids = this.actor.branchIds ?? [];
     if (range?.branchId) return { in: [range.branchId], unrestricted: false };
@@ -162,7 +166,8 @@ export class DemoFinanceService implements FinanceService {
   }
 
   private requireRead(): void {
-    if (!this.canRead()) throw new DemoFinanceError('Financial reports are not permitted', 'FORBIDDEN');
+    if (!this.canRead())
+      throw new DemoFinanceError('Financial reports are not permitted', 'FORBIDDEN');
   }
 
   private requireExpenses(): void {
@@ -240,7 +245,11 @@ export class DemoFinanceService implements FinanceService {
       throw new DemoFinanceError('expenseDate must be YYYY-MM-DD', 'VALIDATION');
     }
     // Restricted actors may only file expenses against their branches.
-    if (!this.businessWide() && input.branchId && !(this.actor.branchIds ?? []).includes(input.branchId)) {
+    if (
+      !this.businessWide() &&
+      input.branchId &&
+      !(this.actor.branchIds ?? []).includes(input.branchId)
+    ) {
       throw new DemoFinanceError('Branch is not accessible', 'FORBIDDEN');
     }
     const data = this.businessData(businessId);
@@ -273,7 +282,8 @@ export class DemoFinanceService implements FinanceService {
     const data = this.businessData(businessId);
     const rec = data.expenses.find((e) => e.id === expenseId);
     if (!rec) throw new DemoFinanceError('Expense not found', 'NOT_FOUND');
-    if (rec.status === 'VOIDED') throw new DemoFinanceError('Voided expenses cannot be edited', 'CONFLICT');
+    if (rec.status === 'VOIDED')
+      throw new DemoFinanceError('Voided expenses cannot be edited', 'CONFLICT');
     if (patch.title !== undefined) rec.title = patch.title.trim();
     if (patch.category !== undefined) rec.category = patch.category;
     if (patch.amount !== undefined) {
@@ -302,12 +312,16 @@ export class DemoFinanceService implements FinanceService {
 
   // -- Salary tracking ------------------------------------------------------------
 
-  async listSalaryRecords(businessId: string, query: SalaryRecordQuery = {}): Promise<SalaryRecordPage> {
+  async listSalaryRecords(
+    businessId: string,
+    query: SalaryRecordQuery = {},
+  ): Promise<SalaryRecordPage> {
     this.requireEmployees();
     const data = this.businessData(businessId);
     let items = data.salaryRecords.filter((r) => {
       if (query.employeeId && r.employeeId !== query.employeeId) return false;
-      if (query.periodType && query.periodType !== 'all' && r.periodType !== query.periodType) return false;
+      if (query.periodType && query.periodType !== 'all' && r.periodType !== query.periodType)
+        return false;
       if (query.periodKey && r.periodKey !== query.periodKey) return false;
       if (query.status && query.status !== 'all' && r.status !== query.status) return false;
       return true;
@@ -413,7 +427,10 @@ export class DemoFinanceService implements FinanceService {
     const terms = data.salaryTerms[employeeId];
     const due = input.amountDue ?? terms?.salaryAmount ?? 0;
     if (!(due > 0)) {
-      throw new DemoFinanceError('Salary amount is required — set terms or pass amountDue', 'VALIDATION');
+      throw new DemoFinanceError(
+        'Salary amount is required — set terms or pass amountDue',
+        'VALIDATION',
+      );
     }
     let employeeName = 'Employee';
     let employeeCode: string | undefined;
@@ -455,7 +472,8 @@ export class DemoFinanceService implements FinanceService {
     input: SalaryPaymentInput,
   ): Promise<SalaryRecord> {
     this.requireEmployees();
-    if (!(input.amount > 0)) throw new DemoFinanceError('Payment amount must be positive', 'VALIDATION');
+    if (!(input.amount > 0))
+      throw new DemoFinanceError('Payment amount must be positive', 'VALIDATION');
     const data = this.businessData(businessId);
     const rec = data.salaryRecords.find((r) => r.id === recordId);
     if (!rec) throw new DemoFinanceError('Salary record not found', 'NOT_FOUND');
@@ -500,8 +518,9 @@ export class DemoFinanceService implements FinanceService {
     this.requireRead();
     const order = await this.orderOrThrow(businessId, purchaseOrderId);
     const data = this.businessData(businessId);
-    const payments = [...this.supplierPaymentsFor(data, purchaseOrderId)]
-      .sort((a, b) => (a.paidAt ?? '').localeCompare(b.paidAt ?? ''));
+    const payments = [...this.supplierPaymentsFor(data, purchaseOrderId)].sort((a, b) =>
+      (a.paidAt ?? '').localeCompare(b.paidAt ?? ''),
+    );
     const paid = payments.reduce((a, p) => a + p.amount, 0);
     const balance = Math.max(0, order.total - paid);
     return {
@@ -517,7 +536,10 @@ export class DemoFinanceService implements FinanceService {
     };
   }
 
-  async listSupplierPayments(businessId: string, purchaseOrderId: string): Promise<SupplierPayment[]> {
+  async listSupplierPayments(
+    businessId: string,
+    purchaseOrderId: string,
+  ): Promise<SupplierPayment[]> {
     const summary = await this.getSupplierPaymentSummary(businessId, purchaseOrderId);
     return summary.payments;
   }
@@ -528,7 +550,8 @@ export class DemoFinanceService implements FinanceService {
     input: SupplierPaymentInput,
   ): Promise<SupplierPaymentSummary> {
     this.requirePurchasing();
-    if (!(input.amount > 0)) throw new DemoFinanceError('Payment amount must be positive', 'VALIDATION');
+    if (!(input.amount > 0))
+      throw new DemoFinanceError('Payment amount must be positive', 'VALIDATION');
     const order = await this.orderOrThrow(businessId, purchaseOrderId);
     const data = this.businessData(businessId);
     const payments = this.supplierPaymentsFor(data, purchaseOrderId);
@@ -585,7 +608,11 @@ export class DemoFinanceService implements FinanceService {
         total: po.total,
         paid,
         balance,
-        paymentStatus: (balance <= 0 ? 'PAID' : paid > 0 ? 'PARTIAL' : 'UNPAID') as SupplierPaymentSummary['status'],
+        paymentStatus: (balance <= 0
+          ? 'PAID'
+          : paid > 0
+            ? 'PARTIAL'
+            : 'UNPAID') as SupplierPaymentSummary['status'],
         payments: payments.map((p) => ({
           number: p.number,
           amount: p.amount,
@@ -661,10 +688,7 @@ export class DemoFinanceService implements FinanceService {
     let revenue = 0;
     let refundsTotal = 0;
     let cogs = 0;
-    const byBranch = new Map<
-      string,
-      { revenue: number; cogs: number; expenses: number }
-    >();
+    const byBranch = new Map<string, { revenue: number; cogs: number; expenses: number }>();
     const bucket = (id: string) => {
       let b = byBranch.get(id);
       if (!b) {
@@ -750,7 +774,9 @@ export class DemoFinanceService implements FinanceService {
     };
   }
 
-  private overviewFrom(f: Awaited<ReturnType<DemoFinanceService['computeFinancials']>>): FinanceOverview {
+  private overviewFrom(
+    f: Awaited<ReturnType<DemoFinanceService['computeFinancials']>>,
+  ): FinanceOverview {
     const grossProfit = f.revenue - f.cogs;
     const operatingExpenses = f.expenseTotal + f.salaryExpense;
     return {
@@ -767,7 +793,10 @@ export class DemoFinanceService implements FinanceService {
     };
   }
 
-  async getFinancialOverview(businessId: string, range?: FinanceDateRange): Promise<FinanceOverview> {
+  async getFinancialOverview(
+    businessId: string,
+    range?: FinanceDateRange,
+  ): Promise<FinanceOverview> {
     this.requireRead();
     return this.overviewFrom(await this.computeFinancials(businessId, range));
   }
@@ -777,11 +806,18 @@ export class DemoFinanceService implements FinanceService {
     return this.overviewFrom(await this.computeFinancials(businessId, range));
   }
 
-  async getExpenseBreakdown(businessId: string, range?: FinanceDateRange): Promise<ExpenseBreakdown> {
+  async getExpenseBreakdown(
+    businessId: string,
+    range?: FinanceDateRange,
+  ): Promise<ExpenseBreakdown> {
     this.requireRead();
     const f = await this.computeFinancials(businessId, range);
     const items = [...f.expenseByCategory.entries()]
-      .map(([category, v]) => ({ category: category as ExpenseCategory, total: v.total, count: v.count }))
+      .map(([category, v]) => ({
+        category: category as ExpenseCategory,
+        total: v.total,
+        count: v.count,
+      }))
       .sort((a, b) => b.total - a.total);
     return { items, total: f.expenseTotal };
   }

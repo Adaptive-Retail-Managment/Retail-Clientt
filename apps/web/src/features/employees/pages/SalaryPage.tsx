@@ -38,12 +38,7 @@ import '../employees.css';
 import '../../finance/finance.css';
 
 const PAGE_SIZE = 25;
-const SALARY_METHODS: SalaryPaymentMethod[] = [
-  'CASH',
-  'CARD',
-  'BANK_TRANSFER',
-  'MOBILE_MONEY',
-];
+const SALARY_METHODS: SalaryPaymentMethod[] = ['CASH', 'CARD', 'BANK_TRANSFER', 'MOBILE_MONEY'];
 
 const STATUS_TONE: Record<SalaryStatus, 'success' | 'info' | 'danger'> = {
   PAID: 'success',
@@ -245,10 +240,21 @@ export function SalaryPage() {
           </Button>
           {canManageSalary ? (
             <>
-              <Button variant="secondary" onClick={() => { setFormError(null); setTermsOpen(true); }}>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setFormError(null);
+                  setTermsOpen(true);
+                }}
+              >
                 {t('salary.actions.terms')}
               </Button>
-              <Button onClick={() => { setFormError(null); setRecordOpen(true); }}>
+              <Button
+                onClick={() => {
+                  setFormError(null);
+                  setRecordOpen(true);
+                }}
+              >
                 {t('salary.actions.addRecord')}
               </Button>
             </>
@@ -308,7 +314,12 @@ export function SalaryPage() {
           description={t('salary.empty.sub')}
           action={
             canManageSalary ? (
-              <Button onClick={() => { setFormError(null); setRecordOpen(true); }}>
+              <Button
+                onClick={() => {
+                  setFormError(null);
+                  setRecordOpen(true);
+                }}
+              >
                 {t('salary.actions.addRecord')}
               </Button>
             ) : undefined
@@ -500,7 +511,10 @@ export function SalaryPage() {
               label={t('salary.record.employee')}
               value={recordForm.employeeId}
               onChange={(e) => setRecordForm((f) => ({ ...f, employeeId: e.target.value }))}
-              options={[{ value: '', label: t('salary.record.selectEmployee') }, ...employeeOptions]}
+              options={[
+                { value: '', label: t('salary.record.selectEmployee') },
+                ...employeeOptions,
+              ]}
               required
             />
             <FormGrid columns={2}>
@@ -581,7 +595,10 @@ export function SalaryPage() {
               label={t('salary.terms.employee')}
               value={termsForm.employeeId}
               onChange={(e) => setTermsForm((f) => ({ ...f, employeeId: e.target.value }))}
-              options={[{ value: '', label: t('salary.record.selectEmployee') }, ...employeeOptions]}
+              options={[
+                { value: '', label: t('salary.record.selectEmployee') },
+                ...employeeOptions,
+              ]}
               required
             />
             <FormGrid columns={2}>

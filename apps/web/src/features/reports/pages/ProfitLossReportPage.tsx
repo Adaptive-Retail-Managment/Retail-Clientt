@@ -32,7 +32,17 @@ import type {
 import '../reports.css';
 import '../../finance/finance.css';
 
-function Row({ label, value, strong, negative }: { label: string; value: number; strong?: boolean; negative?: boolean }) {
+function Row({
+  label,
+  value,
+  strong,
+  negative,
+}: {
+  label: string;
+  value: number;
+  strong?: boolean;
+  negative?: boolean;
+}) {
   return (
     <tr>
       <td>{label}</td>
@@ -126,7 +136,8 @@ export function ProfitLossReportPage() {
       });
     return () => {
       alive = false;
-    }  }, [service, businessId, canView, businessWide, range, reloadToken]);
+    };
+  }, [service, businessId, canView, businessWide, range, reloadToken]);
 
   const branchName = useCallback(
     (id: string) => branches.find((b) => b.branchId === id)?.branchName ?? id,
@@ -213,7 +224,11 @@ export function ProfitLossReportPage() {
                 <TBody>
                   {expenses.items.map((r) => (
                     <TR key={r.category}>
-                      <TD>{t(`expenses.category.${String(r.category).toLowerCase()}` as TranslationKey)}</TD>
+                      <TD>
+                        {t(
+                          `expenses.category.${String(r.category).toLowerCase()}` as TranslationKey,
+                        )}
+                      </TD>
                       <TD>{r.count}</TD>
                       <TD>{formatETB(r.total)}</TD>
                     </TR>
@@ -288,7 +303,9 @@ export function ProfitLossReportPage() {
                                   : 'warning'
                             }
                           >
-                            {t(`supplierPayments.status.${i.paymentStatus.toLowerCase()}` as TranslationKey)}
+                            {t(
+                              `supplierPayments.status.${i.paymentStatus.toLowerCase()}` as TranslationKey,
+                            )}
                           </Badge>
                         </TD>
                       </TR>
@@ -330,9 +347,7 @@ export function ProfitLossReportPage() {
                       <TD>{formatETB(b.operatingExpenses)}</TD>
                       <TD>
                         <strong
-                          className={
-                            b.netProfit < 0 ? 'finance-stat__value--negative' : undefined
-                          }
+                          className={b.netProfit < 0 ? 'finance-stat__value--negative' : undefined}
                         >
                           {formatETB(b.netProfit)}
                         </strong>

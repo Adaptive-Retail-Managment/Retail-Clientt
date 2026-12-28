@@ -115,7 +115,7 @@ interface ApiPaymentSummary {
 // -- Mappers ---------------------------------------------------------------------
 
 const upper = <T extends string>(v: string | undefined, fallback: T): T =>
-  ((v ?? fallback).toUpperCase().replace(/ /g, '_') as T);
+  (v ?? fallback).toUpperCase().replace(/ /g, '_') as T;
 
 function toExpense(e: ApiExpense): ExpenseRecord {
   return {
@@ -171,7 +171,10 @@ function toSalaryRecord(r: ApiSalaryRecord): SalaryRecord {
 }
 
 function toPaymentSummary(s: ApiPaymentSummary, purchaseOrderId: string): SupplierPaymentSummary {
-  const status = upper(s.status ?? s.paymentStatus ?? 'UNPAID', 'UNPAID') as SupplierPaymentSummary['status'];
+  const status = upper(
+    s.status ?? s.paymentStatus ?? 'UNPAID',
+    'UNPAID',
+  ) as SupplierPaymentSummary['status'];
   return {
     purchaseOrderId: s.purchaseOrderId ?? purchaseOrderId,
     poNumber: s.poNumber,
@@ -193,8 +196,7 @@ function toPaymentSummary(s: ApiPaymentSummary, purchaseOrderId: string): Suppli
   };
 }
 
-const rangeQs = (r?: FinanceDateRange) =>
-  qs({ branchId: r?.branchId, from: r?.from, to: r?.to });
+const rangeQs = (r?: FinanceDateRange) => qs({ branchId: r?.branchId, from: r?.from, to: r?.to });
 
 /**
  * REST adapter for the finance endpoints. Stateless — the session token is
@@ -275,7 +277,10 @@ export class ApiFinanceService implements FinanceService {
 
   // -- Salary tracking ---------------------------------------------------------
 
-  async listSalaryRecords(businessId: string, query: SalaryRecordQuery = {}): Promise<SalaryRecordPage> {
+  async listSalaryRecords(
+    businessId: string,
+    query: SalaryRecordQuery = {},
+  ): Promise<SalaryRecordPage> {
     const res = await this.get<{
       items: ApiSalaryRecord[];
       total: number;
@@ -440,15 +445,23 @@ export class ApiFinanceService implements FinanceService {
 
   // -- Financial overview & reports ----------------------------------------------
 
-  async getFinancialOverview(businessId: string, range?: FinanceDateRange): Promise<FinanceOverview> {
+  async getFinancialOverview(
+    businessId: string,
+    range?: FinanceDateRange,
+  ): Promise<FinanceOverview> {
     return this.get<FinanceOverview>(`${base(businessId)}/finance/overview${rangeQs(range)}`);
   }
 
   async getProfitLoss(businessId: string, range?: FinanceDateRange): Promise<FinanceOverview> {
-    return this.get<FinanceOverview>(`${base(businessId)}/reports/finance/profit-loss${rangeQs(range)}`);
+    return this.get<FinanceOverview>(
+      `${base(businessId)}/reports/finance/profit-loss${rangeQs(range)}`,
+    );
   }
 
-  async getExpenseBreakdown(businessId: string, range?: FinanceDateRange): Promise<ExpenseBreakdown> {
+  async getExpenseBreakdown(
+    businessId: string,
+    range?: FinanceDateRange,
+  ): Promise<ExpenseBreakdown> {
     return this.get<ExpenseBreakdown>(
       `${base(businessId)}/reports/finance/expense-breakdown${rangeQs(range)}`,
     );

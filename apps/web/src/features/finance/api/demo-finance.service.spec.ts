@@ -150,9 +150,9 @@ describe('DemoFinanceService — supplier payments', () => {
 
   it('requires purchasing permission to record payments', async () => {
     const svc = new DemoFinanceService(manager, depsWithOrder());
-    await expect(
-      svc.recordSupplierPayment('biz-1', 'po-1', { amount: 100 }),
-    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(svc.recordSupplierPayment('biz-1', 'po-1', { amount: 100 })).rejects.toMatchObject(
+      { code: 'FORBIDDEN' },
+    );
   });
 });
 

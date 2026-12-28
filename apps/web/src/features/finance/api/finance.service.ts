@@ -83,17 +83,17 @@ export interface FinanceService {
     businessId: string,
     purchaseOrderId: string,
   ): Promise<SupplierPaymentSummary>;
-  listSupplierPayments(
-    businessId: string,
-    purchaseOrderId: string,
-  ): Promise<SupplierPayment[]>;
+  listSupplierPayments(businessId: string, purchaseOrderId: string): Promise<SupplierPayment[]>;
   recordSupplierPayment(
     businessId: string,
     purchaseOrderId: string,
     input: SupplierPaymentInput,
   ): Promise<SupplierPaymentSummary>;
   /** Outstanding balances across all non-cancelled purchase orders. */
-  getSupplierBalances(businessId: string, range?: FinanceDateRange): Promise<SupplierBalancesReport>;
+  getSupplierBalances(
+    businessId: string,
+    range?: FinanceDateRange,
+  ): Promise<SupplierBalancesReport>;
 
   // -- Financial overview & reports ----------------------------------------------
   getFinancialOverview(businessId: string, range?: FinanceDateRange): Promise<FinanceOverview>;

@@ -425,9 +425,7 @@ function SupplierPaymentsCard({
       setReference('');
       push(t('supplierPayments.toast.recorded'), 'success');
     } catch (e) {
-      setFormError(
-        e instanceof DemoFinanceError ? e.message : t('supplierPayments.error.generic'),
-      );
+      setFormError(e instanceof DemoFinanceError ? e.message : t('supplierPayments.error.generic'));
     } finally {
       setBusy(false);
     }
@@ -438,7 +436,10 @@ function SupplierPaymentsCard({
 
   return (
     <Card>
-      <div className="inv-card-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div
+        className="inv-card-title"
+        style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+      >
         <h2 className="inv-card-title" style={{ margin: 0 }}>
           {t('supplierPayments.title')}
         </h2>
@@ -538,7 +539,10 @@ function SupplierPaymentsCard({
               {t('supplierPayments.dialog.balance', { amount: formatETB(summary.balance) })}
             </p>
           ) : null}
-          <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+          <div
+            className="form-grid"
+            style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}
+          >
             <TextField
               label={t('supplierPayments.form.amount')}
               type="number"

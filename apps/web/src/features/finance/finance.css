@@ -88,6 +88,12 @@
   font-weight: 700;
 }
 
-.finance-stat__value--positive { color: var(--success, #15803d); }
-.finance-stat__value--negative { color: var(--danger, #b91c1c); }
-.finance-stat__value--muted { color: var(--text-muted, #64748b); }
+.finance-stat__value--positive {
+  color: var(--success, #15803d);
+}
+.finance-stat__value--negative {
+  color: var(--danger, #b91c1c);
+}
+.finance-stat__value--muted {
+  color: var(--text-muted, #64748b);
+}

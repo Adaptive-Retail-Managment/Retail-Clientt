@@ -3002,7 +3002,8 @@ export const en = {
   'expenses.empty.sub': 'Record your first operating expense to start tracking spending.',
   'expenses.error.forbidden': 'You do not have permission to manage expenses.',
   'expenses.error.notFound': 'Expense not found.',
-  'expenses.error.validation': 'Check the fields — title, a positive amount and a valid date are required.',
+  'expenses.error.validation':
+    'Check the fields — title, a positive amount and a valid date are required.',
   'expenses.error.conflict': 'This expense cannot be changed in its current state.',
   'expenses.error.generic': 'Something went wrong. Please try again.',
   'expenses.dialog.addTitle': 'Add expense',

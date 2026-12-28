@@ -343,7 +343,11 @@ export function ExpensesPage() {
         <EmptyState
           title={t('expenses.empty.title')}
           description={t('expenses.empty.sub')}
-          action={canManageExpenses ? <Button onClick={openCreate}>{t('expenses.actions.add')}</Button> : undefined}
+          action={
+            canManageExpenses ? (
+              <Button onClick={openCreate}>{t('expenses.actions.add')}</Button>
+            ) : undefined
+          }
         />
       ) : (
         <div className="ui-card expenses-table-wrap">
@@ -380,7 +384,9 @@ export function ExpensesPage() {
                   </TD>
                   <TD>
                     <Badge tone={e.status === 'ACTIVE' ? 'success' : 'danger'}>
-                      {t(`expenses.status.${e.status === 'ACTIVE' ? 'active' : 'voided'}` as TranslationKey)}
+                      {t(
+                        `expenses.status.${e.status === 'ACTIVE' ? 'active' : 'voided'}` as TranslationKey,
+                      )}
                     </Badge>
                   </TD>
                   {canManageExpenses ? (
@@ -408,16 +414,10 @@ export function ExpensesPage() {
 
       {totalPages > 1 ? (
         <div className="expenses-pager">
-          <Button
-            variant="secondary"
-            disabled={page <= 1}
-            onClick={() => setPage((p) => p - 1)}
-          >
+          <Button variant="secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
             {t('ui.pagination.prev')}
           </Button>
-          <span>
-            {t('ui.pagination.page', { page, total: totalPages })}
-          </span>
+          <span>{t('ui.pagination.page', { page, total: totalPages })}</span>
           <Button
             variant="secondary"
             disabled={page >= totalPages}
