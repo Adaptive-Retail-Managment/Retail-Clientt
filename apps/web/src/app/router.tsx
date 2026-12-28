@@ -214,26 +214,27 @@ const routes = [
       },
     ],
   },
-  {
-    path: '/platform',
-    element: (
-      <RequireAuth>
-        <RequirePlatformOwner>
-          <PlatformLayout />
-        </RequirePlatformOwner>
-      </RequireAuth>
-    ),
-    children: [
-      { index: true, element: <PlatformOverviewPage /> },
-      { path: 'businesses', element: <PlatformBusinessesPage /> },
-      { path: 'businesses/:businessId', element: <PlatformBusinessDetailPage /> },
-      { path: 'users', element: <PlatformUsersPage /> },
-      { path: 'subscriptions', element: <PlatformSubscriptionsPage /> },
-      { path: 'payments', element: <PlatformPaymentsPage /> },
-      { path: 'audit-logs', element: <PlatformAuditLogsPage /> },
-      { path: 'settings', element: <PlatformSettingsPage /> },
-    ],
-  },
+  // Platform admin routes - temporarily disabled
+  // {
+  //   path: '/platform',
+  //   element: (
+  //     <RequireAuth>
+  //       <RequirePlatformOwner>
+  //         <PlatformLayout />
+  //       </RequirePlatformOwner>
+  //     </RequireAuth>
+  //   ),
+  //   children: [
+  //     { index: true, element: <PlatformOverviewPage /> },
+  //     { path: 'businesses', element: <PlatformBusinessesPage /> },
+  //     { path: 'businesses/:businessId', element: <PlatformBusinessDetailPage /> },
+  //     { path: 'users', element: <PlatformUsersPage /> },
+  //     { path: 'subscriptions', element: <PlatformSubscriptionsPage /> },
+  //     { path: 'payments', element: <PlatformPaymentsPage /> },
+  //     { path: 'audit-logs', element: <PlatformAuditLogsPage /> },
+  //     { path: 'settings', element: <PlatformSettingsPage /> },
+  //   ],
+  // },
   {
     path: '/pos',
     element: (

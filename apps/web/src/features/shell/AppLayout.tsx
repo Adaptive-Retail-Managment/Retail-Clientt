@@ -25,16 +25,6 @@ export function AppLayout() {
   const { openHelpCenter } = useHelp();
   const [navOpen, setNavOpen] = useState(false);
 
-  // A PLATFORM_OWNER with no business memberships has no workspace context —
-  // send them to the platform console instead of an empty business shell.
-  // Owners who also hold memberships may still use /app deliberately.
-  const platformOnly =
-    getServiceMode() === 'api' &&
-    session.status === 'authenticated' &&
-    session.user?.platformRole === 'PLATFORM_OWNER' &&
-    session.memberships.length === 0;
-  if (platformOnly) return <Navigate to="/platform" replace />;
-
   return (
     <div className="app-shell">
       <Sidebar open={navOpen} onNavigate={() => setNavOpen(false)} />
