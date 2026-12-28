@@ -132,13 +132,16 @@ export interface ApiOnboardBusinessInput {
   slug: string;
   type: 'GROCERY' | 'FASHION' | 'PHARMACY' | 'COSMETICS';
   ownerEmail: string;
-  ownerFullName: string;
+  ownerFirstName: string;
+  ownerLastName: string;
   ownerPassword: string;
-  ownerPhone?: string;
+  ownerPhone: string;
   defaultBranchName: string;
   defaultBranchCode: string;
   defaultCurrency?: string;
   timezone?: string;
+  planCode: string;
+  billingCycle: 'MONTHLY' | 'ANNUAL';
 }
 
 export interface ApiOnboardBusinessResponse {

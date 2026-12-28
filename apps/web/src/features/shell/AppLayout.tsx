@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Outlet } from 'react-router-dom';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 import { ThemeToggle } from '../../components/ThemeToggle';
+import { DemoEnvironmentBanner } from '../../components/DemoEnvironmentBanner';
 import { useTranslation } from '../../lib/i18n/i18n';
 import { useSession } from '../../app/contexts/session';
 import { getServiceMode } from '../../lib/service-mode';
@@ -27,6 +28,7 @@ export function AppLayout() {
 
   return (
     <div className="app-shell">
+      <DemoEnvironmentBanner />
       <Sidebar open={navOpen} onNavigate={() => setNavOpen(false)} />
       {navOpen ? (
         <button
@@ -56,6 +58,13 @@ export function AppLayout() {
                   {t('shell.demo.badge')}
                 </span>
                 <DemoExperienceSwitcher />
+              </>
+            ) : null}
+            {getServiceMode() === 'demo-api' ? (
+              <>
+                <span className="app-topbar__demo app-topbar__demo--api" title={t('shell.demo.apiTitle')}>
+                  {t('shell.demo.apiBadge')}
+                </span>
               </>
             ) : null}
             <PlanIndicator />

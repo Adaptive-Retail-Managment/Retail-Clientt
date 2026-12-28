@@ -1233,6 +1233,7 @@ export const am: Record<TranslationKey, string> = {
   'demo.notice.simulated': 'አንዳንድ ኦፕሬሽኖች ውጫዊ ውጤቶች ሳይኖራቸው የእውነተኛ ዓለም ተግባራትን ይመስላሉ።',
   'demo.notice.payments': 'ምንም እውነተኛ ክፍያ፣ ከአቅራቢ ወይም ደንበኝነት ግብይት አይካሄድም።',
   'demo.notice.roles': 'የዲሞ ምስክርነቶች ከዚህ በታች ይሰጣሉ — ሚና ይምረጡ እና ይግቡ።',
+  'demo.apiBanner': 'የሕዝብ ዲሞ አካባቢ',
   'demo.roles.title': 'የዲሞ ሚና ይምረጡ',
   'demo.roles.lede': 'እያንዳንዱ ሚና የተወሰነ የፍቃድ እይታ ያለው የስራ ቦታ ያያል።',
   'demo.role.owner.desc': 'ሙሉ የንግድ ቁጥጥር — ካታሎግ፣ እቃ ማከማቻ፣ ግዥ፣ ማጽደቂያዎች እና ቅንብሮች።',
@@ -1301,6 +1302,8 @@ export const am: Record<TranslationKey, string> = {
   'checklist.allDone': 'ሁሉም የማቋቋሚያ ደረጃዎች ተጠናቋል — የስራ ቦታዎ ዝግጁ ነው።',
   'shell.demo.badge': 'ዲሞ',
   'shell.demo.title': 'የዲሞ ሁነታ — የተመሰሉ ውሂቦች፣ እውነተኛ ባክንድ የለም',
+  'shell.demo.apiTitle': 'የሕዝብ ዲሞ አካባቢ',
+  'shell.demo.apiBadge': 'የሕዝብ ዲሞ',
   'shell.plan.none': 'ፕላን የለም',
   'shell.plan.title': 'የአሁኑ የደንበኝነት ፕላን',
   'placeholder.employees.desc':

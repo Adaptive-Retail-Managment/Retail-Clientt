@@ -50,16 +50,18 @@ import { ApiSubscriptionService } from '../features/subscription/api/api-subscri
  * services directly.
  *
  * Demo mode (default) returns the working IndexedDB implementations.
- * API mode returns unavailable-service proxies until Api*Service adapters
- * exist — calls reject with ServiceModeError instead of silently using demo
- * data. Actor-bound services (inventory, sales) still receive the session
- * actor so permission checks behave identically once API adapters land.
+ * Demo-API mode returns API services connected to the public demo API.
+ * API mode returns API services connected to the production API.
+ *
+ * Actor-bound services (inventory, sales) still receive the session
+ * actor so permission checks behave identically.
  */
 
 let apiCatalogService: ApiCatalogService | null = null;
 
 export function getCatalogService(): CatalogService {
-  if (getServiceMode() === 'api') {
+  const mode = getServiceMode();
+  if (mode === 'api' || mode === 'demo-api') {
     // Services are stateless — return a stable instance so callers can use
     // the result in effect/memo dependency arrays without refiring on every
     // render. Mode switches perform a full page navigation, so no stale
@@ -72,20 +74,23 @@ export function getCatalogService(): CatalogService {
 
 /**
  * Business/branch context profiles — demo mode uses the static mock
- * registry; API mode resolves real memberships via /v1/businesses/{id}/context.
+ * registry; API/demo-api mode resolves real memberships via /v1/businesses/{id}/context.
  */
 export function getBusinessContextService(): BusinessContextService {
-  if (getServiceMode() === 'api') return apiBusinessContextService;
+  const mode = getServiceMode();
+  if (mode === 'api' || mode === 'demo-api') return apiBusinessContextService;
   return defaultBusinessContextService;
 }
 
 export function createInventoryService(actor: InventoryActor): InventoryService {
-  if (getServiceMode() === 'api') return new ApiInventoryService();
+  const mode = getServiceMode();
+  if (mode === 'api' || mode === 'demo-api') return new ApiInventoryService();
   return new DemoInventoryService(getDemoDatabase(), actor);
 }
 
 export function createSalesService(actor: SalesActor): SalesService {
-  if (getServiceMode() === 'api') return new ApiSalesService();
+  const mode = getServiceMode();
+  if (mode === 'api' || mode === 'demo-api') return new ApiSalesService();
   return new DemoSalesService(getDemoDatabase(), actor, new OfflineQueue(getOfflineStore()));
 }
 
@@ -94,7 +99,8 @@ export function createSalesService(actor: SalesActor): SalesService {
  * permissions are enforced by the injected InventoryService itself.
  */
 export function createPurchasingService(actor: PurchasingActor): PurchasingService {
-  if (getServiceMode() === 'api') return new ApiPurchasingService();
+  const mode = getServiceMode();
+  if (mode === 'api' || mode === 'demo-api') return new ApiPurchasingService();
   const db = getDemoDatabase();
   return new DemoPurchasingService(db, actor, {
     catalog: defaultCatalogService,
@@ -107,7 +113,8 @@ export function createPurchasingService(actor: PurchasingActor): PurchasingServi
  * so permission and branch-scope checks apply identically to every report.
  */
 export function createReportsService(actor: ReportsActor): ReportsService {
-  if (getServiceMode() === 'api') return unavailableService<ReportsService>('ApiReportsService');
+  const mode = getServiceMode();
+  if (mode === 'api' || mode === 'demo-api') return unavailableService<ReportsService>('ApiReportsService');
   const db = getDemoDatabase();
   const inv = new DemoInventoryService(db, actor);
   return new DemoReportsService(
@@ -129,7 +136,8 @@ export function createReportsService(actor: ReportsActor): ReportsService {
  * mode; module navigation descriptors still come from the static mock list.
  */
 export function createDashboardService(actor: ReportsActor): DashboardService {
-  if (getServiceMode() === 'api') return new ApiDashboardService(actor);
+  const mode = getServiceMode();
+  if (mode === 'api' || mode === 'demo-api') return new ApiDashboardService(actor);
   const db = getDemoDatabase();
   const inv = new DemoInventoryService(db, actor);
   return new LiveDashboardService({
@@ -146,7 +154,8 @@ export function createDashboardService(actor: ReportsActor): DashboardService {
  * bound once so per-kind permission gating applies uniformly.
  */
 export function createNotificationsService(actor: ReportsActor): NotificationsService {
-  if (getServiceMode() === 'api')
+  const mode = getServiceMode();
+  if (mode === 'api' || mode === 'demo-api')
     return unavailableService<NotificationsService>('ApiNotificationsService');
   const db = getDemoDatabase();
   const inv = new DemoInventoryService(db, actor);
@@ -168,7 +177,8 @@ export function createNotificationsService(actor: ReportsActor): NotificationsSe
  * service, matching the route guard's permission key.
  */
 export function createEmployeesService(actor: ReportsActor): EmployeesService {
-  if (getServiceMode() === 'api')
+  const mode = getServiceMode();
+  if (mode === 'api' || mode === 'demo-api')
     return unavailableService<EmployeesService>('ApiEmployeesService');
   return new DemoEmployeesService(actor);
 }
@@ -179,7 +189,8 @@ export function createEmployeesService(actor: ReportsActor): EmployeesService {
  * reports use, so dashboard and Reports figures always agree.
  */
 export function createFinanceService(actor: ReportsActor): FinanceService {
-  if (getServiceMode() === 'api') return new ApiFinanceService();
+  const mode = getServiceMode();
+  if (mode === 'api' || mode === 'demo-api') return new ApiFinanceService();
   const db = getDemoDatabase();
   const inv = new DemoInventoryService(db, actor);
   const sales = new DemoSalesService(db, actor, new OfflineQueue(getOfflineStore()));
@@ -215,7 +226,8 @@ export function createFinanceService(actor: ReportsActor): FinanceService {
  * by `ai.insights` (owner only in the demo role model).
  */
 export function createAiInsightsService(actor: ReportsActor): AiInsightsService {
-  if (getServiceMode() === 'api')
+  const mode = getServiceMode();
+  if (mode === 'api' || mode === 'demo-api')
     return unavailableService<AiInsightsService>('ApiAiInsightsService');
   const db = getDemoDatabase();
   const inv = new DemoInventoryService(db, actor);
@@ -233,6 +245,7 @@ export function createAiInsightsService(actor: ReportsActor): AiInsightsService 
  * explicit-renewal payment attempts until a Chapa adapter exists.
  */
 export function createSubscriptionService(actor: ReportsActor): SubscriptionService {
-  if (getServiceMode() === 'api') return new ApiSubscriptionService(actor);
+  const mode = getServiceMode();
+  if (mode === 'api' || mode === 'demo-api') return new ApiSubscriptionService(actor);
   return new DemoSubscriptionService(actor);
 }

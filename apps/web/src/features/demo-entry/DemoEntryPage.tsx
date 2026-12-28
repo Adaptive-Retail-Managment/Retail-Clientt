@@ -87,6 +87,7 @@ export function DemoEntryPage() {
   const location = useLocation();
   const mode = getServiceMode();
   const modePinned = isServiceModePinned();
+  const isDemoApi = mode === 'demo-api';
   // Plan preview: defaults to the plan already stored for the first demo
   // business (returning visitors keep their choice), else Growth.
   const [planId, setPlanId] = useState(() =>
@@ -173,6 +174,98 @@ export function DemoEntryPage() {
 
             <p className="dm-alternatives">
               <Link to="/">{t('demo.backHome')}</Link>
+              {' · '}
+              <Link to="/login" onClick={handleSignInClick}>
+                {t('demo.signin')}
+              </Link>
+            </p>
+          </>
+        ) : isDemoApi ? (
+          <>
+            <section className="dm-hero">
+              <p className="dm-eyebrow">{t('landing.hero.eyebrow')}</p>
+              <h1>{t('demo.title')}</h1>
+              <p className="dm-lede">{t('demo.lede')}</p>
+            </section>
+
+            <section className="dm-notice dm-notice--gateway">
+              <p>{t('demo.gateway.body')}</p>
+              <ul className="dm-notice-list">
+                <li>{t('demo.notice.local')}</li>
+                <li>{t('demo.notice.simulated')}</li>
+                <li>{t('demo.notice.payments')}</li>
+              </ul>
+
+              <p className="dm-pinned-note">
+                {t('demo.apiBanner')} — Connecting to public demo API
+              </p>
+            </section>
+
+            <section aria-labelledby="demo-plans-heading">
+              <div className="dm-roles-head">
+                <h2 id="demo-plans-heading">{t('demo.plans.title')}</h2>
+                <p>{t('demo.plans.lede')}</p>
+              </div>
+              <div className="dm-plan-grid" role="radiogroup" aria-label={t('demo.plans.title')}>
+                {SUBSCRIPTION_PLANS.map((plan) => {
+                  const selected = plan.id === planId;
+                  return (
+                    <button
+                      key={plan.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      className={`landing-card dm-plan-card${selected ? ' dm-plan-card--selected' : ''}`}
+                      onClick={() => setPlanId(plan.id)}
+                    >
+                      <div className="dm-plan-card__top">
+                        <h3>{t(plan.nameKey as TranslationKey)}</h3>
+                        {selected ? (
+                          <span className="dm-plan-card__badge">{t('demo.plan.selected')}</span>
+                        ) : null}
+                      </div>
+                      <p className="dm-plan-card__price">
+                        {plan.monthlyEtb.toLocaleString()} ETB
+                        <span className="dm-plan-card__cycle">
+                          /{t('subscription.cycle.monthly')}
+                        </span>
+                      </p>
+                      <p>{t(plan.taglineKey as TranslationKey)}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            <section aria-labelledby="demo-roles-heading">
+              <div className="dm-roles-head">
+                <h2 id="demo-roles-heading">{t('demo.roles.title')}</h2>
+                <p>{t('demo.roles.lede')}</p>
+              </div>
+              <div className="dm-role-grid">
+                {DEMO_ROLES.map(({ role, labelKey, descKey, badge, icon }) => (
+                  <article key={labelKey} className="landing-card dm-role-card">
+                    <div className="dm-role-card__top">
+                      <span className="dm-role-card__icon">{icon}</span>
+                      <span className="dm-role-card__tag">{badge}</span>
+                    </div>
+                    <h3>{t(labelKey)}</h3>
+                    <p>{t(descKey)}</p>
+                    <div className="dm-role-card__cta">
+                      <Button variant="primary" onClick={() => enter(role)}>
+                        {t('demo.enter')}
+                      </Button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            <p className="dm-alternatives">
+              {t('demo.alternative')}{' '}
+              <Link to="/register" onClick={handleRegisterClick}>
+                {t('demo.onboarding')}
+              </Link>
               {' · '}
               <Link to="/login" onClick={handleSignInClick}>
                 {t('demo.signin')}

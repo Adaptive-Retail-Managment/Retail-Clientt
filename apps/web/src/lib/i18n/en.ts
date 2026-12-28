@@ -1475,6 +1475,7 @@ export const en = {
     'Some operations simulate real-world actions without external side effects.',
   'demo.notice.payments': 'No real payment, supplier or subscription transaction occurs.',
   'demo.notice.roles': 'Demo credentials are provided below — pick a role to enter.',
+  'demo.apiBanner': 'Public Demo Environment',
   'demo.roles.title': 'Choose a demo role',
   'demo.roles.lede': 'Each role sees a permission-scoped view of the workspace.',
   'demo.role.owner.desc':
@@ -1554,6 +1555,8 @@ export const en = {
   'checklist.allDone': 'All setup steps complete — your workspace is ready.',
   'shell.demo.badge': 'Demo',
   'shell.demo.title': 'Demo mode — simulated data, no real backend',
+  'shell.demo.apiTitle': 'Public Demo Environment',
+  'shell.demo.apiBadge': 'Public Demo',
   'shell.plan.none': 'No plan',
   'shell.plan.title': 'Current subscription plan',
   'placeholder.employees.desc':
