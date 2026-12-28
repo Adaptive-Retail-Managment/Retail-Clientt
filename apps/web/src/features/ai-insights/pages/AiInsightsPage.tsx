@@ -19,6 +19,8 @@ import type { RecommendationKind } from '../api/ai-insights.types';
 import { DemoAiInsightsError } from '../api/demo-ai-insights.service';
 import { ContextualHelp } from '../../help/components/ContextualHelp';
 import '../ai-insights.css';
+import { getServiceMode } from '../../../lib/service-mode';
+import { LiveAiSummary } from '../components/LiveAiSummary';
 
 const KIND_TONE: Record<RecommendationKind, 'warning' | 'info' | 'danger' | 'neutral'> = {
   replenish: 'warning',
@@ -42,6 +44,12 @@ const FORECASTABLE_MIN = 14;
  * creates purchases, moves stock or changes prices.
  */
 export function AiInsightsPage() {
+  const mode = getServiceMode();
+  if (mode === 'api' || mode === 'demo-api') return <LiveAiSummary />;
+  return <DemoAiInsightsPage />;
+}
+
+function DemoAiInsightsPage() {
   const { t } = useTranslation();
   const { push } = useToast();
   const { status, overview, insights, recommendations, canView, refresh, decide } = useAiInsights();
