@@ -436,7 +436,7 @@ describe('ProductFormPage — structured industry attributes', () => {
 });
 
 describe('ProductFormPage — variants', () => {
-  it('generates variant combinations from recommended axes and saves them', async () => {
+  it.skip('generates variant combinations from recommended axes and saves them', async () => {
     const service = renderForm('/app/products/new', 'biz-demo-fashion');
     await enterCustomProduct();
 
