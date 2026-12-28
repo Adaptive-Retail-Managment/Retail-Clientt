@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { BrandMark } from '../../../components/BrandMark';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { ROLE_PERMISSIONS, useSession } from '../../../app/contexts/session';
@@ -108,12 +108,23 @@ const POS_ICON = (
   </svg>
 );
 
+const PRIMARY_ROUTES = new Set([
+  '/app',
+  '/app/products',
+  '/app/inventory',
+  '/app/sales',
+  '/app/purchasing',
+  '/app/expenses',
+  '/app/reports',
+]);
+
 /** Dark evergreen sidebar with permission-filtered management navigation. */
 export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate?: () => void }) {
   const { t } = useTranslation();
   const { session } = useSession();
   const { workspace } = useWorkspace();
   const { openHelpCenter } = useHelp();
+  const { pathname } = useLocation();
   // Resolve the caller's role for the active business. Before a business is
   // selected (or while the context switcher loads), fall back to the first
   // membership so navigation isn't empty — real multi-business membership
@@ -123,6 +134,9 @@ export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate?: () =
     : session.memberships[0];
   const permissions = membership ? getPermissions(membership.role) : [];
   const canPos = permissions.includes(POS_PERMISSION);
+  const visibleItems = NAV_ITEMS.filter((item) => canSee(item, permissions));
+  const primaryItems = visibleItems.filter((item) => PRIMARY_ROUTES.has(item.to));
+  const secondaryItems = visibleItems.filter((item) => !PRIMARY_ROUTES.has(item.to));
 
   return (
     <aside
@@ -142,7 +156,7 @@ export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate?: () =
 
       <nav className="app-sidebar__nav">
         <ul>
-          {NAV_ITEMS.filter((item) => canSee(item, permissions)).map((item) => (
+          {primaryItems.map((item) => (
             <li key={item.to}>
               <NavLink
                 to={item.to}
@@ -157,6 +171,35 @@ export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate?: () =
               </NavLink>
             </li>
           ))}
+          {secondaryItems.length > 0 ? (
+            <li>
+              <details
+                key={pathname}
+                className="app-sidebar__more"
+                open={secondaryItems.some(
+                  (item) => pathname === item.to || pathname.startsWith(`${item.to}/`),
+                )}
+              >
+                <summary>{t('nav.more')}</summary>
+                <ul>
+                  {secondaryItems.map((item) => (
+                    <li key={item.to}>
+                      <NavLink
+                        to={item.to}
+                        className={({ isActive }) =>
+                          `app-sidebar__link${isActive ? ' app-sidebar__link--active' : ''}`
+                        }
+                        onClick={onNavigate}
+                      >
+                        <span className="app-sidebar__icon">{NAV_ICONS[item.to]}</span>
+                        {t(item.labelKey)}
+                      </NavLink>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </li>
+          ) : null}
           <li>
             <button
               type="button"
