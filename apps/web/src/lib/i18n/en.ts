@@ -810,6 +810,11 @@ export const en = {
     '{count} standard {industry} categories are not in your list yet — add them in one click.',
   'catalog.categories.addAll': 'Add all',
   'catalog.categories.toast.addedAll': '{count} categories were added.',
+  'catalog.categories.industryTitle': 'Industry categories',
+  'catalog.categories.industrySub':
+    '{count} standard {industry} categories are not in your list yet — add them in one click.',
+  'catalog.categories.addAll': 'Add all',
+  'catalog.categories.toast.addedAll': '{count} categories were added.',
 
   // -- Inventory management -------------------------------------------------
   'inventory.tabs.label': 'Inventory sections',
