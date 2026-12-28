@@ -594,11 +594,6 @@ export const am: Record<TranslationKey, string> = {
     'የመደበኛ {industry} {count} ምድቦች እስካሁን በዝርዝርዎ ውስጥ የሉም — በአንድ ጠቅታ ያክሉ።',
   'catalog.categories.addAll': 'ሁሉንም ጨምር',
   'catalog.categories.toast.addedAll': '{count} ምድቦች ተጨምረዋል።',
-  'catalog.categories.industryTitle': 'የዘርፍ ምድቦች',
-  'catalog.categories.industrySub':
-    'የመደበኛ {industry} {count} ምድቦች እስካሁን በዝርዝርዎ ውስጥ የሉም — በአንድ ጠቅታ ያክሉ።',
-  'catalog.categories.addAll': 'ሁሉንም ጨምር',
-  'catalog.categories.toast.addedAll': '{count} ምድቦች ተጨምረዋል።',
 
   // -- Inventory management -------------------------------------------------
   'inventory.tabs.label': 'የእቃ ክምችት ክፍሎች',
