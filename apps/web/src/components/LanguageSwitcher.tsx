@@ -11,7 +11,6 @@ export function LanguageSwitcher() {
   const { locale, setLocale, t } = useTranslation();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const active = LOCALE_META[locale];
 
   useEffect(() => {
     if (!open) return;
@@ -39,8 +38,8 @@ export function LanguageSwitcher() {
         aria-label={t('language.label')}
         onClick={() => setOpen((o) => !o)}
       >
-        <span className="language-switcher__current" lang={active.code}>
-          {active.nativeName}
+        <span className="language-switcher__current" lang={LOCALE_META[locale].code}>
+          {LOCALE_META[locale].nativeName}
         </span>
         <span className="language-switcher__caret" aria-hidden="true">
           ▾
