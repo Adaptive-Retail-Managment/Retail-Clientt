@@ -2,12 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from '../lib/i18n/i18n';
 import { LOCALES, LOCALE_META, type Locale } from '../lib/i18n/locales';
 
+interface LanguageSwitcherProps {
+  /** Use on dark headers/surfaces (e.g. landing navbar, demo navbar, auth promo). */
+  onDark?: boolean;
+}
+
 /**
- * Compact language picker for nav bars. Shows the active locale's native
- * name; opens a menu with all six supported languages. Native names come
- * from LOCALE_META so they are never themselves translated.
+ * Compact language picker for nav bars. Shows a globe icon that opens a menu
+ * with all six supported languages. Native names come from LOCALE_META so they
+ * are never themselves translated.
  */
-export function LanguageSwitcher() {
+export function LanguageSwitcher({ onDark = false }: LanguageSwitcherProps) {
   const { locale, setLocale, t } = useTranslation();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -33,7 +38,7 @@ export function LanguageSwitcher() {
     <div className="language-switcher language-switcher--menu" ref={rootRef}>
       <button
         type="button"
-        className="language-switcher__trigger"
+        className={`language-switcher__trigger${onDark ? ' language-switcher__trigger--on-dark' : ''}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={t('language.label')}

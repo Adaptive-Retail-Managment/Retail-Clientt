@@ -1137,6 +1137,17 @@ details.dropdown[open] .dropdown__menu {
   border-color: var(--brand-teal);
 }
 
+.language-switcher__trigger--on-dark {
+  background: rgb(255 255 255 / 10%);
+  border-color: rgb(193 209 224 / 24%);
+  color: #f5f8fb;
+}
+
+.language-switcher__trigger--on-dark:hover {
+  background: rgb(255 255 255 / 18%);
+  border-color: rgb(193 209 224 / 45%);
+}
+
 .language-switcher__trigger svg {
   flex-shrink: 0;
 }
