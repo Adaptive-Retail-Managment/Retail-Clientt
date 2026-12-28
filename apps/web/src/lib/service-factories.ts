@@ -114,7 +114,8 @@ export function createPurchasingService(actor: PurchasingActor): PurchasingServi
  */
 export function createReportsService(actor: ReportsActor): ReportsService {
   const mode = getServiceMode();
-  if (mode === 'api' || mode === 'demo-api') return unavailableService<ReportsService>('ApiReportsService');
+  if (mode === 'api' || mode === 'demo-api')
+    return unavailableService<ReportsService>('ApiReportsService');
   const db = getDemoDatabase();
   const inv = new DemoInventoryService(db, actor);
   return new DemoReportsService(

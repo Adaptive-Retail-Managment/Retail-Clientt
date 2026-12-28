@@ -179,7 +179,12 @@ export function RegisterPage() {
     setForm((f) => ({ ...f, [key]: value }));
 
   const goToStep2 = () => {
-    if (!form.fullName.trim() || !form.email.trim() || !form.phone.trim() || form.password.length < 8) {
+    if (
+      !form.fullName.trim() ||
+      !form.email.trim() ||
+      !form.phone.trim() ||
+      form.password.length < 8
+    ) {
       setError(t('auth.register.error.required'));
       return;
     }

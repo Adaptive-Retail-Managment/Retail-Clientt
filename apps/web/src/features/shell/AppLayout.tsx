@@ -62,7 +62,10 @@ export function AppLayout() {
             ) : null}
             {getServiceMode() === 'demo-api' ? (
               <>
-                <span className="app-topbar__demo app-topbar__demo--api" title={t('shell.demo.apiTitle')}>
+                <span
+                  className="app-topbar__demo app-topbar__demo--api"
+                  title={t('shell.demo.apiTitle')}
+                >
                   {t('shell.demo.apiBadge')}
                 </span>
               </>
