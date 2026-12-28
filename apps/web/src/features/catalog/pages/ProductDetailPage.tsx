@@ -121,13 +121,20 @@ export function ProductDetailPage({ service = getCatalogService() }: ProductDeta
   const attributeEntries = Object.entries(product.attributes ?? {});
   const variantExtraAttributes = (v: (typeof product.variants)[number]) => {
     const values = Object.values(v.attributes ?? {}).join(', ');
-    return product.industry === 'cosmetics' &&
+    return (product.industry === 'fashion' ||
+      product.industry === 'cosmetics' ||
+      product.industry === 'pharmacy' ||
+      product.industry === 'grocery') &&
       values.trim().toLowerCase() === v.name.trim().toLowerCase()
       ? ''
       : values;
   };
   const showVariantAttributes =
-    product.industry !== 'cosmetics' || product.variants.some((v) => variantExtraAttributes(v));
+    (product.industry !== 'fashion' &&
+      product.industry !== 'cosmetics' &&
+      product.industry !== 'pharmacy' &&
+      product.industry !== 'grocery') ||
+    product.variants.some((v) => variantExtraAttributes(v));
 
   return (
     <div className="catalog-detail">
@@ -164,7 +171,10 @@ export function ProductDetailPage({ service = getCatalogService() }: ProductDeta
         <Card>
           <h2 className="form-section__title">{t('catalog.detail.info')}</h2>
           <dl className="detail-list">
-            {product.industry !== 'cosmetics' ? (
+            {product.industry !== 'fashion' &&
+            product.industry !== 'cosmetics' &&
+            product.industry !== 'pharmacy' &&
+            product.industry !== 'grocery' ? (
               <div>
                 <dt>{t('catalog.detail.productId')}</dt>
                 <dd>
@@ -237,7 +247,10 @@ export function ProductDetailPage({ service = getCatalogService() }: ProductDeta
                 <dd>{formatETB(product.compareAtPrice)}</dd>
               </div>
             ) : null}
-            {product.industry !== 'cosmetics' ? (
+            {product.industry !== 'fashion' &&
+            product.industry !== 'cosmetics' &&
+            product.industry !== 'pharmacy' &&
+            product.industry !== 'grocery' ? (
               <div>
                 <dt>{t('catalog.form.currency')}</dt>
                 <dd>{product.currency}</dd>

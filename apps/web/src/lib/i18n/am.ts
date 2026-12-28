@@ -892,6 +892,12 @@ export const am: Record<TranslationKey, string> = {
   'inventory.receiving.error.lines': 'ቢያንስ አንድ የምርት መስመር ይጨምሩ።',
   'inventory.receiving.error.qty': 'ብዛቶች ንጹሕ ቁጥሮች መሆን አለባቸው።',
 
+  'catalog.form.groceryVariants': 'ይህ ምርት በተለያዩ ክብደቶች ወይም መጠኖች ይገኛል',
+  'catalog.form.pharmacyVariants': 'ይህ ምርት በተለያዩ የጥቅል መጠኖች ይገኛል',
+  'inventory.expiry.search': 'ምርት፣ SKU ወይም ባች ይፈልጉ',
+  'inventory.expiry.open': 'ክፍት ሪፖርቶች',
+  'inventory.expiry.all': 'ሁሉም ሪፖርቶች',
+  'inventory.expiry.noMatches': 'ከእነዚህ ማጣሪያዎች ጋር የሚዛመድ ሪፖርት የለም።',
   'inventory.expiry.title': 'የማጥቂያ እና ማግለያ',
   'inventory.expiry.subtitle': 'በቅርቡ የሚያበቃ ወይም የተበላሹ መድኃኒቶችን ዘግብር፣ አረጋግጥ እና ግለል።',
   'inventory.expiry.reportNew': 'ችግር ዘግብር',

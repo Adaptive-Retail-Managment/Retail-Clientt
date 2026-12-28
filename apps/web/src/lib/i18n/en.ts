@@ -1122,6 +1122,12 @@ export const en = {
   'inventory.receiving.error.lines': 'Add at least one product line.',
   'inventory.receiving.error.qty': 'Quantities must be non-negative whole numbers.',
 
+  'catalog.form.groceryVariants': 'This product comes in different weights or volumes',
+  'catalog.form.pharmacyVariants': 'This product comes in different pack sizes',
+  'inventory.expiry.search': 'Search product, SKU or batch',
+  'inventory.expiry.open': 'Open reports',
+  'inventory.expiry.all': 'All reports',
+  'inventory.expiry.noMatches': 'No reports match these filters.',
   'inventory.expiry.title': 'Expiry & quarantine',
   'inventory.expiry.subtitle': 'Report, verify and quarantine near-expiry medicines.',
   'inventory.expiry.reportNew': 'Report issue',

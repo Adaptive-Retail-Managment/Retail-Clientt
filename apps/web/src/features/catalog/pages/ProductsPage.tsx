@@ -89,7 +89,11 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
       cancelled = true;
     };
   }, [businessId]);
-  const cosmetics = industry === 'cosmetics';
+  const compactCatalog =
+    industry === 'fashion' ||
+    industry === 'cosmetics' ||
+    industry === 'pharmacy' ||
+    industry === 'grocery';
 
   // Actor for the coordinated demo restore — same membership resolution as
   // the feature hooks; fails closed (empty permissions) without a membership.
@@ -332,7 +336,7 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
               <THead>
                 <TR>
                   <TH>{t('catalog.table.product')}</TH>
-                  {!cosmetics ? <TH>{t('catalog.table.id')}</TH> : null}
+                  {!compactCatalog ? <TH>{t('catalog.table.id')}</TH> : null}
                   <TH>{t('catalog.table.sku')}</TH>
                   <TH>{t('catalog.table.category')}</TH>
                   <TH>{t('catalog.table.price')}</TH>
@@ -352,7 +356,7 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
                           <Link to={`/app/products/${p.id}`} className="product-cell__link">
                             {p.name}
                           </Link>
-                          {cosmetics && p.brand ? (
+                          {compactCatalog && p.brand ? (
                             <span className="product-cell__meta">{p.brand}</span>
                           ) : null}
                           {p.variants.length > 0 ? (
@@ -363,7 +367,7 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
                         </span>
                       </span>
                     </TD>
-                    {!cosmetics ? (
+                    {!compactCatalog ? (
                       <TD>
                         <code className="sku" title={p.id}>
                           {p.id.slice(0, 8)}…
