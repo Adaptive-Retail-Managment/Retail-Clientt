@@ -89,12 +89,15 @@ describe('RegisterPage', () => {
       name: 'Selam Mart',
       type: 'GROCERY',
       ownerEmail: 'o@x.example',
-      ownerFullName: 'Owner One',
+      ownerFirstName: 'Owner',
+      ownerLastName: 'One',
       ownerPassword: 'secret123',
       defaultBranchName: 'Main Branch',
       defaultBranchCode: 'MAIN-BRANCH',
       defaultCurrency: 'ETB',
       timezone: 'Africa/Addis_Ababa',
+      planCode: 'growth',
+      billingCycle: 'MONTHLY',
     });
     expect(payload.slug).toMatch(/^selam-mart-[a-z0-9]+$/);
 

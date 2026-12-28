@@ -263,14 +263,16 @@ describe('apiOnboardBusiness', () => {
     slug: 'selam-mart-x7k2p',
     type: 'GROCERY' as const,
     ownerEmail: 'owner@x.example',
-    ownerFullName: 'Owner One',
+    ownerFirstName: 'Owner',
+    ownerLastName: 'One',
     ownerPassword: 'secret123',
     defaultBranchName: 'Main Branch',
     defaultBranchCode: 'MAIN',
     defaultCurrency: 'ETB',
     timezone: 'Africa/Addis_Ababa',
-    ownerFullName: 'John Doe',
     ownerPhone: '+251911000000',
+    planCode: 'growth',
+    billingCycle: 'MONTHLY' as const,
   };
 
   it('POSTs the onboarding DTO to /api/v1/businesses/onboarding', async () => {

@@ -106,7 +106,8 @@ const INDUSTRIES: { id: IndustryId; label: string; icon: ReactNode }[] = [
 ];
 
 interface FormState {
-  fullName: string;
+  firstName: string;
+  lastName: string;
   email: string;
   password: string;
   confirmPassword: string;
@@ -117,7 +118,8 @@ interface FormState {
 }
 
 const EMPTY_FORM: FormState = {
-  fullName: '',
+  firstName: '',
+  lastName: '',
   email: '',
   password: '',
   confirmPassword: '',
@@ -180,7 +182,8 @@ export function RegisterPage() {
 
   const goToStep2 = () => {
     if (
-      !form.fullName.trim() ||
+      !form.firstName.trim() ||
+      !form.lastName.trim() ||
       !form.email.trim() ||
       !form.phone.trim() ||
       form.password.length < 8
@@ -214,7 +217,8 @@ export function RegisterPage() {
     if (submitting) return;
 
     if (
-      !form.fullName.trim() ||
+      !form.firstName.trim() ||
+      !form.lastName.trim() ||
       !form.email.trim() ||
       !form.phone.trim() ||
       form.password.length < 8 ||
@@ -233,18 +237,25 @@ export function RegisterPage() {
     setSubmitting(true);
     setError(null);
     try {
+      const nameParts = form.fullName.trim().split(' ');
+      const firstName = nameParts[0] || '';
+      const lastName = nameParts.slice(1).join(' ') || '';
+
       await apiOnboardBusiness({
         name: form.businessName.trim(),
         slug: businessSlugFor(form.businessName),
         type: INDUSTRY_TO_BUSINESS_TYPE[form.industry],
         ownerEmail: form.email.trim(),
-        ownerFullName: form.fullName.trim(),
+        ownerFirstName: firstName,
+        ownerLastName: lastName,
         ownerPassword: form.password,
         ownerPhone: form.phone.trim(),
         defaultBranchName: form.branchName.trim() || 'Main',
         defaultBranchCode: branchCodeFor(form.branchName.trim() || 'Main'),
         defaultCurrency: 'ETB',
         timezone: 'Africa/Addis_Ababa',
+        planCode: selectedPlan.code,
+        billingCycle: cycle.toUpperCase() as 'MONTHLY' | 'ANNUAL',
       });
 
       // Registration complete - redirect to dashboard with 14-day trial active
@@ -613,7 +624,7 @@ export function RegisterPage() {
                 <dl className="mm-register-summary">
                   <div>
                     <dt>{isAm ? 'ባለቤት' : 'Owner'}</dt>
-                    <dd>{`${form.firstName} ${form.lastName}` || '—'}</dd>
+                    <dd>{form.fullName || '—'}</dd>
                   </div>
                   <div>
                     <dt>{isAm ? 'ኢሜይል' : 'Email'}</dt>
