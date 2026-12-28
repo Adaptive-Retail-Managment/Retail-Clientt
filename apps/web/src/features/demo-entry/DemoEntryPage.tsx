@@ -247,7 +247,7 @@ export function DemoEntryPage() {
                 <p>{t('demo.roles.lede')}</p>
               </div>
               <div className="dm-role-grid">
-                {DEMO_ROLES.map(({ role, labelKey, descKey, badge, icon, platformOwner }) => (
+                {DEMO_ROLES.map(({ role, labelKey, descKey, badge, icon }) => (
                   <article key={labelKey} className="landing-card dm-role-card">
                     <div className="dm-role-card__top">
                       <span className="dm-role-card__icon">{icon}</span>
@@ -256,7 +256,7 @@ export function DemoEntryPage() {
                     <h3>{t(labelKey)}</h3>
                     <p>{t(descKey)}</p>
                     <div className="dm-role-card__cta">
-                      <Button variant="primary" onClick={() => enter(role, platformOwner)}>
+                      <Button variant="primary" onClick={() => enter(role)}>
                         {t('demo.enter')}
                       </Button>
                     </div>
