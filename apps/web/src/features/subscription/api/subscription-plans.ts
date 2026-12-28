@@ -55,6 +55,7 @@ export const SUBSCRIPTION_PLANS: readonly PlanDefinition[] = [
       'subscription.feature.reports',
       'subscription.feature.multiBranch',
       'subscription.feature.employees',
+      'subscription.feature.expenses',
     ],
   },
   {
@@ -72,6 +73,7 @@ export const SUBSCRIPTION_PLANS: readonly PlanDefinition[] = [
       'subscription.feature.reports',
       'subscription.feature.multiBranch',
       'subscription.feature.employees',
+      'subscription.feature.expenses',
       'subscription.feature.aiInsights',
       'subscription.feature.prioritySupport',
     ],

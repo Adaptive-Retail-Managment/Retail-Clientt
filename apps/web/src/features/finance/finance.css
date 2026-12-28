@@ -1,0 +1,93 @@
+/* Finance module — expenses, salary tracking, supplier payments, reports. */
+
+.expenses-page,
+.salary-page,
+.finance-report-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4, 1rem);
+}
+
+.expenses-filters,
+.salary-filters,
+.finance-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3, 0.75rem);
+  align-items: flex-end;
+}
+
+.expenses-filters > *,
+.salary-filters > *,
+.finance-filters > * {
+  min-width: 10rem;
+}
+
+.expenses-total {
+  margin: 0;
+  font-weight: 600;
+}
+
+.expenses-state,
+.salary-state,
+.finance-state {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-8, 2rem) 0;
+}
+
+.expenses-table-wrap,
+.salary-table-wrap,
+.finance-table-wrap {
+  overflow-x: auto;
+}
+
+.expenses-sub,
+.salary-sub,
+.finance-sub {
+  display: block;
+  font-size: 0.85em;
+  opacity: 0.7;
+}
+
+.expenses-row-actions,
+.salary-row-actions {
+  display: flex;
+  gap: var(--space-2, 0.5rem);
+  flex-wrap: wrap;
+}
+
+.expenses-pager,
+.salary-pager {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3, 0.75rem);
+  justify-content: center;
+}
+
+/* Dashboard financial overview cards */
+.finance-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-3, 0.75rem);
+}
+
+.finance-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.finance-stat__label {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.finance-stat__value {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.finance-stat__value--positive { color: var(--success, #15803d); }
+.finance-stat__value--negative { color: var(--danger, #b91c1c); }
+.finance-stat__value--muted { color: var(--text-muted, #64748b); }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import {
@@ -93,6 +94,7 @@ function errorMessage(err: unknown, t: (k: TranslationKey) => string): string {
 export function EmployeesPage() {
   const { t } = useTranslation();
   const { workspace } = useWorkspace();
+  const navigate = useNavigate();
   const businessId = workspace.activeBusinessId;
   const { push } = useToast();
 
@@ -238,6 +240,9 @@ export function EmployeesPage() {
         </div>
         {canManage ? (
           <div className="page-header__actions">
+            <Button variant="secondary" onClick={() => navigate('/app/employees/salary')}>
+              {t('employees.actions.salary')}
+            </Button>
             <Button variant="secondary" onClick={openInvite}>
               {t('employees.actions.invite')}
             </Button>

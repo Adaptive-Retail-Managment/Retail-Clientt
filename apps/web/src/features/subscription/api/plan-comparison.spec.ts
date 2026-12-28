@@ -22,6 +22,7 @@ describe('PLAN_COMPARISON_ROWS', () => {
       'reports',
       'purchasing',
       'employees',
+      'expenses',
       'aiInsights',
       'branches',
       'prioritySupport',
@@ -84,6 +85,7 @@ describe('planRank / gained / lost', () => {
       'subscription.feature.reports',
       'subscription.feature.multiBranch',
       'subscription.feature.employees',
+      'subscription.feature.expenses',
     ]);
     expect(lostFeatureKeys(growth, starter)).toEqual(gainedFeatureKeys(starter, growth));
     expect(gainedFeatureKeys(growth, business)).toEqual([
