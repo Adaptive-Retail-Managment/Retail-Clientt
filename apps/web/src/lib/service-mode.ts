@@ -4,8 +4,9 @@
  * `UI → Hooks → Service Port → Service Implementation`. The mode decides which
  * implementation the factories in `service-factories.ts` hand to the hooks:
  *
- *  - `demo` — IndexedDB-backed Demo*Service implementations.
- *  - `api`  — Real Platform: HTTP services against the Retail-Server API.
+ *  - `demo` — IndexedDB-backed Demo*Service implementations (local demo).
+ *  - `demo-api` — Real Platform: HTTP services against the Retail-Server demo API.
+ *  - `api`  — Real Platform: HTTP services against the Retail-Server production API.
  *
  * Mode resolution is RUNTIME, not build-time:
  *   1. `VITE_ARP_SERVICE_MODE` env var — an explicit pin that wins and
@@ -22,7 +23,7 @@
  * through each page's existing error state.
  */
 
-export type ServiceMode = 'demo' | 'api';
+export type ServiceMode = 'demo' | 'demo-api' | 'api';
 
 export class ServiceModeError extends Error {
   constructor(message: string) {
@@ -31,7 +32,7 @@ export class ServiceModeError extends Error {
   }
 }
 
-const VALID_MODES: readonly ServiceMode[] = ['demo', 'api'];
+const VALID_MODES: readonly ServiceMode[] = ['demo', 'demo-api', 'api'];
 
 /** localStorage key for the user's explicit runtime mode choice. */
 export const SERVICE_MODE_STORAGE_KEY = 'arp.mode.v1';
@@ -83,14 +84,24 @@ function readStoredMode(): string | null {
  * Resolve the active service mode. Production builds default to the Real
  * Platform ('api'); development and tests default to 'demo' so existing
  * workflows are unchanged. An explicit env pin or stored user choice wins.
+ *
+ * When VITE_DEMO_API_URL is set, the 'demo' mode automatically upgrades to
+ * 'demo-api' to use the public demo API instead of local IndexedDB.
  */
 export function getServiceMode(): ServiceMode {
   if (cachedMode) return cachedMode;
-  cachedMode = resolveServiceMode({
+  let mode = resolveServiceMode({
     pin: import.meta.env.VITE_ARP_SERVICE_MODE as string | undefined,
     isProd: import.meta.env.PROD,
     stored: readStoredMode(),
   });
+
+  // Auto-upgrade 'demo' to 'demo-api' when a demo API URL is configured
+  if (mode === 'demo' && import.meta.env.VITE_DEMO_API_URL) {
+    mode = 'demo-api';
+  }
+
+  cachedMode = mode;
   return cachedMode;
 }
 

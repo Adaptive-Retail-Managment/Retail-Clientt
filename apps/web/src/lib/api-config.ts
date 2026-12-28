@@ -1,4 +1,5 @@
 import type { RuntimeConfig } from '@arp/contracts';
+import { getServiceMode } from './service-mode';
 
 /**
  * Environment-aware API base-URL resolution.
@@ -7,7 +8,8 @@ import type { RuntimeConfig } from '@arp/contracts';
  *  1. Packaged/dev Electron renderer → runtime config supplied by the main
  *     process over IPC (`ARP_API_BASE_URL` in the main process environment).
  *  2. Web builds → `VITE_API_URL` baked in at build time.
- *  3. Default → '' (same-origin). In development the Vite proxy forwards
+ *  3. Demo API mode → `VITE_DEMO_API_URL` when service mode is 'demo-api'.
+ *  4. Default → '' (same-origin). In development the Vite proxy forwards
  *     /api, /health and /ready to the API; in web production an empty value
  *     means "serve the API from the same origin" (reverse proxy / CDN).
  *
@@ -54,6 +56,17 @@ export async function resolveApiBaseUrl(): Promise<string> {
     throw new ApiConfigError(
       'Desktop runtime configuration did not provide an API base URL. ' +
         'Set ARP_API_BASE_URL for the packaged app or use --dev.',
+    );
+  }
+
+  // In demo-api mode, use the demo API URL
+  const serviceMode = getServiceMode();
+  if (serviceMode === 'demo-api') {
+    const fromDemoApi = normalizeBaseUrl(import.meta.env.VITE_DEMO_API_URL as string | undefined);
+    if (fromDemoApi) return fromDemoApi;
+    throw new ApiConfigError(
+      'Demo API mode is enabled but VITE_DEMO_API_URL is not configured. ' +
+        'Set VITE_DEMO_API_URL to the public demo API URL.',
     );
   }
 

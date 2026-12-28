@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Link, Navigate, Outlet } from 'react-router-dom';
+import { Link, Outlet } from 'react-router-dom';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 import { ThemeToggle } from '../../components/ThemeToggle';
+import { DemoEnvironmentBanner } from '../../components/DemoEnvironmentBanner';
 import { useTranslation } from '../../lib/i18n/i18n';
 import { useSession } from '../../app/contexts/session';
 import { getServiceMode } from '../../lib/service-mode';
@@ -25,18 +26,9 @@ export function AppLayout() {
   const { openHelpCenter } = useHelp();
   const [navOpen, setNavOpen] = useState(false);
 
-  // A PLATFORM_OWNER with no business memberships has no workspace context —
-  // send them to the platform console instead of an empty business shell.
-  // Owners who also hold memberships may still use /app deliberately.
-  const platformOnly =
-    getServiceMode() === 'api' &&
-    session.status === 'authenticated' &&
-    session.user?.platformRole === 'PLATFORM_OWNER' &&
-    session.memberships.length === 0;
-  if (platformOnly) return <Navigate to="/platform" replace />;
-
   return (
     <div className="app-shell">
+      <DemoEnvironmentBanner />
       <Sidebar open={navOpen} onNavigate={() => setNavOpen(false)} />
       {navOpen ? (
         <button
@@ -66,6 +58,16 @@ export function AppLayout() {
                   {t('shell.demo.badge')}
                 </span>
                 <DemoExperienceSwitcher />
+              </>
+            ) : null}
+            {getServiceMode() === 'demo-api' ? (
+              <>
+                <span
+                  className="app-topbar__demo app-topbar__demo--api"
+                  title={t('shell.demo.apiTitle')}
+                >
+                  {t('shell.demo.apiBadge')}
+                </span>
               </>
             ) : null}
             <PlanIndicator />

@@ -21,9 +21,9 @@ const apiTarget = 'http://localhost:4000';
  * navigation allowlist (will-navigate/will-redirect denial), not CSP.
  *
  * connect-src is limited to 'self' plus the API origins known at build time:
- * VITE_API_URL (web) and ARP_API_BASE_URL (desktop packaging builds). A
- * packaged desktop build MUST therefore be produced with ARP_API_BASE_URL
- * set, or API calls will be CSP-blocked.
+ * VITE_API_URL (web), VITE_DEMO_API_URL (demo API), and ARP_API_BASE_URL
+ * (desktop packaging builds). A packaged desktop build MUST therefore be
+ * produced with ARP_API_BASE_URL set, or API calls will be CSP-blocked.
  */
 function cspMetaPlugin(): Plugin {
   return {
@@ -34,6 +34,7 @@ function cspMetaPlugin(): Plugin {
       const seen = new Set<string>();
       for (const raw of [
         loadEnv('production', '../../', '').VITE_API_URL,
+        loadEnv('production', '../../', '').VITE_DEMO_API_URL,
         process.env.ARP_API_BASE_URL,
       ]) {
         if (!raw) continue;

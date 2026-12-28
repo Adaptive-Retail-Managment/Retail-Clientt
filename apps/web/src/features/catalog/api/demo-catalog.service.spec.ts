@@ -288,3 +288,54 @@ describe('stock balance initialization', () => {
     expect(again.items.filter((b) => b.productId === created.id)).toHaveLength(6);
   });
 });
+
+describe('industry category seeding', () => {
+  it('seeds the standard industry tree for a user-created demo business', async () => {
+    const biz = 'biz-test-pharmacy-seed';
+    window.localStorage.removeItem('arp.demo.businesses.v1');
+    const { registerDemoBusiness } = await import('../../dashboard/api/demo-business-registry');
+    registerDemoBusiness({
+      businessId: biz,
+      businessName: 'Test Pharmacy',
+      industry: 'pharmacy',
+      branchId: 'br-test-main',
+      branchName: 'Main',
+      createdAt: new Date().toISOString(),
+    });
+
+    const cats = await service.listCategories(biz);
+    expect(cats.length).toBeGreaterThan(15);
+    // Children resolve their parent (two-level tree like the API seed).
+    const child = cats.find((c) => c.name === 'Cough & Throat');
+    const parent = cats.find((c) => c.name === 'Cold, Flu & Allergy');
+    expect(child?.parentId).toBe(parent?.id);
+    // Top-level seeds carry the stable industry key as slug.
+    expect(cats.find((c) => c.name === 'Pain Relief & Analgesics')?.slug).toBe('analgesics');
+
+    // Idempotent — a second listing returns the same set, no duplicates.
+    const again = await service.listCategories(biz);
+    expect(again.length).toBe(cats.length);
+    window.localStorage.removeItem('arp.demo.businesses.v1');
+  });
+
+  it('keeps user-created categories and never re-seeds over them', async () => {
+    const biz = 'biz-test-grocery-seed';
+    window.localStorage.removeItem('arp.demo.businesses.v1');
+    const { registerDemoBusiness } = await import('../../dashboard/api/demo-business-registry');
+    registerDemoBusiness({
+      businessId: biz,
+      businessName: 'Test Grocery',
+      industry: 'grocery',
+      branchId: 'br-test-main',
+      branchName: 'Main',
+      createdAt: new Date().toISOString(),
+    });
+
+    const seeded = await service.listCategories(biz);
+    const custom = await service.createCategory(biz, { name: 'My Special Aisle' });
+    const after = await service.listCategories(biz);
+    expect(after.length).toBe(seeded.length + 1);
+    expect(after.some((c) => c.id === custom.id)).toBe(true);
+    window.localStorage.removeItem('arp.demo.businesses.v1');
+  });
+});

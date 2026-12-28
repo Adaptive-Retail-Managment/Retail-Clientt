@@ -106,7 +106,8 @@ const INDUSTRIES: { id: IndustryId; label: string; icon: ReactNode }[] = [
 ];
 
 interface FormState {
-  fullName: string;
+  firstName: string;
+  lastName: string;
   email: string;
   password: string;
   confirmPassword: string;
@@ -117,14 +118,15 @@ interface FormState {
 }
 
 const EMPTY_FORM: FormState = {
-  fullName: '',
+  firstName: '',
+  lastName: '',
   email: '',
   password: '',
   confirmPassword: '',
   phone: '',
   businessName: '',
   industry: '',
-  branchName: '',
+  branchName: 'Main',
 };
 
 /**
@@ -151,9 +153,7 @@ export function RegisterPage() {
   // back/forward navigation between the three steps.
   const [planId, setPlanId] = useState<string>('growth');
   const [cycle, setCycle] = useState<BillingCycle>('monthly');
-  const idempotencyKey = useState(() => `reg-${crypto.randomUUID()}`)[0];
   const selectedPlan = findPlan(planId) ?? SUBSCRIPTION_PLANS[1]!;
-  const amountDue = cycle === 'yearly' ? selectedPlan.yearlyEtb : selectedPlan.monthlyEtb;
 
   const { startTour, storage: helpStorage, ready: helpReady } = useHelp();
 
@@ -181,7 +181,13 @@ export function RegisterPage() {
     setForm((f) => ({ ...f, [key]: value }));
 
   const goToStep2 = () => {
-    if (!form.fullName.trim() || !form.email.trim() || form.password.length < 8) {
+    if (
+      !form.firstName.trim() ||
+      !form.lastName.trim() ||
+      !form.email.trim() ||
+      !form.phone.trim() ||
+      form.password.length < 8
+    ) {
       setError(t('auth.register.error.required'));
       return;
     }
@@ -198,6 +204,10 @@ export function RegisterPage() {
       setError(t('auth.register.error.required'));
       return;
     }
+    // Ensure branch name defaults to "Main" if empty
+    if (!form.branchName.trim()) {
+      setForm((f) => ({ ...f, branchName: 'Main' }));
+    }
     setError(null);
     setStep(3);
   };
@@ -207,8 +217,10 @@ export function RegisterPage() {
     if (submitting) return;
 
     if (
-      !form.fullName.trim() ||
+      !form.firstName.trim() ||
+      !form.lastName.trim() ||
       !form.email.trim() ||
+      !form.phone.trim() ||
       form.password.length < 8 ||
       !form.businessName.trim() ||
       !form.industry ||
@@ -225,29 +237,26 @@ export function RegisterPage() {
     setSubmitting(true);
     setError(null);
     try {
-      const created = await apiOnboardBusiness({
+      await apiOnboardBusiness({
         name: form.businessName.trim(),
         slug: businessSlugFor(form.businessName),
         type: INDUSTRY_TO_BUSINESS_TYPE[form.industry],
         ownerEmail: form.email.trim(),
-        ownerFullName: form.fullName.trim(),
+        ownerFirstName: form.firstName.trim(),
+        ownerLastName: form.lastName.trim(),
         ownerPassword: form.password,
-        ownerPhone: form.phone.trim() || undefined,
-        defaultBranchName: form.branchName.trim(),
-        defaultBranchCode: branchCodeFor(form.branchName),
+        ownerPhone: form.phone.trim(),
+        defaultBranchName: form.branchName.trim() || 'Main',
+        defaultBranchCode: branchCodeFor(form.branchName.trim() || 'Main'),
         defaultCurrency: 'ETB',
         timezone: 'Africa/Addis_Ababa',
+        planCode: planId,
+        billingCycle: cycle.toUpperCase() as 'MONTHLY' | 'ANNUAL',
       });
 
-      const search = new URLSearchParams({
-        userId: created.membership.userId,
-        email: form.email.trim(),
-        businessId: created.business.id,
-        planCode: planId,
-        billingCycle: cycle === 'yearly' ? 'ANNUAL' : 'MONTHLY',
-        idempotencyKey,
-      });
-      navigate(`/verify-email?${search.toString()}`, { replace: true });
+      // Registration complete - redirect to dashboard with 14-day trial active
+      // Payment will be required after trial ends
+      navigate('/', { replace: true });
     } catch (err) {
       setError(
         err instanceof ApiHttpError && (err.kind === 'conflict' || err.kind === 'not_found')
@@ -411,24 +420,34 @@ export function RegisterPage() {
                 <h3>{t('auth.register.account')}</h3>
                 <FormGrid columns={2}>
                   <TextField
-                    label={t('auth.register.fullName')}
-                    name="fullName"
-                    autoComplete="name"
-                    placeholder="Abebe Bikila"
+                    label="First Name"
+                    name="firstName"
+                    autoComplete="given-name"
+                    placeholder="Abebe"
                     required
-                    value={form.fullName}
-                    onChange={(e) => patch('fullName')(e.target.value)}
+                    value={form.firstName}
+                    onChange={(e) => patch('firstName')(e.target.value)}
                   />
                   <TextField
-                    label={t('auth.register.phone')}
-                    type="tel"
-                    name="phone"
-                    autoComplete="tel"
-                    placeholder="+251 911 000 000"
-                    value={form.phone}
-                    onChange={(e) => patch('phone')(e.target.value)}
+                    label="Last Name"
+                    name="lastName"
+                    autoComplete="family-name"
+                    placeholder="Bikila"
+                    required
+                    value={form.lastName}
+                    onChange={(e) => patch('lastName')(e.target.value)}
                   />
                 </FormGrid>
+                <TextField
+                  label={t('auth.register.phone')}
+                  type="tel"
+                  name="phone"
+                  autoComplete="tel"
+                  placeholder="+251 911 000 000"
+                  required
+                  value={form.phone}
+                  onChange={(e) => patch('phone')(e.target.value)}
+                />
                 <TextField
                   label={t('auth.register.email')}
                   type="email"
@@ -532,8 +551,9 @@ export function RegisterPage() {
                 <TextField
                   label={t('auth.register.branchName')}
                   name="branchName"
-                  placeholder="Bole Main Branch"
+                  placeholder="Main"
                   required
+                  hint="Defaults to 'Main' for your first branch"
                   value={form.branchName}
                   onChange={(e) => patch('branchName')(e.target.value)}
                 />
@@ -609,11 +629,15 @@ export function RegisterPage() {
                 <dl className="mm-register-summary">
                   <div>
                     <dt>{isAm ? 'ባለቤት' : 'Owner'}</dt>
-                    <dd>{form.fullName || '—'}</dd>
+                    <dd>{`${form.firstName} ${form.lastName}` || '—'}</dd>
                   </div>
                   <div>
                     <dt>{isAm ? 'ኢሜይል' : 'Email'}</dt>
                     <dd>{form.email || '—'}</dd>
+                  </div>
+                  <div>
+                    <dt>{isAm ? 'ስልክ' : 'Phone'}</dt>
+                    <dd>{form.phone || '—'}</dd>
                   </div>
                   <div>
                     <dt>{isAm ? 'ንግድ' : 'Business'}</dt>
@@ -631,19 +655,8 @@ export function RegisterPage() {
                     </dd>
                   </div>
                   <div>
-                    <dt>{isAm ? 'የሚከፈል' : 'Amount due'}</dt>
-                    <dd>
-                      {amountDue.toLocaleString()} ETB /{' '}
-                      {t(
-                        cycle === 'yearly'
-                          ? 'subscription.cycle.perYear'
-                          : 'subscription.cycle.perMonth',
-                      )}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{isAm ? 'ምንዛሬ' : 'Currency'}</dt>
-                    <dd>ETB · Africa/Addis_Ababa</dd>
+                    <dt>{isAm ? 'ፈተና' : 'Trial'}</dt>
+                    <dd>14 days free trial</dd>
                   </div>
                 </dl>
               </section>

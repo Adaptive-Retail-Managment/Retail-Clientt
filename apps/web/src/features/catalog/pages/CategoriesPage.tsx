@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import {
@@ -20,7 +20,14 @@ import {
 } from '../../../components/ui';
 import { useWorkspace } from '../../../app/contexts/workspace';
 import { useActivePermissions } from '../../../app/hooks/use-permissions';
-import { getCatalogService } from '../../../lib/service-factories';
+import { getBusinessContextService, getCatalogService } from '../../../lib/service-factories';
+import type { IndustryId } from '../../onboarding/api/onboarding.service';
+import type { TranslationKey } from '../../../lib/i18n/en';
+import {
+  industryCategorySuggestions,
+  missingIndustryCategories,
+  type IndustryCategorySuggestion,
+} from '../api/industry-categories';
 import type { CatalogService } from '../api/catalog.service';
 import type { ProductCategory } from '../api/catalog.types';
 import { useCatalog } from '../hooks/use-catalog';
@@ -49,6 +56,11 @@ export function CategoriesPage({ service = getCatalogService() }: CategoriesPage
   const [adding, setAdding] = useState(false);
   const [confirmArchive, setConfirmArchive] = useState<ProductCategory | null>(null);
   const [actionBusy, setActionBusy] = useState(false);
+  const [industry, setIndustry] = useState<IndustryId | null>(null);
+  const [addingSuggestion, setAddingSuggestion] = useState<string | null>(null);
+  const [addingAll, setAddingAll] = useState(false);
+  /** Categories created this session — parent lookups must see them before refresh lands. */
+  const createdRef = useRef<ProductCategory[]>([]);
 
   // One unfiltered fetch (demo volumes are small) supplies per-category counts.
   const catalog = useCatalog({
@@ -66,6 +78,105 @@ export function CategoriesPage({ service = getCatalogService() }: CategoriesPage
   }, [catalog.page]);
 
   const categories = catalog.categories;
+
+  // Active business's industry drives the standard-category suggestions.
+  useEffect(() => {
+    if (!businessId) return;
+    let cancelled = false;
+    void getBusinessContextService()
+      .getContext(businessId)
+      .then((p) => {
+        if (!cancelled) setIndustry(p.industry);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [businessId]);
+
+  useEffect(() => {
+    createdRef.current = [];
+  }, [businessId]);
+
+  const suggestions = useMemo(() => {
+    if (!industry) return [];
+    const all = [...categories, ...createdRef.current];
+    const byId = new Map(all.map((c) => [c.id, c]));
+    const pairs = all.map((c) => ({
+      name: c.name,
+      parentName: c.parentId ? byId.get(c.parentId)?.name : undefined,
+    }));
+    // De-dupe pairs created this session against the refreshed list.
+    const seen = new Set<string>();
+    const unique = pairs.filter((p) => {
+      const k = `${p.parentName ?? ''}${p.name}`.toLowerCase();
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+    return missingIndustryCategories(industry, unique);
+  }, [industry, categories]);
+
+  /** Find-or-create the parent category a suggestion needs, then create it. */
+  const addSuggestion = async (seed: IndustryCategorySuggestion, opts?: { silent?: boolean }) => {
+    if (!businessId) return;
+    setAddingSuggestion(seed.key);
+    try {
+      let parentId: string | undefined;
+      if (seed.parentKey) {
+        const parentSeed = industryCategorySuggestions(industry).find(
+          (s) => s.key === seed.parentKey,
+        );
+        const parentName = parentSeed?.name;
+        if (parentName) {
+          const known = [...categories, ...createdRef.current];
+          let parent = known.find(
+            (c) => !c.parentId && c.name.toLowerCase() === parentName.toLowerCase(),
+          );
+          if (!parent) {
+            parent = await catalog.createCategory({
+              name: parentName,
+              sortOrder: parentSeed?.sortOrder,
+            });
+            createdRef.current.push(parent);
+          }
+          parentId = parent.id;
+        }
+      }
+      const created = await catalog.createCategory({
+        name: seed.name,
+        parentId,
+        sortOrder: seed.sortOrder,
+      });
+      createdRef.current.push(created);
+      if (!opts?.silent) {
+        push(t('catalog.categories.toast.created', { name: created.name }), 'success');
+      }
+    } catch {
+      if (!opts?.silent) push(t('catalog.toast.error'), 'error');
+    } finally {
+      setAddingSuggestion(null);
+    }
+  };
+
+  const addAllSuggestions = async () => {
+    setAddingAll(true);
+    let added = 0;
+    try {
+      // Parents precede their children in each industry tree, so sequential
+      // adds resolve parentId through createdRef as we go.
+      for (const seed of suggestions) {
+        const before = createdRef.current.length;
+        await addSuggestion(seed, { silent: true });
+        if (createdRef.current.length > before) added += 1;
+      }
+      if (added > 0) {
+        push(t('catalog.categories.toast.addedAll', { count: added }), 'success');
+      }
+    } finally {
+      setAddingAll(false);
+    }
+  };
 
   const addCategory = async () => {
     const name = newName.trim();
@@ -130,6 +241,44 @@ export function CategoriesPage({ service = getCatalogService() }: CategoriesPage
               onClick={addCategory}
             >
               {t('catalog.categories.add')}
+            </Button>
+          </div>
+        </Card>
+      ) : null}
+
+      {canManage && suggestions.length > 0 ? (
+        <Card className="catalog-filters">
+          <h2 className="form-section__title">{t('catalog.categories.industryTitle')}</h2>
+          <p className="page-header__sub">
+            {t('catalog.categories.industrySub', {
+              count: suggestions.length,
+              industry: industry ? t(`onboarding.industry.${industry}.name` as TranslationKey) : '',
+            })}
+          </p>
+          <div className="category-suggestions">
+            {suggestions.map((s) => (
+              <span key={s.key} className="category-suggestion">
+                <span className="category-suggestion__name">
+                  {s.parentName ? `${s.parentName} › ${s.name}` : s.name}
+                </span>
+                <Button
+                  variant="ghost"
+                  className="btn--sm"
+                  loading={addingSuggestion === s.key}
+                  onClick={() => void addSuggestion(s)}
+                >
+                  {t('catalog.categories.add')}
+                </Button>
+              </span>
+            ))}
+          </div>
+          <div className="category-suggestions__actions">
+            <Button
+              variant="secondary"
+              loading={addingAll}
+              onClick={() => void addAllSuggestions()}
+            >
+              {t('catalog.categories.addAll')}
             </Button>
           </div>
         </Card>

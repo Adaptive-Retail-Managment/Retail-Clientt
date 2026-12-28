@@ -64,26 +64,13 @@ import { SalaryPage } from '../features/employees/pages/SalaryPage';
 import { ExpensesPage } from '../features/finance/pages/ExpensesPage';
 import { AiInsightsPage } from '../features/ai-insights/pages/AiInsightsPage';
 import { SubscriptionPage } from '../features/subscription/pages/SubscriptionPage';
+import { PaymentInitializePage } from '../features/subscription/pages/PaymentInitializePage';
 import { PaymentReturnPage } from '../features/subscription/pages/PaymentReturnPage';
 import { BusinessesPage } from '../features/businesses/pages/BusinessesPage';
 import { OnboardingPage } from '../features/onboarding/pages/OnboardingPage';
 
-import {
-  RequireAuth,
-  RequireModuleAccess,
-  RequirePermission,
-  RequirePlatformOwner,
-} from './guards';
+import { RequireAuth, RequireModuleAccess, RequirePermission } from './guards';
 import { POS_PERMISSION } from '../features/shell/nav';
-import { PlatformLayout } from '../features/platform-admin/components/PlatformLayout';
-import { PlatformOverviewPage } from '../features/platform-admin/pages/PlatformOverviewPage';
-import { PlatformBusinessesPage } from '../features/platform-admin/pages/PlatformBusinessesPage';
-import { PlatformBusinessDetailPage } from '../features/platform-admin/pages/PlatformBusinessDetailPage';
-import { PlatformUsersPage } from '../features/platform-admin/pages/PlatformUsersPage';
-import { PlatformSubscriptionsPage } from '../features/platform-admin/pages/PlatformSubscriptionsPage';
-import { PlatformPaymentsPage } from '../features/platform-admin/pages/PlatformPaymentsPage';
-import { PlatformAuditLogsPage } from '../features/platform-admin/pages/PlatformAuditLogsPage';
-import { PlatformSettingsPage } from '../features/platform-admin/pages/PlatformSettingsPage';
 
 const routes = [
   {
@@ -127,6 +114,11 @@ const routes = [
     // Chapa browser return URL — verifies server-side, never trusts params.
     path: '/payment/return',
     element: <PaymentReturnPage />,
+  },
+  {
+    // Payment initialization for registration flow — redirects to Chapa checkout.
+    path: '/payment/initialize',
+    element: <PaymentInitializePage />,
   },
   {
     path: '/onboarding',
@@ -220,26 +212,27 @@ const routes = [
       },
     ],
   },
-  {
-    path: '/platform',
-    element: (
-      <RequireAuth>
-        <RequirePlatformOwner>
-          <PlatformLayout />
-        </RequirePlatformOwner>
-      </RequireAuth>
-    ),
-    children: [
-      { index: true, element: <PlatformOverviewPage /> },
-      { path: 'businesses', element: <PlatformBusinessesPage /> },
-      { path: 'businesses/:businessId', element: <PlatformBusinessDetailPage /> },
-      { path: 'users', element: <PlatformUsersPage /> },
-      { path: 'subscriptions', element: <PlatformSubscriptionsPage /> },
-      { path: 'payments', element: <PlatformPaymentsPage /> },
-      { path: 'audit-logs', element: <PlatformAuditLogsPage /> },
-      { path: 'settings', element: <PlatformSettingsPage /> },
-    ],
-  },
+  // Platform admin routes - temporarily disabled
+  // {
+  //   path: '/platform',
+  //   element: (
+  //     <RequireAuth>
+  //       <RequirePlatformOwner>
+  //         <PlatformLayout />
+  //       </RequirePlatformOwner>
+  //     </RequireAuth>
+  //   ),
+  //   children: [
+  //     { index: true, element: <PlatformOverviewPage /> },
+  //     { path: 'businesses', element: <PlatformBusinessesPage /> },
+  //     { path: 'businesses/:businessId', element: <PlatformBusinessDetailPage /> },
+  //     { path: 'users', element: <PlatformUsersPage /> },
+  //     { path: 'subscriptions', element: <PlatformSubscriptionsPage /> },
+  //     { path: 'payments', element: <PlatformPaymentsPage /> },
+  //     { path: 'audit-logs', element: <PlatformAuditLogsPage /> },
+  //     { path: 'settings', element: <PlatformSettingsPage /> },
+  //   ],
+  // },
   {
     path: '/pos',
     element: (

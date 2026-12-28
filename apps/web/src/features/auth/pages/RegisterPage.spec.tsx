@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { I18nProvider } from '../../../lib/i18n/i18n';
 import { RegisterPage } from './RegisterPage';
 import { ApiHttpError } from '../../../lib/api-client';
@@ -23,7 +23,7 @@ function renderRegister() {
       <I18nProvider>
         <Routes>
           <Route path="/register" element={<RegisterPage />} />
-          <Route path="/verify-email" element={<VerificationRoute />} />
+          <Route path="/" element={<div>landing page</div>} />
           <Route path="/app" element={<div>management workspace</div>} />
           <Route path="/demo" element={<div>demo gateway</div>} />
         </Routes>
@@ -32,18 +32,15 @@ function renderRegister() {
   );
 }
 
-function VerificationRoute() {
-  const { search } = useLocation();
-  return <div data-testid="verification-route">{search}</div>;
-}
-
 function fillValidForm() {
-  fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: 'Owner One' } });
+  fireEvent.change(screen.getByLabelText(/first name/i), { target: { value: 'Owner' } });
+  fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'One' } });
   fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'o@x.example' } });
   fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'secret123' } });
   fireEvent.change(screen.getByLabelText(/confirm password/i), {
     target: { value: 'secret123' },
   });
+  fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: '+251911000000' } });
   fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
 
   fireEvent.change(screen.getByLabelText(/business name/i), { target: { value: 'Selam Mart' } });
@@ -69,7 +66,7 @@ afterEach(() => {
 });
 
 describe('RegisterPage', () => {
-  it('submits onboarding and routes to email verification without adopting a session', async () => {
+  it('submits onboarding and routes to landing page after registration', async () => {
     apiOnboardBusiness.mockResolvedValue({
       business: {
         id: 'b1',
@@ -93,55 +90,31 @@ describe('RegisterPage', () => {
       name: 'Selam Mart',
       type: 'GROCERY',
       ownerEmail: 'o@x.example',
-      ownerFullName: 'Owner One',
+      ownerFirstName: 'Owner',
+      ownerLastName: 'One',
       ownerPassword: 'secret123',
       defaultBranchName: 'Main Branch',
       defaultBranchCode: 'MAIN-BRANCH',
       defaultCurrency: 'ETB',
       timezone: 'Africa/Addis_Ababa',
+      planCode: 'growth',
+      billingCycle: 'MONTHLY',
     });
     expect(payload.slug).toMatch(/^selam-mart-[a-z0-9]+$/);
 
-    const params = new URLSearchParams(
-      (await screen.findByTestId('verification-route')).textContent ?? '',
-    );
-    expect(params.get('userId')).toBe('u1');
-    expect(params.get('email')).toBe('o@x.example');
-    expect(params.get('businessId')).toBe('b1');
-    expect(params.get('planCode')).toBe('growth');
-    expect(params.get('billingCycle')).toBe('MONTHLY');
-    expect(params.get('idempotencyKey')).toMatch(/^reg-/);
-  });
-
-  it('preserves the selected plan and yearly cycle for checkout after verification', async () => {
-    apiOnboardBusiness.mockResolvedValue({
-      business: { id: 'b1', name: 'Selam Mart', slug: 's', type: 'GROCERY', status: 'ACTIVE' },
-      branch: { id: 'br1', name: 'Main', code: 'MAIN' },
-      membership: { id: 'm1', userId: 'u1', roleCode: 'OWNER', isOwner: true },
-      tokens: { accessToken: 'at-1', expiresIn: 900 },
-    });
-    renderRegister();
-    fillValidForm();
-
-    fireEvent.click(screen.getByRole('radio', { name: /business/i }));
-    fireEvent.click(screen.getByRole('radio', { name: /^yearly$/i }));
-    fireEvent.click(screen.getByRole('button', { name: /create account/i }));
-
-    const params = new URLSearchParams(
-      (await screen.findByTestId('verification-route')).textContent ?? '',
-    );
-    expect(params.get('planCode')).toBe('business');
-    expect(params.get('billingCycle')).toBe('ANNUAL');
+    await waitFor(() => expect(screen.getByText('landing page')).toBeInTheDocument());
   });
 
   it('rejects mismatched passwords without calling the API', async () => {
     renderRegister();
-    fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: 'Owner One' } });
+    fireEvent.change(screen.getByLabelText(/first name/i), { target: { value: 'Owner' } });
+    fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'One' } });
     fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'o@x.example' } });
     fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'secret123' } });
     fireEvent.change(screen.getByLabelText(/confirm password/i), {
       target: { value: 'different' },
     });
+    fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: '+251911000000' } });
 
     fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
 

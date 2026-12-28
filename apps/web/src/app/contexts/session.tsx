@@ -410,7 +410,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       signInDemo: (role, options) => {
         // Defense in depth: the /demo gateway already hides demo sign-in in
         // api mode, but a direct call must never create a demo session there.
-        if (getServiceMode() !== 'demo') {
+        const mode = getServiceMode();
+        if (mode !== 'demo' && mode !== 'demo-api') {
           throw new ServiceModeError(
             'Demo sign-in is only available in Demo Mode — the Real Platform uses email/password sign-in.',
           );
@@ -431,7 +432,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         });
       },
       setDemoRole: (role) => {
-        if (getServiceMode() !== 'demo') return;
+        const mode = getServiceMode();
+        if (mode !== 'demo' && mode !== 'demo-api') return;
         setSession((prev) => {
           if (prev.status !== 'authenticated' || !prev.user) return prev;
           const memberships = prev.memberships.map((m) => ({ ...m, role }));

@@ -16,7 +16,6 @@ export function LanguageSwitcher({ onDark = false }: LanguageSwitcherProps) {
   const { locale, setLocale, t } = useTranslation();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const active = LOCALE_META[locale];
 
   useEffect(() => {
     if (!open) return;

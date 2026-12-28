@@ -32,12 +32,10 @@ const ICON_PROPS = {
 
 const DEMO_ROLES: {
   role: AppRole;
-  labelKey:
-    'auth.demo.owner' | 'auth.demo.manager' | 'auth.demo.cashier' | 'auth.demo.platformOwner';
+  labelKey: 'auth.demo.owner' | 'auth.demo.manager' | 'auth.demo.cashier';
   descKey: TranslationKey;
   badge: string;
   icon: ReactNode;
-  platformOwner?: boolean;
 }[] = [
   {
     role: 'owner',
@@ -75,19 +73,6 @@ const DEMO_ROLES: {
       </svg>
     ),
   },
-  {
-    role: 'owner',
-    platformOwner: true,
-    labelKey: 'auth.demo.platformOwner',
-    descKey: 'demo.role.platformOwner.desc',
-    badge: 'SaaS Admin',
-    icon: (
-      <svg {...ICON_PROPS}>
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
-        <path d="m9 12 2 2 4-4" />
-      </svg>
-    ),
-  },
 ];
 
 /**
@@ -102,31 +87,23 @@ export function DemoEntryPage() {
   const location = useLocation();
   const mode = getServiceMode();
   const modePinned = isServiceModePinned();
+  const isDemoApi = mode === 'demo-api';
   // Plan preview: defaults to the plan already stored for the first demo
   // business (returning visitors keep their choice), else Growth.
   const [planId, setPlanId] = useState(() =>
     getDemoPlanId(listDemoBusinesses()[0]?.businessId ?? null),
   );
 
-  const enter = (role: AppRole, platformOwner = false) => {
+  const enter = (role: AppRole) => {
     // Apply the selected plan to every demo business so the experience
-    // preview is consistent wherever the user navigates. Platform Owner
-    // skips this — the /platform console has no subscription dimension.
-    if (!platformOwner) {
-      for (const biz of listDemoBusinesses()) {
-        setDemoPlanId(biz.businessId, planId);
-      }
+    // preview is consistent wherever the user navigates.
+    for (const biz of listDemoBusinesses()) {
+      setDemoPlanId(biz.businessId, planId);
     }
-    if (platformOwner) signInDemo(role, { platformOwner: true });
-    else signInDemo(role);
+    signInDemo(role);
     // Honor the guarded-route `from` so deep links survive the demo gateway.
-    // Cashiers can only land on POS-reachable paths; other roles on /app/*;
-    // the platform owner lands on the /platform console.
+    // Cashiers can only land on POS-reachable paths; other roles on /app/*.
     const from = (location.state as { from?: string } | null)?.from ?? '';
-    if (platformOwner) {
-      navigate(from.startsWith('/platform') ? from : '/platform', { replace: true });
-      return;
-    }
     const fallback = role === 'cashier' ? '/pos' : '/app';
     const usable = role === 'cashier' ? from.startsWith('/pos') : from.startsWith('/app');
     navigate(usable ? from : fallback, { replace: true });
@@ -203,6 +180,98 @@ export function DemoEntryPage() {
               </Link>
             </p>
           </>
+        ) : isDemoApi ? (
+          <>
+            <section className="dm-hero">
+              <p className="dm-eyebrow">{t('landing.hero.eyebrow')}</p>
+              <h1>{t('demo.title')}</h1>
+              <p className="dm-lede">{t('demo.lede')}</p>
+            </section>
+
+            <section className="dm-notice dm-notice--gateway">
+              <p>{t('demo.gateway.body')}</p>
+              <ul className="dm-notice-list">
+                <li>{t('demo.notice.local')}</li>
+                <li>{t('demo.notice.simulated')}</li>
+                <li>{t('demo.notice.payments')}</li>
+              </ul>
+
+              <p className="dm-pinned-note">
+                {t('demo.apiBanner')} — Connecting to public demo API
+              </p>
+            </section>
+
+            <section aria-labelledby="demo-plans-heading">
+              <div className="dm-roles-head">
+                <h2 id="demo-plans-heading">{t('demo.plans.title')}</h2>
+                <p>{t('demo.plans.lede')}</p>
+              </div>
+              <div className="dm-plan-grid" role="radiogroup" aria-label={t('demo.plans.title')}>
+                {SUBSCRIPTION_PLANS.map((plan) => {
+                  const selected = plan.id === planId;
+                  return (
+                    <button
+                      key={plan.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      className={`landing-card dm-plan-card${selected ? ' dm-plan-card--selected' : ''}`}
+                      onClick={() => setPlanId(plan.id)}
+                    >
+                      <div className="dm-plan-card__top">
+                        <h3>{t(plan.nameKey as TranslationKey)}</h3>
+                        {selected ? (
+                          <span className="dm-plan-card__badge">{t('demo.plan.selected')}</span>
+                        ) : null}
+                      </div>
+                      <p className="dm-plan-card__price">
+                        {plan.monthlyEtb.toLocaleString()} ETB
+                        <span className="dm-plan-card__cycle">
+                          /{t('subscription.cycle.monthly')}
+                        </span>
+                      </p>
+                      <p>{t(plan.taglineKey as TranslationKey)}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            <section aria-labelledby="demo-roles-heading">
+              <div className="dm-roles-head">
+                <h2 id="demo-roles-heading">{t('demo.roles.title')}</h2>
+                <p>{t('demo.roles.lede')}</p>
+              </div>
+              <div className="dm-role-grid">
+                {DEMO_ROLES.map(({ role, labelKey, descKey, badge, icon }) => (
+                  <article key={labelKey} className="landing-card dm-role-card">
+                    <div className="dm-role-card__top">
+                      <span className="dm-role-card__icon">{icon}</span>
+                      <span className="dm-role-card__tag">{badge}</span>
+                    </div>
+                    <h3>{t(labelKey)}</h3>
+                    <p>{t(descKey)}</p>
+                    <div className="dm-role-card__cta">
+                      <Button variant="primary" onClick={() => enter(role)}>
+                        {t('demo.enter')}
+                      </Button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            <p className="dm-alternatives">
+              {t('demo.alternative')}{' '}
+              <Link to="/register" onClick={handleRegisterClick}>
+                {t('demo.onboarding')}
+              </Link>
+              {' · '}
+              <Link to="/login" onClick={handleSignInClick}>
+                {t('demo.signin')}
+              </Link>
+            </p>
+          </>
         ) : (
           <>
             <section className="dm-hero">
@@ -271,7 +340,7 @@ export function DemoEntryPage() {
                 <p>{t('demo.roles.lede')}</p>
               </div>
               <div className="dm-role-grid">
-                {DEMO_ROLES.map(({ role, labelKey, descKey, badge, icon, platformOwner }) => (
+                {DEMO_ROLES.map(({ role, labelKey, descKey, badge, icon }) => (
                   <article key={labelKey} className="landing-card dm-role-card">
                     <div className="dm-role-card__top">
                       <span className="dm-role-card__icon">{icon}</span>
@@ -280,7 +349,7 @@ export function DemoEntryPage() {
                     <h3>{t(labelKey)}</h3>
                     <p>{t(descKey)}</p>
                     <div className="dm-role-card__cta">
-                      <Button variant="primary" onClick={() => enter(role, platformOwner)}>
+                      <Button variant="primary" onClick={() => enter(role)}>
                         {t('demo.enter')}
                       </Button>
                     </div>
