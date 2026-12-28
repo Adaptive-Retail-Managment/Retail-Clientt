@@ -167,6 +167,12 @@ export const en = {
   'dashboard.fashion.error': 'Could not load fashion stock.',
   'dashboard.fashion.empty': 'No variant stock balances are available for this branch yet.',
   'dashboard.fashion.noAttributes': 'No size or color details recorded.',
+  'dashboard.grocery.expiry': 'Food expiry watch',
+  'dashboard.grocery.expiryHint':
+    'Reported or verified expiry dates through the next 30 days, including overdue items.',
+  'dashboard.grocery.noExpiry': 'No upcoming or overdue expiry reports for this branch.',
+  'dashboard.grocery.expired': 'Overdue',
+  'dashboard.grocery.viewExpiry': 'View expiry reports',
   'dashboard.actions.title': 'Quick actions',
   'dashboard.summary.title': 'Overview',
   'dashboard.summary.todaySales': "Today's sales",
