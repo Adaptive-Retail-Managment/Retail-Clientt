@@ -159,6 +159,7 @@ export const am: Record<TranslationKey, string> = {
   'dashboard.context.email': 'ኢሜይል',
   'dashboard.context.none': 'አልተሰጠም',
   'dashboard.date.today': 'ዛሬ',
+  'dashboard.actions.title': 'ፈጣን እርምጃዎች',
   'dashboard.summary.title': 'አጠቃላይ እይታ',
   'dashboard.summary.todaySales': 'የዛሬ ሽያጭ',
   'dashboard.summary.transactions': 'ግብይቶች',

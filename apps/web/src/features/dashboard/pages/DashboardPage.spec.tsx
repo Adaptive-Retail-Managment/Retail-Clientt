@@ -134,6 +134,23 @@ describe('DashboardPage — role-aware content', () => {
     expect(screen.getByRole('link', { name: /Sales . POS/ })).toHaveAttribute('href', '/pos');
   });
 
+  it('shows owner shortcuts and keeps manager shortcuts focused on branch work', async () => {
+    const owner = renderPage();
+    await waitForDashboard();
+    expect(screen.getByRole('link', { name: 'Add product' })).toHaveAttribute(
+      'href',
+      '/app/products/new',
+    );
+    expect(screen.getByRole('link', { name: 'Expenses' })).toHaveAttribute('href', '/app/expenses');
+    owner.unmount();
+
+    renderPage({ role: 'manager' });
+    await waitForDashboard();
+    expect(screen.queryByRole('link', { name: 'Add product' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Expenses' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open POS' })).toHaveAttribute('href', '/pos');
+  });
+
   it('owner sees real module links including the POS entry', async () => {
     renderPage();
     await waitForDashboard();

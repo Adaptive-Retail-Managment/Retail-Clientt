@@ -34,6 +34,31 @@ interface DashboardPageProps {
 const SALES_DAYS = 14;
 const ATTENTION_LIMIT = 4;
 
+interface QuickAction {
+  to: string;
+  label: TranslationKey;
+  permission: string;
+  alternative?: string;
+  ownerOnly?: boolean;
+}
+
+const QUICK_ACTIONS: readonly QuickAction[] = [
+  {
+    to: '/app/products/new',
+    label: 'catalog.addProduct',
+    permission: 'catalog.manage',
+    ownerOnly: true,
+  },
+  { to: '/pos', label: 'nav.pos', permission: 'pos.access' },
+  {
+    to: '/app/inventory/stock',
+    label: 'inventory.stock.title',
+    permission: 'inventory.manage',
+    alternative: 'inventory.physical',
+  },
+  { to: '/app/expenses', label: 'expenses.title', permission: 'expenses.manage', ownerOnly: true },
+];
+
 function MetricIcon({
   kind,
 }: {
@@ -130,6 +155,12 @@ export function DashboardPage({ businessContext, dashboard }: DashboardPageProps
   const visibleModules = useMemo(
     () => data.modules.filter((m) => !m.anyOf || m.anyOf.some((p) => can(p))),
     [data.modules, can],
+  );
+
+  const quickActions = QUICK_ACTIONS.filter(
+    (action) =>
+      (!action.ownerOnly || role === 'owner') &&
+      (can(action.permission) || (action.alternative ? can(action.alternative) : false)),
   );
 
   const attentionItems = useMemo(
@@ -229,38 +260,6 @@ export function DashboardPage({ businessContext, dashboard }: DashboardPageProps
         </div>
       </header>
 
-      {role === 'owner' ? (
-        <GettingStartedChecklist
-          businessId={profile.businessId}
-          hasBusiness
-          hasBranch={profile.branches.length > 0}
-        />
-      ) : null}
-
-      {data.hasEmptySections ? (
-        <section className="ui-card dashboard-empty-state">
-          <h2>{t('dashboard.empty.title')}</h2>
-          <p>{t('dashboard.empty.body')}</p>
-          <Link to="/onboarding" className="btn btn--secondary">
-            {t('onboarding.title')}
-          </Link>
-        </section>
-      ) : null}
-
-      {role === 'manager' ? (
-        <DashboardSection titleKey="dashboard.ops.title">
-          <p className="dashboard-section__subtitle">{t('dashboard.ops.subtitle')}</p>
-          <div className="ops-links">
-            <Link to="/app/inventory/receiving">{t('dashboard.ops.receiving')}</Link>
-            <Link to="/app/inventory/stocktakes">{t('dashboard.ops.stocktakes')}</Link>
-            <Link to="/app/inventory/transfers">{t('dashboard.ops.transfers')}</Link>
-            <Link to="/app/inventory/expiry">{t('dashboard.ops.expiry')}</Link>
-            <Link to="/app/sales">{t('dashboard.ops.sales')}</Link>
-            <Link to="/app/purchasing/orders/new">{t('dashboard.ops.orders')}</Link>
-          </div>
-        </DashboardSection>
-      ) : null}
-
       <section aria-label={t('dashboard.summary.title')} className="summary-grid">
         <SummaryCard
           icon={<MetricIcon kind="sales" />}
@@ -303,9 +302,56 @@ export function DashboardPage({ businessContext, dashboard }: DashboardPageProps
         ) : null}
       </section>
 
-      <DashboardSection titleKey="finance.overview.title">
-        <FinancialOverview />
-      </DashboardSection>
+      {quickActions.length > 0 ? (
+        <DashboardSection titleKey="dashboard.actions.title">
+          <div className="dashboard-actions">
+            {quickActions.map((action) => (
+              <Link key={action.to} to={action.to} className="btn btn--secondary">
+                {t(action.label)}
+              </Link>
+            ))}
+          </div>
+        </DashboardSection>
+      ) : null}
+
+      {role === 'owner' ? (
+        <GettingStartedChecklist
+          businessId={profile.businessId}
+          hasBusiness
+          hasBranch={profile.branches.length > 0}
+        />
+      ) : null}
+
+      {data.hasEmptySections ? (
+        <section className="ui-card dashboard-empty-state">
+          <h2>{t('dashboard.empty.title')}</h2>
+          <p>{t('dashboard.empty.body')}</p>
+          <Link to="/onboarding" className="btn btn--secondary">
+            {t('onboarding.title')}
+          </Link>
+        </section>
+      ) : null}
+
+      {role === 'manager' ? (
+        <DashboardSection titleKey="dashboard.ops.title">
+          <p className="dashboard-section__subtitle">{t('dashboard.ops.subtitle')}</p>
+          <div className="ops-links">
+            <Link to="/app/inventory/receiving">{t('dashboard.ops.receiving')}</Link>
+            <Link to="/app/inventory/stocktakes">{t('dashboard.ops.stocktakes')}</Link>
+            <Link to="/app/inventory/transfers">{t('dashboard.ops.transfers')}</Link>
+            <Link to="/app/inventory/expiry">{t('dashboard.ops.expiry')}</Link>
+            <Link to="/app/sales">{t('dashboard.ops.sales')}</Link>
+            <Link to="/app/purchasing/orders/new">{t('dashboard.ops.orders')}</Link>
+          </div>
+        </DashboardSection>
+      ) : null}
+
+      {can('reports.view') || can('reports.branch') ? (
+        <details className="ui-card dashboard-section dashboard-more-tools">
+          <summary>{t('finance.overview.title')}</summary>
+          <FinancialOverview />
+        </details>
+      ) : null}
 
       {attentionItems.length > 0 ? (
         <DashboardSection titleKey="dashboard.attention.title">

@@ -161,6 +161,7 @@ export const en = {
   'dashboard.context.email': 'Email',
   'dashboard.context.none': 'Not provided',
   'dashboard.date.today': 'Today',
+  'dashboard.actions.title': 'Quick actions',
   'dashboard.summary.title': 'Overview',
   'dashboard.summary.todaySales': "Today's sales",
   'dashboard.summary.transactions': 'Transactions',
