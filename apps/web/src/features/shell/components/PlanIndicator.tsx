@@ -56,6 +56,7 @@ export function PlanIndicator() {
       className="app-topbar__plan"
       title={t('shell.plan.title')}
       aria-label={t('shell.plan.title')}
+      data-tour="plan-indicator"
     >
       {content}
     </Link>

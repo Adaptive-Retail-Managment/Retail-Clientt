@@ -2413,6 +2413,504 @@ export const en = {
   'auth.api.error.unreachable':
     'The live API is not connected yet — the backend has not been deployed. You can explore Demo Mode instead, or try again later.',
 
+  /* ============================ HELP SYSTEM ============================ */
+  'help.nav.helpCenter': 'Help Center',
+  'help.center.open': 'Open Help Center',
+  'help.center.title': 'Help Center',
+  'help.center.subtitle': 'Guides, answers and walkthroughs for Modern Manage.',
+  'help.center.close': 'Close Help Center',
+  'help.center.searchPlaceholder': 'Search help articles and FAQs…',
+  'help.center.searchLabel': 'Search help',
+  'help.center.sections': 'Help sections',
+  'help.center.tabHome': 'Home',
+  'help.center.tabTours': 'Walkthroughs',
+  'help.center.tabArticles': 'Articles',
+  'help.center.tabFaqs': 'FAQs',
+  'help.center.categories': 'Article categories',
+  'help.center.allCategories': 'All',
+  'help.center.featuredTours': 'Guided walkthroughs',
+  'help.center.featuredArticles': 'Popular articles',
+  'help.center.minutes': '{count} min',
+  'help.center.completed': 'Completed',
+  'help.center.restartTour': 'Restart',
+  'help.center.startTour': 'Start',
+  'help.center.tourProgress': 'Step {current} of {total}',
+  'help.center.noResults': 'Nothing matches your search — try different words.',
+  'help.center.backToArticles': 'All articles',
+  'help.center.read': 'Viewed',
+  'help.tour.progress': 'Step {current} of {total}',
+  'help.tour.stepOf': '{current} of {total}',
+  'help.tour.next': 'Next',
+  'help.tour.previous': 'Previous',
+  'help.tour.skip': 'Skip tour',
+  'help.tour.exit': 'Exit walkthrough',
+  'help.tour.restart': 'Restart',
+  'help.tour.finish': 'Done',
+  'help.tour.elementMissing':
+    'This part of the screen is not available right now — the explanation still applies.',
+  'help.ctx.open': 'Help for {term}',
+  'help.ctx.meaning': 'What it means:',
+  'help.ctx.whyNeeded': 'Why it is needed:',
+  'help.ctx.required': 'Required:',
+  'help.ctx.requiredYes': 'Yes',
+  'help.ctx.requiredNo': 'No',
+  'help.ctx.example': 'Example:',
+  'help.ctx.afterSubmit': 'After you save:',
+  'help.ctx.learnMore': 'Learn more in Help Center',
+  'help.category.getting-started': 'Getting started',
+  'help.category.catalog': 'Products & catalog',
+  'help.category.inventory': 'Inventory',
+  'help.category.purchasing': 'Purchasing',
+  'help.category.pos': 'Point of sale',
+  'help.category.team': 'Team & employees',
+  'help.category.finance': 'Money & reports',
+  'help.category.ai': 'AI insights',
+  'help.category.subscription': 'Subscription',
+  'help.category.platform': 'Platform admin',
+  'help.category.troubleshooting': 'Troubleshooting',
+  'help.checklist.title': 'Get your business set up',
+  'help.checklist.subtitle': '{done} of {total} steps complete',
+  'help.checklist.allDone': 'Everything is set up — your workspace is ready.',
+  'help.checklist.dismiss': 'Dismiss',
+  'help.checklist.reopen': 'Getting started — {done} of {total} done',
+  'help.checklist.restart': 'Restart',
+  'help.checklist.doneBadge': 'Done',
+  'help.checklist.lockedBadge': 'Locked by plan',
+  'help.checklist.takeTour': 'Guide me',
+  'help.checklist.skipOptional': 'Skip',
+  'help.checklist.planLocked': 'Not included in your current plan.',
+  'help.checklist.item.business': 'Complete business information',
+  'help.checklist.item.businessHint': 'Your business profile exists.',
+  'help.checklist.item.branch': 'Set up the first branch',
+  'help.checklist.item.branchHint': 'Branches are the locations you sell from.',
+  'help.checklist.item.product': 'Add the first product',
+  'help.checklist.item.productHint': 'Create one product to start selling.',
+  'help.checklist.item.import': 'Import products (optional)',
+  'help.checklist.item.importHint': 'Bulk-import from a spreadsheet if you have many products.',
+  'help.checklist.item.inventory': 'Add initial stock',
+  'help.checklist.item.inventoryHint': 'Record opening quantities so stock is accurate.',
+  'help.checklist.item.supplier': 'Add a supplier',
+  'help.checklist.item.supplierHint': 'Suppliers provide the products you buy.',
+  'help.checklist.item.purchase': 'Record a purchase',
+  'help.checklist.item.purchaseHint': 'Create a purchase order to restock.',
+  'help.checklist.item.sale': 'Complete the first sale',
+  'help.checklist.item.saleHint': 'Open the POS and sell any product.',
+  'help.checklist.item.reports': 'Review sales reports',
+  'help.checklist.item.reportsHint': 'Check how your first sales look in Reports.',
+  'help.checklist.item.employees': 'Add employees (optional)',
+  'help.checklist.item.employeesHint': 'Invite staff when your plan and team are ready.',
+
+  /* ------------------------- Industry notes --------------------------- */
+  'help.industry.grocery.overview':
+    'Grocery tip: watch units and quantities — stock often sells by piece, box or kilogram.',
+  'help.industry.grocery.product':
+    'Grocery tip: choose the right unit (piece, box, kg) and mark perishables with a shelf life.',
+  'help.industry.grocery.attrs':
+    'Grocery tip: weight, expiry date and supplier batch matter for food stock.',
+  'help.industry.grocery.inventory':
+    'Grocery tip: perishable stock needs regular counts and first-expiry-first-out selling.',
+  'help.industry.fashion.overview':
+    'Fashion tip: most products come in sizes and colors — use variants to track each combination.',
+  'help.industry.fashion.product':
+    'Fashion tip: a shirt in 5 sizes × 3 colors becomes 15 variants sharing one product name.',
+  'help.industry.fashion.attrs':
+    'Fashion tip: size, color, fabric and fit are the attributes shoppers filter by.',
+  'help.industry.fashion.inventory':
+    'Fashion tip: stock is tracked per variant — a "Medium / Blue" can sell out while others remain.',
+  'help.industry.pharmacy.overview':
+    'Pharmacy tip: medicine needs careful batch and expiry tracking where the business supports it.',
+  'help.industry.pharmacy.product':
+    'Pharmacy tip: record strength, form (tablet/syrup) and manufacturer where available.',
+  'help.industry.pharmacy.attrs':
+    'Pharmacy tip: dosage form, strength and therapeutic category help organize your catalog.',
+  'help.industry.pharmacy.inventory':
+    'Pharmacy tip: expired or quarantined stock is handled on the Expiry tab.',
+  'help.industry.cosmetics.overview':
+    'Cosmetics tip: products are grouped by brand and come in shades — variants handle each shade.',
+  'help.industry.cosmetics.product':
+    'Cosmetics tip: lipstick in 8 shades is one product with 8 variants, each with its own SKU.',
+  'help.industry.cosmetics.attrs':
+    'Cosmetics tip: shade, finish, volume and skin type are typical product attributes.',
+  'help.industry.cosmetics.inventory':
+    'Cosmetics tip: stock per shade matters — a popular shade can run out while others remain.',
+
+  /* ------------------------- Contextual help -------------------------- */
+  'help.ctx.sellingPrice.title': 'Selling Price',
+  'help.ctx.sellingPrice.summary': 'The amount the customer pays for a product.',
+  'help.ctx.sellingPrice.meaning': 'The final price shown at the till and charged to the customer.',
+  'help.ctx.sellingPrice.why': 'It determines your revenue and must cover cost plus profit.',
+  'help.ctx.sellingPrice.example': '250.00',
+  'help.ctx.sellingPrice.after':
+    'The price is saved on the product and used by the POS and reports automatically.',
+  'help.ctx.costPrice.title': 'Cost Price',
+  'help.ctx.costPrice.summary': 'The amount the business paid to obtain a product.',
+  'help.ctx.costPrice.meaning':
+    'What you paid the supplier per unit, including delivery if you include it.',
+  'help.ctx.costPrice.why':
+    'Reports use it to calculate gross profit — selling price minus cost price.',
+  'help.ctx.costPrice.example': '180.00',
+  'help.ctx.costPrice.after': 'Stored with the product; profit reports subtract it from each sale.',
+  'help.ctx.openingFloat.title': 'Opening Float',
+  'help.ctx.openingFloat.summary': 'The starting cash amount placed in the register.',
+  'help.ctx.openingFloat.meaning':
+    'The cash you put in the drawer so you can give change at the start of a shift.',
+  'help.ctx.openingFloat.why':
+    'Closing counts compare against sales plus this float to find shortages or overages.',
+  'help.ctx.openingFloat.example': '500.00',
+  'help.ctx.openingFloat.after':
+    'The register session opens with this amount recorded for handover checks.',
+  'help.ctx.closingCash.title': 'Closing Cash / Actual Cash',
+  'help.ctx.closingCash.summary': 'The cash you actually counted in the drawer at closing.',
+  'help.ctx.closingCash.meaning':
+    'What you physically count — notes and coins — when ending the register session.',
+  'help.ctx.closingCash.why':
+    'It is compared with expected cash (float + cash sales − payouts) to detect discrepancies.',
+  'help.ctx.closingCash.example': '4,750.00',
+  'help.ctx.closingCash.after':
+    'The difference is recorded on the session for review and handover.',
+  'help.ctx.stockAdjustment.title': 'Stock Adjustment',
+  'help.ctx.stockAdjustment.summary': 'A recorded correction to inventory quantity.',
+  'help.ctx.stockAdjustment.meaning':
+    'Use it when physical count differs from the system — damage, theft, miscount or found stock.',
+  'help.ctx.stockAdjustment.why':
+    'Every change to stock must be traceable, so adjustments always need a reason.',
+  'help.ctx.stockAdjustment.example': '-2 (two units damaged)',
+  'help.ctx.stockAdjustment.after':
+    'The new quantity is saved and the adjustment appears in stock movements history.',
+  'help.ctx.grossProfit.title': 'Gross Profit',
+  'help.ctx.grossProfit.summary': 'Revenue minus the cost of goods sold.',
+  'help.ctx.netProfit.title': 'Net Profit',
+  'help.ctx.netProfit.summary': 'Gross profit minus operating expenses.',
+  'help.ctx.productType.title': 'Product Type',
+  'help.ctx.productType.summary': 'The kind of product — drives attributes and variants.',
+  'help.ctx.productType.meaning':
+    'A category like "standard", "perishable" or an industry type that decides which extra fields appear.',
+  'help.ctx.productType.why':
+    'It controls which attributes and variant options are offered for this product.',
+  'help.ctx.productType.example': 'Perishable food item',
+  'help.ctx.productType.after':
+    'The form shows the matching attribute fields; reports group by type.',
+  'help.ctx.sku.title': 'SKU',
+  'help.ctx.sku.summary': 'Stock Keeping Unit — a unique code for the product.',
+  'help.ctx.sku.meaning': 'A short unique identifier you or the system assigns to each item.',
+  'help.ctx.sku.why': 'It keeps products distinct in stock, sales and purchasing records.',
+  'help.ctx.sku.example': 'GRC-RICE-5KG',
+  'help.ctx.sku.after': 'Saved with the product; must stay unique in your catalog.',
+  'help.ctx.reorderLevel.title': 'Reorder Level',
+  'help.ctx.reorderLevel.summary': 'The stock quantity that triggers a low-stock warning.',
+  'help.ctx.reorderLevel.meaning':
+    'When available stock falls to or below this number, the item is flagged for restocking.',
+  'help.ctx.reorderLevel.why':
+    'It powers low-stock alerts on the dashboard and in inventory reports.',
+  'help.ctx.reorderLevel.example': '10',
+  'help.ctx.reorderLevel.after': 'Stock at or below this level shows as low stock across the app.',
+  'help.ctx.unit.title': 'Unit of Measure',
+  'help.ctx.unit.summary': 'How the product is counted and sold — piece, box, kg…',
+  'help.ctx.unit.meaning':
+    'The unit stock quantities are tracked in, e.g. piece, pack, kilogram or litre.',
+  'help.ctx.unit.why': 'Quantities, purchases and sales are all recorded in this unit.',
+  'help.ctx.unit.example': 'piece',
+  'help.ctx.unit.after': 'All stock movements for the product use this unit going forward.',
+  'help.ctx.compareAtPrice.title': 'Compare-at Price',
+  'help.ctx.compareAtPrice.summary': 'The original/higher price shown next to a sale price.',
+  'help.ctx.compareAtPrice.meaning':
+    'An optional reference price used to show a discount — the customer still pays the selling price.',
+  'help.ctx.compareAtPrice.why': 'It makes promotions visible in catalogs and receipts.',
+  'help.ctx.compareAtPrice.example': '300.00',
+  'help.ctx.compareAtPrice.after':
+    'Shown as a struck-through price where the UI supports it; revenue is unaffected.',
+  'help.ctx.variants.title': 'Variants',
+  'help.ctx.variants.summary':
+    'Sellable versions of one product — different size, color, shade or batch.',
+  'help.ctx.employeeRole.title': 'Employee Role',
+  'help.ctx.employeeRole.summary': 'What the employee can do in the app.',
+  'help.ctx.employeeRole.meaning':
+    'Manager runs branch operations; Cashier works the POS; Seller is shop-floor staff without a login.',
+  'help.ctx.employeeRole.why':
+    'The role decides which menus, pages and actions the employee can access.',
+  'help.ctx.employeeRole.example': 'cashier',
+  'help.ctx.employeeRole.after':
+    'Permissions apply immediately after the employee accepts their invite.',
+  'help.ctx.supplier.title': 'Supplier',
+  'help.ctx.supplier.summary': 'A business you buy stock from.',
+  'help.ctx.purchaseOrder.title': 'Purchase Order',
+  'help.ctx.purchaseOrder.summary': 'A request to a supplier to deliver products at agreed prices.',
+  'help.ctx.productImport.title': 'Product Import',
+  'help.ctx.productImport.summary':
+    'Bulk-create products from a CSV/Excel file instead of typing them one by one.',
+  'help.ctx.aiInsights.title': 'AI Insights',
+  'help.ctx.aiInsights.summary':
+    'Automated observations about sales, stock and opportunities in your business.',
+  'help.ctx.subscriptionPlan.title': 'Subscription Plan',
+  'help.ctx.subscriptionPlan.summary':
+    'The plan level that decides which features your business can use.',
+  'help.ctx.branch.title': 'Branch',
+  'help.ctx.branch.summary': 'A physical location of your business.',
+
+  /* --------------------------- Help articles ---------------------------- */
+  'help.article.gettingStarted.title': 'Getting started with Modern Manage',
+  'help.article.gettingStarted.summary':
+    'Set up your business, branch, products and first sale in the right order.',
+  'help.article.gettingStarted.body':
+    'Modern Manage works best when you set things up in order.\n\n1. Confirm your business profile and industry — it decides product types and reports.\n2. Make sure your branch is selected in the top bar.\n3. Add your first product (or import many at once).\n4. Record opening stock so inventory counts are real.\n5. Add a supplier and create a purchase order to restock.\n6. Open the POS, open the register with a float, and make your first sale.\n\nThe dashboard checklist tracks each step automatically as you complete real work.',
+  'help.article.importProducts.title': 'Importing products in bulk',
+  'help.article.importProducts.summary':
+    'Upload a CSV or Excel file to create many products at once.',
+  'help.article.importProducts.body':
+    'The product import wizard reads a spreadsheet and maps columns to product fields.\n\n- Download the template to see the expected columns.\n- Map each column to a product field (name, SKU, prices, unit…).\n- Review the preview — rows with errors are listed before anything is saved.\n- Confirm to create the products; duplicates are flagged, not silently overwritten.\n\nImport is available on plans that include catalog management and in API mode where the backend import endpoint is live.',
+  'help.article.catalogVariants.title': 'Categories, types, attributes and variants',
+  'help.article.catalogVariants.summary':
+    'How the catalog is organized — and how sizes, colors and shades become sellable variants.',
+  'help.article.catalogVariants.body':
+    'Categories group products for browsing and reports. Product types (per industry) decide which extra attributes a product can carry — for example size and color for fashion, shade for cosmetics, or strength for pharmacy.\n\nVariants are the sellable combinations of those attributes. A "T-shirt" product with sizes S–XL and colors black/white becomes 8 variants, each with its own SKU, price and stock. Enable variants on the product form, pick the attribute values, and generate the combinations.',
+  'help.article.pricingProfit.title': 'Prices, margins and profit',
+  'help.article.pricingProfit.summary':
+    'What selling price, cost price, gross profit and net profit mean.',
+  'help.article.pricingProfit.body':
+    'Selling price is what the customer pays. Cost price is what the product cost you.\n\nGross profit = revenue − cost of goods sold. It shows whether your prices cover what you paid.\n\nNet profit = gross profit − operating expenses (salaries, rent, other costs). It is the real bottom line.\n\nKeep cost prices accurate on products and purchases — every report depends on them.',
+  'help.article.inventoryBasics.title': 'Inventory basics',
+  'help.article.inventoryBasics.summary':
+    'Stock levels, adjustments, transfers, stocktakes, receiving and expiry.',
+  'help.article.inventoryBasics.body':
+    'Stock is tracked per branch. Sales reduce stock automatically; purchases and receiving add to it.\n\n- Adjustments correct quantities with a mandatory reason (damage, miscount…).\n- Transfers move stock between branches.\n- Stocktakes compare physical counts with the system.\n- Receiving confirms deliveries against purchase orders.\n- Expiry (pharmacy) quarantines out-of-date stock.\n\nEvery change appears in the movements history, so stock is always explainable.',
+  'help.article.purchasing.title': 'Suppliers and purchasing',
+  'help.article.purchasing.summary': 'How purchase orders restock your shelves.',
+  'help.article.purchasing.body':
+    'Add suppliers first — a purchase order needs one.\n\n1. Create a purchase order: pick the supplier, add product lines with quantities and unit costs.\n2. Submit it for approval if your process requires it.\n3. When goods arrive, receive the delivery — quantities can be adjusted for short shipments.\n4. Received stock is added to inventory automatically.\n\nPurchasing keeps a full event history per order for accountability.',
+  'help.article.register.title': 'Register sessions: open, close, handover',
+  'help.article.register.summary':
+    'Cash drawer control for the POS — floats, expected cash and handovers.',
+  'help.article.register.body':
+    'Every cashier shift starts by opening the register with an opening float — the cash you start the drawer with.\n\nWhile open, cash sales add to the drawer and payouts subtract. Closing asks for the actual counted cash; the app compares it with expected cash (float + cash sales − payouts) and records any difference.\n\nHandover documents who opened and closed the session, so discrepancies are always attributable.',
+  'help.article.roles.title': 'Roles and permissions',
+  'help.article.roles.summary':
+    'What owners, managers, cashiers, sellers and the platform owner can do.',
+  'help.article.roles.body':
+    'Owner — full control of the business: settings, catalog, inventory, purchasing, employees, reports, AI and subscription.\n\nManager — runs assigned-branch operations: inventory, receiving, purchasing preparation, branch reports and POS.\n\nCashier — works the POS: sales, payments, register sessions and receipts.\n\nSeller — a physical shop-floor worker with NO app login. Add them as employees for records and scheduling only.\n\nPlatform Owner — administers the Modern Manage platform itself, not a single business.',
+  'help.article.salariesExpenses.title': 'Salaries, expenses and net profit',
+  'help.article.salariesExpenses.summary':
+    'How staff costs and expenses feed into your real profit numbers.',
+  'help.article.salariesExpenses.body':
+    'Gross profit ignores operating costs. To see true profitability you need salaries and expenses recorded.\n\n- Employee records track who works for you and their role; salary figures live in the employee record where the plan supports it.\n- Purchasing costs land in stock value and cost of goods sold.\n- Net profit reports subtract operating expenses from gross profit.\n\nKeep employee and expense records current — profit reports are only as accurate as their inputs.',
+  'help.article.aiInsights.title': 'Understanding AI Insights',
+  'help.article.aiInsights.summary': 'What the insights feed shows and how to act on it.',
+  'help.article.aiInsights.body':
+    'AI Insights analyzes your sales, stock and catalog to surface observations: fast-moving items, stockout risks, slow movers and anomalies.\n\nRecommendations are suggestions — review each one and decide. Dismissing or acting on a recommendation is recorded so the feed learns your preferences.\n\nInsights respect your role: only owners see business-wide analysis.',
+  'help.article.subscription.title': 'Subscription plans and billing',
+  'help.article.subscription.summary': 'How plans, trials and payments work.',
+  'help.article.subscription.body':
+    'Your plan decides which features are unlocked — catalog size, branches, employees, purchasing, reports depth and AI insights.\n\nPlans can be monthly or yearly. Trials grant full access until the trial end date. Payments are processed through Chapa; the subscription page shows your current plan, renewal date and payment history.\n\nWhen a plan changes, entitlements update immediately — some menus may appear or disappear.',
+  'help.article.platformAdmin.title': 'Platform administration',
+  'help.article.platformAdmin.summary': 'The platform console for Modern Manage operators.',
+  'help.article.platformAdmin.body':
+    'The /platform area is for the platform owner only. It manages businesses across the platform, users, subscriptions, payments and audit logs.\n\nEverything here is platform-scoped — business owners never see it. Access is enforced by the backend; the UI simply hides it from non-platform roles.',
+  'help.article.troubleshootPos.title': 'Troubleshooting POS problems',
+  'help.article.troubleshootPos.summary':
+    'Cannot sell, out of stock, offline mode and register issues.',
+  'help.article.troubleshootPos.body':
+    'Cannot complete a sale — check that the register session is open and the product has stock at the active branch. Archived variants cannot be sold.\n\nOffline mode — sales queue locally and sync when connectivity returns. Watch the sync badge in the POS header.\n\nRegister locked — you need an open session with the opening float recorded.\n\nWrong branch — use the branch selector in the POS header; switching clears the cart by design.',
+  'help.article.troubleshootAccess.title': 'Access, plans and missing menus',
+  'help.article.troubleshootAccess.summary':
+    'Why a page or feature is unavailable for your role or plan.',
+  'help.article.troubleshootAccess.body':
+    'Access denied — your role lacks the permission. Cashiers only see POS; managers see branch operations; owners see everything. Ask your owner if you need more access.\n\nPlan locked — the feature exists but your subscription does not include it. Upgrade on the Subscription page.\n\nMissing menu — navigation only shows what your role and plan allow. If a module is absent, check your role first, then your plan.',
+
+  /* -------------------------------- FAQs ------------------------------- */
+  'help.faq.sellerLogin.q': 'Can sellers log in?',
+  'help.faq.sellerLogin.a':
+    'No. Seller is a physical role for shop-floor staff without a digital account. Add them under Employees for records; only owners, managers and cashiers get logins.',
+  'help.faq.checklistUpdate.q': 'How does the getting-started checklist update?',
+  'help.faq.checklistUpdate.a':
+    'It reads your real data — products, stock, suppliers, orders, sales and employees. Completing the actual work marks the step done; watching a walkthrough never does.',
+  'help.faq.costVsSelling.q': 'What is the difference between cost price and selling price?',
+  'help.faq.costVsSelling.a':
+    'Cost price is what you paid for the product; selling price is what the customer pays. The gap between them — multiplied by quantity sold — is your gross profit.',
+  'help.faq.registerFloat.q': 'Why do I need an opening float?',
+  'help.faq.registerFloat.a':
+    'The float is the cash you start the drawer with so you can give change. At closing, expected cash = float + cash sales − payouts; the count is compared against it to catch discrepancies.',
+  'help.faq.offlineSales.q': 'What happens to sales made while offline?',
+  'help.faq.offlineSales.a':
+    'They are stored in the POS queue and synced automatically when connectivity returns. Watch the pending-sync badge; rejected entries are listed for review.',
+  'help.faq.planFeatures.q': 'Why did a menu disappear after changing plans?',
+  'help.faq.planFeatures.a':
+    'Plans include different features. Upgrading unlocks menus immediately; downgrading hides features your new plan does not include — your data is preserved.',
+  'help.faq.changeLanguage.q': 'How do I change the language?',
+  'help.faq.changeLanguage.a':
+    'Use the language switcher in the top bar, or Settings → Language. English and Amharic are fully supported today; more languages are planned.',
+  'help.faq.platformScope.q': 'Who can see the platform admin area?',
+  'help.faq.platformScope.a':
+    'Only the platform owner. It manages the whole Modern Manage platform — businesses, subscriptions and audit logs — not a single shop.',
+
+  /* ------------------------------ Tours --------------------------------- */
+  'help.tour.businessSetup.title': 'Business setup & dashboard tour',
+  'help.tour.businessSetup.desc':
+    'Learn the dashboard, navigation, business switcher and help tools.',
+  'help.tour.businessSetup.s1.title': 'Welcome to your dashboard',
+  'help.tour.businessSetup.s1.body':
+    "This is your command center — today's sales, stock alerts, pending orders and quick links to every module live here.",
+  'help.tour.businessSetup.s2.title': 'Main navigation',
+  'help.tour.businessSetup.s2.body':
+    'The sidebar shows only the modules your role and plan allow. Cashiers see a simpler workspace focused on the POS.',
+  'help.tour.businessSetup.s3.title': 'Business & branch switcher',
+  'help.tour.businessSetup.s3.body':
+    'Switch the active business and branch here — every page updates to the selected workspace.',
+  'help.tour.businessSetup.s4.title': 'Getting-started checklist',
+  'help.tour.businessSetup.s4.body':
+    'This checklist tracks real setup progress. Each step links to the right screen — or start a guided walkthrough.',
+  'help.tour.businessSetup.s4.tip':
+    'Steps complete only when you do the real work — not by watching this tour.',
+  'help.tour.businessSetup.s5.title': 'Help is always here',
+  'help.tour.businessSetup.s5.body':
+    'This button opens the Help Center: searchable articles, FAQs and every guided walkthrough available to your role.',
+  'help.tour.businessBranches.title': 'Business & branch management',
+  'help.tour.businessBranches.desc':
+    'Review your business profile, branches and workspace settings.',
+  'help.tour.businessBranches.s1.title': 'Your businesses',
+  'help.tour.businessBranches.s1.body':
+    'This page lists every business you own or belong to — each with its own plan, industry and subscription.',
+  'help.tour.businessBranches.s2.title': 'Switching context',
+  'help.tour.businessBranches.s2.body':
+    'The top-bar switcher changes the active business and branch for the whole app at once.',
+  'help.tour.businessBranches.s3.title': 'Account & preferences',
+  'help.tour.businessBranches.s3.body':
+    'Language, theme, your role and subscription links live in Settings. Owners can re-run business setup from here.',
+  'help.tour.productsAddImport.title': 'Adding & importing products',
+  'help.tour.productsAddImport.desc': 'Create a product by hand or bulk-import from a spreadsheet.',
+  'help.tour.productsAddImport.s1.title': 'Product catalog',
+  'help.tour.productsAddImport.s1.body':
+    'All your products live here with search, filters and stock status at a glance.',
+  'help.tour.productsAddImport.s2.title': 'Add a product',
+  'help.tour.productsAddImport.s2.body':
+    'This opens the product form — name, category, prices, stock settings and industry attributes.',
+  'help.tour.productsAddImport.s3.title': 'Import in bulk',
+  'help.tour.productsAddImport.s3.body':
+    'Already have a spreadsheet? Import maps columns to product fields and previews errors before saving.',
+  'help.tour.productsAddImport.s3.tip':
+    'Import is plan-gated in some modes — the button only appears when available.',
+  'help.tour.productsAddImport.s4.title': 'The basics',
+  'help.tour.productsAddImport.s4.body':
+    'Name, category, brand, product type and unit define the product. Product type controls which extra fields appear.',
+  'help.tour.productsAddImport.s5.title': 'Pricing',
+  'help.tour.productsAddImport.s5.body':
+    'Cost price feeds profit reports; selling price is what customers pay. The "?" icons explain every field.',
+  'help.tour.productsAddImport.s5.tip':
+    'Nothing is saved until you press Create/Save — this tour never submits forms.',
+  'help.tour.productsCategories.title': 'Categories, types & attributes',
+  'help.tour.productsCategories.desc':
+    'Organize your catalog with categories, product types and variants.',
+  'help.tour.productsCategories.s1.title': 'Categories',
+  'help.tour.productsCategories.s1.body':
+    'Categories group products for browsing, filtering and reports. Create and rename them here.',
+  'help.tour.productsCategories.s2.title': 'Product types & attributes',
+  'help.tour.productsCategories.s2.body':
+    'Each industry offers its own product types and attribute fields — sizes for fashion, shades for cosmetics, and so on.',
+  'help.tour.productsCategories.s3.title': 'Variants',
+  'help.tour.productsCategories.s3.body':
+    'Variants turn attribute combinations (size × color) into separately stocked and priced items.',
+  'help.tour.inventoryStock.title': 'Inventory & stock management',
+  'help.tour.inventoryStock.desc':
+    'Stock levels, movements, stocktakes, transfers, receiving and expiry.',
+  'help.tour.inventoryStock.s1.title': 'Inventory workspace',
+  'help.tour.inventoryStock.s1.body':
+    'These tabs cover everything stock-related for your role — overview, stock, movements, counts and more.',
+  'help.tour.inventoryStock.s2.title': 'Stock levels',
+  'help.tour.inventoryStock.s2.body':
+    'Current quantities per branch with low-stock flags. Adjustments here always require a reason.',
+  'help.tour.inventoryStock.s2.tip':
+    'Stock changes only through recorded movements — nothing silently changes quantities.',
+  'help.tour.inventoryStock.s3.title': 'Movements',
+  'help.tour.inventoryStock.s3.body':
+    'Every stock change is logged: sales, purchases, adjustments, transfers and receiving.',
+  'help.tour.inventoryStock.s4.title': 'Expiry (pharmacy)',
+  'help.tour.inventoryStock.s4.body':
+    'Pharmacy businesses track batch expiry here; expired stock is quarantined from sale.',
+  'help.tour.suppliersPurchasing.title': 'Suppliers & purchasing',
+  'help.tour.suppliersPurchasing.desc':
+    'Manage suppliers and purchase orders that restock your inventory.',
+  'help.tour.suppliersPurchasing.s1.title': 'Suppliers',
+  'help.tour.suppliersPurchasing.s1.body':
+    'Register the businesses you buy from — contact details and payment terms.',
+  'help.tour.suppliersPurchasing.s2.title': 'Purchase orders',
+  'help.tour.suppliersPurchasing.s2.body':
+    'Orders move through draft → approval → delivery → receiving. Each step is recorded.',
+  'help.tour.suppliersPurchasing.s3.title': 'Creating an order',
+  'help.tour.suppliersPurchasing.s3.body':
+    'Pick a supplier, add product lines with quantities and costs. Review before submitting — this tour never sends orders.',
+  'help.tour.suppliersPurchasing.s3.tip':
+    'Receiving a delivery is what actually adds stock to inventory.',
+  'help.tour.posSales.title': 'POS & sales',
+  'help.tour.posSales.desc': 'The till: catalog, cart, checkout, payments and receipts.',
+  'help.tour.posSales.s1.title': 'POS workspace',
+  'help.tour.posSales.s1.body':
+    'The header shows business/branch, online status and pending offline syncs.',
+  'help.tour.posSales.s2.title': 'Product catalog',
+  'help.tour.posSales.s2.body':
+    'Tap a product to add it to the cart. Out-of-stock items are disabled automatically.',
+  'help.tour.posSales.s3.title': 'Cart & checkout',
+  'help.tour.posSales.s3.body':
+    'Adjust quantities, pick cash or card, take payment and print or share the receipt.',
+  'help.tour.posSales.s3.tip': 'Sales made offline queue safely and sync when you reconnect.',
+  'help.tour.registerSession.title': 'Register open, close & handover',
+  'help.tour.registerSession.desc':
+    'Cash drawer sessions: opening float, expected cash and closing counts.',
+  'help.tour.registerSession.s1.title': 'Register controls',
+  'help.tour.registerSession.s1.body':
+    'The register opens automatically for your shift — close and handover controls live here, plus sync for queued offline sales.',
+  'help.tour.registerSession.s2.title': 'Opening float',
+  'help.tour.registerSession.s2.body':
+    'The register opens with the float configured for this branch — it becomes the baseline for closing checks.',
+  'help.tour.registerSession.s2.tip': 'Expected cash at closing = float + cash sales − payouts.',
+  'help.tour.registerSession.s3.title': 'Cart & totals',
+  'help.tour.registerSession.s3.body': 'Every sale updates the expected drawer total in real time.',
+  'help.tour.employees.title': 'Employee management',
+  'help.tour.employees.desc': 'Staff records, roles, branch assignment and invites.',
+  'help.tour.employees.s1.title': 'Team directory',
+  'help.tour.employees.s1.body':
+    'Everyone who works for you — managers, cashiers and sellers without logins.',
+  'help.tour.employees.s2.title': 'Adding staff',
+  'help.tour.employees.s2.body':
+    'Create records directly or invite people to digital accounts with manager/cashier roles.',
+  'help.tour.employees.s2.tip': 'Sellers never log in — they are records only.',
+  'help.tour.salariesExpenses.title': 'Salaries & expenses',
+  'help.tour.salariesExpenses.desc': 'How staff costs and expenses reach your profit numbers.',
+  'help.tour.salariesExpenses.s1.title': 'Reports & profit',
+  'help.tour.salariesExpenses.s1.body':
+    'Net profit subtracts operating costs — salaries and expenses — from gross profit.',
+  'help.tour.salariesExpenses.s1.tip':
+    'Accurate employee and expense records make profit reports trustworthy.',
+  'help.tour.salariesExpenses.s2.title': 'Purchasing costs',
+  'help.tour.salariesExpenses.s2.body':
+    'What you pay suppliers lands in stock value and cost of goods sold.',
+  'help.tour.salariesExpenses.s3.title': 'Team records',
+  'help.tour.salariesExpenses.s3.body':
+    'Employee records hold role, branch and salary details where your plan supports them.',
+  'help.tour.reports.title': 'Reports & financial performance',
+  'help.tour.reports.desc': 'Sales, inventory, product, purchasing and branch reports.',
+  'help.tour.reports.s1.title': 'Reports workspace',
+  'help.tour.reports.s1.body':
+    'These tabs cover sales, stock, products, purchasing, branches and activity — filtered by your permissions.',
+  'help.tour.reports.s2.title': 'Sales report',
+  'help.tour.reports.s2.body':
+    'Revenue, transactions and trends over time — the heartbeat of the business.',
+  'help.tour.reports.s2.tip': 'Reports only include data your role is allowed to see.',
+  'help.tour.reports.s3.title': 'Inventory report',
+  'help.tour.reports.s3.body': 'Stock valuation, movement and aging across branches.',
+  'help.tour.aiInsights.title': 'AI Insights tour',
+  'help.tour.aiInsights.desc': 'What the insights feed shows and how to use it.',
+  'help.tour.aiInsights.s1.title': 'Insights feed',
+  'help.tour.aiInsights.s1.body':
+    'AI surfaces observations about sales, stock and opportunities. Each recommendation can be reviewed, acted on or dismissed.',
+  'help.tour.aiInsights.s1.tip': 'Insights are suggestions — you always decide.',
+  'help.tour.subscription.title': 'Subscription management',
+  'help.tour.subscription.desc': 'Plans, trials, payments and entitlements.',
+  'help.tour.subscription.s1.title': 'Subscription page',
+  'help.tour.subscription.s1.body':
+    'Your current plan, renewal date, payment history and upgrade options live here.',
+  'help.tour.subscription.s2.title': 'Plan indicator',
+  'help.tour.subscription.s2.body':
+    'The top-bar pill shows your active plan — click it to manage the subscription.',
+  'help.tour.subscription.s2.tip': 'Changing plans updates feature access immediately.',
+
   // -- Multi-business portfolio -------------------------------------------
   'nav.businesses': 'Businesses',
   'shell.context.newBusiness': '+ New business',

@@ -21,7 +21,11 @@ export function PurchasingLayout() {
   const { t } = useTranslation();
   return (
     <div className="inventory-layout">
-      <nav className="inventory-tabs" aria-label={t('purchasing.tabs.label')}>
+      <nav
+        className="inventory-tabs"
+        aria-label={t('purchasing.tabs.label')}
+        data-tour="purchasing-tabs"
+      >
         {TABS.map((tab) => (
           <NavLink
             key={tab.to}

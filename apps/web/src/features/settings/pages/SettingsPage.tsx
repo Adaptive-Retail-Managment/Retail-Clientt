@@ -71,7 +71,7 @@ export function SettingsPage() {
 
   return (
     <main className="settings-page">
-      <header className="page-header">
+      <header className="page-header" data-tour="settings-header">
         <div>
           <h1>{t('settings.title')}</h1>
           <p className="page-header__sub">{t('settings.subtitle')}</p>
@@ -115,7 +115,7 @@ export function SettingsPage() {
           </div>
         </Card>
 
-        <Card className="settings-card">
+        <Card className="settings-card" data-tour="settings-workspace">
           <h2>{t('settings.workspace.title')}</h2>
           <p className="settings-card__sub">{t('settings.workspace.sub')}</p>
           {status === 'loading' ? (

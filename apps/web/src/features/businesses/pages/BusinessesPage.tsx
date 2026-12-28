@@ -177,7 +177,7 @@ export function BusinessesPage() {
 
   return (
     <main className="businesses-page">
-      <header className="page-header">
+      <header className="page-header" data-tour="businesses-header">
         <div>
           <h1>{t('portfolio.title')}</h1>
           <p className="page-header__sub">{t('portfolio.subtitle')}</p>

@@ -21,6 +21,9 @@ import {
   useSellableItems,
 } from './hooks/use-sales';
 import './pos.css';
+import { HelpOverlays } from '../help/components/HelpOverlays';
+import { ContextualHelp } from '../help/components/ContextualHelp';
+import { useHelp } from '../help/help-context';
 
 interface CartLine {
   key: string;
@@ -52,6 +55,7 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
   const ctx = useSalesService();
   const service = serviceProp ?? ctx.service;
   const { push: toast } = useToast();
+  const { openHelpCenter } = useHelp();
 
   const businessId = workspace.activeBusinessId;
   const branchId = workspace.activeBranchId;
@@ -441,7 +445,7 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
 
   return (
     <div className="pos-shell">
-      <header className="pos-header">
+      <header className="pos-header" data-tour="pos-topbar">
         <div className="pos-header__brand">
           <span className="pos-header__logo" aria-hidden="true">
             AR
@@ -522,6 +526,16 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
 
           <LanguageSwitcher />
 
+          <button
+            type="button"
+            className="help-trigger"
+            aria-label={t('help.center.open')}
+            title={t('help.center.open')}
+            onClick={() => openHelpCenter()}
+          >
+            ?
+          </button>
+
           {session.status === 'authenticated' ? (
             <button type="button" className="pos-header__user" onClick={signOut}>
               {session.user?.displayName ?? t('shell.user')}
@@ -580,7 +594,11 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
         </div>
       ) : (
         <div className="pos-body">
-          <section className="pos-products pos-panel" aria-label={t('pos.products')}>
+          <section
+            className="pos-products pos-panel"
+            aria-label={t('pos.products')}
+            data-tour="pos-catalog"
+          >
             <div className="pos-products__bar">
               <span className="pos-toolbar__icon" aria-hidden="true">
                 <svg
@@ -681,13 +699,13 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
             )}
           </section>
 
-          <aside className="pos-cart" aria-label={t('pos.cart')}>
+          <aside className="pos-cart" aria-label={t('pos.cart')} data-tour="pos-cart">
             <div className="pos-cart__head">
               <h2 className="pos-cart__title">
                 {t('pos.cart')} <span className="pos-cart__count">{itemCount}</span>
               </h2>
 
-              <div className="pos-cart__session">
+              <div className="pos-cart__session" data-tour="pos-register">
                 {ctx.canSell ? (
                   <>
                     <Button variant="secondary" onClick={() => setMovementOpen(true)}>
@@ -886,7 +904,10 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
           ) : null}
 
           <label className="field">
-            <span className="field__label">{t('pos.actualCash')}</span>
+            <span className="field__label">
+              {t('pos.actualCash')}
+              <ContextualHelp termId="closingCash" />
+            </span>
             <input
               className="field__input"
               type="number"
@@ -1099,6 +1120,8 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
       >
         <p style={{ margin: 0 }}>{t('pos.branchChangedHint')}</p>
       </Dialog>
+
+      <HelpOverlays />
     </div>
   );
 }

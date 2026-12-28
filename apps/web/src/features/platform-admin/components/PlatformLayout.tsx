@@ -5,6 +5,8 @@ import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import { useSession } from '../../../app/contexts/session';
+import { HelpOverlays } from '../../help/components/HelpOverlays';
+import { useHelp } from '../../help/help-context';
 import '../../shell/shell.css';
 import '../platform-admin.css';
 
@@ -94,6 +96,7 @@ const NAV_ICONS: Record<string, React.ReactNode> = {
 export function PlatformLayout() {
   const { t } = useTranslation();
   const { session, signOut } = useSession();
+  const { openHelpCenter } = useHelp();
   const [navOpen, setNavOpen] = useState(false);
 
   return (
@@ -165,6 +168,15 @@ export function PlatformLayout() {
           </button>
           <span className="platform-topbar__tag">{t('platform.badge')}</span>
           <div className="app-topbar__tools">
+            <button
+              type="button"
+              className="app-topbar__icon-btn help-trigger"
+              aria-label={t('help.center.open')}
+              title={t('help.center.open')}
+              onClick={() => openHelpCenter()}
+            >
+              ?
+            </button>
             <LanguageSwitcher />
             {session.status === 'authenticated' ? (
               <button type="button" className="app-topbar__user" onClick={signOut}>
@@ -180,6 +192,7 @@ export function PlatformLayout() {
           <Outlet />
         </main>
       </div>
+      <HelpOverlays />
     </div>
   );
 }

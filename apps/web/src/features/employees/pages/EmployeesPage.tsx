@@ -36,6 +36,7 @@ import type {
   EmployeeUpdate,
 } from '../api/employees.types';
 import { DemoEmployeesError } from '../api/demo-employees.service';
+import { ContextualHelp } from '../../help/components/ContextualHelp';
 import '../employees.css';
 
 const ROLE_OPTIONS: (EmployeeAccountRole | 'seller')[] = ['manager', 'cashier', 'seller'];
@@ -233,13 +234,13 @@ export function EmployeesPage() {
 
   return (
     <main className="employees-page">
-      <header className="page-header">
+      <header className="page-header" data-tour="employees-header">
         <div>
           <h1>{t('employees.title')}</h1>
           <p className="page-header__sub">{t('employees.subtitle')}</p>
         </div>
         {canManage ? (
-          <div className="page-header__actions">
+          <div className="page-header__actions" data-tour="employees-actions">
             <Button variant="secondary" onClick={() => navigate('/app/employees/salary')}>
               {t('employees.actions.salary')}
             </Button>
@@ -453,6 +454,7 @@ export function EmployeesPage() {
             <FormGrid columns={2}>
               <SelectField
                 label={t('employees.form.role')}
+                labelAdornment={<ContextualHelp termId="employeeRole" />}
                 value={form.role}
                 onChange={(e) =>
                   setForm((f) => ({
