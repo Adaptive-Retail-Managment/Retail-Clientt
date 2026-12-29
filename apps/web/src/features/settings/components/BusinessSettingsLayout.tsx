@@ -21,7 +21,12 @@ const SECTIONS: SettingsSection[] = [
   { id: 'business', label: 'Business Information', path: 'business', requiredRole: 'owner' },
   { id: 'branches', label: 'Branch Settings', path: 'branches' },
   { id: 'pos', label: 'POS Preferences', path: 'pos' },
-  { id: 'subscription', label: 'Subscription & Billing', path: 'subscription', requiredRole: 'owner' },
+  {
+    id: 'subscription',
+    label: 'Subscription & Billing',
+    path: 'subscription',
+    requiredRole: 'owner',
+  },
 ];
 
 export function BusinessSettingsLayout() {
@@ -41,7 +46,8 @@ export function BusinessSettingsLayout() {
     // Role-based filtering
     if (section.requiredRole && session.memberships.length > 0) {
       const membership = session.memberships[0];
-      if (membership && section.requiredRole === 'owner' && membership.role !== 'owner') return false;
+      if (membership && section.requiredRole === 'owner' && membership.role !== 'owner')
+        return false;
     }
 
     // Permission-based filtering
@@ -68,7 +74,17 @@ export function BusinessSettingsLayout() {
                 to={section.path}
                 className={`business-settings__nav-item${currentPath === section.path ? ' is-active' : ''}`}
               >
-                {t(`settings.nav.${section.id}` as 'settings.nav.profile' | 'settings.nav.preferences' | 'settings.nav.security' | 'settings.nav.notifications' | 'settings.nav.business' | 'settings.nav.branches' | 'settings.nav.pos' | 'settings.nav.subscription')}
+                {t(
+                  `settings.nav.${section.id}` as
+                    | 'settings.nav.profile'
+                    | 'settings.nav.preferences'
+                    | 'settings.nav.security'
+                    | 'settings.nav.notifications'
+                    | 'settings.nav.business'
+                    | 'settings.nav.branches'
+                    | 'settings.nav.pos'
+                    | 'settings.nav.subscription',
+                )}
               </Link>
             ))}
           </nav>
