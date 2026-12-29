@@ -11,7 +11,6 @@ import { DemoModeDropdown } from './components/DemoModeDropdown';
 import { PlanIndicator } from './components/PlanIndicator';
 import { TopbarToolsDropdown } from './components/TopbarToolsDropdown';
 import { HelpOverlays } from '../help/components/HelpOverlays';
-import { useHelp } from '../help/help-context';
 import './shell.css';
 
 /**
@@ -22,7 +21,6 @@ import './shell.css';
 export function AppLayout() {
   const { t } = useTranslation();
   const { session, signOut } = useSession();
-  const { openHelpCenter } = useHelp();
   const [navOpen, setNavOpen] = useState(false);
 
   return (

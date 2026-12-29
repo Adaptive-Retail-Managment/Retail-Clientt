@@ -96,8 +96,6 @@ export function DemoModeDropdown() {
     applyAndRedirect(nextRole, planId);
   };
 
-  const currentPlan = SUBSCRIPTION_PLANS.find((p) => p.id === planId);
-
   return (
     <div className="demo-mode-dropdown" ref={containerRef}>
       <button
