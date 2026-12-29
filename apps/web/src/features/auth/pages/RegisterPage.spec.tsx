@@ -26,6 +26,7 @@ function renderRegister() {
           <Route path="/" element={<div>landing page</div>} />
           <Route path="/app" element={<div>management workspace</div>} />
           <Route path="/demo" element={<div>demo gateway</div>} />
+          <Route path="/payment/initialize" element={<div>payment initialization</div>} />
         </Routes>
       </I18nProvider>
     </MemoryRouter>,
@@ -102,7 +103,7 @@ describe('RegisterPage', () => {
     });
     expect(payload.slug).toMatch(/^selam-mart-[a-z0-9]+$/);
 
-    await waitFor(() => expect(screen.getByText('landing page')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('payment initialization')).toBeInTheDocument());
   });
 
   it('rejects mismatched passwords without calling the API', async () => {

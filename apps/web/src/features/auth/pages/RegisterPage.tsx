@@ -237,7 +237,7 @@ export function RegisterPage() {
     setSubmitting(true);
     setError(null);
     try {
-      await apiOnboardBusiness({
+      const result = await apiOnboardBusiness({
         name: form.businessName.trim(),
         slug: businessSlugFor(form.businessName),
         type: INDUSTRY_TO_BUSINESS_TYPE[form.industry],
@@ -254,9 +254,12 @@ export function RegisterPage() {
         billingCycle: cycle.toUpperCase() as 'MONTHLY' | 'ANNUAL',
       });
 
-      // Registration complete - redirect to dashboard with 14-day trial active
-      // Payment will be required after trial ends
-      navigate('/', { replace: true });
+      // Redirect to Chapa payment initialization
+      const idempotencyKey = `${Date.now()}-${Math.random().toString(36).substring(2)}`;
+      navigate(
+        `/payment/initialize?businessId=${result.business.id}&planCode=${planId}&billingCycle=${cycle.toUpperCase()}&idempotencyKey=${idempotencyKey}`,
+        { replace: true },
+      );
     } catch (err) {
       setError(
         err instanceof ApiHttpError && (err.kind === 'conflict' || err.kind === 'not_found')
