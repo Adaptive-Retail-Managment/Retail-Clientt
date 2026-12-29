@@ -33,7 +33,9 @@ export function NotificationSettings() {
   const loadPreferences = async () => {
     setLoading(true);
     try {
-      const data = await apiRequestOrThrow<NotificationPreference[]>('/v1/notifications/preferences');
+      const data = await apiRequestOrThrow<NotificationPreference[]>(
+        '/v1/notifications/preferences',
+      );
       setPreferences(data || []);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : t('settings.notifications.loadError');
@@ -101,7 +103,11 @@ export function NotificationSettings() {
 
       <Card>
         <div style={{ marginBottom: '24px' }}>
-          <Button variant="secondary" onClick={() => void handleReset()} disabled={updating === 'reset'}>
+          <Button
+            variant="secondary"
+            onClick={() => void handleReset()}
+            disabled={updating === 'reset'}
+          >
             {t('settings.notifications.resetDefaults')}
           </Button>
         </div>
@@ -119,11 +125,17 @@ export function NotificationSettings() {
                     <button
                       type="button"
                       className={`settings-notif-toggle${pref?.isEnabled ? ' is-enabled' : ''}`}
-                      onClick={() => void handleToggle(channel, category.id, pref?.isEnabled ?? true)}
+                      onClick={() =>
+                        void handleToggle(channel, category.id, pref?.isEnabled ?? true)
+                      }
                       disabled={isUpdating}
                       aria-pressed={pref?.isEnabled ?? true}
                     >
-                      {isUpdating ? t('settings.working') : pref?.isEnabled ? 'Enabled' : 'Disabled'}
+                      {isUpdating
+                        ? t('settings.working')
+                        : pref?.isEnabled
+                          ? 'Enabled'
+                          : 'Disabled'}
                     </button>
                   </div>
                 );
