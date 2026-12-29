@@ -61,7 +61,7 @@ export function TopbarToolsDropdown() {
             <ThemeToggle />
           </div>
           <div className="topbar-tools-dropdown__item">
-            <LanguageSwitcher />
+            <LanguageSwitcher useFixedMenu />
           </div>
           <button
             type="button"

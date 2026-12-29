@@ -5,6 +5,8 @@ import { LOCALES, LOCALE_META, type Locale } from '../lib/i18n/locales';
 interface LanguageSwitcherProps {
   /** Use on dark headers/surfaces (e.g. landing navbar, demo navbar, auth promo). */
   onDark?: boolean;
+  /** Use fixed positioning for menu (needed when nested in another dropdown). */
+  useFixedMenu?: boolean;
 }
 
 /**
@@ -12,10 +14,12 @@ interface LanguageSwitcherProps {
  * with all six supported languages. Native names come from LOCALE_META so they
  * are never themselves translated.
  */
-export function LanguageSwitcher({ onDark = false }: LanguageSwitcherProps) {
+export function LanguageSwitcher({ onDark = false, useFixedMenu = false }: LanguageSwitcherProps) {
   const { locale, setLocale, t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [menuPosition, setMenuPosition] = useState<{ top: number; right: number } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -33,9 +37,20 @@ export function LanguageSwitcher({ onDark = false }: LanguageSwitcherProps) {
     };
   }, [open]);
 
+  // Calculate menu position for fixed positioning
+  useEffect(() => {
+    if (!open || !useFixedMenu || !triggerRef.current) return;
+    const rect = triggerRef.current.getBoundingClientRect();
+    setMenuPosition({
+      top: rect.bottom + 4,
+      right: window.innerWidth - rect.right,
+    });
+  }, [open, useFixedMenu]);
+
   return (
     <div className="language-switcher language-switcher--menu" ref={rootRef}>
       <button
+        ref={triggerRef}
         type="button"
         className={`language-switcher__trigger${onDark ? ' language-switcher__trigger--on-dark' : ''}`}
         aria-haspopup="listbox"
@@ -60,7 +75,16 @@ export function LanguageSwitcher({ onDark = false }: LanguageSwitcherProps) {
         </svg>
       </button>
       {open ? (
-        <ul className="language-switcher__menu" role="listbox" aria-label={t('language.label')}>
+        <ul
+          className="language-switcher__menu"
+          role="listbox"
+          aria-label={t('language.label')}
+          style={
+            useFixedMenu && menuPosition
+              ? { position: 'fixed', top: `${menuPosition.top}px`, right: `${menuPosition.right}px` }
+              : undefined
+          }
+        >
           {LOCALES.map((code: Locale) => {
             const meta = LOCALE_META[code];
             const selected = code === locale;
