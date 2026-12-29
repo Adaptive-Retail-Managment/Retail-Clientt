@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { useWorkspace } from '../../../app/contexts/workspace';
 import { useSession } from '../../../app/contexts/session';
@@ -39,11 +39,30 @@ export function BusinessContextSwitcher() {
   const { session } = useSession();
   const { can } = useActivePermissions();
   const [options, setOptions] = useState<SwitcherBusiness[]>([]);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
   const isDemo = getServiceMode() === 'demo';
   const planId = useDemoPlanId(workspace.activeBusinessId);
   const apiPlan = session.memberships.find(
     (m) => m.businessId === workspace.activeBusinessId,
   )?.plan;
+
+  // Close menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setIsMenuOpen(false);
+      }
+    };
+
+    if (isMenuOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isMenuOpen]);
 
   // Load options and refresh them whenever memberships change.
   useEffect(() => {
@@ -131,7 +150,7 @@ export function BusinessContextSwitcher() {
     isDemo && !demoBranchActivatable(index, maxBranches, branchId === effectiveBranchId);
 
   return (
-    <div className="context-switcher" data-tour="context-switcher">
+    <div className="context-switcher" ref={containerRef} data-tour="context-switcher">
       <label className="visually-hidden" htmlFor="business-select">
         {t('shell.context.business')}
       </label>
@@ -176,28 +195,60 @@ export function BusinessContextSwitcher() {
         <span className="context-switcher__branch">{current.branches[0]?.branchName}</span>
       ) : null}
 
-      <Link to="/new-business" className="context-switcher__new">
-        {t('shell.context.newBusiness')}
-      </Link>
+      <button
+        type="button"
+        className="context-switcher__menu-btn"
+        aria-label={t('shell.context.moreOptions')}
+        aria-expanded={isMenuOpen}
+        onClick={() => setIsMenuOpen((v) => !v)}
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="1" />
+          <circle cx="12" cy="5" r="1" />
+          <circle cx="12" cy="19" r="1" />
+        </svg>
+      </button>
 
-      {overLimit ? (
-        <span className="context-switcher__limit" title={t('demo.plan.branchUsageHint')}>
-          {t('demo.plan.branchUsage', {
-            used: branches.length,
-            max: maxBranches === Number.POSITIVE_INFINITY ? '∞' : maxBranches,
-          })}
-          {can('subscription.manage') ? (
-            <>
-              {' · '}
-              <Link to="/app/subscription">{t('demo.plan.upgradePlan')}</Link>
-            </>
-          ) : (
-            <>
-              {' · '}
-              {t('demo.plan.contactOwnerShort')}
-            </>
-          )}
-        </span>
+      {isMenuOpen ? (
+        <div className="context-switcher__menu">
+          <Link
+            to="/new-business"
+            className="context-switcher__menu-item"
+            onClick={() => setIsMenuOpen(false)}
+          >
+            {t('shell.context.newBusiness')}
+          </Link>
+
+          {overLimit ? (
+            <div className="context-switcher__menu-item context-switcher__menu-item--disabled">
+              {t('demo.plan.branchUsage', {
+                used: branches.length,
+                max: maxBranches === Number.POSITIVE_INFINITY ? '∞' : maxBranches,
+              })}
+              {can('subscription.manage') ? (
+                <Link
+                  to="/app/subscription"
+                  className="context-switcher__menu-link"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  {t('demo.plan.upgradePlan')}
+                </Link>
+              ) : (
+                <span>{t('demo.plan.contactOwnerShort')}</span>
+              )}
+            </div>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );
