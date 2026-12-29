@@ -888,7 +888,6 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
           templates={templates}
           categories={categories}
           productTypes={productTypes}
-          units={units}
           loading={!refsLoaded}
           onSelect={selectTemplate}
           onCustom={startCustomProduct}

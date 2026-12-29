@@ -1,29 +1,15 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from '../../../lib/i18n/i18n';
-import { Card, SearchableSelect, Skeleton } from '../../../components/ui';
-import type {
-  ProductCategory,
-  ProductTemplateRef,
-  ProductTypeOption,
-  UnitRef,
-} from '../api/catalog.types';
+import { Button, Card, SearchableSelect, Skeleton } from '../../../components/ui';
+import type { ProductCategory, ProductTemplateRef, ProductTypeOption } from '../api/catalog.types';
 
 interface ProductPickerProps {
   templates: ProductTemplateRef[];
   categories: ProductCategory[];
   productTypes: ProductTypeOption[];
-  units: UnitRef[];
   loading?: boolean;
   onSelect: (template: ProductTemplateRef) => void;
   onCustom: () => void;
-}
-
-function humanize(key: string): string {
-  return key
-    .split(/[-_/]+/)
-    .filter(Boolean)
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ');
 }
 
 /**
@@ -34,62 +20,47 @@ export function ProductPicker({
   templates,
   categories,
   productTypes,
-  units,
   loading,
   onSelect,
   onCustom,
 }: ProductPickerProps) {
   const { t } = useTranslation();
 
-  const categoryNameBySlug = useMemo(
-    () => new Map(categories.map((c) => [c.slug, c.name])),
-    [categories],
-  );
   const typeNameByKey = useMemo(
     () => new Map(productTypes.map((p) => [p.key, p.name])),
     [productTypes],
   );
-  const unitNameByCode = useMemo(
-    () => new Map(units.map((u) => [u.code.toUpperCase(), u.name])),
-    [units],
-  );
+  const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('');
+  const [typeFilter, setTypeFilter] = useState('');
 
-  const groupLabel = useMemo(
-    () => (tpl: ProductTemplateRef) =>
-      tpl.categoryKey
-        ? (categoryNameBySlug.get(tpl.categoryKey) ?? humanize(tpl.categoryKey))
-        : '—',
-    [categoryNameBySlug],
-  );
-
-  const templateOptions = useMemo(() => {
-    return templates.map((tpl) => {
+  const filteredTemplates = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return templates.filter((tpl) => {
+      if (categoryFilter && tpl.categoryKey !== categoryFilter) return false;
+      if (typeFilter && tpl.typeKey !== typeFilter) return false;
+      if (!query) return true;
       const typeName = tpl.typeKey ? typeNameByKey.get(tpl.typeKey) : undefined;
-      const unitName = tpl.unitCode ? unitNameByCode.get(tpl.unitCode.toUpperCase()) : undefined;
-      const meta = [typeName, unitName ?? tpl.unitCode, groupLabel(tpl)]
+      const searchable = [tpl.name, tpl.description, typeName, tpl.categoryKey]
         .filter(Boolean)
-        .join(' · ');
-      return {
-        value: tpl.id,
-        label: tpl.name,
-        hint: tpl.description ? `${tpl.description} - ${meta}` : meta,
-      };
+        .join(' ')
+        .toLowerCase();
+      return searchable.includes(query);
     });
-  }, [templates, categoryNameBySlug, typeNameByKey, unitNameByCode, groupLabel]);
+  }, [templates, search, categoryFilter, typeFilter, typeNameByKey]);
 
-  const [selectedTemplate, setSelectedTemplate] = useState('');
+  const categoryOptions = useMemo(
+    () =>
+      categories
+        .filter((category) => category.status === 'active')
+        .map((category) => ({ value: category.slug, label: category.name })),
+    [categories],
+  );
 
-  const handleTemplateChange = (value: string) => {
-    setSelectedTemplate(value);
-    if (value === 'custom') {
-      onCustom();
-    } else {
-      const tpl = templates.find((t) => t.id === value);
-      if (tpl) {
-        onSelect(tpl);
-      }
-    }
-  };
+  const typeOptions = useMemo(
+    () => productTypes.map((productType) => ({ value: productType.key, label: productType.name })),
+    [productTypes],
+  );
 
   return (
     <Card className="picker-card">
@@ -98,25 +69,75 @@ export function ProductPicker({
         <p className="form-section__empty">{t('catalog.picker.subtitle')}</p>
       </div>
 
+      <SearchableSelect
+        label={t('catalog.picker.filterType')}
+        value={typeFilter}
+        onChange={setTypeFilter}
+        options={typeOptions}
+        placeholder={t('catalog.picker.allTypes')}
+      />
+
       {loading ? (
         <div className="catalog-loading">
           <Skeleton height="3rem" />
         </div>
       ) : (
-        <SearchableSelect
-          label={t('catalog.picker.selectTemplate')}
-          value={selectedTemplate}
-          onChange={handleTemplateChange}
-          options={[
-            {
-              value: 'custom',
-              label: t('catalog.picker.customTitle'),
-              hint: t('catalog.picker.customHint'),
-            },
-            ...templateOptions,
-          ]}
-          placeholder={t('catalog.picker.searchPlaceholder')}
-        />
+        <>
+          <div className="picker-filters">
+            <label className="field">
+              <span className="field__label">Search products…</span>
+              <input
+                className="field__input"
+                aria-label="Search products…"
+                placeholder={t('catalog.picker.searchPlaceholder')}
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+            </label>
+          </div>
+
+          <div className="catalog-picker__categories" role="group" aria-label="Category">
+            <Button
+              variant={!categoryFilter ? 'primary' : 'secondary'}
+              className="btn--sm"
+              onClick={() => setCategoryFilter('')}
+            >
+              {t('catalog.picker.allCategories')}
+            </Button>
+            {categoryOptions.map((category) => (
+              <Button
+                key={category.value}
+                variant={categoryFilter === category.value ? 'primary' : 'secondary'}
+                className="btn--sm"
+                onClick={() => setCategoryFilter(category.value)}
+              >
+                {category.label}
+              </Button>
+            ))}
+          </div>
+
+          <div className="catalog-picker__templates">
+            {filteredTemplates.map((tpl) => (
+              <Button
+                key={tpl.id}
+                variant="secondary"
+                onClick={() => {
+                  onSelect(tpl);
+                }}
+              >
+                {tpl.name}
+              </Button>
+            ))}
+          </div>
+
+          {filteredTemplates.length === 0 ? (
+            <p className="form-section__empty">{t('catalog.picker.noMatch')}</p>
+          ) : null}
+
+          <Button variant="ghost" onClick={onCustom}>
+            {t('catalog.picker.customTitle')}
+          </Button>
+        </>
       )}
     </Card>
   );

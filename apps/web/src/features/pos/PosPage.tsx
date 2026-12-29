@@ -1258,7 +1258,7 @@ function CheckoutDialog({
           </Button>
           <Button
             onClick={() => void confirm()}
-            disabled={busy || insufficient || Object.keys(errors).length > 0}
+            disabled={busy || insufficient || Object.values(errors).some((error) => Boolean(error))}
             loading={busy}
           >
             {t('pos.confirmPayment', {

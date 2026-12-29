@@ -287,9 +287,9 @@ export function validateNumber(
 ): string | undefined {
   if (!isValidNumber(value)) return 'validation.error.invalidNumber';
   const num = typeof value === 'string' ? Number(value) : value;
+  if (integer && !Number.isInteger(num)) return 'validation.error.mustBeInteger';
   if (num < min) return 'validation.error.tooSmall';
   if (max !== undefined && num > max) return 'validation.error.tooLarge';
-  if (integer && !Number.isInteger(num)) return 'validation.error.mustBeInteger';
   return undefined;
 }
 
