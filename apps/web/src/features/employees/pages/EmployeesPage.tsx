@@ -37,6 +37,7 @@ import type {
 } from '../api/employees.types';
 import { DemoEmployeesError } from '../api/demo-employees.service';
 import { ContextualHelp } from '../../help/components/ContextualHelp';
+import { validateEmail, validatePhone, validateRequiredString } from '../../../lib/validation';
 import '../employees.css';
 
 const ROLE_OPTIONS: (EmployeeAccountRole | 'seller')[] = ['manager', 'cashier', 'seller'];
@@ -177,6 +178,35 @@ export function EmployeesPage() {
   };
 
   const submitForm = async () => {
+    // Validate form fields
+    const errors: Record<string, string> = {};
+    
+    // Validate full name
+    const nameError = validateRequiredString(form.fullName, 2, 100);
+    if (nameError) errors.fullName = t(nameError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
+    
+    // Validate email if inviting or if provided
+    if (inviting || form.email.trim()) {
+      const emailError = validateEmail(form.email);
+      if (emailError) errors.email = t(emailError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
+    }
+    
+    // Validate phone if provided
+    if (form.phone.trim()) {
+      const phoneError = validatePhone(form.phone);
+      if (phoneError) errors.phone = t(phoneError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
+    }
+    
+    // Validate branch selection
+    if (form.branchIds.length === 0) {
+      errors.branchIds = t('validation.error.atLeastOne');
+    }
+    
+    if (Object.keys(errors).length > 0) {
+      setFormError(Object.values(errors).join(', '));
+      return;
+    }
+    
     setFormError(null);
     setBusy(true);
     try {

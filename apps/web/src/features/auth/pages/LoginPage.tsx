@@ -7,7 +7,8 @@ import { ApiHttpError, ApiRequestError } from '../../../lib/api-client';
 import { BrandMark } from '../../../components/BrandMark';
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
 import { ThemeToggle } from '../../../components/ThemeToggle';
-import { Button, TextField } from '../../../components/ui';
+import { Button, ValidatedTextField } from '../../../components/ui';
+import { validateEmail } from '../../../lib/validation';
 import '../auth.css';
 
 const PROMO_POINTS = ['auth.split.point1', 'auth.split.point2', 'auth.split.point3'] as const;
@@ -32,6 +33,8 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
+  const [touched, setTouched] = useState({ email: false, password: false });
 
   const from = (location.state as { from?: string } | null)?.from;
 
@@ -44,6 +47,28 @@ export function LoginPage() {
   const submitApi = async (event: FormEvent) => {
     event.preventDefault();
     if (submitting) return;
+
+    // Validate all fields
+    const errors: { email?: string; password?: string } = {};
+    
+    if (!email.trim()) {
+      errors.email = 'validation.error.required';
+    } else {
+      const emailError = validateEmail(email);
+      if (emailError) errors.email = emailError;
+    }
+    
+    if (!password) {
+      errors.password = 'validation.error.required';
+    }
+
+    setFieldErrors(errors);
+    setTouched({ email: true, password: true });
+
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
+
     setSubmitting(true);
     setError(null);
     try {
@@ -61,6 +86,23 @@ export function LoginPage() {
       );
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleEmailBlur = () => {
+    setTouched((prev) => ({ ...prev, email: true }));
+    if (email.trim()) {
+      const emailError = validateEmail(email);
+      setFieldErrors((prev) => ({ ...prev, email: emailError || undefined }));
+    }
+  };
+
+  const handlePasswordBlur = () => {
+    setTouched((prev) => ({ ...prev, password: true }));
+    if (!password) {
+      setFieldErrors((prev) => ({ ...prev, password: 'validation.error.required' }));
+    } else {
+      setFieldErrors((prev) => ({ ...prev, password: undefined }));
     }
   };
 
@@ -130,7 +172,7 @@ export function LoginPage() {
           </header>
 
           <form className="auth__api-form" onSubmit={submitApi} noValidate={false}>
-            <TextField
+            <ValidatedTextField
               label={t('auth.api.email')}
               type="email"
               name="email"
@@ -138,16 +180,22 @@ export function LoginPage() {
               placeholder="owner@business.et"
               required
               value={email}
+              error={fieldErrors.email}
+              touched={touched.email}
               onChange={(e) => setEmail(e.target.value)}
+              onBlur={handleEmailBlur}
             />
-            <TextField
+            <ValidatedTextField
               label={t('auth.api.password')}
               type={showPassword ? 'text' : 'password'}
               name="password"
               autoComplete="current-password"
               required
               value={password}
+              error={fieldErrors.password}
+              touched={touched.password}
               onChange={(e) => setPassword(e.target.value)}
+              onBlur={handlePasswordBlur}
               endAdornment={
                 <button
                   type="button"
@@ -165,7 +213,7 @@ export function LoginPage() {
                 {error}
               </p>
             ) : null}
-            <Button type="submit" loading={submitting} disabled={submitting || !email || !password}>
+            <Button type="submit" loading={submitting} disabled={submitting}>
               {submitting ? t('auth.api.submitting') : t('auth.api.submit')}
             </Button>
             <p className="auth__hint">

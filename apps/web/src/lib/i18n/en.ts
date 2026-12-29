@@ -3268,6 +3268,28 @@ export const en = {
   'reports.finance.branches.expenses': 'OpEx',
   'reports.finance.branches.net': 'Net profit',
   'reports.finance.branches.empty': 'No branch activity in this period.',
+
+  // Shared validation errors
+  'validation.error.required': 'This field is required',
+  'validation.error.tooShort': 'Must be at least {min} characters',
+  'validation.error.tooLong': 'Must be at most {max} characters',
+  'validation.error.email': 'Enter a valid email address',
+  'validation.error.phone': 'Enter a valid phone number (7–15 digits)',
+  'validation.error.ethiopianPhone': 'Enter a valid Ethiopian phone number (+251XXXXXXXXX)',
+  'validation.error.sku': 'SKU must contain only letters, numbers, dashes, underscores, or dots',
+  'validation.error.invalidNumber': 'Enter a valid number',
+  'validation.error.tooSmall': 'Must be at least {min}',
+  'validation.error.tooLarge': 'Must be at most {max}',
+  'validation.error.mustBeInteger': 'Must be a whole number',
+  'validation.error.passwordTooShort': 'Password must be at least {min} characters',
+  'validation.error.passwordComplexity': 'Password must contain at least one letter and one number',
+  'validation.error.passwordMismatch': 'Passwords do not match',
+  'validation.error.invalidDate': 'Enter a valid date',
+  'validation.error.futureDate': 'Date cannot be in the future',
+  'validation.error.pastDate': 'Date cannot be in the past',
+  'validation.error.invalidRange': 'End date must be after start date',
+  'validation.error.invalidEnum': 'Select a valid option',
+  'validation.error.atLeastOne': 'Select at least one option',
 } as const;
 
 export type TranslationKey = keyof typeof en;
