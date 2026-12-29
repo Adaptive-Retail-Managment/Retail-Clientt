@@ -1,5 +1,3 @@
-import type { AppRole } from '../../../app/contexts/session';
-
 /**
  * Employees domain — staff directory for a business.
  *
@@ -16,7 +14,7 @@ import type { AppRole } from '../../../app/contexts/session';
  * - Seller: Physical-only staff without digital account (role = undefined)
  */
 
-export type EmployeeAccountRole = Exclude<AppRole, 'owner'>;
+export type EmployeeAccountRole = 'manager' | 'cashier';
 
 export type EmployeeStatus = 'active' | 'invited' | 'deactivated';
 
@@ -72,4 +70,8 @@ export interface EmployeesService {
   ): Promise<EmployeeRecord>;
   /** Create an invited employee record that will claim a digital account. */
   invite(businessId: string, input: EmployeeInput & { email: string }): Promise<EmployeeRecord>;
+  /** Resend an invitation email for a pending invitation. */
+  resendInvitation(businessId: string, employeeId: string): Promise<void>;
+  /** Revoke a pending invitation. */
+  revokeInvitation(businessId: string, employeeId: string): Promise<void>;
 }
