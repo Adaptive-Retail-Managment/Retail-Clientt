@@ -16,6 +16,7 @@ import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
 import { VerifyEmailPage } from '../features/auth/pages/VerifyEmailPage';
 import { ResendVerificationPage } from '../features/auth/pages/ResendVerificationPage';
+import { AcceptInvitationPage } from '../features/auth/pages/AcceptInvitationPage';
 import { DashboardPage } from '../features/dashboard/pages/DashboardPage';
 import { AppLayout } from '../features/shell/AppLayout';
 import { PosPage } from '../features/pos/PosPage';
@@ -109,6 +110,10 @@ const routes = [
   {
     path: '/resend-verification',
     element: <ResendVerificationPage />,
+  },
+  {
+    path: '/accept-invitation',
+    element: <AcceptInvitationPage />,
   },
   {
     // Chapa browser return URL — verifies server-side, never trusts params.

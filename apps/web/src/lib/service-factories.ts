@@ -35,6 +35,7 @@ import type { NotificationsService } from '../features/notifications/api/notific
 import { DemoNotificationsService } from '../features/notifications/api/demo-notifications.service';
 import type { EmployeesService } from '../features/employees/api/employees.types';
 import { DemoEmployeesService } from '../features/employees/api/demo-employees.service';
+import { ApiEmployeesService } from '../features/employees/api/api-employees.service';
 import type { FinanceService } from '../features/finance/api/finance.service';
 import { ApiFinanceService } from '../features/finance/api/api-finance.service';
 import { DemoFinanceService } from '../features/finance/api/demo-finance.service';
@@ -187,8 +188,7 @@ export function createNotificationsService(actor: ReportsActor): NotificationsSe
  */
 export function createEmployeesService(actor: ReportsActor): EmployeesService {
   const mode = getServiceMode();
-  if (mode === 'api' || mode === 'demo-api')
-    return unavailableService<EmployeesService>('ApiEmployeesService');
+  if (mode === 'api' || mode === 'demo-api') return new ApiEmployeesService();
   return new DemoEmployeesService(actor);
 }
 
