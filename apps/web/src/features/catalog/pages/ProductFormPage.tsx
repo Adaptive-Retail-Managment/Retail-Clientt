@@ -276,12 +276,6 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
   const [hydrated, setHydrated] = useState(false);
   /** Create-mode step: pick a template/custom product first, then details. */
   const [phase, setPhase] = useState<'choose' | 'details'>(isEdit ? 'details' : 'choose');
-  /** Set after a successful create — drives the post-save stock CTA. */
-  const [created, setCreated] = useState<{
-    id: string;
-    name: string;
-    variantId?: string;
-  } | null>(null);
   /** Category name typed into the picker awaiting explicit creation. */
   const [pendingCategory, setPendingCategory] = useState('');
   const [creatingCategory, setCreatingCategory] = useState(false);
@@ -739,32 +733,16 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
         const saved = await service.createProduct(businessId, input);
         push(t('catalog.toast.created', { name: saved.name }), 'success');
 
-        // If initial stock was provided, create a stock receipt
+        // Always navigate to receiving page for new products
+        // The receiving page will handle creating the stock receipt
         const initialStock = num(form.initialStock);
-        const variantStocks = form.variants
-          .filter((v) => v.status !== 'archived' && num(v.initialStock))
-          .map((v) => ({ variantId: v.id, quantity: num(v.initialStock) ?? 0 }));
-
-        if (initialStock || variantStocks.length > 0) {
-          // Navigate to stock receiving with the product pre-selected
-          // The receiving page will handle creating the stock receipt
-          navigate(
-            `/app/inventory/receiving?productId=${saved.id}${
-              saved.variants[0]?.id ? `&variantId=${saved.variants[0]?.id}` : ''
-            }${
-              initialStock ? `&initialQuantity=${initialStock}` : ''
-            }`,
-          );
-        } else {
-          // Stock stays a separate operation — offer the next step instead of
-          // silently navigating away. The default (first) variant carries the
-          // product-level stock, so it is the receiving preselection.
-          setCreated({
-            id: saved.id,
-            name: saved.name,
-            variantId: saved.variants[0]?.id,
-          });
-        }
+        navigate(
+          `/app/inventory/receiving?productId=${saved.id}${
+            saved.variants[0]?.id ? `&variantId=${saved.variants[0]?.id}` : ''
+          }${
+            initialStock ? `&initialQuantity=${initialStock}` : ''
+          }`,
+        );
       }
     } catch (error) {
       if (error instanceof DemoCatalogError && error.code === 'DUPLICATE_SKU') {
@@ -809,48 +787,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
     );
   }
 
-  if (created) {
-    return (
-      <div className="catalog-form">
-        <Card>
-          <h1 className="form-section__title">{t('catalog.form.savedTitle')}</h1>
-          <p className="form-section__empty">
-            {t('catalog.form.savedBody', { name: created.name })}
-          </p>
-          <div className="catalog-form__actions">
-            <Button
-              variant="primary"
-              onClick={() =>
-                navigate(
-                  `/app/inventory/receiving?productId=${created.id}${
-                    created.variantId ? `&variantId=${created.variantId}` : ''
-                  }`,
-                )
-              }
-            >
-              {t('catalog.form.receiveStock')}
-            </Button>
-            <Button variant="secondary" onClick={() => navigate('/app/inventory/stock')}>
-              {t('catalog.form.goToInventory')}
-            </Button>
-            <Button variant="secondary" onClick={() => navigate(`/app/products/${created.id}`)}>
-              {t('catalog.form.viewProduct')}
-            </Button>
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setCreated(null);
-                setForm(EMPTY_FORM);
-                setPhase('choose');
-              }}
-            >
-              {t('catalog.form.addAnother')}
-            </Button>
-          </div>
-        </Card>
-      </div>
-    );
-  }
+
 
   /** Custom brand values are persisted as business-scoped Brand rows. */
   const onBrandPick = (v: string) => {
