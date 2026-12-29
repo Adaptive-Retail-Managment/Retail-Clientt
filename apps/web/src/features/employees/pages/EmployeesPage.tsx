@@ -118,7 +118,9 @@ export function EmployeesPage() {
 
   // Subscription enforcement for Starter plan
   const membership = session.memberships.find((m) => m.businessId === businessId);
-  const hasEmployeeFeature = apiPlanAllows(membership?.plan || undefined, ['subscription.feature.employees']);
+  const hasEmployeeFeature = apiPlanAllows(membership?.plan || undefined, [
+    'subscription.feature.employees',
+  ]);
   const isStarterPlan = membership?.plan?.code === 'STARTER';
 
   const [search, setSearch] = useState('');
@@ -133,8 +135,18 @@ export function EmployeesPage() {
     }),
     [search, statusFilter, roleFilter],
   );
-  const { status, items, canManage, refresh, create, invite, update, setStatus, resendInvitation, revokeInvitation } =
-    useEmployees(appliedFilter);
+  const {
+    status,
+    items,
+    canManage,
+    refresh,
+    create,
+    invite,
+    update,
+    setStatus,
+    resendInvitation,
+    revokeInvitation,
+  } = useEmployees(appliedFilter);
 
   const [branches, setBranches] = useState<BusinessBranch[]>([]);
   useEffect(() => {
@@ -625,7 +637,11 @@ export function EmployeesPage() {
         title={t('employees.dialog.inviteTitle')}
         footer={
           <>
-            <Button variant="secondary" onClick={() => setInviteFormOpen(false)} disabled={inviteBusy}>
+            <Button
+              variant="secondary"
+              onClick={() => setInviteFormOpen(false)}
+              disabled={inviteBusy}
+            >
               {t('ui.dialog.cancel')}
             </Button>
             <Button
@@ -714,7 +730,11 @@ export function EmployeesPage() {
         title={t('employees.dialog.physicalTitle')}
         footer={
           <>
-            <Button variant="secondary" onClick={() => setPhysicalFormOpen(false)} disabled={physicalBusy}>
+            <Button
+              variant="secondary"
+              onClick={() => setPhysicalFormOpen(false)}
+              disabled={physicalBusy}
+            >
               {t('ui.dialog.cancel')}
             </Button>
             <Button
@@ -738,9 +758,7 @@ export function EmployeesPage() {
         >
           {physicalFormError ? <Alert tone="danger">{physicalFormError}</Alert> : null}
 
-          <Alert tone="info">
-            {t('employees.dialog.physicalHint')}
-          </Alert>
+          <Alert tone="info">{t('employees.dialog.physicalHint')}</Alert>
 
           <FormSection>
             <TextField
@@ -775,8 +793,6 @@ export function EmployeesPage() {
               </FormGrid>
             )}
           </FormSection>
-
-
         </Form>
       </Dialog>
 
@@ -850,7 +866,9 @@ export function EmployeesPage() {
                     role: e.target.value as EmployeeAccountRole,
                   }))
                 }
-                hint={editForm.role ? t('employees.form.roleHint') : t('employees.form.roleHintSeller')}
+                hint={
+                  editForm.role ? t('employees.form.roleHint') : t('employees.form.roleHintSeller')
+                }
                 options={[
                   { value: 'manager', label: t('employees.role.manager') },
                   { value: 'cashier', label: t('employees.role.cashier') },

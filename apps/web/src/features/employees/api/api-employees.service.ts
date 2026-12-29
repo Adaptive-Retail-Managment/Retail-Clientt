@@ -64,7 +64,8 @@ export class ApiEmployeesService implements EmployeesService {
   async list(businessId: string, filter?: EmployeeListFilter): Promise<EmployeeRecord[]> {
     const params = new URLSearchParams();
     if (filter?.search) params.set('search', filter.search);
-    if (filter?.status && filter.status !== 'all') params.set('status', filter.status.toUpperCase());
+    if (filter?.status && filter.status !== 'all')
+      params.set('status', filter.status.toUpperCase());
 
     const response = await apiRequestOrThrow<ApiEmployeeResponse[]>(
       `${API_V1}/businesses/${businessId}/employees?${params.toString()}`,
@@ -137,7 +138,10 @@ export class ApiEmployeesService implements EmployeesService {
     return fromApiEmployee(response);
   }
 
-  async invite(businessId: string, input: EmployeeInput & { email: string }): Promise<EmployeeRecord> {
+  async invite(
+    businessId: string,
+    input: EmployeeInput & { email: string },
+  ): Promise<EmployeeRecord> {
     const invitationDto: ApiCreateInvitationDto = {
       fullName: input.fullName,
       email: input.email,

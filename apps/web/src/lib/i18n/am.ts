@@ -2009,7 +2009,8 @@ export const am: Record<TranslationKey, string> = {
   'employees.loading': 'ሰራተኞች በመጫን ላይ…',
   'employees.forbidden.title': 'መዳረሻ የለም',
   'employees.forbidden.sub': 'ሰራተኞችን ለማስተዳደር employees.manage ፍቃድ ያስፈልጋል።',
-  'employees.forbidden.starterUpgrade': 'በስታርተር ዕቅድ ሰራተኞችን መቆጣጠር አይቻልም። ለሰራተኞች ለመቆጣጠር ወደ ግሮዝ ወይም ቢዘነስ ይሸለፉ።',
+  'employees.forbidden.starterUpgrade':
+    'በስታርተር ዕቅድ ሰራተኞችን መቆጣጠር አይቻልም። ለሰራተኞች ለመቆጣጠር ወደ ግሮዝ ወይም ቢዘነስ ይሸለፉ።',
   'employees.forbidden.planRequired': 'ሰራተኞችን መቆጣጠር በአሁኑዎ ዕቅድ አይቻልም።',
   'employees.forbidden.upgrade': 'ዕቅድ አሸልፍ',
   'employees.empty.title': 'እስካሁን ሰራተኛ የለም',

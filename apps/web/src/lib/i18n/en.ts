@@ -2046,9 +2046,11 @@ export const en = {
   'employees.actions.salary': 'Salary',
   'employees.addChoice.description': 'Choose how you want to add this person to your team:',
   'employees.addChoice.invite.title': 'Invite a digital employee',
-  'employees.addChoice.invite.description': 'They will receive an email to create an account and access Modern Manage.',
+  'employees.addChoice.invite.description':
+    'They will receive an email to create an account and access Modern Manage.',
   'employees.addChoice.physical.title': 'Add a physical worker',
-  'employees.addChoice.physical.description': 'No login or email needed — for staff who work in-store only.',
+  'employees.addChoice.physical.description':
+    'No login or email needed — for staff who work in-store only.',
   'employees.filters.search': 'Search',
   'employees.filters.searchPlaceholder': 'Name, code, email or phone',
   'employees.filters.status': 'Status',
@@ -2073,7 +2075,8 @@ export const en = {
   'employees.loading': 'Loading employees…',
   'employees.forbidden.title': 'No access',
   'employees.forbidden.sub': 'Managing employees requires the employees.manage permission.',
-  'employees.forbidden.starterUpgrade': 'Employee management is not available on the Starter plan. Upgrade to Growth or Business to manage staff.',
+  'employees.forbidden.starterUpgrade':
+    'Employee management is not available on the Starter plan. Upgrade to Growth or Business to manage staff.',
   'employees.forbidden.planRequired': 'Employee management is not available on your current plan.',
   'employees.forbidden.upgrade': 'Upgrade subscription',
   'employees.empty.title': 'No employees yet',

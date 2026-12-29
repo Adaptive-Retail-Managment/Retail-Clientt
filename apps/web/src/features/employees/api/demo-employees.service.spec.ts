@@ -172,10 +172,10 @@ describe('DemoEmployeesService', () => {
       branchIds: ['br1'],
     });
     const originalUpdatedAt = inv.updatedAt;
-    
+
     // Wait a bit to ensure timestamp changes
     await new Promise((resolve) => setTimeout(resolve, 10));
-    
+
     await svc.resendInvitation(BIZ, inv.id);
     const all = await svc.list(BIZ);
     const updated = all.find((e) => e.id === inv.id);
@@ -201,7 +201,7 @@ describe('DemoEmployeesService', () => {
       role: 'manager',
       branchIds: ['br1'],
     });
-    
+
     await svc.revokeInvitation(BIZ, inv.id);
     const all = await svc.list(BIZ);
     const revoked = all.find((e) => e.id === inv.id);
