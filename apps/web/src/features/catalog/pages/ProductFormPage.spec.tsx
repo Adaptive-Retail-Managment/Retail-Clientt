@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useEffect } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { I18nProvider } from '../../../lib/i18n/i18n';
 import { ToastProvider } from '../../../components/ui';
 import { WorkspaceProvider, useWorkspace } from '../../../app/contexts/workspace';
@@ -53,8 +53,9 @@ function renderForm(path = '/app/products/new', businessId = 'biz-demo-grocery')
   const service = new DemoCatalogService(
     new DemoDatabase(undefined, `arp-form-test-${++dbCounter}`),
   );
+  window.history.replaceState({}, '', path);
   render(
-    <MemoryRouter initialEntries={[path]}>
+    <BrowserRouter>
       <I18nProvider>
         <ToastProvider>
           <WorkspaceProvider>
@@ -65,11 +66,12 @@ function renderForm(path = '/app/products/new', businessId = 'biz-demo-grocery')
                 path="/app/products/:productId/edit"
                 element={<ProductFormPage service={service} />}
               />
+              <Route path="/app/inventory/receiving" element={<div>Receiving</div>} />
             </Routes>
           </WorkspaceProvider>
         </ToastProvider>
       </I18nProvider>
-    </MemoryRouter>,
+    </BrowserRouter>,
   );
   return service;
 }
