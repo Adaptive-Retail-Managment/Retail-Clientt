@@ -298,14 +298,13 @@ describe('ProductFormPage — selection-first UX', () => {
     fireEvent.change(screen.getByLabelText('Product name'), {
       target: { value: 'Test Soap' },
     });
-    fireEvent.change(screen.getByLabelText('SKU / product ID'), {
-      target: { value: 'TEST-SOAP-1' },
-    });
+    // SKU is now auto-generated and read-only, so we don't set it manually
     fireEvent.click(screen.getByRole('button', { name: 'Create product' }));
 
-    expect(await screen.findByText('Product created')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Receive stock' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Go to inventory' })).toBeInTheDocument();
+    // After creation, navigates to receiving page
+    await waitFor(() => {
+      expect(window.location.pathname).toContain('/inventory/receiving');
+    });
 
     // The product exists but holds zero stock — creation never adds inventory.
     const page = await service.listProducts('biz-demo-grocery', { q: 'Test Soap' });
@@ -318,7 +317,10 @@ describe('ProductFormPage — selection-first UX', () => {
     await waitFor(() => {
       expect(screen.getByLabelText('Product name')).not.toHaveValue('');
     });
-    expect(screen.getByLabelText('SKU / product ID')).toHaveValue('GR-TEFF-1KG');
+    // SKU is now read-only in edit mode
+    const skuField = screen.getByLabelText('SKU / product ID');
+    expect(skuField).toHaveValue('GR-TEFF-1KG');
+    expect(skuField).toBeDisabled();
     // Edit mode hides the template picker.
     expect(screen.queryByLabelText('Search products…')).not.toBeInTheDocument();
   });
@@ -511,13 +513,15 @@ describe('ProductFormPage — structured industry attributes', () => {
     fireEvent.change(screen.getByLabelText('Product name'), {
       target: { value: 'Multi Use Balm' },
     });
-    fireEvent.change(screen.getByLabelText('SKU / product ID'), {
-      target: { value: 'MULTI-BALM-1' },
-    });
+    // SKU is now auto-generated and read-only
     fireEvent.change(screen.getByLabelText('Selling price'), { target: { value: '10' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create product' }));
 
-    expect(await screen.findByText('Product created')).toBeInTheDocument();
+    // After creation, navigates to receiving page
+    await waitFor(() => {
+      expect(window.location.pathname).toContain('/inventory/receiving');
+    });
+
     const page = await service.listProducts('biz-demo-cosmetics', { q: 'Multi Use Balm' });
     expect(page.items).toHaveLength(1);
     expect(page.items[0]!.attributes?.intendedUse).toBe('face, body');
@@ -574,12 +578,15 @@ describe('ProductFormPage — variants', () => {
     fireEvent.change(screen.getByLabelText('Product name'), {
       target: { value: 'Plain Rice' },
     });
-    fireEvent.change(screen.getByLabelText('SKU / product ID'), {
-      target: { value: 'RICE-PLAIN' },
-    });
+    // SKU is now auto-generated and read-only
     fireEvent.change(screen.getByLabelText('Selling price'), { target: { value: '30' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create product' }));
-    expect(await screen.findByText('Product created')).toBeInTheDocument();
+
+    // After creation, navigates to receiving page
+    await waitFor(() => {
+      expect(window.location.pathname).toContain('/inventory/receiving');
+    });
+
     const page = await service.listProducts('biz-demo-grocery', { q: 'Plain Rice' });
     expect(page.items[0]!.variants.filter((v) => v.status !== 'archived')).toHaveLength(0);
   });
