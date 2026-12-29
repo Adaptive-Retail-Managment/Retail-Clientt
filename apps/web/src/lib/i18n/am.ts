@@ -80,6 +80,8 @@ export const am: Record<TranslationKey, string> = {
   'shell.breadcrumbs': 'የመንገድ መለያዎች',
   'shell.context.business': 'ንግድ',
   'shell.context.none': 'ንግድ ይምረጡ',
+  'shell.context.moreOptions': 'ተጨማሪ አማራጮች',
+  'shell.tools.settings': 'ቅንብሮች',
   'shell.user': 'መለያ',
   'shell.modulePlanned': 'ይህ ሞጁል ታቅዷል ግን እስካሁን አይገኝም።',
   'onboarding.nav': 'የንግድ ማዋቀር',
