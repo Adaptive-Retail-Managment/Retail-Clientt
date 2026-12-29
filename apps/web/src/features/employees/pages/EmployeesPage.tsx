@@ -40,6 +40,7 @@ import type {
 import { DemoEmployeesError } from '../api/demo-employees.service';
 import { ContextualHelp } from '../../help/components/ContextualHelp';
 import { apiPlanAllows } from '../../subscription/api/plan-entitlements';
+import { validateEmail, validatePhone, validateRequiredString } from '../../../lib/validation';
 import '../employees.css';
 
 const ROLE_OPTIONS: EmployeeAccountRole[] = ['manager', 'cashier'];
@@ -234,6 +235,23 @@ export function EmployeesPage() {
   };
 
   const submitInvite = async () => {
+    const errors: Record<string, string> = {};
+    const nameError = validateRequiredString(inviteForm.fullName, 2, 100);
+    if (nameError) errors.fullName = t(nameError as TranslationKey);
+    const emailError = validateEmail(inviteForm.email);
+    if (emailError) errors.email = t(emailError as TranslationKey);
+    if (inviteForm.phone.trim()) {
+      const phoneError = validatePhone(inviteForm.phone);
+      if (phoneError) errors.phone = t(phoneError as TranslationKey);
+    }
+    if (inviteForm.branchIds.length === 0) {
+      errors.branchIds = t('validation.error.atLeastOne');
+    }
+    if (Object.keys(errors).length > 0) {
+      setInviteFormError(Object.values(errors).join(', '));
+      return;
+    }
+
     setInviteFormError(null);
     setInviteBusy(true);
     try {
@@ -255,6 +273,21 @@ export function EmployeesPage() {
   };
 
   const submitPhysical = async () => {
+    const errors: Record<string, string> = {};
+    const nameError = validateRequiredString(physicalForm.fullName, 2, 100);
+    if (nameError) errors.fullName = t(nameError as TranslationKey);
+    if (physicalForm.phone.trim()) {
+      const phoneError = validatePhone(physicalForm.phone);
+      if (phoneError) errors.phone = t(phoneError as TranslationKey);
+    }
+    if (physicalForm.branchIds.length === 0) {
+      errors.branchIds = t('validation.error.atLeastOne');
+    }
+    if (Object.keys(errors).length > 0) {
+      setPhysicalFormError(Object.values(errors).join(', '));
+      return;
+    }
+
     setPhysicalFormError(null);
     setPhysicalBusy(true);
     try {
@@ -278,6 +311,25 @@ export function EmployeesPage() {
   };
 
   const submitEdit = async () => {
+    const errors: Record<string, string> = {};
+    const nameError = validateRequiredString(editForm.fullName, 2, 100);
+    if (nameError) errors.fullName = t(nameError as TranslationKey);
+    if (editForm.email.trim()) {
+      const emailError = validateEmail(editForm.email);
+      if (emailError) errors.email = t(emailError as TranslationKey);
+    }
+    if (editForm.phone.trim()) {
+      const phoneError = validatePhone(editForm.phone);
+      if (phoneError) errors.phone = t(phoneError as TranslationKey);
+    }
+    if (editForm.branchIds.length === 0) {
+      errors.branchIds = t('validation.error.atLeastOne');
+    }
+    if (Object.keys(errors).length > 0) {
+      setEditFormError(Object.values(errors).join(', '));
+      return;
+    }
+
     setEditFormError(null);
     setEditBusy(true);
     try {

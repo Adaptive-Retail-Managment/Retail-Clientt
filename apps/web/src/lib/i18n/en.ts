@@ -78,6 +78,8 @@ export const en = {
   'shell.context.business': 'Business',
   'shell.context.branch': 'Branch',
   'shell.context.none': 'Select business',
+  'shell.context.moreOptions': 'More options',
+  'shell.tools.settings': 'Settings',
   'shell.user': 'Account',
   'shell.modulePlanned': 'This module is planned and not yet available.',
   'onboarding.nav': 'Business setup',
@@ -696,6 +698,7 @@ export const en = {
   'catalog.picker.title': 'Choose a product',
   'catalog.picker.subtitle':
     'Search or browse the catalogue — selecting an item prefills the details for you.',
+  'catalog.picker.selectTemplate': 'Select a product template',
   'catalog.picker.searchPlaceholder': 'Search by name, type or category…',
   'catalog.picker.filterType': 'Product type',
   'catalog.picker.allTypes': 'All product types',
@@ -738,11 +741,13 @@ export const en = {
   'catalog.form.sectionInventory': 'Inventory attributes',
   'catalog.form.sectionVariants': 'Variants',
   'catalog.form.name': 'Product name',
+  'catalog.form.namePlaceholder': 'Search or type a product name…',
   'catalog.form.sku': 'SKU / product ID',
   'catalog.form.skuHint': 'Unique within this business.',
   'catalog.form.categoryOptional': 'Catalog grouping (optional)',
   'catalog.form.productTypeHint':
     'Choose the product type to show relevant details such as sizes and colors.',
+  'catalog.form.skuAutoHint': 'Auto-generated from product name.',
   'catalog.form.category': 'Category',
   'catalog.form.brand': 'Brand',
   'catalog.form.brandPlaceholder': 'Search or type a new brand…',
@@ -754,7 +759,7 @@ export const en = {
   'catalog.form.createCategory': 'Create category',
   'catalog.form.suggestSku': 'Suggest SKU',
   'catalog.form.noStockNote':
-    'Saving this product does not add stock — receive inventory separately after saving.',
+    'You can add initial stock below. For existing products, manage stock through inventory.',
   'catalog.form.noAttributes': 'No industry attributes are defined for this business yet.',
   'catalog.form.productType': 'Product type',
   'catalog.form.productTypePlaceholder': 'Search or choose a product type…',
@@ -775,6 +780,8 @@ export const en = {
   'catalog.form.shelfLifeHint': 'Optional — days until expiry.',
   'catalog.form.reorderLevel': 'Reorder level',
   'catalog.form.reorderHint': 'Low-stock threshold.',
+  'catalog.form.initialStock': 'Initial stock',
+  'catalog.form.initialStockHint': 'Available units when adding this product.',
   'catalog.form.addVariant': 'Add variant',
   'catalog.form.noVariants': 'No variants — this is a single-SKU product.',
   'catalog.form.variantName': 'Variant name',
@@ -789,7 +796,8 @@ export const en = {
   'catalog.form.variantsDisabledHint':
     'Variants are off — this sells as a single SKU. Existing variants are archived when you save.',
   'catalog.form.variantAxesHint':
-    'Pick values for each option, then generate every combination. You can fine-tune each variant below.',
+    'Pick a value for each variant option, then generate every combination. You can fine-tune each variant below.',
+  'catalog.form.selectVariantValue': 'Select value…',
   'catalog.form.generateVariants': 'Generate combinations',
   'catalog.form.variantSkuAuto': 'Auto',
   'catalog.form.variantSkuAutoHint': 'Leave blank to generate a unique SKU automatically.',
@@ -3281,6 +3289,28 @@ export const en = {
   'reports.finance.branches.expenses': 'OpEx',
   'reports.finance.branches.net': 'Net profit',
   'reports.finance.branches.empty': 'No branch activity in this period.',
+
+  // Shared validation errors
+  'validation.error.required': 'This field is required',
+  'validation.error.tooShort': 'Must be at least {min} characters',
+  'validation.error.tooLong': 'Must be at most {max} characters',
+  'validation.error.email': 'Enter a valid email address',
+  'validation.error.phone': 'Enter a valid phone number (7–15 digits)',
+  'validation.error.ethiopianPhone': 'Enter a valid Ethiopian phone number (+251XXXXXXXXX)',
+  'validation.error.sku': 'SKU must contain only letters, numbers, dashes, underscores, or dots',
+  'validation.error.invalidNumber': 'Enter a valid number',
+  'validation.error.tooSmall': 'Must be at least {min}',
+  'validation.error.tooLarge': 'Must be at most {max}',
+  'validation.error.mustBeInteger': 'Must be a whole number',
+  'validation.error.passwordTooShort': 'Password must be at least {min} characters',
+  'validation.error.passwordComplexity': 'Password must contain at least one letter and one number',
+  'validation.error.passwordMismatch': 'Passwords do not match',
+  'validation.error.invalidDate': 'Enter a valid date',
+  'validation.error.futureDate': 'Date cannot be in the future',
+  'validation.error.pastDate': 'Date cannot be in the past',
+  'validation.error.invalidRange': 'End date must be after start date',
+  'validation.error.invalidEnum': 'Select a valid option',
+  'validation.error.atLeastOne': 'Select at least one option',
 } as const;
 
 export type TranslationKey = keyof typeof en;

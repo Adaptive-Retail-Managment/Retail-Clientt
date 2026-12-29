@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useEffect } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { I18nProvider } from '../../../lib/i18n/i18n';
 import { ToastProvider } from '../../../components/ui';
 import { WorkspaceProvider, useWorkspace } from '../../../app/contexts/workspace';
@@ -53,8 +53,9 @@ function renderForm(path = '/app/products/new', businessId = 'biz-demo-grocery')
   const service = new DemoCatalogService(
     new DemoDatabase(undefined, `arp-form-test-${++dbCounter}`),
   );
+  window.history.replaceState({}, '', path);
   render(
-    <MemoryRouter initialEntries={[path]}>
+    <BrowserRouter>
       <I18nProvider>
         <ToastProvider>
           <WorkspaceProvider>
@@ -65,11 +66,12 @@ function renderForm(path = '/app/products/new', businessId = 'biz-demo-grocery')
                 path="/app/products/:productId/edit"
                 element={<ProductFormPage service={service} />}
               />
+              <Route path="/app/inventory/receiving" element={<div>Receiving</div>} />
             </Routes>
           </WorkspaceProvider>
         </ToastProvider>
       </I18nProvider>
-    </MemoryRouter>,
+    </BrowserRouter>,
   );
   return service;
 }
@@ -295,17 +297,17 @@ describe('ProductFormPage — selection-first UX', () => {
   it('creates a product without stock and offers a receive-stock action', async () => {
     const service = renderForm();
     await enterCustomProduct();
-    fireEvent.change(screen.getByLabelText('Product name'), {
-      target: { value: 'Test Soap' },
-    });
-    fireEvent.change(screen.getByLabelText('SKU / product ID'), {
-      target: { value: 'TEST-SOAP-1' },
-    });
+    const nameInput = screen.getByLabelText('Product name');
+    fireEvent.change(nameInput, { target: { value: 'Test Soap' } });
+    // Click the custom option in the dropdown to select it
+    fireEvent.click(await screen.findByRole('button', { name: 'Test Soap' }));
+    // SKU is now auto-generated and read-only, so we don't set it manually
     fireEvent.click(screen.getByRole('button', { name: 'Create product' }));
 
-    expect(await screen.findByText('Product created')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Receive stock' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Go to inventory' })).toBeInTheDocument();
+    // After creation, navigates to receiving page
+    await waitFor(() => {
+      expect(window.location.pathname).toContain('/inventory/receiving');
+    });
 
     // The product exists but holds zero stock — creation never adds inventory.
     const page = await service.listProducts('biz-demo-grocery', { q: 'Test Soap' });
@@ -318,7 +320,10 @@ describe('ProductFormPage — selection-first UX', () => {
     await waitFor(() => {
       expect(screen.getByLabelText('Product name')).not.toHaveValue('');
     });
-    expect(screen.getByLabelText('SKU / product ID')).toHaveValue('GR-TEFF-1KG');
+    // SKU is now read-only in edit mode
+    const skuField = screen.getByLabelText('SKU / product ID');
+    expect(skuField).toHaveValue('GR-TEFF-1KG');
+    expect(skuField).toBeDisabled();
     // Edit mode hides the template picker.
     expect(screen.queryByLabelText('Search products…')).not.toBeInTheDocument();
   });
@@ -508,16 +513,19 @@ describe('ProductFormPage — structured industry attributes', () => {
     const select = input.closest('.sms-select')!;
     expect(select.querySelectorAll('.sms-chip')).toHaveLength(2);
 
-    fireEvent.change(screen.getByLabelText('Product name'), {
-      target: { value: 'Multi Use Balm' },
-    });
-    fireEvent.change(screen.getByLabelText('SKU / product ID'), {
-      target: { value: 'MULTI-BALM-1' },
-    });
+    const nameInput = screen.getByLabelText('Product name');
+    fireEvent.change(nameInput, { target: { value: 'Multi Use Balm' } });
+    // Click the custom option in the dropdown to select it
+    fireEvent.click(await screen.findByRole('button', { name: 'Multi Use Balm' }));
+    // SKU is now auto-generated and read-only
     fireEvent.change(screen.getByLabelText('Selling price'), { target: { value: '10' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create product' }));
 
-    expect(await screen.findByText('Product created')).toBeInTheDocument();
+    // After creation, navigates to receiving page
+    await waitFor(() => {
+      expect(window.location.pathname).toContain('/inventory/receiving');
+    });
+
     const page = await service.listProducts('biz-demo-cosmetics', { q: 'Multi Use Balm' });
     expect(page.items).toHaveLength(1);
     expect(page.items[0]!.attributes?.intendedUse).toBe('face, body');
@@ -571,15 +579,19 @@ describe('ProductFormPage — variants', () => {
   it('keeps simple products variant-free when the toggle stays off', async () => {
     const service = renderForm('/app/products/new', 'biz-demo-grocery');
     await enterCustomProduct();
-    fireEvent.change(screen.getByLabelText('Product name'), {
-      target: { value: 'Plain Rice' },
-    });
-    fireEvent.change(screen.getByLabelText('SKU / product ID'), {
-      target: { value: 'RICE-PLAIN' },
-    });
+    const nameInput = screen.getByLabelText('Product name');
+    fireEvent.change(nameInput, { target: { value: 'Plain Rice' } });
+    // Click the custom option in the dropdown to select it
+    fireEvent.click(await screen.findByRole('button', { name: 'Plain Rice' }));
+    // SKU is now auto-generated and read-only
     fireEvent.change(screen.getByLabelText('Selling price'), { target: { value: '30' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create product' }));
-    expect(await screen.findByText('Product created')).toBeInTheDocument();
+
+    // After creation, navigates to receiving page
+    await waitFor(() => {
+      expect(window.location.pathname).toContain('/inventory/receiving');
+    });
+
     const page = await service.listProducts('biz-demo-grocery', { q: 'Plain Rice' });
     expect(page.items[0]!.variants.filter((v) => v.status !== 'archived')).toHaveLength(0);
   });

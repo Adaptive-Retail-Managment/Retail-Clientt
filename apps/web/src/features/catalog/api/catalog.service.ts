@@ -13,6 +13,7 @@ import type {
   ProductTypeOption,
   UnitRef,
 } from './catalog.types';
+import type { IndustryProductSeed } from './industry-products';
 
 /**
  * Catalog service port. Pages consume this interface only — the demo
@@ -45,6 +46,8 @@ export interface CatalogService {
   listUnits(businessId: string): Promise<UnitRef[]>;
   /** PRODUCT attribute definitions with their option vocabularies. */
   listAttributeDefinitions(businessId: string): Promise<AttributeDefRef[]>;
+  /** Industry-specific product name references for the business's industry. */
+  listProductReferences(businessId: string): Promise<IndustryProductSeed[]>;
   createCategory(businessId: string, input: CategoryInput): Promise<ProductCategory>;
   setCategoryArchived(businessId: string, categoryId: string, archived: boolean): Promise<void>;
   getSummary(businessId: string): Promise<CatalogSummary>;

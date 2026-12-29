@@ -1,7 +1,5 @@
 import { useState } from 'react';
 import { Link, Outlet } from 'react-router-dom';
-import { LanguageSwitcher } from '../../components/LanguageSwitcher';
-import { ThemeToggle } from '../../components/ThemeToggle';
 import { DemoEnvironmentBanner } from '../../components/DemoEnvironmentBanner';
 import { useTranslation } from '../../lib/i18n/i18n';
 import { useSession } from '../../app/contexts/session';
@@ -9,10 +7,10 @@ import { getServiceMode } from '../../lib/service-mode';
 import { Sidebar } from './components/Sidebar';
 import { Breadcrumbs } from './components/Breadcrumbs';
 import { BusinessContextSwitcher } from './components/BusinessContextSwitcher';
-import { DemoExperienceSwitcher } from './components/DemoExperienceSwitcher';
+import { DemoModeDropdown } from './components/DemoModeDropdown';
 import { PlanIndicator } from './components/PlanIndicator';
+import { TopbarToolsDropdown } from './components/TopbarToolsDropdown';
 import { HelpOverlays } from '../help/components/HelpOverlays';
-import { useHelp } from '../help/help-context';
 import './shell.css';
 
 /**
@@ -23,7 +21,6 @@ import './shell.css';
 export function AppLayout() {
   const { t } = useTranslation();
   const { session, signOut } = useSession();
-  const { openHelpCenter } = useHelp();
   const [navOpen, setNavOpen] = useState(false);
 
   return (
@@ -52,49 +49,17 @@ export function AppLayout() {
           </button>
           <Breadcrumbs />
           <div className="app-topbar__tools">
-            {getServiceMode() === 'demo' ? (
-              <>
-                <span className="app-topbar__demo" title={t('shell.demo.title')}>
-                  {t('shell.demo.badge')}
-                </span>
-                <DemoExperienceSwitcher />
-              </>
-            ) : null}
+            {getServiceMode() === 'demo' ? <DemoModeDropdown /> : null}
             {getServiceMode() === 'demo-api' ? (
-              <>
-                <span
-                  className="app-topbar__demo app-topbar__demo--api"
-                  title={t('shell.demo.apiTitle')}
-                >
-                  {t('shell.demo.apiBadge')}
-                </span>
-              </>
+              <span
+                className="app-topbar__demo app-topbar__demo--api"
+                title={t('shell.demo.apiTitle')}
+              >
+                {t('shell.demo.apiBadge')}
+              </span>
             ) : null}
             <PlanIndicator />
             <BusinessContextSwitcher />
-            <button
-              type="button"
-              className="app-topbar__icon-btn help-trigger"
-              data-tour="topbar-help"
-              aria-label={t('help.center.open')}
-              onClick={() => openHelpCenter()}
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" />
-                <path d="M12 17h.01" />
-              </svg>
-            </button>
             <Link
               to="/app/notifications"
               className="app-topbar__icon-btn"
@@ -115,8 +80,7 @@ export function AppLayout() {
                 <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
               </svg>
             </Link>
-            <ThemeToggle />
-            <LanguageSwitcher />
+            <TopbarToolsDropdown />
             {session.status === 'authenticated' ? (
               <button type="button" className="app-topbar__user" onClick={signOut}>
                 <span className="app-topbar__avatar" aria-hidden="true">
