@@ -38,6 +38,7 @@ import type {
 } from '../api/catalog.types';
 import { useProduct } from '../hooks/use-catalog';
 import { ATTRIBUTE_LABELS, suggestSku, VARIANT_AXIS_KEYS_BY_TYPE } from '../api/product-options';
+import type { IndustryProductSeed } from '../api/industry-products';
 import { ProductPicker } from './ProductPicker';
 import { ContextualHelp } from '../../help/components/ContextualHelp';
 import '../catalog.css';
@@ -101,7 +102,7 @@ function newVariantRow(patch?: Partial<VariantRow>): VariantRow {
 interface FormState {
   name: string;
   description: string;
-  sku: string;
+  sku: string; // Auto-generated, read-only in UI
   categoryId: string;
   brand: string;
   productType: ProductType;
@@ -122,24 +123,29 @@ interface FormState {
 /** Sentinel option value for "no brand" — maps to an empty brand string. */
 const UNBRANDED_BRAND = '__unbranded__';
 
-const EMPTY_FORM: FormState = {
-  name: '',
-  description: '',
-  sku: '',
-  categoryId: '',
-  brand: '',
-  productType: 'standard',
-  productTypeKey: '',
-  costPrice: '',
-  sellingPrice: '',
-  compareAtPrice: '',
-  unit: 'piece',
-  isPerishable: false,
-  shelfLifeDays: '',
-  reorderLevel: '',
-  variants: [],
-  attributes: {},
-};
+// Helper to generate initial empty form
+function createEmptyForm(): FormState {
+  return {
+    name: '',
+    description: '',
+    sku: '',
+    categoryId: '',
+    brand: '',
+    productType: 'standard',
+    productTypeKey: '',
+    costPrice: '',
+    sellingPrice: '',
+    compareAtPrice: '',
+    unit: 'piece',
+    isPerishable: false,
+    shelfLifeDays: '',
+    reorderLevel: '',
+    variants: [],
+    attributes: {},
+  };
+}
+
+const EMPTY_FORM = createEmptyForm();
 
 /** Safety cap for axis-combination generation. */
 const MAX_GENERATED_VARIANTS = 200;
@@ -212,6 +218,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
   const [productTypes, setProductTypes] = useState<ProductTypeOption[]>([]);
   const [units, setUnits] = useState<UnitRef[]>([]);
   const [attrDefs, setAttrDefs] = useState<AttributeDefRef[]>([]);
+  const [productRefs, setProductRefs] = useState<IndustryProductSeed[]>([]);
   const [refsLoaded, setRefsLoaded] = useState(false);
   /** Business industry — scopes translated catalogue labels (P10). */
   const [industry, setIndustry] = useState<IndustryId>('grocery');
@@ -245,6 +252,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
       load(service.listProductTypes(businessId), setProductTypes),
       load(service.listUnits(businessId), setUnits),
       load(service.listAttributeDefinitions(businessId), setAttrDefs),
+      load(service.listProductReferences(businessId), setProductRefs),
     ]).then(() => {
       if (!cancelled) setRefsLoaded(true);
     });
@@ -330,6 +338,11 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
     [productTypes, catT],
   );
 
+  const productRefOptions = useMemo(
+    () => productRefs.map((p) => ({ value: p.name, label: p.name })),
+    [productRefs],
+  );
+
   /**
    * Attribute fields scoped by the selected industry product type (defs
    * without productTypeKeys apply to every type). Filtering only affects
@@ -395,12 +408,15 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
   const industryAttrDefs = useMemo(
     () =>
       visibleAttrDefs.filter((d) =>
-        industry === 'fashion' ||
+        // Exclude perishable - handled in inventory section
+        d.key !== 'perishable' &&
+        // Exclude variant axes based on industry and variantsEnabled state
+        (industry === 'fashion' ||
         industry === 'cosmetics' ||
         industry === 'pharmacy' ||
         industry === 'grocery'
           ? !variantsEnabled || !variantAxes.some((axis) => axis.key === d.key)
-          : !d.isVariantAxis,
+          : !d.isVariantAxis),
       ),
     [visibleAttrDefs, industry, variantsEnabled, variantAxes],
   );
@@ -420,17 +436,39 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
         unit: tpl.unitCode ?? f.unit,
         productType: tpl.productType,
         productTypeKey: tpl.typeKey ?? f.productTypeKey,
+<<<<<<< HEAD
         sku: f.sku.trim() ? f.sku : suggestSku(tpl.name),
         isPerishable:
           industry === 'grocery'
             ? (legacyPerishable(tpl.attributes?.perishable) ?? f.isPerishable)
             : f.isPerishable,
+=======
+        sku: suggestSku(tpl.name), // Always auto-generate SKU
+>>>>>>> bb74862 (feat(catalog): add industry-specific product name dropdown and auto-generated SKU)
         attributes: { ...f.attributes, ...(tpl.attributes ?? {}) },
       };
     });
     // If categories haven't loaded yet, retry the slug match once they
     // arrive — but never override a category the user already picked.
     setPendingCategoryHint(tpl.categoryKey ?? null);
+  };
+
+  const onProductRefSelect = (name: string) => {
+    const ref = productRefs.find((p) => p.name === name);
+    if (!ref) return;
+    setForm((f) => {
+      // Auto-select category if product reference has one
+      const categoryMatch = ref.categoryKey
+        ? categories.find((c) => c.status === 'active' && c.slug === ref.categoryKey)
+        : null;
+      return {
+        ...f,
+        name,
+        categoryId: categoryMatch?.id ?? f.categoryId,
+        productTypeKey: ref.productTypeKey ?? f.productTypeKey,
+        sku: suggestSku(name), // Always auto-generate SKU
+      };
+    });
   };
 
   useEffect(() => {
@@ -450,10 +488,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
 
   const startCustomProduct = () => {
     setPendingCategoryHint(null);
-    setForm((f) => ({
-      ...EMPTY_FORM,
-      sku: f.sku.trim() ? f.sku : suggestSku(f.name || 'product'),
-    }));
+    setForm(createEmptyForm());
     setErrors({});
     setPhase('details');
   };
@@ -625,7 +660,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
     return {
       name: form.name,
       description: form.description || undefined,
-      sku: form.sku,
+      sku: form.sku || undefined, // Send undefined if empty to let server generate
       categoryId: form.categoryId || undefined,
       brand: form.brand || undefined,
       productType: form.productType,
@@ -645,7 +680,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
   const validate = (): boolean => {
     const next: Record<string, string> = {};
     if (!form.name.trim()) next.name = t('catalog.form.required');
-    if (!form.sku.trim()) next.sku = t('catalog.form.required');
+    // SKU is auto-generated, so we don't validate it
     const prices = [form.costPrice, form.sellingPrice, form.compareAtPrice];
     if (prices.some((v) => v.trim() !== '' && Number(v) < 0)) {
       next.prices = t('catalog.form.negativePrice');
@@ -861,10 +896,20 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
           <Card data-tour="product-form-basics">
             <h2 className="form-section__title">{t('catalog.form.sectionBasic')}</h2>
             <div className="form-grid">
-              <TextField
+              <SearchableSelect
                 label={t('catalog.form.name')}
                 value={form.name}
-                onChange={(e) => set('name', e.target.value)}
+                onChange={(v) => {
+                  set('name', v);
+                  // Always auto-generate SKU when name changes
+                  set('sku', suggestSku(v || 'product'));
+                  // Auto-select category and product type if reference has them
+                  onProductRefSelect(v);
+                }}
+                options={productRefOptions}
+                allowCustom
+                customLabel={(q) => q}
+                placeholder={t('catalog.form.namePlaceholder')}
                 error={errors.name}
                 required
               />
@@ -949,24 +994,16 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
           <Card>
             <h2 className="form-section__title">{t('catalog.form.sectionIdentification')}</h2>
             <div className="form-grid">
-              <div className="field">
-                <TextField
-                  label={t('catalog.form.sku')}
-                  value={form.sku}
-                  onChange={(e) => set('sku', e.target.value)}
-                  error={errors.sku}
-                  hint={t('catalog.form.skuHint')}
-                  required
-                  endAdornment={<ContextualHelp termId="sku" />}
-                />
-                <Button
-                  variant="ghost"
-                  className="btn--sm"
-                  onClick={() => set('sku', suggestSku(form.name || 'product'))}
-                >
-                  {t('catalog.form.suggestSku')}
-                </Button>
-              </div>
+              <TextField
+                label={t('catalog.form.sku')}
+                value={form.sku}
+                onChange={() => {}} // Read-only - SKU is auto-generated
+                error={errors.sku}
+                hint={t('catalog.form.skuAutoHint')}
+                required
+                disabled
+                endAdornment={<ContextualHelp termId="sku" />}
+              />
             </div>
           </Card>
 

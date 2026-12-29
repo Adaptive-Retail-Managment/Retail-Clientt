@@ -13,6 +13,7 @@ import {
 import type { StockBalance } from '../../inventory/api/inventory.types';
 import { allCatalogSeeds } from './catalog.seed';
 import { industryCategoriesFor } from './industry-categories';
+import { industryProductsFor } from './industry-products';
 import { searchProductTemplates } from './product-catalog';
 import {
   ATTRIBUTE_FIELD_KEYS,
@@ -377,6 +378,12 @@ export class DemoCatalogService implements CatalogService {
         sortOrder: i + 1,
       };
     });
+  }
+
+  /** Industry-specific product name references. */
+  async listProductReferences(businessId: string): Promise<IndustryProductSeed[]> {
+    const industry = (await this.industryFor(businessId)) ?? 'grocery';
+    return industryProductsFor(industry);
   }
 
   async createCategory(businessId: string, input: CategoryInput): Promise<ProductCategory> {
