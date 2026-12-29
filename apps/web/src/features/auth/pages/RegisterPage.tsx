@@ -245,7 +245,7 @@ export function RegisterPage() {
         ownerFirstName: form.firstName.trim(),
         ownerLastName: form.lastName.trim(),
         ownerPassword: form.password,
-        ownerPhone: form.phone.trim(),
+        ownerPhone: form.phone.trim().replace(/\s+/g, ''),
         defaultBranchName: form.branchName.trim() || 'Main',
         defaultBranchCode: branchCodeFor(form.branchName.trim() || 'Main'),
         defaultCurrency: 'ETB',
@@ -446,7 +446,7 @@ export function RegisterPage() {
                   type="tel"
                   name="phone"
                   autoComplete="tel"
-                  placeholder="+251 911 000 000"
+                  placeholder="+251911000000"
                   required
                   value={form.phone}
                   onChange={(e) => patch('phone')(e.target.value)}
