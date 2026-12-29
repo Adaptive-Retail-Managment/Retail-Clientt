@@ -436,15 +436,11 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
         unit: tpl.unitCode ?? f.unit,
         productType: tpl.productType,
         productTypeKey: tpl.typeKey ?? f.productTypeKey,
-<<<<<<< HEAD
         sku: f.sku.trim() ? f.sku : suggestSku(tpl.name),
         isPerishable:
           industry === 'grocery'
             ? (legacyPerishable(tpl.attributes?.perishable) ?? f.isPerishable)
             : f.isPerishable,
-=======
-        sku: suggestSku(tpl.name), // Always auto-generate SKU
->>>>>>> bb74862 (feat(catalog): add industry-specific product name dropdown and auto-generated SKU)
         attributes: { ...f.attributes, ...(tpl.attributes ?? {}) },
       };
     });
@@ -1043,11 +1039,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                   <span>{t('catalog.form.perishable')}</span>
                 </label>
               ) : null}
-<<<<<<< HEAD
               {industry !== 'fashion' && (form.isPerishable || form.shelfLifeDays !== '') ? (
-=======
-              {(industry !== 'fashion' && (form.isPerishable || form.shelfLifeDays !== '')) ? (
->>>>>>> 10d1c66 (feat(catalog): improve variant generation and industry details box)
                 <TextField
                   label={t('catalog.form.shelfLife')}
                   type="number"

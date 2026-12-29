@@ -525,7 +525,6 @@ export const am: Record<TranslationKey, string> = {
   'catalog.form.namePlaceholder': 'ይፈልጉ ወይም የምርት ስም ይተይቡ…',
   'catalog.form.sku': 'SKU / የምርት መታወቂያ',
   'catalog.form.skuHint': 'በዚህ ንግድ ውስጥ ልዩ።',
-<<<<<<< HEAD
   'catalog.form.categoryOptional': 'የካታሎግ ምድብ (አማራጭ)',
   'catalog.form.productTypeHint': 'እንደ መጠን እና ቀለም ያሉ ዝርዝሮችን ለማሳየት የምርት አይነት ይምረጡ።',
   'catalog.form.skuAutoHint': 'ከየምርት ስም በራስ ይፈጠር።',
