@@ -41,6 +41,7 @@ import { ATTRIBUTE_LABELS, suggestSku, VARIANT_AXIS_KEYS_BY_TYPE } from '../api/
 import type { IndustryProductSeed } from '../api/industry-products';
 import { ProductPicker } from './ProductPicker';
 import { ContextualHelp } from '../../help/components/ContextualHelp';
+import { validateRequiredString, validateSku, validateNumber } from '../../../lib/validation';
 import '../catalog.css';
 
 /** Attribute keys with a dedicated i18n label under catalog.industry.*. */
@@ -683,11 +684,42 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
 
   const validate = (): boolean => {
     const next: Record<string, string> = {};
-    if (!form.name.trim()) next.name = t('catalog.form.required');
-    const prices = [form.costPrice, form.sellingPrice, form.compareAtPrice];
-    if (prices.some((v) => v.trim() !== '' && Number(v) < 0)) {
-      next.prices = t('catalog.form.negativePrice');
+
+    // Validate name
+    const nameError = validateRequiredString(form.name, 2, 200);
+    if (nameError) next.name = t(nameError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
+
+    // Validate SKU if manually entered
+    if (form.sku.trim()) {
+      const skuError = validateSku(form.sku);
+      if (skuError) next.sku = t(skuError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
     }
+
+    // Validate prices - ensure they are non-negative numbers
+    const costPriceError = validateNumber(form.costPrice, 0, undefined, false);
+    if (costPriceError && form.costPrice.trim()) next.costPrice = t(costPriceError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
+
+    const sellingPriceError = validateNumber(form.sellingPrice, 0, undefined, false);
+    if (sellingPriceError && form.sellingPrice.trim())
+      next.sellingPrice = t(sellingPriceError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
+
+    const compareAtPriceError = validateNumber(form.compareAtPrice, 0, undefined, false);
+    if (compareAtPriceError && form.compareAtPrice.trim())
+      next.compareAtPrice = t(compareAtPriceError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
+
+    // Validate quantity fields
+    const shelfLifeError = validateNumber(form.shelfLifeDays, 0, undefined, true);
+    if (shelfLifeError && form.shelfLifeDays.trim()) next.shelfLifeDays = t(shelfLifeError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
+
+    const reorderLevelError = validateNumber(form.reorderLevel, 0, undefined, true);
+    if (reorderLevelError && form.reorderLevel.trim())
+      next.reorderLevel = t(reorderLevelError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
+
+    const initialStockError = validateNumber(form.initialStock, 0, undefined, true);
+    if (initialStockError && form.initialStock.trim())
+      next.initialStock = t(initialStockError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
+
+    // Validate variants
     if (
       variantsEnabled &&
       form.variants.some(
@@ -699,6 +731,27 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
     ) {
       next.variants = t('catalog.form.variantNameRequired');
     }
+
+    // Validate variant prices
+    if (variantsEnabled) {
+      form.variants.forEach((v, idx) => {
+        if (v.status !== 'archived') {
+          const vCostError = validateNumber(v.costPrice, 0, undefined, false);
+          if (vCostError && v.costPrice.trim()) {
+            next[`variant-${idx}-costPrice`] = t(vCostError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
+          }
+          const vSellError = validateNumber(v.sellingPrice, 0, undefined, false);
+          if (vSellError && v.sellingPrice.trim()) {
+            next[`variant-${idx}-sellingPrice`] = t(vSellError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
+          }
+          const vStockError = validateNumber(v.initialStock, 0, undefined, true);
+          if (vStockError && v.initialStock.trim()) {
+            next[`variant-${idx}-initialStock`] = t(vStockError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
+          }
+        }
+      });
+    }
+
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -835,7 +888,6 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
           templates={templates}
           categories={categories}
           productTypes={productTypes}
-          units={units}
           loading={!refsLoaded}
           onSelect={selectTemplate}
           onCustom={startCustomProduct}

@@ -31,6 +31,7 @@ import { usePurchasingService, useSuppliers } from '../hooks/use-purchasing';
 import { DemoPurchasingError } from '../api/demo-purchasing.service';
 import type { IndustryId } from '../../onboarding/api/onboarding.service';
 import type { Supplier, SupplierInput, SupplierStatus } from '../api/purchasing.types';
+import { validateEmail, validatePhone, validateRequiredString } from '../../../lib/validation';
 
 const PAGE_SIZE = 10;
 
@@ -101,6 +102,35 @@ export function SupplierFormDialog({
     });
 
   const submit = async () => {
+    // Validate form fields
+    const errors: Record<string, string> = {};
+
+    // Validate name
+    const nameError = validateRequiredString(form.name, 2, 200);
+    if (nameError) errors.name = t(nameError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
+
+    // Validate email if provided
+    if (form.email.trim()) {
+      const emailError = validateEmail(form.email);
+      if (emailError) errors.email = t(emailError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
+    }
+
+    // Validate phone if provided
+    if (form.phone.trim()) {
+      const phoneError = validatePhone(form.phone);
+      if (phoneError) errors.phone = t(phoneError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
+    }
+
+    // Validate industry selection
+    if (form.industries.length === 0) {
+      errors.industries = t('validation.error.atLeastOne');
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setError(Object.values(errors).join(', '));
+      return;
+    }
+
     setError(null);
     const input: SupplierInput = {
       name: form.name,
