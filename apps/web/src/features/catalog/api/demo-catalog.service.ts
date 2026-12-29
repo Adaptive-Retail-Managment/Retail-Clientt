@@ -14,6 +14,7 @@ import type { StockBalance } from '../../inventory/api/inventory.types';
 import { allCatalogSeeds } from './catalog.seed';
 import { industryCategoriesFor } from './industry-categories';
 import { industryProductsFor } from './industry-products';
+import type { IndustryProductSeed } from './industry-products';
 import { searchProductTemplates } from './product-catalog';
 import {
   ATTRIBUTE_FIELD_KEYS,

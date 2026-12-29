@@ -660,12 +660,14 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
             attributes: parseAttributes(v.attributes),
           }))
       : [];
+    // Ensure SKU is always present for the ProductInput type
+    const sku = form.sku.trim() || suggestSku(form.name || 'product');
     const attributes = { ...form.attributes };
     if (industry === 'grocery') delete attributes.perishable;
     return {
       name: form.name,
       description: form.description || undefined,
-      sku: form.sku || undefined, // Send undefined if empty to let server generate
+      sku,
       categoryId: form.categoryId || undefined,
       brand: form.brand || undefined,
       productType: form.productType,
@@ -685,7 +687,6 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
   const validate = (): boolean => {
     const next: Record<string, string> = {};
     if (!form.name.trim()) next.name = t('catalog.form.required');
-    // SKU is auto-generated, so we don't validate it
     const prices = [form.costPrice, form.sellingPrice, form.compareAtPrice];
     if (prices.some((v) => v.trim() !== '' && Number(v) < 0)) {
       next.prices = t('catalog.form.negativePrice');
