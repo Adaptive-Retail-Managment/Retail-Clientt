@@ -78,6 +78,8 @@ export const en = {
   'shell.context.business': 'Business',
   'shell.context.branch': 'Branch',
   'shell.context.none': 'Select business',
+  'shell.context.moreOptions': 'More options',
+  'shell.tools.settings': 'Settings',
   'shell.user': 'Account',
   'shell.modulePlanned': 'This module is planned and not yet available.',
   'onboarding.nav': 'Business setup',
