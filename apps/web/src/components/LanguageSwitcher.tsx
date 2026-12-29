@@ -81,7 +81,11 @@ export function LanguageSwitcher({ onDark = false, useFixedMenu = false }: Langu
           aria-label={t('language.label')}
           style={
             useFixedMenu && menuPosition
-              ? { position: 'fixed', top: `${menuPosition.top}px`, right: `${menuPosition.right}px` }
+              ? {
+                  position: 'fixed',
+                  top: `${menuPosition.top}px`,
+                  right: `${menuPosition.right}px`,
+                }
               : undefined
           }
         >

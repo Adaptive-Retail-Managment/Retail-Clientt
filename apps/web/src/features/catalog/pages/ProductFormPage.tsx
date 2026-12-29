@@ -407,16 +407,17 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
 
   const industryAttrDefs = useMemo(
     () =>
-      visibleAttrDefs.filter((d) =>
-        // Exclude perishable - handled in inventory section
-        d.key !== 'perishable' &&
-        // Exclude variant axes based on industry and variantsEnabled state
-        (industry === 'fashion' ||
-        industry === 'cosmetics' ||
-        industry === 'pharmacy' ||
-        industry === 'grocery'
-          ? !variantsEnabled || !variantAxes.some((axis) => axis.key === d.key)
-          : !d.isVariantAxis),
+      visibleAttrDefs.filter(
+        (d) =>
+          // Exclude perishable - handled in inventory section
+          d.key !== 'perishable' &&
+          // Exclude variant axes based on industry and variantsEnabled state
+          (industry === 'fashion' ||
+          industry === 'cosmetics' ||
+          industry === 'pharmacy' ||
+          industry === 'grocery'
+            ? !variantsEnabled || !variantAxes.some((axis) => axis.key === d.key)
+            : !d.isVariantAxis),
       ),
     [visibleAttrDefs, industry, variantsEnabled, variantAxes],
   );
@@ -736,9 +737,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
         navigate(
           `/app/inventory/receiving?productId=${saved.id}${
             saved.variants[0]?.id ? `&variantId=${saved.variants[0]?.id}` : ''
-          }${
-            initialStock ? `&initialQuantity=${initialStock}` : ''
-          }`,
+          }${initialStock ? `&initialQuantity=${initialStock}` : ''}`,
         );
       }
     } catch (error) {
@@ -783,8 +782,6 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
       />
     );
   }
-
-
 
   /** Custom brand values are persisted as business-scoped Brand rows. */
   const onBrandPick = (v: string) => {
