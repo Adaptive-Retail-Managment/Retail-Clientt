@@ -19,6 +19,7 @@ import type {
   ProductVariant,
   UnitRef,
 } from './catalog.types';
+import type { IndustryProductSeed } from './industry-products';
 
 const API_V1 = '/api/v1';
 
@@ -380,6 +381,26 @@ export class ApiCatalogService implements CatalogService {
       options: d.options,
       productTypeKeys: d.productTypeKeys,
       sortOrder: d.sortOrder,
+    }));
+  }
+
+  async listProductReferences(businessId: string): Promise<IndustryProductSeed[]> {
+    const body = await apiRequestOrThrow<unknown>(`${base(businessId)}/product-references`);
+    const rows = unwrap<
+      {
+        key: string;
+        name: string;
+        categoryKey?: string;
+        productTypeKey?: string;
+        sortOrder: number;
+      }[]
+    >(body);
+    return rows.map((r) => ({
+      key: r.key,
+      name: r.name,
+      categoryKey: r.categoryKey,
+      productTypeKey: r.productTypeKey,
+      sortOrder: r.sortOrder,
     }));
   }
 
