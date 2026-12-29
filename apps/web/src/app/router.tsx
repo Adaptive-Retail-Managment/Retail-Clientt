@@ -63,6 +63,7 @@ import { ProfileSettings } from '../features/settings/components/ProfileSettings
 import { PreferencesSettings } from '../features/settings/components/PreferencesSettings';
 import { SecuritySettings } from '../features/settings/components/SecuritySettings';
 import { NotificationSettings } from '../features/settings/components/NotificationSettings';
+import { BranchesPage } from '../features/branches/pages/BranchesPage';
 import { EmployeesPage } from '../features/employees/pages/EmployeesPage';
 import { SalaryPage } from '../features/employees/pages/SalaryPage';
 import { ExpensesPage } from '../features/finance/pages/ExpensesPage';
@@ -206,6 +207,7 @@ const routes = [
             ],
           },
           { path: 'notifications', element: <NotificationsPage /> },
+          { path: 'branches', element: <BranchesPage /> },
           { path: 'settings', element: <BusinessSettingsLayout />, children: [
             { index: true, element: <ProfileSettings /> },
             { path: 'profile', element: <ProfileSettings /> },
