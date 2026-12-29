@@ -81,6 +81,8 @@ interface VariantRow {
   sku: string;
   sellingPrice: string;
   costPrice: string;
+  /** Initial stock quantity for this variant */
+  initialStock: string;
   /** 'archived' rows stay on the product but are not sellable. */
   status: ProductStatus;
   /** Free-form "key=value; key=value" attributes, parsed on submit. */
@@ -93,6 +95,7 @@ function newVariantRow(patch?: Partial<VariantRow>): VariantRow {
     sku: '',
     sellingPrice: '',
     costPrice: '',
+    initialStock: '',
     status: 'active',
     attributes: '',
     ...patch,
@@ -115,6 +118,8 @@ interface FormState {
   isPerishable: boolean;
   shelfLifeDays: string;
   reorderLevel: string;
+  /** Initial stock quantity for the product (only used in create mode) */
+  initialStock: string;
   variants: VariantRow[];
   /** Industry-specific attributes (string values). */
   attributes: Record<string, string>;
@@ -140,6 +145,7 @@ function createEmptyForm(): FormState {
     isPerishable: false,
     shelfLifeDays: '',
     reorderLevel: '',
+    initialStock: '',
     variants: [],
     attributes: {},
   };
@@ -515,6 +521,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
           false,
         shelfLifeDays: product.shelfLifeDays !== undefined ? String(product.shelfLifeDays) : '',
         reorderLevel: product.reorderLevel !== undefined ? String(product.reorderLevel) : '',
+        initialStock: '', // Not used in edit mode - stock is managed separately
         // The default variant mirrors the product fields — only editable
         // (non-default) variants become rows. Archived variants are kept so
         // they can be restored or left archived.
@@ -526,6 +533,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
             sku: v.sku,
             sellingPrice: v.sellingPrice !== undefined ? String(v.sellingPrice) : '',
             costPrice: v.costPrice !== undefined ? String(v.costPrice) : '',
+            initialStock: '', // Not used in edit mode
             status: v.status,
             attributes: attrsToText(v.attributes),
           })),
@@ -587,6 +595,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
           sku: suggestSku(`${form.name}-${variantName}`), // Auto-generate variant SKU
           sellingPrice: form.sellingPrice,
           costPrice: form.costPrice,
+          initialStock: '', // User can set stock after generation
           attributes: attrsToText(attrs),
         });
       })
@@ -729,14 +738,33 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
       } else {
         const saved = await service.createProduct(businessId, input);
         push(t('catalog.toast.created', { name: saved.name }), 'success');
-        // Stock stays a separate operation — offer the next step instead of
-        // silently navigating away. The default (first) variant carries the
-        // product-level stock, so it is the receiving preselection.
-        setCreated({
-          id: saved.id,
-          name: saved.name,
-          variantId: saved.variants[0]?.id,
-        });
+
+        // If initial stock was provided, create a stock receipt
+        const initialStock = num(form.initialStock);
+        const variantStocks = form.variants
+          .filter((v) => v.status !== 'archived' && num(v.initialStock))
+          .map((v) => ({ variantId: v.id, quantity: num(v.initialStock) ?? 0 }));
+
+        if (initialStock || variantStocks.length > 0) {
+          // Navigate to stock receiving with the product pre-selected
+          // The receiving page will handle creating the stock receipt
+          navigate(
+            `/app/inventory/receiving?productId=${saved.id}${
+              saved.variants[0]?.id ? `&variantId=${saved.variants[0]?.id}` : ''
+            }${
+              initialStock ? `&initialQuantity=${initialStock}` : ''
+            }`,
+          );
+        } else {
+          // Stock stays a separate operation — offer the next step instead of
+          // silently navigating away. The default (first) variant carries the
+          // product-level stock, so it is the receiving preselection.
+          setCreated({
+            id: saved.id,
+            name: saved.name,
+            variantId: saved.variants[0]?.id,
+          });
+        }
       }
     } catch (error) {
       if (error instanceof DemoCatalogError && error.code === 'DUPLICATE_SKU') {
@@ -1056,6 +1084,17 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
             <h2 className="form-section__title">{t('catalog.form.sectionInventory')}</h2>
             <p className="form-section__empty">{t('catalog.form.noStockNote')}</p>
             <div className="form-grid">
+              {!isEdit ? (
+                <TextField
+                  label={t('catalog.form.initialStock')}
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={form.initialStock}
+                  onChange={(e) => set('initialStock', e.target.value)}
+                  hint={t('catalog.form.initialStockHint')}
+                />
+              ) : null}
               {industry !== 'fashion' ? (
                 <label className="field field--checkbox">
                   <input
@@ -1281,6 +1320,18 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                             value={v.costPrice}
                             onChange={(e) => updateVariant(i, { costPrice: e.target.value })}
                           />
+                          {!isEdit ? (
+                            <TextField
+                              id={`variant-${i}-stock`}
+                              label={t('catalog.form.initialStock')}
+                              type="number"
+                              min="0"
+                              step="1"
+                              value={v.initialStock}
+                              onChange={(e) => updateVariant(i, { initialStock: e.target.value })}
+                              hint={t('catalog.form.initialStockHint')}
+                            />
+                          ) : null}
                           {variantAxes.map((axis) => (
                             <SearchableSelect
                               key={axis.key}
