@@ -1,14 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { useSession } from '../../../app/contexts/session';
-import {
-  Card,
-  Form,
-  FormSection,
-  TextField,
-  Button,
-  useToast,
-} from '../../../components/ui';
+import { Card, Form, FormSection, TextField, Button, useToast } from '../../../components/ui';
 import { apiRequestOrThrow } from '../../../lib/api-client';
 import '../settings-section.css';
 

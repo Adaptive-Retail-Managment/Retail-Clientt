@@ -96,7 +96,9 @@ export function SecuritySettings() {
               endAdornment={
                 <button
                   type="button"
-                  onClick={() => setShowPassword({ ...showPassword, current: !showPassword.current })}
+                  onClick={() =>
+                    setShowPassword({ ...showPassword, current: !showPassword.current })
+                  }
                   style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4 }}
                 >
                   {showPassword.current ? <EyeOffIcon /> : <EyeIcon />}
@@ -128,7 +130,9 @@ export function SecuritySettings() {
               endAdornment={
                 <button
                   type="button"
-                  onClick={() => setShowPassword({ ...showPassword, confirm: !showPassword.confirm })}
+                  onClick={() =>
+                    setShowPassword({ ...showPassword, confirm: !showPassword.confirm })
+                  }
                   style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4 }}
                 >
                   {showPassword.confirm ? <EyeOffIcon /> : <EyeIcon />}
@@ -138,9 +142,7 @@ export function SecuritySettings() {
           </FormSection>
 
           {error && (
-            <div style={{ marginTop: '16px', color: '#dc2626', fontSize: '14px' }}>
-              {error}
-            </div>
+            <div style={{ marginTop: '16px', color: '#dc2626', fontSize: '14px' }}>{error}</div>
           )}
 
           <div style={{ marginTop: '24px' }}>
