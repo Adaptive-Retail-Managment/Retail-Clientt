@@ -2064,7 +2064,8 @@ export const en = {
   'settings.security.passwordError': 'Could not change password.',
   'settings.security.passwordMismatch': 'Passwords do not match.',
   'settings.security.passwordTooShort': 'Password must be at least 8 characters.',
-  'settings.security.passwordRequirements': 'Password must include uppercase, lowercase, and a number.',
+  'settings.security.passwordRequirements':
+    'Password must include uppercase, lowercase, and a number.',
   'settings.security.sessionSecurity': 'Session Security',
   'settings.security.sessionNote': 'View and manage your active sessions.',
   'settings.security.logoutAll': 'Log out all other sessions',
