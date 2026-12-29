@@ -295,9 +295,10 @@ describe('ProductFormPage — selection-first UX', () => {
   it('creates a product without stock and offers a receive-stock action', async () => {
     const service = renderForm();
     await enterCustomProduct();
-    fireEvent.change(screen.getByLabelText('Product name'), {
-      target: { value: 'Test Soap' },
-    });
+    const nameInput = screen.getByLabelText('Product name');
+    fireEvent.change(nameInput, { target: { value: 'Test Soap' } });
+    // Click the custom option in the dropdown to select it
+    fireEvent.click(await screen.findByRole('button', { name: 'Test Soap' }));
     // SKU is now auto-generated and read-only, so we don't set it manually
     fireEvent.click(screen.getByRole('button', { name: 'Create product' }));
 
@@ -510,9 +511,10 @@ describe('ProductFormPage — structured industry attributes', () => {
     const select = input.closest('.sms-select')!;
     expect(select.querySelectorAll('.sms-chip')).toHaveLength(2);
 
-    fireEvent.change(screen.getByLabelText('Product name'), {
-      target: { value: 'Multi Use Balm' },
-    });
+    const nameInput = screen.getByLabelText('Product name');
+    fireEvent.change(nameInput, { target: { value: 'Multi Use Balm' } });
+    // Click the custom option in the dropdown to select it
+    fireEvent.click(await screen.findByRole('button', { name: 'Multi Use Balm' }));
     // SKU is now auto-generated and read-only
     fireEvent.change(screen.getByLabelText('Selling price'), { target: { value: '10' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create product' }));
@@ -575,9 +577,10 @@ describe('ProductFormPage — variants', () => {
   it('keeps simple products variant-free when the toggle stays off', async () => {
     const service = renderForm('/app/products/new', 'biz-demo-grocery');
     await enterCustomProduct();
-    fireEvent.change(screen.getByLabelText('Product name'), {
-      target: { value: 'Plain Rice' },
-    });
+    const nameInput = screen.getByLabelText('Product name');
+    fireEvent.change(nameInput, { target: { value: 'Plain Rice' } });
+    // Click the custom option in the dropdown to select it
+    fireEvent.click(await screen.findByRole('button', { name: 'Plain Rice' }));
     // SKU is now auto-generated and read-only
     fireEvent.change(screen.getByLabelText('Selling price'), { target: { value: '30' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create product' }));
