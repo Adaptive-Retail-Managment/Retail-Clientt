@@ -9,13 +9,18 @@ import { resetServiceModeForTests } from '../../../lib/service-mode';
 
 const mocks = vi.hoisted(() => ({
   apiOnboardBusiness: vi.fn(),
+  adoptApiSession: vi.fn(),
 }));
-const { apiOnboardBusiness } = mocks;
+const { apiOnboardBusiness, adoptApiSession } = mocks;
 
 vi.mock('../../../lib/api-auth', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../lib/api-auth')>();
   return { ...actual, apiOnboardBusiness: mocks.apiOnboardBusiness };
 });
+
+vi.mock('../../../lib/api-session', () => ({
+  adoptApiSession: mocks.adoptApiSession,
+}));
 
 function renderRegister() {
   return render(
@@ -64,6 +69,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
   resetServiceModeForTests();
   apiOnboardBusiness.mockReset();
+  adoptApiSession.mockReset();
 });
 
 describe('RegisterPage', () => {
