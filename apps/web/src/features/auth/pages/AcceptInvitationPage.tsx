@@ -38,7 +38,9 @@ export function AcceptInvitationPage() {
   const { push } = useToast();
 
   const token = searchParams.get('token');
-  const [status, setStatus] = useState<'loading' | 'valid' | 'invalid' | 'expired' | 'accepted'>('loading');
+  const [status, setStatus] = useState<'loading' | 'valid' | 'invalid' | 'expired' | 'accepted'>(
+    'loading',
+  );
   const [invitation, setInvitation] = useState<InvitationInfo | null>(null);
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
@@ -78,13 +80,10 @@ export function AcceptInvitationPage() {
     setError(null);
     setSubmitting(true);
     try {
-      await apiRequestOrThrow(
-        `${API_V1}/email/invitations/accept`,
-        {
-          method: 'POST',
-          body: JSON.stringify({ token }),
-        },
-      );
+      await apiRequestOrThrow(`${API_V1}/email/invitations/accept`, {
+        method: 'POST',
+        body: JSON.stringify({ token }),
+      });
       setStatus('accepted');
       push(t('employees.toast.invited'), 'success');
       setTimeout(() => navigate('/app'), 2000);
@@ -120,7 +119,14 @@ export function AcceptInvitationPage() {
 
   if (status === 'loading') {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '50vh' }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          minHeight: '50vh',
+        }}
+      >
         <Spinner label={t('invitation.accepting')} />
       </div>
     );
@@ -219,10 +225,7 @@ export function AcceptInvitationPage() {
             <p style={{ marginBottom: '16px' }}>
               You already have an account. Please log in to accept this invitation.
             </p>
-            <Button
-              onClick={() => navigate('/login')}
-              style={{ width: '100%' }}
-            >
+            <Button onClick={() => navigate('/login')} style={{ width: '100%' }}>
               Log in
             </Button>
           </div>
