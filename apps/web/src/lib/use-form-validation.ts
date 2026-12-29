@@ -6,12 +6,7 @@
  */
 
 import { useState, useCallback, useRef, useEffect } from 'react';
-import {
-  type FieldErrors,
-  validateForm,
-  hasErrors,
-  getFirstErrorField,
-} from './validation';
+import { type FieldErrors, validateForm, hasErrors, getFirstErrorField } from './validation';
 
 export interface UseFormValidationOptions<T> {
   initialValues: T;
@@ -222,13 +217,10 @@ export function useFieldValidation<T>(
     }
   }, [validateOnBlur, validate]);
 
-  const handleChange = useCallback(
-    (newValue: T) => {
-      setError(undefined);
-      return newValue;
-    },
-    [],
-  );
+  const handleChange = useCallback((newValue: T) => {
+    setError(undefined);
+    return newValue;
+  }, []);
 
   return {
     error: touched ? error : undefined,

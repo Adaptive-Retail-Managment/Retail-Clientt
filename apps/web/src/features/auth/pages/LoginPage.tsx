@@ -50,14 +50,14 @@ export function LoginPage() {
 
     // Validate all fields
     const errors: { email?: string; password?: string } = {};
-    
+
     if (!email.trim()) {
       errors.email = 'validation.error.required';
     } else {
       const emailError = validateEmail(email);
       if (emailError) errors.email = emailError;
     }
-    
+
     if (!password) {
       errors.password = 'validation.error.required';
     }

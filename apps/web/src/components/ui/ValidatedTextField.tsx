@@ -23,10 +23,7 @@ export interface ValidatedTextFieldProps extends Omit<TextFieldProps, 'error'> {
 }
 
 export const ValidatedTextField = forwardRef<HTMLInputElement, ValidatedTextFieldProps>(
-  function ValidatedTextField(
-    { error, touched, onBlur, hint, ...rest },
-    ref,
-  ) {
+  function ValidatedTextField({ error, touched, onBlur, hint, ...rest }, ref) {
     const { t } = useTranslation();
     const autoId = useId();
     const fieldId = rest.id ?? autoId;
@@ -34,7 +31,12 @@ export const ValidatedTextField = forwardRef<HTMLInputElement, ValidatedTextFiel
     // Only show error if field has been touched or if it's a server error
     const shouldShowError = touched || error;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const errorMessage = shouldShowError && error ? (error.startsWith('validation.') ? t(error as any) : error) : undefined;
+    const errorMessage =
+      shouldShowError && error
+        ? error.startsWith('validation.')
+          ? t(error as any)
+          : error
+        : undefined;
 
     // Hide hint when error is shown
     const shouldShowHint = hint && !errorMessage;

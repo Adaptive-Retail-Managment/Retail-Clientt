@@ -1154,7 +1154,9 @@ function CheckoutDialog({
   const [discount, setDiscount] = useState('');
   const [cashPart, setCashPart] = useState('');
   const [busy, setBusy] = useState(false);
-  const [errors, setErrors] = useState<{ tendered?: string; discount?: string; cashPart?: string }>({});
+  const [errors, setErrors] = useState<{ tendered?: string; discount?: string; cashPart?: string }>(
+    {},
+  );
 
   const tenderedNum = Number(tendered);
   const discountNum = Number(discount);
@@ -1184,13 +1186,13 @@ function CheckoutDialog({
 
   const validate = () => {
     const newErrors: { tendered?: string; discount?: string; cashPart?: string } = {};
-    
+
     // Validate discount
     if (discount.trim()) {
       const discountError = validateNumber(discount, 0, subtotal, false);
       if (discountError) newErrors.discount = t(discountError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
     }
-    
+
     // Validate tendered for cash payments
     if (method === 'cash' || method === 'split') {
       if (tendered.trim()) {
@@ -1200,7 +1202,7 @@ function CheckoutDialog({
         newErrors.tendered = t('validation.error.required');
       }
     }
-    
+
     // Validate split payment cash part
     if (method === 'split') {
       if (cashPart.trim()) {
@@ -1210,14 +1212,14 @@ function CheckoutDialog({
         newErrors.cashPart = t('validation.error.required');
       }
     }
-    
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const confirm = async () => {
     if (!validate()) return;
-    
+
     setBusy(true);
 
     try {
@@ -1254,7 +1256,11 @@ function CheckoutDialog({
           <Button variant="secondary" onClick={onClose} disabled={busy}>
             {t('inventory.common.cancel')}
           </Button>
-          <Button onClick={() => void confirm()} disabled={busy || insufficient || Object.keys(errors).length > 0} loading={busy}>
+          <Button
+            onClick={() => void confirm()}
+            disabled={busy || insufficient || Object.keys(errors).length > 0}
+            loading={busy}
+          >
             {t('pos.confirmPayment', {
               amount: formatETB(discountedTotal),
             })}
@@ -1317,7 +1323,11 @@ function CheckoutDialog({
               setErrors((prev) => ({ ...prev, discount: undefined }));
             }}
           />
-          {errors.discount ? <p className="field__error" role="alert">{errors.discount}</p> : null}
+          {errors.discount ? (
+            <p className="field__error" role="alert">
+              {errors.discount}
+            </p>
+          ) : null}
         </label>
 
         {method === 'split' ? (
@@ -1336,7 +1346,11 @@ function CheckoutDialog({
                   setErrors((prev) => ({ ...prev, cashPart: undefined }));
                 }}
               />
-              {errors.cashPart ? <p className="field__error" role="alert">{errors.cashPart}</p> : null}
+              {errors.cashPart ? (
+                <p className="field__error" role="alert">
+                  {errors.cashPart}
+                </p>
+              ) : null}
             </label>
 
             <p className="pos-totals__row">
@@ -1362,7 +1376,11 @@ function CheckoutDialog({
                 }}
                 placeholder={t('pos.amountTenderedHint')}
               />
-              {errors.tendered ? <p className="field__error" role="alert">{errors.tendered}</p> : null}
+              {errors.tendered ? (
+                <p className="field__error" role="alert">
+                  {errors.tendered}
+                </p>
+              ) : null}
             </label>
 
             <p className="pos-totals__row">
