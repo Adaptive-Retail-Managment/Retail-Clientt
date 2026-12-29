@@ -3,7 +3,12 @@ import { useTranslation } from '../../../lib/i18n/i18n';
 import { useWorkspace } from '../../../app/contexts/workspace';
 import { useSession } from '../../../app/contexts/session';
 import { Card, Button, Spinner, Badge, useToast } from '../../../components/ui';
-import { listBranches, deactivateBranch, reactivateBranch, deleteBranch } from '../api/branches.api';
+import {
+  listBranches,
+  deactivateBranch,
+  reactivateBranch,
+  deleteBranch,
+} from '../api/branches.api';
 import type { Branch } from '../api/branches.types';
 import './branches-page.css';
 
@@ -142,13 +147,7 @@ export function BranchesPage() {
           <h1>{t('branches.title')}</h1>
           <p className="page-header__sub">{t('branches.sub')}</p>
         </div>
-        {isOwner && (
-          <Button
-            disabled={true}
-          >
-            {t('branches.add')}
-          </Button>
-        )}
+        {isOwner && <Button disabled={true}>{t('branches.add')}</Button>}
       </header>
 
       {!canAddBranch && isOwner && branchLimit !== null && (
@@ -221,7 +220,11 @@ function BranchCard({
         {branch.addressLine1 && (
           <div>
             <dt>{t('branches.address')}</dt>
-            <dd>{[branch.addressLine1, branch.addressLine2, branch.city, branch.region].filter(Boolean).join(', ')}</dd>
+            <dd>
+              {[branch.addressLine1, branch.addressLine2, branch.city, branch.region]
+                .filter(Boolean)
+                .join(', ')}
+            </dd>
           </div>
         )}
         {branch.phone && (

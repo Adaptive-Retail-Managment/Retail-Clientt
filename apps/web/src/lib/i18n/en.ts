@@ -2096,7 +2096,8 @@ export const en = {
   'branches.address': 'Address',
   'branches.phone': 'Phone',
   'branches.deactivate': 'Deactivate',
-  'branches.deactivateConfirm': 'Deactivate "{name}"? This will prevent new operations but preserve all history.',
+  'branches.deactivateConfirm':
+    'Deactivate "{name}"? This will prevent new operations but preserve all history.',
   'branches.deactivated': 'Branch deactivated',
   'branches.deactivateError': 'Could not deactivate branch',
   'branches.reactivate': 'Reactivate',
