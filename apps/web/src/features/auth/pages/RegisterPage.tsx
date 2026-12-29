@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { getServiceMode } from '../../../lib/service-mode';
 import { apiOnboardBusiness } from '../../../lib/api-auth';
+import { adoptApiSession } from '../../../lib/api-session';
 import { ApiHttpError, ApiRequestError } from '../../../lib/api-client';
 import {
   SUBSCRIPTION_PLANS,
@@ -252,6 +253,17 @@ export function RegisterPage() {
         timezone: 'Africa/Addis_Ababa',
         planCode: planId,
         billingCycle: cycle.toUpperCase() as 'MONTHLY' | 'ANNUAL',
+      });
+
+      // Adopt the API session so the access token is available for payment initialization
+      await adoptApiSession({
+        accessToken: result.tokens.accessToken,
+        expiresIn: result.tokens.expiresIn,
+        user: {
+          id: result.membership.userId,
+          displayName: `${form.firstName} ${form.lastName}`,
+          email: form.email.trim(),
+        },
       });
 
       // Redirect to Chapa payment initialization
