@@ -77,7 +77,7 @@ const I18N_ATTR_KEYS = new Set([
 interface VariantRow {
   id?: string;
   name: string;
-  /** Optional — the server/demo service generates a unique SKU when blank. */
+  /** Auto-generated from variant name and product name */
   sku: string;
   sellingPrice: string;
   costPrice: string;
@@ -580,14 +580,16 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
       form.variants.filter((v) => v.status !== 'archived').map((v) => v.attributes.trim()),
     );
     const rows = combos
-      .map((attrs) =>
-        newVariantRow({
-          name: axes.map((a) => attrs[a.key]).join(' / '),
+      .map((attrs) => {
+        const variantName = axes.map((a) => attrs[a.key]).join(' / ');
+        return newVariantRow({
+          name: variantName,
+          sku: suggestSku(`${form.name}-${variantName}`), // Auto-generate variant SKU
           sellingPrice: form.sellingPrice,
           costPrice: form.costPrice,
           attributes: attrsToText(attrs),
-        }),
-      )
+        });
+      })
       .filter((r) => r.attributes && !existing.has(r.attributes));
     if (rows.length > 0) {
       setForm((f) => ({ ...f, variants: [...f.variants, ...rows] }));
@@ -1064,7 +1066,11 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                   <span>{t('catalog.form.perishable')}</span>
                 </label>
               ) : null}
+<<<<<<< HEAD
               {industry !== 'fashion' && (form.isPerishable || form.shelfLifeDays !== '') ? (
+=======
+              {(industry !== 'fashion' && (form.isPerishable || form.shelfLifeDays !== '')) ? (
+>>>>>>> 10d1c66 (feat(catalog): improve variant generation and industry details box)
                 <TextField
                   label={t('catalog.form.shelfLife')}
                   type="number"
@@ -1195,15 +1201,15 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                     <p className="form-section__empty">{t('catalog.form.variantAxesHint')}</p>
                     <div className="form-grid">
                       {variantAxes.map((axis) => (
-                        <SearchableMultiSelect
+                        <SearchableSelect
                           key={axis.key}
                           label={axis.label}
-                          values={axisPicks[axis.key] ?? []}
-                          onChange={(v) => setAxisPick(axis.key, v)}
+                          value={axisPicks[axis.key]?.[0] ?? ''}
+                          onChange={(v) => setAxisPick(axis.key, v ? [v] : [])}
                           options={axis.options ?? []}
                           allowCustom
                           customLabel={(q) => t('catalog.form.useValue', { value: q })}
-                          placeholder={t('catalog.form.multiPlaceholder')}
+                          placeholder={t('catalog.form.selectVariantValue')}
                         />
                       ))}
                     </div>
@@ -1242,15 +1248,20 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                             id={`variant-${i}-name`}
                             label={t('catalog.form.variantName')}
                             value={v.name}
-                            onChange={(e) => updateVariant(i, { name: e.target.value })}
+                            onChange={(e) => {
+                              const newName = e.target.value;
+                              const newSku = suggestSku(`${form.name}-${newName}`);
+                              updateVariant(i, { name: newName, sku: newSku });
+                            }}
                           />
                           <TextField
                             id={`variant-${i}-sku`}
                             label={t('catalog.form.variantSku')}
                             value={v.sku}
-                            onChange={(e) => updateVariant(i, { sku: e.target.value })}
+                            onChange={() => {}} // Read-only - auto-generated
                             placeholder={t('catalog.form.variantSkuAuto')}
                             hint={t('catalog.form.variantSkuAutoHint')}
+                            disabled
                           />
                           <TextField
                             id={`variant-${i}-price`}

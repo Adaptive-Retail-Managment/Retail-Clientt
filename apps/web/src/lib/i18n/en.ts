@@ -795,7 +795,8 @@ export const en = {
   'catalog.form.variantsDisabledHint':
     'Variants are off — this sells as a single SKU. Existing variants are archived when you save.',
   'catalog.form.variantAxesHint':
-    'Pick values for each option, then generate every combination. You can fine-tune each variant below.',
+    'Pick a value for each variant option, then generate every combination. You can fine-tune each variant below.',
+  'catalog.form.selectVariantValue': 'Select value…',
   'catalog.form.generateVariants': 'Generate combinations',
   'catalog.form.variantSkuAuto': 'Auto',
   'catalog.form.variantSkuAutoHint': 'Leave blank to generate a unique SKU automatically.',

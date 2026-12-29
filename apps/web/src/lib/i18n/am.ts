@@ -575,6 +575,7 @@ export const am: Record<TranslationKey, string> = {
     'ተለዋዋጮች ጠፍተዋል — ይህ እንደ ነጠላ SKU ይሸጣል። ያሉ ተለዋዋጮች ሲያስቀምጡ ይህንኑ ይዘጋጃሉ።',
   'catalog.form.variantAxesHint':
     'ለእያንዳንዱ አማራጭ እሴቶችን ይምረጡ፣ ከዚያም ሁሉንም ጥምረት ይፍጠሩ። እያንዳንዱን ተለዋዋጭ ከዚህ በታች ማስተካከል ይችላሉ።',
+  'catalog.form.selectVariantValue': 'እሴቶች ይምረጡ…',
   'catalog.form.generateVariants': 'ጥምረቶችን ፍጠር',
   'catalog.form.variantSkuAuto': 'ራስ-ሰር',
   'catalog.form.variantSkuAutoHint': 'ለራስ-ሰር ልዩ SKU ለማመንጨት ባዶ ይተውት።',
