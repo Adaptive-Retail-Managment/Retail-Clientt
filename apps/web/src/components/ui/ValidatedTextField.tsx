@@ -30,11 +30,10 @@ export const ValidatedTextField = forwardRef<HTMLInputElement, ValidatedTextFiel
 
     // Only show error if field has been touched or if it's a server error
     const shouldShowError = touched || error;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const errorMessage =
       shouldShowError && error
         ? error.startsWith('validation.')
-          ? t(error as any)
+          ? t(error as 'validation.error.required')
           : error
         : undefined;
 
