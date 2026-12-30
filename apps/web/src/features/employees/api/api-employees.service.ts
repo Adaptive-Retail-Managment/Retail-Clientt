@@ -113,7 +113,7 @@ export class ApiEmployeesService implements EmployeesService {
           fullName: patch.fullName,
           email: patch.email,
           phone: patch.phone,
-          hiredAt: patch.hiredId,
+          hiredAt: patch.hiredAt,
           branchIds: patch.branchIds,
         }),
       },

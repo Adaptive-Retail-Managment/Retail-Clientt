@@ -31,7 +31,7 @@ export class ApiNotificationsService implements NotificationsService {
         page: 1,
         pageSize: 100,
       });
-      for (const b of balances) {
+      for (const b of balances.items) {
         const available = b.availableQuantity ?? 0;
         const reorderLevel = b.reorderLevel ?? 0;
         if (available <= 0) {
@@ -76,7 +76,7 @@ export class ApiNotificationsService implements NotificationsService {
       // Aggregate from purchasing (pending approvals, overdue)
       const orders = await this.deps.purchasing.listOrders(businessId, { page: 1, pageSize: 100 });
       const now = Date.now();
-      for (const o of orders) {
+      for (const o of orders.items) {
         if (o.status === 'pending_approval') {
           out.push({
             id: `po-pend-${o.id}`,

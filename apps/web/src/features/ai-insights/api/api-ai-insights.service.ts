@@ -28,7 +28,7 @@ type Decisions = Record<string, { decision: 'approved' | 'dismissed'; decidedAt:
 
 interface ApiBalance {
   productId: string;
-  variantId?: string | null;
+  variantId?: string;
   productName: string;
   productSku?: string;
   variantSku?: string;
@@ -100,13 +100,13 @@ async function fetchAllBalances(
   return out;
 }
 
-function keyOf(b: { productId: string; variantId?: string | null }): string {
+function keyOf(b: { productId: string; variantId?: string }): string {
   return `${b.productId}|${b.variantId ?? '-'}`;
 }
 
 function recId(
   kind: string,
-  b: { productId: string; variantId?: string | null; branchId: string },
+  b: { productId: string; variantId?: string; branchId: string },
 ): string {
   return `${kind}|${keyOf(b)}|${b.branchId}`;
 }
