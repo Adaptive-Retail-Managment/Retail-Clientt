@@ -682,34 +682,31 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
     const next: Record<string, string> = {};
 
     const nameError = validateRequiredString(form.name, 2, 200);
-    if (nameError) next.name = t(nameError as any);
+    if (nameError) next.name = t(nameError);
 
     if (form.sku.trim()) {
       const skuError = validateSku(form.sku);
-      if (skuError) next.sku = t(skuError as any);
+      if (skuError) next.sku = t(skuError);
     }
 
     const costPriceError = validateNumber(form.costPrice, 0, undefined, false);
-    if (costPriceError && form.costPrice.trim()) next.costPrice = t(costPriceError as any);
+    if (costPriceError && form.costPrice.trim()) next.costPrice = t(costPriceError);
 
     const sellingPriceError = validateNumber(form.sellingPrice, 0, undefined, false);
-    if (sellingPriceError && form.sellingPrice.trim())
-      next.sellingPrice = t(sellingPriceError as any);
+    if (sellingPriceError && form.sellingPrice.trim()) next.sellingPrice = t(sellingPriceError);
 
     const compareAtPriceError = validateNumber(form.compareAtPrice, 0, undefined, false);
     if (compareAtPriceError && form.compareAtPrice.trim())
-      next.compareAtPrice = t(compareAtPriceError as any);
+      next.compareAtPrice = t(compareAtPriceError);
 
     const shelfLifeError = validateNumber(form.shelfLifeDays, 0, undefined, true);
-    if (shelfLifeError && form.shelfLifeDays.trim()) next.shelfLifeDays = t(shelfLifeError as any);
+    if (shelfLifeError && form.shelfLifeDays.trim()) next.shelfLifeDays = t(shelfLifeError);
 
     const reorderLevelError = validateNumber(form.reorderLevel, 0, undefined, true);
-    if (reorderLevelError && form.reorderLevel.trim())
-      next.reorderLevel = t(reorderLevelError as any);
+    if (reorderLevelError && form.reorderLevel.trim()) next.reorderLevel = t(reorderLevelError);
 
     const initialStockError = validateNumber(form.initialStock, 0, undefined, true);
-    if (initialStockError && form.initialStock.trim())
-      next.initialStock = t(initialStockError as any);
+    if (initialStockError && form.initialStock.trim()) next.initialStock = t(initialStockError);
 
     if (
       variantsEnabled &&
@@ -728,15 +725,15 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
         if (v.status !== 'archived') {
           const vCostError = validateNumber(v.costPrice, 0, undefined, false);
           if (vCostError && v.costPrice.trim()) {
-            next[`variant-${idx}-costPrice`] = t(vCostError as any);
+            next[`variant-${idx}-costPrice`] = t(vCostError);
           }
           const vSellError = validateNumber(v.sellingPrice, 0, undefined, false);
           if (vSellError && v.sellingPrice.trim()) {
-            next[`variant-${idx}-sellingPrice`] = t(vSellError as any);
+            next[`variant-${idx}-sellingPrice`] = t(vSellError);
           }
           const vStockError = validateNumber(v.initialStock, 0, undefined, true);
           if (vStockError && v.initialStock.trim()) {
-            next[`variant-${idx}-initialStock`] = t(vStockError as any);
+            next[`variant-${idx}-initialStock`] = t(vStockError);
           }
         }
       });
@@ -816,7 +813,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
     if (step === 'step-2' && phase === 'step-1') {
       const next: Record<string, string> = {};
       const nameError = validateRequiredString(form.name, 2, 200);
-      if (nameError) next.name = t(nameError as any);
+      if (nameError) next.name = t(nameError);
       if (Object.keys(next).length > 0) {
         setErrors(next);
         return;
