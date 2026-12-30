@@ -201,7 +201,7 @@ export class ApiAiInsightsService implements AiInsightsService {
         productId: b.productId,
         variantId: b.variantId,
         productName: productNames.get(k) ?? b.productName,
-        productSku: b.variantSku ?? b.productSku,
+        productSku: b.variantSku ?? b.productSku ?? '',
         branchId: b.branchId,
         available,
         onHand: b.onHand,

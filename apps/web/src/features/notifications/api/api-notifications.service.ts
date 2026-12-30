@@ -32,7 +32,7 @@ export class ApiNotificationsService implements NotificationsService {
         pageSize: 100,
       });
       for (const b of balances.items) {
-        const available = b.availableQuantity ?? 0;
+        const available = b.onHand - b.reserved;
         const reorderLevel = b.reorderLevel ?? 0;
         if (available <= 0) {
           out.push({
