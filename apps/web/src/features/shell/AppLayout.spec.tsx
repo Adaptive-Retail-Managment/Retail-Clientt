@@ -39,7 +39,7 @@ function renderShell(initialPath = '/app') {
           <Routes>
             <Route path="/app" element={<AppLayout />}>
               <Route index element={<div>dashboard</div>} />
-              <Route path="products" element={<div>products</div>} />
+              <Route path="products-inventory" element={<div>products-inventory</div>} />
               <Route path="settings" element={<div>settings</div>} />
             </Route>
           </Routes>
@@ -50,8 +50,7 @@ function renderShell(initialPath = '/app') {
 }
 
 const MANAGEMENT_LINKS = [
-  'Products',
-  'Inventory',
+  'Products & Inventory',
   'Sales',
   'Purchasing',
   'Employees',
@@ -107,8 +106,8 @@ describe('AppLayout navigation', () => {
 
     expect(await screen.findByRole('link', { name: 'Overview' })).toBeInTheDocument();
     // catalog.view + sales.view + purchasing.prepare + reports.branch
-    // + inventory.physical → the unified inventory module.
-    for (const name of ['Products', 'Inventory', 'Sales', 'Purchasing', 'Reports']) {
+    // + inventory.physical → the unified Products & Inventory module.
+    for (const name of ['Products & Inventory', 'Sales', 'Purchasing', 'Reports']) {
       expect(screen.getByRole('link', { name })).toBeInTheDocument();
     }
     // No employee, ownership, AI, or settings access.
@@ -121,19 +120,19 @@ describe('AppLayout navigation', () => {
 
   it('every inventory role sees the unified inventory destination', async () => {
     // inventory.manage (owner) and inventory.physical (manager) both
-    // resolve to /app/inventory; cashier has pos.access only.
+    // resolve to /app/products-inventory; cashier has pos.access only.
     for (const role of ['owner', 'manager'] as const) {
       mockSession = authenticated(role);
       const { unmount } = renderShell();
       await screen.findByRole('link', { name: 'Overview' });
-      expect(screen.getByRole('link', { name: 'Inventory' })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Products & Inventory' })).toBeInTheDocument();
       unmount();
     }
 
     mockSession = authenticated('cashier');
     const { unmount } = renderShell();
     await screen.findByRole('link', { name: 'Overview' });
-    expect(screen.queryByRole('link', { name: 'Inventory' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Products & Inventory' })).not.toBeInTheDocument();
     unmount();
   });
 
@@ -168,10 +167,11 @@ describe('AppLayout navigation', () => {
 
   it('renders breadcrumbs for module routes', async () => {
     mockSession = authenticated('owner');
-    renderShell('/app/products');
+    renderShell('/app/products-inventory');
 
     const nav = await screen.findByRole('navigation', { name: 'Breadcrumbs' });
     expect(nav).toHaveTextContent('Overview');
-    expect(nav).toHaveTextContent('Products');
+    expect(nav).toHaveTextContent('Products & Inventory');
+    expect(screen.getByText('products-inventory')).toBeInTheDocument();
   });
 });
