@@ -207,11 +207,11 @@ type FormPhase = 'quick-start' | 'step-1' | 'step-2' | 'step-3' | 'review';
 
 /**
  * Product create/edit form — redesigned 3-step industry-aware workflow.
- * 
+ *
  * Step 1: Product Information (name, category, product type, brand, description)
  * Step 2: Variants, Pricing & Stock (variants toggle, pricing, opening stock)
  * Step 3: Review & Save (summary, save actions)
- * 
+ *
  * The template picker is an optional Quick Start before Step 1.
  * Stock creation remains in the receiving workflow - the form only captures
  * initial quantity for the receiving page.
@@ -911,7 +911,12 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
               >
                 {t('catalog.form.saveAndAddAnother')}
               </Button>
-              <Button variant="primary" loading={saving} disabled={!input} onClick={() => save(false)}>
+              <Button
+                variant="primary"
+                loading={saving}
+                disabled={!input}
+                onClick={() => save(false)}
+              >
                 {isEdit ? t('catalog.form.save') : t('catalog.form.create')}
               </Button>
             </>
@@ -1062,7 +1067,8 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                             />
                           );
                         }
-                        const isSelect = def.dataType === 'SELECT' && (def.options?.length ?? 0) > 0;
+                        const isSelect =
+                          def.dataType === 'SELECT' && (def.options?.length ?? 0) > 0;
                         if (isSelect) {
                           return (
                             <SearchableSelect
@@ -1338,7 +1344,9 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                                   min="0"
                                   step="1"
                                   value={v.initialStock}
-                                  onChange={(e) => updateVariant(i, { initialStock: e.target.value })}
+                                  onChange={(e) =>
+                                    updateVariant(i, { initialStock: e.target.value })
+                                  }
                                   hint={t('catalog.form.initialStockHint')}
                                 />
                               ) : null}
@@ -1438,7 +1446,9 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                   </div>
                   <div className="review-summary__row">
                     <span className="review-summary__label">{t('catalog.form.brand')}:</span>
-                    <span className="review-summary__value">{form.brand || t('catalog.form.unbranded')}</span>
+                    <span className="review-summary__value">
+                      {form.brand || t('catalog.form.unbranded')}
+                    </span>
                   </div>
                   <div className="review-summary__row">
                     <span className="review-summary__label">{t('catalog.form.sellingPrice')}:</span>
@@ -1454,9 +1464,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                   </div>
                   <div className="review-summary__row">
                     <span className="review-summary__label">{t('catalog.form.initialStock')}:</span>
-                    <span className="review-summary__value">
-                      {form.initialStock || '0'}
-                    </span>
+                    <span className="review-summary__value">{form.initialStock || '0'}</span>
                   </div>
                   {variantsEnabled && form.variants.length > 0 ? (
                     <div className="review-summary__row">

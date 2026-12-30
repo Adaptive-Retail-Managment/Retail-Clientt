@@ -370,10 +370,10 @@ describe('ProductFormPage — industry adaptation', () => {
       if (businessId === 'biz-demo-grocery') await pickProductType('Grains & Cereals');
       if (businessId === 'biz-demo-cosmetics') await pickProductType('Sunscreen');
       if (businessId === 'biz-demo-pharmacy') await pickProductType('Tablets');
-      
+
       // Check Step 1 fields only (exclude Perishable which is in Step 2)
-      const step1Present = present.filter(l => l !== 'Perishable product');
-      
+      const step1Present = present.filter((l) => l !== 'Perishable product');
+
       if (step1Present.length > 0) {
         await waitFor(() => {
           expect(screen.getByLabelText(step1Present[0]!)).toBeInTheDocument();
@@ -382,7 +382,7 @@ describe('ProductFormPage — industry adaptation', () => {
           expect(screen.getByLabelText(label)).toBeInTheDocument();
         }
       }
-      
+
       for (const label of absent) {
         expect(screen.queryByLabelText(label)).not.toBeInTheDocument();
       }
