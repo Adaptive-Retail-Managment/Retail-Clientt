@@ -558,3 +558,76 @@
 .attention-view-all:hover {
   text-decoration: underline;
 }
+
+/* ---------- Quick action cards ---------- */
+
+.quick-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: var(--space-3);
+}
+
+.quick-action-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.quick-action-card__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+
+.quick-action-card__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.quick-action-card__title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.quick-action-card__desc {
+  margin: 0;
+  flex: 1;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.quick-action-card__btn {
+  align-self: flex-start;
+}
+
+/* ---------- Needs attention states ---------- */
+
+.attention-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.attention-empty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.attention-empty--ok svg {
+  width: 18px;
+  height: 18px;
+  color: var(--success, #1a7f4b);
+  flex-shrink: 0;
+}

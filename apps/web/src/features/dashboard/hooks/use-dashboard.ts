@@ -1,12 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { BusinessContextService, BusinessProfile } from '../api/business-context.service';
-import type {
-  ActivityItem,
-  DashboardService,
-  DashboardSummary,
-  ModuleDescriptor,
-  SalesPoint,
-} from '../api/dashboard.service';
+import type { DashboardService, DashboardSummary } from '../api/dashboard.service';
 
 export type DashboardStatus = 'loading' | 'ready' | 'error';
 
@@ -14,11 +8,6 @@ export interface DashboardData {
   status: DashboardStatus;
   profile: BusinessProfile | null;
   summary: DashboardSummary | null;
-  salesSeries: SalesPoint[];
-  activity: ActivityItem[];
-  modules: ModuleDescriptor[];
-  /** True when any section returned no data (distinct from hard failure). */
-  hasEmptySections: boolean;
 }
 
 interface UseDashboardOptions {
@@ -33,13 +22,15 @@ interface UseDashboardOptions {
 }
 
 /**
- * Loads the dashboard for the ACTIVE WORKSPACE business/branch — the same
- * selection the topbar switcher and every other module use. There is no
- * fallback to an arbitrary business: a null businessId yields an empty,
- * ready state so the page can show an honest "no workspace" prompt.
+ * Loads the overview snapshot for the ACTIVE WORKSPACE business/branch —
+ * the same selection the topbar switcher and every other module use. There
+ * is no fallback to an arbitrary business: a null businessId yields an
+ * empty, ready state so the page can show an honest "no workspace" prompt.
  *
- * Sections load independently so one failure doesn't blank the page; a
- * total failure surfaces as status 'error'.
+ * Only the profile + summary are fetched — the Overview page renders
+ * nothing else, so sales-series/activity/module payloads are not
+ * requested. Previous data is cleared the moment the scope changes so a
+ * business/branch switch can never display another scope's numbers.
  */
 export function useDashboard({
   businessContext,
@@ -50,9 +41,6 @@ export function useDashboard({
 }: UseDashboardOptions): DashboardData {
   const [profile, setProfile] = useState<BusinessProfile | null>(null);
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
-  const [salesSeries, setSalesSeries] = useState<SalesPoint[]>([]);
-  const [activity, setActivity] = useState<ActivityItem[]>([]);
-  const [modules, setModules] = useState<ModuleDescriptor[]>([]);
   const [status, setStatus] = useState<DashboardStatus>('loading');
 
   useEffect(() => {
@@ -62,12 +50,13 @@ export function useDashboard({
       if (!businessId) {
         setProfile(null);
         setSummary(null);
-        setSalesSeries([]);
-        setActivity([]);
-        setModules([]);
         setStatus('ready');
         return;
       }
+      // Clear stale scope data immediately — the page renders skeletons
+      // while 'loading', never the previous business/branch's figures.
+      setProfile(null);
+      setSummary(null);
       setStatus('loading');
       try {
         const base = await businessContext.getContext(businessId);
@@ -84,21 +73,10 @@ export function useDashboard({
           : base;
         setProfile(ctx);
 
-        const [sum, series, acts, mods] = await Promise.allSettled([
-          dashboard.getSummary(ctx),
-          dashboard.getSalesSeries(ctx, 14),
-          dashboard.getRecentActivity(ctx),
-          dashboard.getModules(),
-        ]);
+        const sum = await dashboard.getSummary(ctx);
         if (cancelled) return;
-
-        setSummary(sum.status === 'fulfilled' ? sum.value : null);
-        setSalesSeries(series.status === 'fulfilled' ? series.value : []);
-        setActivity(acts.status === 'fulfilled' ? acts.value : []);
-        setModules(mods.status === 'fulfilled' ? mods.value : []);
-
-        const allFailed = [sum, series, acts].every((r) => r.status === 'rejected');
-        setStatus(allFailed ? 'error' : 'ready');
+        setSummary(sum);
+        setStatus('ready');
       } catch {
         if (!cancelled) setStatus('error');
       }
@@ -110,10 +88,5 @@ export function useDashboard({
     };
   }, [businessContext, dashboard, businessId, branchId, reloadToken]);
 
-  const hasEmptySections =
-    status === 'ready' &&
-    businessId !== null &&
-    (summary === null || salesSeries.length === 0 || activity.length === 0 || modules.length === 0);
-
-  return { status, profile, summary, salesSeries, activity, modules, hasEmptySections };
+  return { status, profile, summary };
 }

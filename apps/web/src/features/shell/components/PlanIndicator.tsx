@@ -8,12 +8,11 @@ import { findPlan } from '../../subscription/api/subscription-plans';
 import { useDemoPlanId } from '../../subscription/api/demo-plan-store';
 
 /**
- * Restrained current-plan indicator for the management topbar.
- *
- * Demo mode: plan name from the demo plan store (the Demo badge already
- * communicates the simulated context). API mode: plan name + subscription
- * status from the server-provided membership summary — owners can click
- * through to /app/subscription; other roles see it read-only.
+ * Current-plan indicator for the management topbar: a plan icon plus the
+ * active business's real subscription plan name (demo plan store in demo
+ * mode, server-provided membership summary in API mode). Hovering or
+ * focusing reveals the full plan name and status; owners can click
+ * through to /app/subscription, other roles see it read-only.
  */
 export function PlanIndicator() {
   const { t } = useTranslation();
@@ -43,22 +42,32 @@ export function PlanIndicator() {
 
   if (!planName) return null;
 
-  const content = (
-    <>
-      <span className="app-topbar__plan-name">{planName}</span>
-      {statusKey ? <span className="app-topbar__plan-status">{t(statusKey)}</span> : null}
-    </>
-  );
+  const statusText = statusKey ? t(statusKey) : null;
 
   return (
     <Link
       to="/app/subscription"
       className="app-topbar__plan"
-      title={t('shell.plan.title')}
-      aria-label={t('shell.plan.title')}
+      title={`${planName}${statusText ? ` — ${statusText}` : ''} · ${t('shell.plan.title')}`}
+      aria-label={`${planName}${statusText ? `, ${statusText}` : ''} — ${t('shell.plan.title')}`}
       data-tour="plan-indicator"
     >
-      {content}
+      <svg
+        className="app-topbar__plan-icon"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 7.7l5.4-.8L12 2z" />
+      </svg>
+      <span className="app-topbar__plan-name">{planName}</span>
+      {statusText ? <span className="app-topbar__plan-status">{statusText}</span> : null}
     </Link>
   );
 }

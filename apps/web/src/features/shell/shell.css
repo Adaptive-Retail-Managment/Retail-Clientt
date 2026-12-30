@@ -438,11 +438,15 @@
 }
 
 @media (max-width: 640px) {
-  /* Extra compaction: the plan chip duplicates the demo plan select (demo
-     mode) and is reachable via /app/subscription, so it steps aside on
-     phones to keep the essential tools on one wrapped row. */
-  .app-topbar__plan {
+  /* Extra compaction: keep the plan icon visible (full name is in the
+     tooltip/aria-label) so the topbar stays on one wrapped row. */
+  .app-topbar__plan-name,
+  .app-topbar__plan-status {
     display: none;
+  }
+
+  .app-topbar__plan {
+    padding: var(--space-1) var(--space-2);
   }
 
   .demo-switcher__select {
@@ -787,4 +791,124 @@
   font-size: var(--font-size-sm);
   line-height: 1;
   padding: 0;
+}
+
+/* ---------- Icon-led context switcher fields ---------- */
+
+.context-switcher__field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.context-switcher__icon {
+  position: absolute;
+  inset-inline-start: 9px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.context-switcher__field .context-switcher__select {
+  padding-inline-start: 30px;
+}
+
+.context-switcher__branch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.context-switcher__branch .context-switcher__icon {
+  position: static;
+}
+
+/* ---------- Plan indicator icon ---------- */
+
+.app-topbar__plan-icon {
+  color: var(--accent, #1b766a);
+  flex-shrink: 0;
+}
+
+/* ---------- User account menu ---------- */
+
+.user-menu {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.user-menu__name {
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-menu__chevron {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.user-menu__dropdown {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  inset-inline-end: 0;
+  min-width: 13rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px rgb(10 25 20 / 14%);
+  z-index: 60;
+  padding: var(--space-1);
+  display: flex;
+  flex-direction: column;
+}
+
+.user-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.user-menu__item svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.user-menu__item:hover,
+.user-menu__item:focus-visible {
+  background: var(--surface-muted);
+  color: var(--brand-teal);
+}
+
+.user-menu__item:focus-visible {
+  outline: 2px solid var(--brand-teal);
+  outline-offset: -2px;
+}
+
+.user-menu__item--danger {
+  color: var(--danger, #b3261e);
+}
+
+.user-menu__item--danger svg {
+  color: var(--danger, #b3261e);
+}
+
+@media (max-width: 640px) {
+  .user-menu__name,
+  .user-menu__chevron {
+    display: none;
+  }
 }

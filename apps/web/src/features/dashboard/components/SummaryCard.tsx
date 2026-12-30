@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import { useTranslation } from '../../../lib/i18n/i18n';
-import { Badge } from '../../../components/ui';
+import { Badge, Skeleton } from '../../../components/ui';
 
 interface SummaryCardProps {
   icon: ReactNode;
@@ -20,7 +20,9 @@ export function SummaryCard({ icon, labelKey, value, hint, loading }: SummaryCar
       </div>
       <div className="summary-card__body">
         <p className="summary-card__label">{t(labelKey)}</p>
-        <p className="summary-card__value">{loading ? '—' : value}</p>
+        <p className="summary-card__value">
+          {loading ? <Skeleton width="5rem" height="1.4rem" /> : value}
+        </p>
         {hint ? <p className="summary-card__hint">{hint}</p> : null}
       </div>
     </article>

@@ -155,44 +155,105 @@ export function BusinessContextSwitcher() {
         {t('shell.context.business')}
       </label>
 
-      <select
-        id="business-select"
-        className="context-switcher__select"
-        value={workspace.activeBusinessId ?? ''}
-        onChange={(e) => {
-          const next = selectable.find((x) => x.businessId === e.target.value);
-          setActiveBusiness(e.target.value || null);
-          setActiveBranch(next?.branches[0]?.branchId ?? null);
-        }}
-      >
-        {selectable.length === 0 ? <option value="">{t('shell.context.none')}</option> : null}
+      <div className="context-switcher__field">
+        <svg
+          className="context-switcher__icon"
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 21h18" />
+          <path d="M5 21V7l7-4 7 4v14" />
+          <path d="M9 9h1M9 13h1M9 17h1M14 9h1M14 13h1M14 17h1" />
+        </svg>
+        <select
+          id="business-select"
+          className="context-switcher__select"
+          title={current?.businessName}
+          value={workspace.activeBusinessId ?? ''}
+          onChange={(e) => {
+            const next = selectable.find((x) => x.businessId === e.target.value);
+            setActiveBusiness(e.target.value || null);
+            setActiveBranch(next?.branches[0]?.branchId ?? null);
+          }}
+        >
+          {selectable.length === 0 ? <option value="">{t('shell.context.none')}</option> : null}
 
-        {selectable.map((o) => (
-          <option key={o.businessId} value={o.businessId}>
-            {o.businessName}
-          </option>
-        ))}
-      </select>
+          {selectable.map((o) => (
+            <option key={o.businessId} value={o.businessId}>
+              {o.businessName}
+            </option>
+          ))}
+        </select>
+      </div>
 
       {branches.length > 1 ? (
-        <select
-          className="context-switcher__select context-switcher__select--branch"
-          aria-label={t('shell.context.branch')}
-          value={workspace.activeBranchId ?? defaultBranchId ?? ''}
-          onChange={(e) => setActiveBranch(e.target.value || null)}
-        >
-          {branches.map((b, index) => {
-            const locked = branchLocked(index, b.branchId);
-            return (
-              <option key={b.branchId} value={b.branchId} disabled={locked}>
-                {b.branchName}
-                {locked ? ` — ${t('demo.plan.branchLocked')}` : ''}
-              </option>
-            );
-          })}
-        </select>
+        <div className="context-switcher__field context-switcher__field--branch">
+          <svg
+            className="context-switcher__icon"
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <line x1="6" y1="3" x2="6" y2="15" />
+            <circle cx="18" cy="6" r="3" />
+            <circle cx="6" cy="18" r="3" />
+            <path d="M18 9a9 9 0 0 1-9 9" />
+          </svg>
+          <select
+            className="context-switcher__select context-switcher__select--branch"
+            aria-label={t('shell.context.branch')}
+            title={branches.find((b) => b.branchId === effectiveBranchId)?.branchName}
+            value={workspace.activeBranchId ?? defaultBranchId ?? ''}
+            onChange={(e) => setActiveBranch(e.target.value || null)}
+          >
+            {branches.map((b, index) => {
+              const locked = branchLocked(index, b.branchId);
+              return (
+                <option key={b.branchId} value={b.branchId} disabled={locked}>
+                  {b.branchName}
+                  {locked ? ` — ${t('demo.plan.branchLocked')}` : ''}
+                </option>
+              );
+            })}
+          </select>
+        </div>
       ) : current ? (
-        <span className="context-switcher__branch">{current.branches[0]?.branchName}</span>
+        <span
+          className="context-switcher__branch"
+          title={current.branches[0]?.branchName}
+        >
+          <svg
+            className="context-switcher__icon"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <line x1="6" y1="3" x2="6" y2="15" />
+            <circle cx="18" cy="6" r="3" />
+            <circle cx="6" cy="18" r="3" />
+            <path d="M18 9a9 9 0 0 1-9 9" />
+          </svg>
+          {current.branches[0]?.branchName}
+        </span>
       ) : null}
 
       <button
