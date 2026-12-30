@@ -21,6 +21,7 @@ export { EmptyState, Alert } from './Feedback';
 export { Table, THead, TBody, TR, TH, TD } from './Table';
 export { Pagination } from './Pagination';
 export { Dialog, type DialogSize } from './Dialog';
+export { Drawer, type DrawerSize } from './Drawer';
 export { Tabs } from './Tabs';
 export { ToastProvider, useToast, type ToastTone } from './Toast';
 export { Skeleton, Dropdown, Tooltip } from './Skeleton';
