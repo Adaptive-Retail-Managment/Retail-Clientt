@@ -832,6 +832,13 @@ textarea.field__input,
   width: min(960px, 100%);
 }
 
+.dialog--full {
+  width: min(100vw, 100%);
+  height: min(100vh, 100%);
+  max-height: min(100vh, 100%);
+  border-radius: 0;
+}
+
 .dialog__header {
   display: flex;
   align-items: flex-start;
@@ -1081,6 +1088,22 @@ textarea.field__input,
   .drawer__footer > .btn {
     width: 100%;
   }
+}
+
+/* Modal mode for ProductFormPage - hide page header when in Dialog */
+.dialog .catalog-form .page-header {
+  display: none;
+}
+
+.dialog .catalog-form {
+  padding: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog .catalog-form .page-header__sub {
+  display: none;
 }
 
 /* Tabs */

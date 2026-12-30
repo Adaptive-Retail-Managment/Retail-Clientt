@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { useTranslation } from '../../lib/i18n/i18n';
 
-export type DialogSize = 'sm' | 'md' | 'lg' | 'xl';
+export type DialogSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
 
 interface DialogProps {
   open: boolean;
@@ -11,6 +11,8 @@ interface DialogProps {
   size?: DialogSize;
   children: ReactNode;
   footer?: ReactNode;
+  /** If true, prevents closing via escape key or backdrop click during submission */
+  preventClose?: boolean;
 }
 
 const FOCUSABLE_SELECTOR =
@@ -36,6 +38,7 @@ export function Dialog({
   size = 'md',
   children,
   footer,
+  preventClose = false,
 }: DialogProps) {
   const { t } = useTranslation();
   const titleId = useId();
@@ -43,11 +46,16 @@ export function Dialog({
   const ref = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
+  const preventCloseRef = useRef(preventClose);
 
   // Keep the latest onClose without re-triggering the open/focus effect.
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
+
+  useEffect(() => {
+    preventCloseRef.current = preventClose;
+  }, [preventClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -62,7 +70,7 @@ export function Dialog({
     openDialogCount += 1;
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !preventCloseRef.current) {
         e.stopPropagation();
         onCloseRef.current();
         return;
@@ -111,8 +119,14 @@ export function Dialog({
 
   if (!open) return null;
 
+  const handleBackdropClick = () => {
+    if (!preventCloseRef.current) {
+      onCloseRef.current();
+    }
+  };
+
   return (
-    <div className="dialog-backdrop" onClick={() => onCloseRef.current()}>
+    <div className="dialog-backdrop" onClick={handleBackdropClick}>
       <div
         ref={ref}
         className={`dialog dialog--${size}`}
@@ -134,8 +148,9 @@ export function Dialog({
           <button
             type="button"
             className="dialog__close"
-            onClick={() => onCloseRef.current()}
+            onClick={() => !preventCloseRef.current && onCloseRef.current()}
             aria-label={t('ui.dialog.close')}
+            disabled={preventClose}
           >
             ×
           </button>

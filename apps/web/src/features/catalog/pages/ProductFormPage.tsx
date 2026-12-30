@@ -198,6 +198,8 @@ function splitAttrValues(value: string | undefined): string[] {
 
 interface ProductFormPageProps {
   service?: CatalogService;
+  /** Optional callback for modal mode - called when form should close */
+  onClose?: () => void;
 }
 
 /**
@@ -216,7 +218,7 @@ type FormPhase = 'quick-start' | 'step-1' | 'step-2' | 'step-3' | 'review';
  * Stock creation remains in the receiving workflow - the form only captures
  * initial quantity for the receiving page.
  */
-export function ProductFormPage({ service = getCatalogService() }: ProductFormPageProps) {
+export function ProductFormPage({ service = getCatalogService(), onClose }: ProductFormPageProps) {
   const { t } = useTranslation();
   const catT = useCatalogT();
   const navigate = useNavigate();
@@ -769,7 +771,11 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
       if (isEdit && productId) {
         const saved = await service.updateProduct(businessId, productId, input);
         push(t('catalog.toast.updated', { name: saved.name }), 'success');
-        navigate(`/app/products/${saved.id}`);
+        if (onClose) {
+          onClose();
+        } else {
+          navigate(`/app/products/${saved.id}`);
+        }
       } else {
         const saved = await service.createProduct(businessId, input);
         push(t('catalog.toast.created', { name: saved.name }), 'success');
@@ -791,11 +797,17 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
         } else {
           // Navigate to receiving page
           const initialStock = num(form.initialStock);
-          navigate(
-            `/app/inventory/receiving?productId=${saved.id}${
-              saved.variants[0]?.id ? `&variantId=${saved.variants[0]?.id}` : ''
-            }${initialStock ? `&initialQuantity=${initialStock}` : ''}`,
-          );
+          const receivingPath = `/app/inventory/receiving?productId=${saved.id}${
+            saved.variants[0]?.id ? `&variantId=${saved.variants[0]?.id}` : ''
+          }${initialStock ? `&initialQuantity=${initialStock}` : ''}`;
+          
+          if (onClose) {
+            onClose();
+            // Navigate after closing
+            setTimeout(() => navigate(receivingPath), 0);
+          } else {
+            navigate(receivingPath);
+          }
         }
       }
     } catch (error) {
@@ -850,7 +862,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
       <EmptyState
         title={t('catalog.form.notFound')}
         action={
-          <Button variant="secondary" onClick={() => navigate('/app/products')}>
+          <Button variant="secondary" onClick={() => onClose ? onClose() : navigate('/app/products')}>
             {t('catalog.form.backToList')}
           </Button>
         }
@@ -890,7 +902,8 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
 
   return (
     <div className="catalog-form">
-      <header className="page-header">
+      {/* Page header - only shown in non-modal mode */}
+      <header className="page-header" style={{ display: onClose ? 'none' : undefined }}>
         <div>
           <h1>{isEdit ? t('catalog.form.editTitle') : t('catalog.form.createTitle')}</h1>
           <p className="page-header__sub">
@@ -898,7 +911,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
           </p>
         </div>
         <div className="page-header__actions">
-          <Button variant="secondary" onClick={() => navigate('/app/products')}>
+          <Button variant="secondary" onClick={() => onClose ? onClose() : navigate('/app/products')}>
             {t('catalog.form.cancel')}
           </Button>
           {phase === 'step-3' ? (

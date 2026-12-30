@@ -220,7 +220,7 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
             <Button
               variant="primary"
               data-tour="products-add-btn"
-              onClick={() => navigate('/app/products/new')}
+              onClick={() => navigate('/app/products/new?modal=true')}
             >
               {t('catalog.addProduct')}
             </Button>
@@ -324,7 +324,7 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
             description={t('catalog.empty.body')}
             action={
               canManage ? (
-                <Button variant="primary" onClick={() => navigate('/app/products/new')}>
+                <Button variant="primary" onClick={() => navigate('/app/products/new?modal=true')}>
                   {t('catalog.addProduct')}
                 </Button>
               ) : undefined
@@ -418,7 +418,7 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
                           <Button
                             variant="ghost"
                             className="btn--sm"
-                            onClick={() => navigate(`/app/products/${p.id}/edit`)}
+                            onClick={() => navigate(`/app/products/${p.id}/edit?modal=true`)}
                           >
                             {t('catalog.actions.edit')}
                           </Button>

@@ -22,7 +22,7 @@ import { AppLayout } from '../features/shell/AppLayout';
 import { PosPage } from '../features/pos/PosPage';
 
 import { ProductsPage } from '../features/catalog/pages/ProductsPage';
-import { ProductFormPage } from '../features/catalog/pages/ProductFormPage';
+import { ProductFormModal } from '../features/catalog/pages/ProductFormModal';
 import { ProductDetailPage } from '../features/catalog/pages/ProductDetailPage';
 import { CategoriesPage } from '../features/catalog/pages/CategoriesPage';
 import { ProductImportPage } from '../features/catalog/pages/ProductImportPage';
@@ -166,11 +166,11 @@ const routes = [
           { index: true, element: <DashboardPage /> },
           { path: 'businesses', element: <BusinessesPage /> },
           { path: 'products', element: <ProductsPage /> },
-          { path: 'products/new', element: <ProductFormPage /> },
+          { path: 'products/new', element: <ProductFormModal /> },
           { path: 'products/import', element: <ProductImportPage /> },
           { path: 'products/categories', element: <CategoriesPage /> },
           { path: 'products/:productId', element: <ProductDetailPage /> },
-          { path: 'products/:productId/edit', element: <ProductFormPage /> },
+          { path: 'products/:productId/edit', element: <ProductFormModal /> },
           {
             path: 'inventory',
             element: <InventoryLayout />,
