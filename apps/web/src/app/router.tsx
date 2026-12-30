@@ -64,6 +64,10 @@ import { ProfileSettings } from '../features/settings/components/ProfileSettings
 import { PreferencesSettings } from '../features/settings/components/PreferencesSettings';
 import { SecuritySettings } from '../features/settings/components/SecuritySettings';
 import { NotificationSettings } from '../features/settings/components/NotificationSettings';
+import { BusinessInfoSettings } from '../features/settings/components/BusinessInfoSettings';
+import { BranchSettings } from '../features/settings/components/BranchSettings';
+import { POSSettings } from '../features/settings/components/POSSettings';
+import { SubscriptionSettings } from '../features/settings/components/SubscriptionSettings';
 import { BranchesPage } from '../features/branches/pages/BranchesPage';
 import { EmployeesPage } from '../features/employees/pages/EmployeesPage';
 import { SalaryPage } from '../features/employees/pages/SalaryPage';
@@ -222,6 +226,10 @@ const routes = [
               { path: 'preferences', element: <PreferencesSettings /> },
               { path: 'security', element: <SecuritySettings /> },
               { path: 'notifications', element: <NotificationSettings /> },
+              { path: 'business', element: <BusinessInfoSettings /> },
+              { path: 'branches', element: <BranchSettings /> },
+              { path: 'pos', element: <POSSettings /> },
+              { path: 'subscription', element: <SubscriptionSettings /> },
             ],
           },
           { path: 'employees', element: <EmployeesPage /> },
