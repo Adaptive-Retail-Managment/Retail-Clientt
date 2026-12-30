@@ -40,7 +40,9 @@ function Probe() {
     <div>
       <button onClick={() => signInDemo('owner')}>probe-signin-owner</button>
       <button onClick={() => signInDemo('cashier')}>probe-signin-cashier</button>
-      <button onClick={() => navigate('/app/products')}>probe-goto-products</button>
+      <button onClick={() => navigate('/app/products-inventory')}>
+        probe-goto-products-inventory
+      </button>
       <button onClick={signOut}>probe-signout</button>
     </div>
   );
@@ -88,10 +90,16 @@ function tree(entry: string) {
                   }
                 >
                   <Route index element={<div>dashboard-stub</div>} />
-                  <Route path="products" element={<div>products-stub</div>} />
-                  <Route path="products/new" element={<div>product-form-stub</div>} />
-                  <Route path="inventory" element={<div>inventory-stub</div>} />
-                  <Route path="inventory/stocktakes" element={<div>stocktakes-stub</div>} />
+                  <Route path="products-inventory" element={<div>products-inventory-stub</div>} />
+                  <Route path="products-inventory/catalogue" element={<div>products-stub</div>} />
+                  <Route
+                    path="products-inventory/catalogue/new"
+                    element={<div>product-form-stub</div>}
+                  />
+                  <Route
+                    path="products-inventory/stocktakes"
+                    element={<div>stocktakes-stub</div>}
+                  />
                   <Route path="sales" element={<div>sales-stub</div>} />
                   <Route path="purchasing" element={<div>purchasing-stub</div>} />
                   <Route path="purchasing/orders/new" element={<div>po-form-stub</div>} />
@@ -129,15 +137,15 @@ afterEach(() => {
 
 describe('RequireAuth', () => {
   it('redirects an unauthenticated deep link to /login→/demo and restores the destination after sign-in', async () => {
-    render(tree('/app/products'));
+    render(tree('/app/products-inventory'));
 
     // /login forwards to the demo gateway in demo mode; protected content hidden.
     expect(await screen.findByText('Explore the demo')).toBeInTheDocument();
-    expect(screen.queryByText('products-stub')).not.toBeInTheDocument();
+    expect(screen.queryByText('products-inventory-stub')).not.toBeInTheDocument();
 
     // Choosing a demo role returns to the originally requested page.
     act(() => enterDemoAs('Owner (Business Owner)'));
-    expect(await screen.findByText('products-stub')).toBeInTheDocument();
+    expect(await screen.findByText('products-inventory-stub')).toBeInTheDocument();
   });
 
   it('redirects unauthenticated /pos access to the demo gateway', async () => {
@@ -166,9 +174,9 @@ describe('RequireModuleAccess — role enforcement on direct routes', () => {
   it('owner reaches catalog, inventory, purchasing, reports and settings', async () => {
     seedSession('owner');
     for (const [entry, stub] of [
-      ['/app/products', 'products-stub'],
-      ['/app/products/new', 'product-form-stub'],
-      ['/app/inventory/stocktakes', 'stocktakes-stub'],
+      ['/app/products-inventory/catalogue', 'products-stub'],
+      ['/app/products-inventory/catalogue/new', 'product-form-stub'],
+      ['/app/products-inventory/stocktakes', 'stocktakes-stub'],
       ['/app/purchasing/orders/new', 'po-form-stub'],
       ['/app/reports', 'reports-stub'],
       ['/app/settings', 'settings-stub'],
@@ -182,9 +190,9 @@ describe('RequireModuleAccess — role enforcement on direct routes', () => {
   it('cashier is denied every management module but keeps dashboard and POS', async () => {
     seedSession('cashier');
     cleanup();
-    render(tree('/app/products'));
+    render(tree('/app/products-inventory'));
     expect(await screen.findByText('Access denied')).toBeInTheDocument();
-    expect(screen.queryByText('products-stub')).not.toBeInTheDocument();
+    expect(screen.queryByText('products-inventory-stub')).not.toBeInTheDocument();
 
     cleanup();
     render(tree('/app'));
@@ -197,7 +205,7 @@ describe('RequireModuleAccess — role enforcement on direct routes', () => {
 
   it('cashier cannot reach POS-adjacent management data via nested routes', async () => {
     seedSession('cashier');
-    render(tree('/app/inventory/stocktakes'));
+    render(tree('/app/products-inventory/stocktakes'));
     expect(await screen.findByText('Access denied')).toBeInTheDocument();
     expect(screen.queryByText('stocktakes-stub')).not.toBeInTheDocument();
   });
@@ -217,7 +225,7 @@ describe('RequireModuleAccess — role enforcement on direct routes', () => {
   it('manager keeps branch operations and branch reports but not settings', async () => {
     seedSession('manager');
     cleanup();
-    render(tree('/app/inventory/stocktakes'));
+    render(tree('/app/products-inventory/stocktakes'));
     expect(await screen.findByText('stocktakes-stub')).toBeInTheDocument();
 
     cleanup();

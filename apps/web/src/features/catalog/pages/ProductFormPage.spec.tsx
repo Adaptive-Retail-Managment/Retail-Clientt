@@ -66,7 +66,7 @@ function renderForm(path = '/app/products/new', businessId = 'biz-demo-grocery')
                 path="/app/products/:productId/edit"
                 element={<ProductFormPage service={service} />}
               />
-              <Route path="/app/inventory/receiving" element={<div>Receiving</div>} />
+              <Route path="/app/products-inventory/receiving" element={<div>Receiving</div>} />
             </Routes>
           </WorkspaceProvider>
         </ToastProvider>
@@ -329,7 +329,7 @@ describe('ProductFormPage — selection-first UX', () => {
 
     // After creation, navigates to receiving page
     await waitFor(() => {
-      expect(window.location.pathname).toContain('/inventory/receiving');
+      expect(window.location.pathname).toContain('/products-inventory/receiving');
     });
 
     // The product exists but holds zero stock — creation never adds inventory.
@@ -559,7 +559,7 @@ describe('ProductFormPage — structured industry attributes', () => {
 
     // After creation, navigates to receiving page
     await waitFor(() => {
-      expect(window.location.pathname).toContain('/inventory/receiving');
+      expect(window.location.pathname).toContain('/products-inventory/receiving');
     });
 
     const page = await service.listProducts('biz-demo-cosmetics', { q: 'Multi Use Balm' });
@@ -629,7 +629,7 @@ describe('ProductFormPage — variants', () => {
 
     // After creation, navigates to receiving page
     await waitFor(() => {
-      expect(window.location.pathname).toContain('/inventory/receiving');
+      expect(window.location.pathname).toContain('/products-inventory/receiving');
     });
 
     const page = await service.listProducts('biz-demo-grocery', { q: 'Plain Rice' });
