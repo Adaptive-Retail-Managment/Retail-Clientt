@@ -27,7 +27,10 @@ export class ApiNotificationsService implements NotificationsService {
 
     try {
       // Aggregate from inventory (low stock, out of stock, pending operations)
-      const balances = await this.deps.inventory.listBalances(businessId, { page: 1, pageSize: 100 });
+      const balances = await this.deps.inventory.listBalances(businessId, {
+        page: 1,
+        pageSize: 100,
+      });
       for (const b of balances) {
         const available = b.availableQuantity ?? 0;
         const reorderLevel = b.reorderLevel ?? 0;

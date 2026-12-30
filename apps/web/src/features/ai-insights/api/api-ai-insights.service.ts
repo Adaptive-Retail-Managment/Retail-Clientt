@@ -140,11 +140,7 @@ export class ApiAiInsightsService implements AiInsightsService {
     };
   }
 
-  private buildInsights(
-    balances: any[],
-    sales: any[],
-    todayIso: string,
-  ): ProductInsight[] {
+  private buildInsights(balances: any[], sales: any[], todayIso: string): ProductInsight[] {
     const eventsByKey = new Map<string, { at: string; qty: number }[]>();
     const productNames = new Map<string, string>();
     for (const s of sales) {
