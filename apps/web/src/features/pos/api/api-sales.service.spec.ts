@@ -167,6 +167,53 @@ describe('ApiSalesService', () => {
     expect(replayBody.idempotencyKey).toBe('sync-tx-1');
   });
 
+  it('listSales sends cashierMembershipId and method filters to the API', async () => {
+    ok({ items: [], total: 0, page: 1, pageSize: 20 });
+    await svc.listSales(BID, { cashierId: 'mem-9', method: 'card', branchId: BR });
+    const url = mockApi.mock.calls[0]![0] as string;
+    expect(url).toContain('cashierMembershipId=mem-9');
+    expect(url).toContain('method=CARD');
+  });
+
+  it('syncStatus pending_sync/rejected are answered from the offline queue', async () => {
+    mockApi.mockRejectedValueOnce(new ApiRequestError('network', 'offline'));
+    await svc.checkout(BID, {
+      branchId: BR,
+      lines: [{ productId: PID, variantId: VID, qty: 2 }],
+      payment: { method: 'cash' },
+      clientTransactionId: 'queued-sale-1',
+    });
+    mockApi.mockClear();
+
+    const pending = await svc.listSales(BID, { syncStatus: 'pending_sync' });
+    expect(mockApi).not.toHaveBeenCalled();
+    expect(pending.total).toBe(1);
+    expect(pending.items[0]).toMatchObject({
+      id: 'queued-sale-1',
+      syncStatus: 'pending_sync',
+      itemCount: 2,
+      branchId: BR,
+      payment: { method: 'cash' },
+    });
+
+    const rejected = await svc.listSales(BID, { syncStatus: 'rejected' });
+    expect(rejected.total).toBe(0);
+
+    // Full queue records (branchId/attempts/lastError) for the sync panel.
+    const txs = await svc.listPendingTransactions();
+    expect(txs[0]).toMatchObject({
+      clientTransactionId: 'queued-sale-1',
+      branchId: BR,
+      state: 'pending',
+      attempts: 0,
+    });
+
+    // 'synced' is a server-side state — falls through to the API.
+    ok({ items: [], total: 0, page: 1, pageSize: 20 });
+    await svc.listSales(BID, { syncStatus: 'synced' });
+    expect(mockApi).toHaveBeenCalledTimes(1);
+  });
+
   it('listSales maps page; getSale returns null on 404', async () => {
     ok({ items: [apiSale], total: 1, page: 1, pageSize: 20 });
     const page = await svc.listSales(BID, { branchId: BR });

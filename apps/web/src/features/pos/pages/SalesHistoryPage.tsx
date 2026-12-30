@@ -16,7 +16,12 @@ import {
 import { useWorkspace } from '../../../app/contexts/workspace';
 import { formatETB } from '../../dashboard/lib/format';
 import type { Sale } from '../api/sales.types';
-import { useSales, useSalesService } from '../hooks/use-sales';
+import {
+  useRegisterCashiers,
+  useSales,
+  useSalesService,
+  useSessions,
+} from '../hooks/use-sales';
 import '../pos.css';
 import '../../inventory/inventory.css';
 
@@ -39,6 +44,8 @@ export function SalesHistoryPage() {
   const [method, setMethod] = useState<'all' | 'cash' | 'card'>('all');
   const [status, setStatus] = useState<'all' | 'completed' | 'voided'>('all');
   const [branchFilter, setBranchFilter] = useState('');
+  const [cashier, setCashier] = useState('');
+  const [sync, setSync] = useState<'all' | Sale['syncStatus']>('all');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [page, setPage] = useState(1);
@@ -55,15 +62,35 @@ export function SalesHistoryPage() {
       method,
       status,
       branchId: branchFilter || undefined,
+      cashierId: cashier || undefined,
+      syncStatus: sync,
       from: from || undefined,
       to: to || undefined,
       page,
       pageSize: PAGE_SIZE,
       sort: '-date' as const,
     }),
-    [debounced, method, status, branchFilter, from, to, page],
+    [debounced, method, status, branchFilter, cashier, sync, from, to, page],
   );
   const sales = useSales(ctx.service, businessId, query);
+
+  // Cashier filter options: the register-cashier directory (API mode) plus
+  // distinct session openers (demo mode has no member directory). Session
+  // openedBy matches sale.cashierId in both service modes.
+  const sessions = useSessions(ctx.service, businessId);
+  const cashiers = useRegisterCashiers(ctx.service, businessId, ctx.branchId);
+  const cashierOptions = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const c of cashiers.data ?? []) map.set(c.membershipId, c.displayName);
+    for (const s of sessions.data ?? []) {
+      if (s.openedBy && !map.has(s.openedBy)) {
+        map.set(s.openedBy, s.openedByName || s.openedBy);
+      }
+    }
+    return [...map.entries()]
+      .map(([id, name]) => ({ id, name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [cashiers.data, sessions.data]);
 
   if (!ctx.canViewSales) {
     return (
@@ -133,6 +160,40 @@ export function SalesHistoryPage() {
               <option value="all">{t('sales.allStatuses')}</option>
               <option value="completed">{t('sales.statusCompleted')}</option>
               <option value="voided">{t('sales.statusVoided')}</option>
+            </select>
+          </label>
+          <label className="field">
+            <span className="field__label">{t('sales.cashier')}</span>
+            <select
+              className="field__input"
+              value={cashier}
+              onChange={(e) => {
+                setCashier(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">{t('sales.allCashiers')}</option>
+              {cashierOptions.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span className="field__label">{t('sales.syncStatus')}</span>
+            <select
+              className="field__input"
+              value={sync}
+              onChange={(e) => {
+                setSync(e.target.value as typeof sync);
+                setPage(1);
+              }}
+            >
+              <option value="all">{t('sales.allSyncStates')}</option>
+              <option value="synced">{t('sales.sync.synced')}</option>
+              <option value="pending_sync">{t('sales.sync.pending_sync')}</option>
+              <option value="rejected">{t('sales.sync.rejected')}</option>
             </select>
           </label>
           <label className="field">

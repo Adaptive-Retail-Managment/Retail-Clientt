@@ -1,5 +1,5 @@
 import { apiRequestOrThrow, ApiHttpError, ApiRequestError } from '../../../lib/api-client';
-import { OfflineQueue, getOfflineStore } from '../../../lib/offline';
+import { OfflineQueue, getOfflineStore, type OfflineTransaction } from '../../../lib/offline';
 import type { SalesService } from './sales.service';
 import type {
   CheckoutInput,
@@ -189,7 +189,6 @@ function toSale(s: ApiSale): Sale {
  */
 export class ApiSalesService implements SalesService {
   private readonly queue = new OfflineQueue(getOfflineStore());
-  private readonly offlineStore = getOfflineStore();
 
   private async get<T>(path: string): Promise<T> {
     return unwrap<T>(await apiRequestOrThrow<unknown>(path));
@@ -455,8 +454,10 @@ export class ApiSalesService implements SalesService {
         await this.queue.enqueue({
           kind: 'sale',
           clientTransactionId,
+          businessId,
+          branchId: input.branchId,
           payload: { businessId, branchId: input.branchId, body },
-        } as never);
+        });
         return {
           sale: {
             id: clientTransactionId,
@@ -485,12 +486,20 @@ export class ApiSalesService implements SalesService {
   }
 
   async listSales(businessId: string, query: SaleQuery = {}): Promise<SalePage> {
+    const syncFilter =
+      query.syncStatus && query.syncStatus !== 'all' ? query.syncStatus : null;
+    // Pending/rejected offline sales exist only in the local queue — the
+    // server never saw them, so those filters are answered locally.
+    if (syncFilter === 'pending_sync' || syncFilter === 'rejected') {
+      return this.listQueuedSales(businessId, query, syncFilter);
+    }
     const res = await this.get<{ items: ApiSale[]; total: number } | ApiSale[]>(
       `${base(businessId)}/sales${qs({
         branchId: query.branchId,
         q: query.q,
         method: query.method && query.method !== 'all' ? query.method.toUpperCase() : undefined,
         status: query.status && query.status !== 'all' ? query.status.toUpperCase() : undefined,
+        cashierMembershipId: query.cashierId,
         from: query.from,
         to: query.to,
         page: query.page,
@@ -500,6 +509,109 @@ export class ApiSalesService implements SalesService {
     const items = (Array.isArray(res) ? res : (res.items ?? [])).map(toSale);
     const total = Array.isArray(res) ? items.length : (res.total ?? items.length);
     return { items, total, page: query.page ?? 1, pageSize: query.pageSize ?? 20 };
+  }
+
+  /**
+   * Sale-shaped view of local offline-queue records for the sync-status
+   * filters. Queued sales carry only the checkout payload (no catalog
+   * snapshots or cashier identity), so unknown fields render as placeholders
+   * and the cashier filter cannot be applied to them.
+   */
+  private async listQueuedSales(
+    businessId: string,
+    query: SaleQuery,
+    syncStatus: 'pending_sync' | 'rejected',
+  ): Promise<SalePage> {
+    const states =
+      syncStatus === 'pending_sync' ? ['pending', 'syncing'] : ['rejected', 'conflict'];
+    let items = (await this.queue.list())
+      .filter((t) => t.businessId === businessId && states.includes(t.state))
+      .map((t) => this.queuedTxToSale(t));
+
+    if (query.branchId) items = items.filter((s) => s.branchId === query.branchId);
+    if (query.method && query.method !== 'all') {
+      items = items.filter((s) => s.payment.method === query.method);
+    }
+    if (query.status && query.status !== 'all') {
+      items = items.filter((s) => s.status === query.status);
+    }
+    if (query.from) items = items.filter((s) => s.createdAt >= query.from!);
+    if (query.to) items = items.filter((s) => s.createdAt <= `${query.to}T23:59:59.999Z`);
+    const q = query.q?.trim().toLowerCase();
+    if (q) {
+      items = items.filter(
+        (s) =>
+          s.receiptNo.toLowerCase().includes(q) ||
+          s.id.toLowerCase().includes(q) ||
+          (s.clientTransactionId ?? '').toLowerCase().includes(q),
+      );
+    }
+
+    const dir = query.sort?.startsWith('-') ? -1 : 1;
+    const sortKey = (query.sort ?? '-date').replace(/^-/, '');
+    items = [...items].sort((a, b) => compareQueuedSales(a, b, sortKey) * dir);
+
+    const page = Math.max(1, query.page ?? 1);
+    const pageSize = Math.min(50, Math.max(1, query.pageSize ?? 20));
+    const start = (page - 1) * pageSize;
+    return { items: items.slice(start, start + pageSize), total: items.length, page, pageSize };
+  }
+
+  private queuedTxToSale(tx: OfflineTransaction): Sale {
+    const payload = tx.payload as {
+      branchId?: string;
+      body?: {
+        lines?: { variantId?: string; quantity?: number }[];
+        payment?: { method?: string; amount?: number; amountTendered?: number };
+        payments?: { method?: string; amount?: number; amountTendered?: number }[];
+        discount?: number;
+      };
+    };
+    const body = payload.body ?? {};
+    const parts = body.payments?.length
+      ? body.payments
+      : body.payment
+        ? [body.payment]
+        : [];
+    const method = (parts.some((p) => p.method === 'CASH') ? 'cash' : 'card') as
+      | 'cash'
+      | 'card';
+    const total = parts.reduce((a, p) => a + (p.amount ?? 0), 0);
+    const cashAmount = parts
+      .filter((p) => p.method === 'CASH')
+      .reduce((a, p) => a + (p.amount ?? 0), 0);
+    return {
+      id: tx.clientTransactionId,
+      receiptNo: `PENDING-${tx.clientTransactionId.slice(-6).toUpperCase()}`,
+      businessId: tx.businessId,
+      branchId: payload.branchId ?? tx.branchId,
+      cashierId: '',
+      cashierName: '—',
+      items: (body.lines ?? []).map((l) => ({
+        productId: l.variantId ?? '',
+        variantId: l.variantId,
+        productName: '—',
+        productSku: '',
+        qty: l.quantity ?? 0,
+        unitPrice: 0,
+        lineTotal: 0,
+      })),
+      itemCount: (body.lines ?? []).reduce((a, l) => a + (l.quantity ?? 0), 0),
+      subtotal: total,
+      discount: body.discount ?? 0,
+      tax: 0,
+      total,
+      payment: {
+        method,
+        amountTendered: parts.find((p) => p.method === 'CASH')?.amountTendered,
+        status: 'simulated',
+      },
+      cashAmount: cashAmount > 0 ? cashAmount : undefined,
+      status: 'completed',
+      clientTransactionId: tx.clientTransactionId,
+      syncStatus: tx.state === 'rejected' || tx.state === 'conflict' ? 'rejected' : 'pending_sync',
+      createdAt: tx.createdAt,
+    };
   }
 
   async getSale(businessId: string, saleId: string): Promise<Sale | null> {
@@ -619,14 +731,8 @@ export class ApiSalesService implements SalesService {
 
   // -- Offline queue ---------------------------------------------------------
 
-  async listPendingTransactions() {
-    const pending = await this.offlineStore.getByState('pending');
-    return pending.map((t) => ({
-      clientTransactionId: t.clientTransactionId,
-      kind: t.kind,
-      state: t.state,
-      createdAt: (t as { createdAt?: string }).createdAt,
-    })) as never;
+  async listPendingTransactions(): Promise<OfflineTransaction[]> {
+    return this.queue.list();
   }
 
   /**
@@ -715,5 +821,18 @@ export class ApiSalesService implements SalesService {
 
   async resolveException(): Promise<ReconciliationException> {
     throw new Error('Reconciliation exceptions are not supported by the API yet');
+  }
+}
+
+function compareQueuedSales(a: Sale, b: Sale, sort: string): number {
+  switch (sort) {
+    case 'date':
+      return a.createdAt.localeCompare(b.createdAt);
+    case 'total':
+      return a.total - b.total;
+    case 'receipt':
+      return a.receiptNo.localeCompare(b.receiptNo);
+    default:
+      return 0;
   }
 }

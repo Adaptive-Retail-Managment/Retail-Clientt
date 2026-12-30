@@ -210,6 +210,25 @@ describe('Sales module', () => {
       expect(screen.getAllByText('Resolved').length).toBeGreaterThan(0);
     });
   });
+
+  it('sync status filter surfaces rejected offline transactions', async () => {
+    mockSession = sessionFor('manager');
+    renderAt('/app/sales');
+    await screen.findAllByText(/RCP-G-/);
+
+    const syncSelect = screen.getByLabelText(/Sync status/);
+
+    fireEvent.change(syncSelect, { target: { value: 'pending_sync' } });
+    expect(
+      await screen.findByText('No sales match the current filters.'),
+    ).toBeInTheDocument();
+
+    // The seeded rejected offline sale (ctx-page-spec-exc) appears as a
+    // pending-style row — it was never committed as a Sale record.
+    fireEvent.change(syncSelect, { target: { value: 'rejected' } });
+    expect(await screen.findByText(/PENDING-/)).toBeInTheDocument();
+    expect(screen.getAllByText('Rejected').length).toBeGreaterThan(0);
+  });
 });
 
 describe('SaleDetailPage', () => {

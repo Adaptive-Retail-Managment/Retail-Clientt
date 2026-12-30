@@ -1029,6 +1029,13 @@ export class DemoSalesService implements SalesService {
     const actor = await this.requireActor(VIEW_PERMS);
     let items = await this.db.getAll<Sale>(DEMO_STORES.sales, businessId);
 
+    // Offline sales that never synced aren't Sale records — surface them
+    // from the queue so the sync-status filters can find them (same as
+    // API mode, where they are answered from the local queue).
+    if (query.syncStatus === 'pending_sync' || query.syncStatus === 'rejected') {
+      items = [...items, ...(await this.queuedSales(businessId, query.syncStatus))];
+    }
+
     // Cashiers see only their own sales; sales.view roles see the business.
     if (!actor.permissions.includes('sales.view')) {
       items = items.filter((s) => s.cashierId === actor.userId);
@@ -1064,6 +1071,94 @@ export class DemoSalesService implements SalesService {
     const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, query.pageSize ?? DEFAULT_PAGE_SIZE));
     const start = (page - 1) * pageSize;
     return { items: items.slice(start, start + pageSize), total: items.length, page, pageSize };
+  }
+
+  /**
+   * Sale-shaped projection of non-synced queue records for the sync-status
+   * history filters — mirrors the checkout `pendingSale` shape, resolved
+   * against the current catalog for item names/prices.
+   */
+  private async queuedSales(
+    businessId: string,
+    syncStatus: 'pending_sync' | 'rejected',
+  ): Promise<Sale[]> {
+    const pending = syncStatus === 'pending_sync';
+    const txs = (await this.queue.list()).filter(
+      (t) =>
+        t.businessId === businessId &&
+        (pending
+          ? t.state === 'pending' || t.state === 'syncing'
+          : t.state === 'rejected' || t.state === 'conflict'),
+    );
+    if (!txs.length) return [];
+    const products = await this.db.getAll<Product>(DEMO_STORES.products, businessId);
+    return txs.map((tx) => {
+      const payload = tx.payload as OfflineSalePayload;
+      const saleItems: SaleItem[] = payload.lines.map((l) => {
+        const p = products.find((prod) => prod.id === l.productId);
+        const v = l.variantId ? p?.variants.find((vv) => vv.id === l.variantId) : undefined;
+        const unitPrice = v?.sellingPrice ?? p?.sellingPrice ?? 0;
+        return {
+          productId: l.productId,
+          variantId: l.variantId,
+          productName: p?.name ?? l.productId,
+          productSku: p?.sku ?? '',
+          variantName: v?.name,
+          variantSku: v?.sku,
+          qty: l.qty,
+          unitPrice,
+          lineTotal: Math.round(l.qty * unitPrice * 100) / 100,
+        };
+      });
+      const subtotal = Math.round(saleItems.reduce((a, i) => a + i.lineTotal, 0) * 100) / 100;
+      const discount = payload.payment.discount ?? 0;
+      const { tax, total } = computeSaleTotals(subtotal, discount);
+      const parts = payload.payments?.length
+        ? payload.payments
+        : [
+            {
+              method: payload.payment.method,
+              amount: total,
+              amountTendered: payload.payment.amountTendered,
+            },
+          ];
+      const cashParts = parts.filter((p) => p.method === 'cash');
+      const cash = cashParts.reduce((a, p) => a + (p.amount ?? 0), 0);
+      const cashTendered = cashParts.reduce(
+        (a, p) => a + (p.amountTendered ?? p.amount ?? 0),
+        0,
+      );
+      const sale: Sale = {
+        id: `pending-${payload.clientTransactionId}`,
+        receiptNo: `PENDING-${payload.clientTransactionId.slice(-6).toUpperCase()}`,
+        businessId,
+        branchId: payload.branchId,
+        registerSessionId: payload.registerSessionId,
+        cashierId: payload.cashierId,
+        cashierName: payload.cashierName,
+        items: saleItems,
+        itemCount: payload.lines.reduce((n, l) => n + l.qty, 0),
+        subtotal,
+        discount,
+        tax,
+        total,
+        payment:
+          cash > 0
+            ? {
+                method: 'cash',
+                amountTendered: cashTendered,
+                changeGiven: Math.round((cashTendered - cash) * 100) / 100,
+                status: 'completed',
+              }
+            : { method: 'card', cardReference: 'SIM-PENDING', status: 'simulated' },
+        cashAmount: cash > 0 ? cash : undefined,
+        status: 'completed',
+        clientTransactionId: payload.clientTransactionId,
+        syncStatus,
+        createdAt: payload.createdAt,
+      };
+      return sale;
+    });
   }
 
   async getSale(businessId: string, saleId: string): Promise<Sale | null> {
