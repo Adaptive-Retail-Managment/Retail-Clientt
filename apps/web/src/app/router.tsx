@@ -16,6 +16,7 @@ import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
 import { VerifyEmailPage } from '../features/auth/pages/VerifyEmailPage';
 import { ResendVerificationPage } from '../features/auth/pages/ResendVerificationPage';
+import { AcceptInvitationPage } from '../features/auth/pages/AcceptInvitationPage';
 import { DashboardPage } from '../features/dashboard/pages/DashboardPage';
 import { AppLayout } from '../features/shell/AppLayout';
 import { PosPage } from '../features/pos/PosPage';
@@ -58,7 +59,12 @@ import { ProfitLossReportPage } from '../features/reports/pages/ProfitLossReport
 import { BranchComparisonPage } from '../features/reports/pages/BranchComparisonPage';
 import { ActivityReportPage } from '../features/reports/pages/ActivityReportPage';
 import { NotificationsPage } from '../features/notifications/pages/NotificationsPage';
-import { SettingsPage } from '../features/settings/pages/SettingsPage';
+import { BusinessSettingsLayout } from '../features/settings/components/BusinessSettingsLayout';
+import { ProfileSettings } from '../features/settings/components/ProfileSettings';
+import { PreferencesSettings } from '../features/settings/components/PreferencesSettings';
+import { SecuritySettings } from '../features/settings/components/SecuritySettings';
+import { NotificationSettings } from '../features/settings/components/NotificationSettings';
+import { BranchesPage } from '../features/branches/pages/BranchesPage';
 import { EmployeesPage } from '../features/employees/pages/EmployeesPage';
 import { SalaryPage } from '../features/employees/pages/SalaryPage';
 import { ExpensesPage } from '../features/finance/pages/ExpensesPage';
@@ -109,6 +115,10 @@ const routes = [
   {
     path: '/resend-verification',
     element: <ResendVerificationPage />,
+  },
+  {
+    path: '/accept-invitation',
+    element: <AcceptInvitationPage />,
   },
   {
     // Chapa browser return URL — verifies server-side, never trusts params.
@@ -202,7 +212,18 @@ const routes = [
             ],
           },
           { path: 'notifications', element: <NotificationsPage /> },
-          { path: 'settings', element: <SettingsPage /> },
+          { path: 'branches', element: <BranchesPage /> },
+          {
+            path: 'settings',
+            element: <BusinessSettingsLayout />,
+            children: [
+              { index: true, element: <ProfileSettings /> },
+              { path: 'profile', element: <ProfileSettings /> },
+              { path: 'preferences', element: <PreferencesSettings /> },
+              { path: 'security', element: <SecuritySettings /> },
+              { path: 'notifications', element: <NotificationSettings /> },
+            ],
+          },
           { path: 'employees', element: <EmployeesPage /> },
           { path: 'employees/salary', element: <SalaryPage /> },
           { path: 'expenses', element: <ExpensesPage /> },

@@ -1,59 +1,103 @@
 import { apiRequestOrThrow } from '../../../lib/api-client';
+import type { EmployeesService } from './employees.types';
 import type {
   EmployeeInput,
   EmployeeListFilter,
   EmployeeRecord,
   EmployeeUpdate,
-  EmployeesService,
 } from './employees.types';
 
 const API_V1 = '/api/v1';
 
-/** Unwraps {data} envelope when present; tolerates raw bodies. */
-function unwrap<T>(body: unknown): T {
-  if (body && typeof body === 'object' && 'data' in (body as Record<string, unknown>)) {
-    return (body as { data: T }).data;
-  }
-  return body as T;
+interface ApiEmployeeResponse {
+  id: string;
+  businessId: string;
+  employeeCode: string;
+  fullName: string;
+  phone?: string;
+  email?: string;
+  status: string;
+  hiredAt?: string;
+  createdAt: string;
+  updatedAt: string;
+  roleCode?: string;
+  branches: { id: string; name: string }[];
 }
 
-function base(businessId: string) {
-  return `${API_V1}/businesses/${encodeURIComponent(businessId)}/employees`;
+interface ApiCreateInvitationDto {
+  fullName: string;
+  email: string;
+  roleCode: string;
+  branchIds: string[];
 }
 
-function qs(params: Record<string, string | number | undefined>): string {
-  const s = new URLSearchParams(
-    Object.entries(params).filter(([, v]) => v !== undefined && v !== '') as [string, string][],
-  ).toString();
-  return s ? `?${s}` : '';
+interface ApiInvitationResponse {
+  id: string;
+  email: string;
+  roleCode: string;
+  status: string;
+  expiresAt: string;
+}
+
+function fromApiEmployee(api: ApiEmployeeResponse): EmployeeRecord {
+  return {
+    id: api.id,
+    businessId: api.businessId,
+    employeeCode: api.employeeCode,
+    fullName: api.fullName,
+    phone: api.phone,
+    email: api.email,
+    status: api.status.toLowerCase() as 'active' | 'invited' | 'deactivated',
+    hiredAt: api.hiredAt,
+    createdAt: api.createdAt,
+    updatedAt: api.updatedAt,
+    role: api.roleCode as 'manager' | 'cashier' | undefined,
+    branchIds: api.branches.map((b) => b.id),
+  };
 }
 
 /**
- * Real Platform employees service — maps the EmployeesService port onto
- * /api/v1/businesses/{id}/employees*. Server enforces employees.manage
- * permission on all operations. Demo IndexedDB is never touched.
+ * API-based employees service — connects to the backend employees endpoints.
+ * Requires `employees.manage` permission enforced by the route guard.
  */
 export class ApiEmployeesService implements EmployeesService {
   async list(businessId: string, filter?: EmployeeListFilter): Promise<EmployeeRecord[]> {
-    const body = await apiRequestOrThrow<unknown>(
-      `${base(businessId)}${qs(filter as Record<string, string | number>)}`,
+    const params = new URLSearchParams();
+    if (filter?.search) params.set('search', filter.search);
+    if (filter?.status && filter.status !== 'all')
+      params.set('status', filter.status.toUpperCase());
+
+    const response = await apiRequestOrThrow<ApiEmployeeResponse[]>(
+      `${API_V1}/businesses/${businessId}/employees?${params.toString()}`,
     );
-    return unwrap<EmployeeRecord[]>(body);
+    if (!response) return [];
+    return response.map(fromApiEmployee);
   }
 
   async get(businessId: string, employeeId: string): Promise<EmployeeRecord> {
-    const body = await apiRequestOrThrow<unknown>(
-      `${base(businessId)}/${encodeURIComponent(employeeId)}`,
+    const response = await apiRequestOrThrow<ApiEmployeeResponse>(
+      `${API_V1}/businesses/${businessId}/employees/${employeeId}`,
     );
-    return unwrap<EmployeeRecord>(body);
+    if (!response) throw new Error('Employee not found');
+    return fromApiEmployee(response);
   }
 
   async create(businessId: string, input: EmployeeInput): Promise<EmployeeRecord> {
-    const body = await apiRequestOrThrow<unknown>(`${base(businessId)}`, {
-      method: 'POST',
-      body: input,
-    });
-    return unwrap<EmployeeRecord>(body);
+    const response = await apiRequestOrThrow<ApiEmployeeResponse>(
+      `${API_V1}/businesses/${businessId}/employees`,
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          fullName: input.fullName,
+          email: input.email,
+          phone: input.phone,
+          hiredAt: input.hiredAt,
+          branchIds: input.branchIds || [],
+        }),
+      },
+    );
+    if (!response) throw new Error('Failed to create employee');
+    return fromApiEmployee(response);
   }
 
   async update(
@@ -61,14 +105,21 @@ export class ApiEmployeesService implements EmployeesService {
     employeeId: string,
     patch: EmployeeUpdate,
   ): Promise<EmployeeRecord> {
-    const body = await apiRequestOrThrow<unknown>(
-      `${base(businessId)}/${encodeURIComponent(employeeId)}`,
+    const response = await apiRequestOrThrow<ApiEmployeeResponse>(
+      `${API_V1}/businesses/${businessId}/employees/${employeeId}`,
       {
         method: 'PATCH',
-        body: patch,
+        body: JSON.stringify({
+          fullName: patch.fullName,
+          email: patch.email,
+          phone: patch.phone,
+          hiredAt: patch.hiredId,
+          branchIds: patch.branchIds,
+        }),
       },
     );
-    return unwrap<EmployeeRecord>(body);
+    if (!response) throw new Error('Failed to update employee');
+    return fromApiEmployee(response);
   }
 
   async setStatus(
@@ -76,27 +127,69 @@ export class ApiEmployeesService implements EmployeesService {
     employeeId: string,
     status: 'active' | 'deactivated',
   ): Promise<EmployeeRecord> {
-    const body = await apiRequestOrThrow<unknown>(
-      `${base(businessId)}/${encodeURIComponent(employeeId)}/status`,
+    const response = await apiRequestOrThrow<ApiEmployeeResponse>(
+      `${API_V1}/businesses/${businessId}/employees/${employeeId}/status`,
       {
         method: 'PATCH',
-        body: { status },
+        body: JSON.stringify({ status: status.toUpperCase() }),
       },
     );
-    return unwrap<EmployeeRecord>(body);
+    if (!response) throw new Error('Failed to update employee status');
+    return fromApiEmployee(response);
   }
 
   async invite(
     businessId: string,
     input: EmployeeInput & { email: string },
   ): Promise<EmployeeRecord> {
-    const body = await apiRequestOrThrow<unknown>(
-      `${base(businessId)}/invitations`,
+    const invitationDto: ApiCreateInvitationDto = {
+      fullName: input.fullName,
+      email: input.email,
+      roleCode: input.role ?? 'cashier',
+      branchIds: input.branchIds || [],
+    };
+
+    const response = await apiRequestOrThrow<ApiInvitationResponse>(
+      `${API_V1}/businesses/${businessId}/employees/invitations`,
       {
         method: 'POST',
-        body: input,
+        body: JSON.stringify(invitationDto),
       },
     );
-    return unwrap<EmployeeRecord>(body);
+
+    if (!response) throw new Error('Failed to create invitation');
+
+    // For invitations, we return a mock employee record with status 'invited'
+    // The real employee record will be created when the invitation is accepted
+    return {
+      id: response.id,
+      businessId,
+      employeeCode: 'PENDING',
+      fullName: invitationDto.fullName,
+      email: invitationDto.email,
+      status: 'invited',
+      role: response.roleCode as 'manager' | 'cashier',
+      branchIds: invitationDto.branchIds,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+  }
+
+  async resendInvitation(businessId: string, employeeId: string): Promise<void> {
+    await apiRequestOrThrow<{ message: string }>(
+      `${API_V1}/businesses/${businessId}/employees/${employeeId}/invitations/resend`,
+      {
+        method: 'POST',
+      },
+    );
+  }
+
+  async revokeInvitation(businessId: string, employeeId: string): Promise<void> {
+    await apiRequestOrThrow<{ message: string }>(
+      `${API_V1}/businesses/${businessId}/employees/${employeeId}/invitations/revoke`,
+      {
+        method: 'POST',
+      },
+    );
   }
 }

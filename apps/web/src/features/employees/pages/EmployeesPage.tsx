@@ -6,6 +6,7 @@ import {
   Alert,
   Badge,
   Button,
+  Card,
   CheckboxField,
   Dialog,
   EmptyState,
@@ -24,6 +25,7 @@ import {
   useToast,
 } from '../../../components/ui';
 import { useWorkspace } from '../../../app/contexts/workspace';
+import { useSession } from '../../../app/contexts/session';
 import { getBusinessContextService } from '../../../lib/service-factories';
 import type { BusinessBranch } from '../../dashboard/api/business-context.service';
 import { useEmployees } from '../hooks/use-employees';
@@ -37,10 +39,11 @@ import type {
 } from '../api/employees.types';
 import { DemoEmployeesError } from '../api/demo-employees.service';
 import { ContextualHelp } from '../../help/components/ContextualHelp';
+import { apiPlanAllows } from '../../subscription/api/plan-entitlements';
 import { validateEmail, validatePhone, validateRequiredString } from '../../../lib/validation';
 import '../employees.css';
 
-const ROLE_OPTIONS: (EmployeeAccountRole | 'seller')[] = ['manager', 'cashier', 'seller'];
+const ROLE_OPTIONS: EmployeeAccountRole[] = ['manager', 'cashier'];
 const STATUS_OPTIONS: (EmployeeStatus | 'all')[] = ['all', 'active', 'invited', 'deactivated'];
 
 const STATUS_TONE: Record<EmployeeStatus, 'success' | 'info' | 'danger'> = {
@@ -53,7 +56,7 @@ interface FormState {
   fullName: string;
   email: string;
   phone: string;
-  role: EmployeeAccountRole | 'seller';
+  role: EmployeeAccountRole;
   hiredAt: string;
   branchIds: string[];
 }
@@ -67,12 +70,24 @@ const EMPTY_FORM: FormState = {
   branchIds: [],
 };
 
-function toInput(f: FormState): EmployeeInput & { email?: string } {
+interface PhysicalWorkerFormState {
+  fullName: string;
+  phone: string;
+  branchIds: string[];
+}
+
+const EMPTY_PHYSICAL_FORM: PhysicalWorkerFormState = {
+  fullName: '',
+  phone: '',
+  branchIds: [],
+};
+
+function toInput(f: FormState): EmployeeInput & { email: string } {
   return {
     fullName: f.fullName,
-    email: f.email.trim() || undefined,
+    email: f.email.trim(),
     phone: f.phone.trim() || undefined,
-    role: f.role === 'seller' ? undefined : f.role,
+    role: f.role,
     branchIds: f.branchIds,
     hiredAt: f.hiredAt || undefined,
   };
@@ -96,9 +111,17 @@ function errorMessage(err: unknown, t: (k: TranslationKey) => string): string {
 export function EmployeesPage() {
   const { t } = useTranslation();
   const { workspace } = useWorkspace();
+  const { session } = useSession();
   const navigate = useNavigate();
   const businessId = workspace.activeBusinessId;
   const { push } = useToast();
+
+  // Subscription enforcement for Starter plan
+  const membership = session.memberships.find((m) => m.businessId === businessId);
+  const hasEmployeeFeature = apiPlanAllows(membership?.plan || undefined, [
+    'subscription.feature.employees',
+  ]);
+  const isStarterPlan = membership?.plan?.code === 'STARTER';
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<EmployeeStatus | 'all'>('all');
@@ -112,8 +135,18 @@ export function EmployeesPage() {
     }),
     [search, statusFilter, roleFilter],
   );
-  const { status, items, canManage, refresh, create, invite, update, setStatus } =
-    useEmployees(appliedFilter);
+  const {
+    status,
+    items,
+    canManage,
+    refresh,
+    create,
+    invite,
+    update,
+    setStatus,
+    resendInvitation,
+    revokeInvitation,
+  } = useEmployees(appliedFilter);
 
   const [branches, setBranches] = useState<BusinessBranch[]>([]);
   useEffect(() => {
@@ -129,47 +162,65 @@ export function EmployeesPage() {
     };
   }, [businessId]);
 
-  const [formOpen, setFormOpen] = useState(false);
+  // Add Employee choice dialog
+  const [choiceDialogOpen, setChoiceDialogOpen] = useState(false);
+
+  // Invitation form (digital employee)
+  const [inviteFormOpen, setInviteFormOpen] = useState(false);
+  const [inviteForm, setInviteForm] = useState<FormState>(EMPTY_FORM);
+  const [inviteFormError, setInviteFormError] = useState<string | null>(null);
+  const [inviteBusy, setInviteBusy] = useState(false);
+
+  // Physical worker form
+  const [physicalFormOpen, setPhysicalFormOpen] = useState(false);
+  const [physicalForm, setPhysicalForm] = useState<PhysicalWorkerFormState>(EMPTY_PHYSICAL_FORM);
+  const [physicalFormError, setPhysicalFormError] = useState<string | null>(null);
+  const [physicalBusy, setPhysicalBusy] = useState(false);
+
+  // Edit dialog (existing employee)
+  const [editFormOpen, setEditFormOpen] = useState(false);
   const [editing, setEditing] = useState<EmployeeRecord | null>(null);
-  const [inviting, setInviting] = useState(false);
-  const [form, setForm] = useState<FormState>(EMPTY_FORM);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [editForm, setEditForm] = useState<FormState>(EMPTY_FORM);
+  const [editFormError, setEditFormError] = useState<string | null>(null);
+  const [editBusy, setEditBusy] = useState(false);
+
+  // Deactivate confirmation
   const [confirmOff, setConfirmOff] = useState<EmployeeRecord | null>(null);
 
-  const openCreate = useCallback(() => {
-    setEditing(null);
-    setInviting(false);
-    setForm({ ...EMPTY_FORM, branchIds: branches.map((b) => b.branchId) });
-    setFormError(null);
-    setFormOpen(true);
+  const openChoiceDialog = useCallback(() => {
+    setChoiceDialogOpen(true);
+  }, []);
+
+  const openInviteForm = useCallback(() => {
+    setChoiceDialogOpen(false);
+    setInviteForm({ ...EMPTY_FORM, branchIds: branches.map((b) => b.branchId) });
+    setInviteFormError(null);
+    setInviteFormOpen(true);
+  }, [branches]);
+
+  const openPhysicalForm = useCallback(() => {
+    setChoiceDialogOpen(false);
+    setPhysicalForm({ ...EMPTY_PHYSICAL_FORM, branchIds: branches.map((b) => b.branchId) });
+    setPhysicalFormError(null);
+    setPhysicalFormOpen(true);
   }, [branches]);
 
   const openEdit = useCallback((e: EmployeeRecord) => {
     setEditing(e);
-    setInviting(false);
-    setForm({
+    setEditForm({
       fullName: e.fullName,
       email: e.email ?? '',
       phone: e.phone ?? '',
-      role: e.role ?? 'seller',
+      role: e.role ?? 'cashier',
       hiredAt: e.hiredAt ?? '',
       branchIds: [...e.branchIds],
     });
-    setFormError(null);
-    setFormOpen(true);
+    setEditFormError(null);
+    setEditFormOpen(true);
   }, []);
 
-  const openInvite = useCallback(() => {
-    setEditing(null);
-    setInviting(true);
-    setForm({ ...EMPTY_FORM, branchIds: branches.map((b) => b.branchId) });
-    setFormError(null);
-    setFormOpen(true);
-  }, [branches]);
-
-  const toggleBranch = (id: string) => {
-    setForm((f) => ({
+  const toggleInviteBranch = (id: string) => {
+    setInviteForm((f) => ({
       ...f,
       branchIds: f.branchIds.includes(id)
         ? f.branchIds.filter((b) => b !== id)
@@ -177,77 +228,154 @@ export function EmployeesPage() {
     }));
   };
 
-  const submitForm = async () => {
-    // Validate form fields
+  const togglePhysicalBranch = (id: string) => {
+    setPhysicalForm((f) => ({
+      ...f,
+      branchIds: f.branchIds.includes(id)
+        ? f.branchIds.filter((b) => b !== id)
+        : [...f.branchIds, id],
+    }));
+  };
+
+  const toggleEditBranch = (id: string) => {
+    setEditForm((f) => ({
+      ...f,
+      branchIds: f.branchIds.includes(id)
+        ? f.branchIds.filter((b) => b !== id)
+        : [...f.branchIds, id],
+    }));
+  };
+
+  const submitInvite = async () => {
     const errors: Record<string, string> = {};
-
-    // Validate full name
-    const nameError = validateRequiredString(form.fullName, 2, 100);
-    if (nameError) errors.fullName = t(nameError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
-
-    // Validate email if inviting or if provided
-    if (inviting || form.email.trim()) {
-      const emailError = validateEmail(form.email);
-      if (emailError) errors.email = t(emailError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
+    const nameError = validateRequiredString(inviteForm.fullName, 2, 100);
+    if (nameError) errors.fullName = t(nameError as TranslationKey);
+    const emailError = validateEmail(inviteForm.email);
+    if (emailError) errors.email = t(emailError as TranslationKey);
+    if (inviteForm.phone.trim()) {
+      const phoneError = validatePhone(inviteForm.phone);
+      if (phoneError) errors.phone = t(phoneError as TranslationKey);
     }
-
-    // Validate phone if provided
-    if (form.phone.trim()) {
-      const phoneError = validatePhone(form.phone);
-      if (phoneError) errors.phone = t(phoneError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
-    }
-
-    // Validate branch selection
-    if (form.branchIds.length === 0) {
+    if (inviteForm.branchIds.length === 0) {
       errors.branchIds = t('validation.error.atLeastOne');
     }
-
     if (Object.keys(errors).length > 0) {
-      setFormError(Object.values(errors).join(', '));
+      setInviteFormError(Object.values(errors).join(', '));
       return;
     }
 
-    setFormError(null);
-    setBusy(true);
+    setInviteFormError(null);
+    setInviteBusy(true);
     try {
-      const input = toInput(form);
-      if (inviting) {
-        await invite({ ...input, email: input.email! });
-        push(t('employees.toast.invited'), 'success');
-      } else if (editing) {
-        const patch: EmployeeUpdate = {
-          fullName: input.fullName,
-          email: input.email,
-          phone: input.phone,
-          role: input.role ?? null,
-          branchIds: input.branchIds,
-          hiredAt: input.hiredAt,
-        };
-        await update(editing.id, patch);
-        push(t('employees.toast.updated'), 'success');
-      } else {
-        await create(input);
-        push(t('employees.toast.created'), 'success');
+      if (!inviteForm.branchIds || inviteForm.branchIds.length === 0) {
+        setInviteFormError('Please select at least one branch');
+        setInviteBusy(false);
+        return;
       }
-      setFormOpen(false);
+      const input = toInput(inviteForm);
+      await invite(input);
+      push(t('employees.toast.invited'), 'success');
+      setInviteFormOpen(false);
+      refresh();
     } catch (err) {
-      setFormError(errorMessage(err, t));
+      setInviteFormError(errorMessage(err, t));
     } finally {
-      setBusy(false);
+      setInviteBusy(false);
+    }
+  };
+
+  const submitPhysical = async () => {
+    const errors: Record<string, string> = {};
+    const nameError = validateRequiredString(physicalForm.fullName, 2, 100);
+    if (nameError) errors.fullName = t(nameError as TranslationKey);
+    if (physicalForm.phone.trim()) {
+      const phoneError = validatePhone(physicalForm.phone);
+      if (phoneError) errors.phone = t(phoneError as TranslationKey);
+    }
+    if (physicalForm.branchIds.length === 0) {
+      errors.branchIds = t('validation.error.atLeastOne');
+    }
+    if (Object.keys(errors).length > 0) {
+      setPhysicalFormError(Object.values(errors).join(', '));
+      return;
+    }
+
+    setPhysicalFormError(null);
+    setPhysicalBusy(true);
+    try {
+      const input: EmployeeInput = {
+        fullName: physicalForm.fullName,
+        email: undefined,
+        phone: physicalForm.phone || undefined,
+        role: undefined, // No role = physical worker (seller)
+        branchIds: physicalForm.branchIds,
+        hiredAt: undefined,
+      };
+      await create(input);
+      push(t('employees.toast.created'), 'success');
+      setPhysicalFormOpen(false);
+      refresh();
+    } catch (err) {
+      setPhysicalFormError(errorMessage(err, t));
+    } finally {
+      setPhysicalBusy(false);
+    }
+  };
+
+  const submitEdit = async () => {
+    const errors: Record<string, string> = {};
+    const nameError = validateRequiredString(editForm.fullName, 2, 100);
+    if (nameError) errors.fullName = t(nameError as TranslationKey);
+    if (editForm.email.trim()) {
+      const emailError = validateEmail(editForm.email);
+      if (emailError) errors.email = t(emailError as TranslationKey);
+    }
+    if (editForm.phone.trim()) {
+      const phoneError = validatePhone(editForm.phone);
+      if (phoneError) errors.phone = t(phoneError as TranslationKey);
+    }
+    if (editForm.branchIds.length === 0) {
+      errors.branchIds = t('validation.error.atLeastOne');
+    }
+    if (Object.keys(errors).length > 0) {
+      setEditFormError(Object.values(errors).join(', '));
+      return;
+    }
+
+    setEditFormError(null);
+    setEditBusy(true);
+    try {
+      const patch: EmployeeUpdate = {
+        fullName: editForm.fullName,
+        email: editForm.email || undefined,
+        phone: editForm.phone || undefined,
+        role: editForm.role,
+        branchIds: editForm.branchIds,
+        hiredAt: editForm.hiredAt || undefined,
+      };
+      await update(editing!.id, patch);
+      push(t('employees.toast.updated'), 'success');
+      setEditFormOpen(false);
+      refresh();
+    } catch (err) {
+      setEditFormError(errorMessage(err, t));
+    } finally {
+      setEditBusy(false);
     }
   };
 
   const confirmDeactivate = async () => {
     if (!confirmOff) return;
-    setBusy(true);
+    setEditBusy(true);
     try {
       await setStatus(confirmOff.id, 'deactivated');
       push(t('employees.toast.deactivated'), 'success');
       setConfirmOff(null);
+      refresh();
     } catch (err) {
       push(errorMessage(err, t), 'error');
     } finally {
-      setBusy(false);
+      setEditBusy(false);
     }
   };
 
@@ -255,6 +383,27 @@ export function EmployeesPage() {
     try {
       await setStatus(e.id, 'active');
       push(t('employees.toast.activated'), 'success');
+      refresh();
+    } catch (err) {
+      push(errorMessage(err, t), 'error');
+    }
+  };
+
+  const handleResend = async (e: EmployeeRecord) => {
+    try {
+      await resendInvitation(e.id);
+      push(t('employees.toast.resent'), 'success');
+      refresh();
+    } catch (err) {
+      push(errorMessage(err, t), 'error');
+    }
+  };
+
+  const handleRevoke = async (e: EmployeeRecord) => {
+    try {
+      await revokeInvitation(e.id);
+      push(t('employees.toast.revoked'), 'success');
+      refresh();
     } catch (err) {
       push(errorMessage(err, t), 'error');
     }
@@ -274,10 +423,7 @@ export function EmployeesPage() {
             <Button variant="secondary" onClick={() => navigate('/app/employees/salary')}>
               {t('employees.actions.salary')}
             </Button>
-            <Button variant="secondary" onClick={openInvite}>
-              {t('employees.actions.invite')}
-            </Button>
-            <Button onClick={openCreate}>{t('employees.actions.add')}</Button>
+            <Button onClick={openChoiceDialog}>{t('employees.actions.add')}</Button>
           </div>
         ) : null}
       </header>
@@ -314,6 +460,7 @@ export function EmployeesPage() {
               }
             >
               <option value="all">{t('employees.role.all')}</option>
+              <option value="seller">{t('employees.role.seller')}</option>
               {ROLE_OPTIONS.map((r) => (
                 <option key={r} value={r}>
                   {t(`employees.role.${r}` as TranslationKey)}
@@ -327,7 +474,24 @@ export function EmployeesPage() {
         </div>
       ) : null}
 
-      {status === 'idle' || status === 'loading' ? (
+      {!hasEmployeeFeature ? (
+        <div style={{ maxWidth: '600px', margin: '100px auto', padding: '20px' }}>
+          <Card>
+            <h1 style={{ marginBottom: '16px' }}>{t('employees.title')}</h1>
+            <div style={{ marginBottom: '24px' }}>
+              <Alert tone="danger">{t('employees.forbidden.sub')}</Alert>
+            </div>
+            <p style={{ marginBottom: '24px', color: '#666' }}>
+              {isStarterPlan
+                ? t('employees.forbidden.starterUpgrade')
+                : t('employees.forbidden.planRequired')}
+            </p>
+            <Button onClick={() => navigate('/app/subscription')}>
+              {t('employees.forbidden.upgrade')}
+            </Button>
+          </Card>
+        </div>
+      ) : status === 'idle' || status === 'loading' ? (
         <div className="employees-state" aria-busy="true">
           <Spinner label={t('employees.loading')} />
         </div>
@@ -344,7 +508,7 @@ export function EmployeesPage() {
           description={t('employees.empty.sub')}
           action={
             canManage ? (
-              <Button onClick={openCreate}>{t('employees.actions.add')}</Button>
+              <Button onClick={openChoiceDialog}>{t('employees.actions.add')}</Button>
             ) : undefined
           }
         />
@@ -396,11 +560,20 @@ export function EmployeesPage() {
                         <Button variant="ghost" onClick={() => openEdit(e)}>
                           {t('employees.actions.edit')}
                         </Button>
-                        {e.status === 'deactivated' ? (
+                        {e.status === 'invited' ? (
+                          <>
+                            <Button variant="ghost" onClick={() => void handleResend(e)}>
+                              {t('employees.actions.resend')}
+                            </Button>
+                            <Button variant="ghost" onClick={() => void handleRevoke(e)}>
+                              {t('employees.actions.revoke')}
+                            </Button>
+                          </>
+                        ) : e.status === 'deactivated' ? (
                           <Button variant="ghost" onClick={() => void reactivate(e)}>
                             {t('employees.actions.activate')}
                           </Button>
-                        ) : e.status !== 'invited' ? (
+                        ) : e.status === 'active' ? (
                           <Button variant="ghost" onClick={() => setConfirmOff(e)}>
                             {t('employees.actions.deactivate')}
                           </Button>
@@ -415,28 +588,68 @@ export function EmployeesPage() {
         </div>
       )}
 
+      {/* Add Employee Choice Dialog */}
       <Dialog
-        open={formOpen}
+        open={choiceDialogOpen}
         size="md"
-        onClose={() => setFormOpen(false)}
-        title={t(
-          inviting
-            ? 'employees.dialog.inviteTitle'
-            : editing
-              ? 'employees.dialog.editTitle'
-              : 'employees.dialog.addTitle',
-        )}
+        onClose={() => setChoiceDialogOpen(false)}
+        title={t('employees.actions.add')}
+        footer={
+          <Button variant="secondary" onClick={() => setChoiceDialogOpen(false)}>
+            {t('ui.dialog.cancel')}
+          </Button>
+        }
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <p style={{ marginBottom: '8px' }}>{t('employees.addChoice.description')}</p>
+          <Button
+            variant="primary"
+            onClick={openInviteForm}
+            style={{ width: '100%', justifyContent: 'flex-start', textAlign: 'left' }}
+          >
+            <div>
+              <div style={{ fontWeight: 600 }}>{t('employees.addChoice.invite.title')}</div>
+              <div style={{ fontSize: '14px', opacity: 0.8 }}>
+                {t('employees.addChoice.invite.description')}
+              </div>
+            </div>
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={openPhysicalForm}
+            style={{ width: '100%', justifyContent: 'flex-start', textAlign: 'left' }}
+          >
+            <div>
+              <div style={{ fontWeight: 600 }}>{t('employees.addChoice.physical.title')}</div>
+              <div style={{ fontSize: '14px', opacity: 0.8 }}>
+                {t('employees.addChoice.physical.description')}
+              </div>
+            </div>
+          </Button>
+        </div>
+      </Dialog>
+
+      {/* Invitation Form Dialog */}
+      <Dialog
+        open={inviteFormOpen}
+        size="md"
+        onClose={() => setInviteFormOpen(false)}
+        title={t('employees.dialog.inviteTitle')}
         footer={
           <>
-            <Button variant="secondary" onClick={() => setFormOpen(false)} disabled={busy}>
+            <Button
+              variant="secondary"
+              onClick={() => setInviteFormOpen(false)}
+              disabled={inviteBusy}
+            >
               {t('ui.dialog.cancel')}
             </Button>
             <Button
-              onClick={() => void submitForm()}
-              loading={busy}
-              disabled={busy || !form.fullName.trim() || (inviting && !form.email.trim())}
+              onClick={() => void submitInvite()}
+              loading={inviteBusy}
+              disabled={inviteBusy || !inviteForm.fullName.trim() || !inviteForm.email.trim()}
             >
-              {busy ? t('employees.saving') : t('employees.save')}
+              {inviteBusy ? t('employees.saving') : t('employees.actions.send')}
             </Button>
           </>
         }
@@ -444,19 +657,182 @@ export function EmployeesPage() {
         <Form
           onSubmit={(e) => {
             e.preventDefault();
-            if (!busy && form.fullName.trim() && (!inviting || form.email.trim())) {
-              void submitForm();
+            if (!inviteBusy && inviteForm.fullName.trim() && inviteForm.email.trim()) {
+              void submitInvite();
             }
           }}
           noValidate
         >
-          {formError ? <Alert tone="danger">{formError}</Alert> : null}
+          {inviteFormError ? <Alert tone="danger">{inviteFormError}</Alert> : null}
 
           <FormSection>
             <TextField
               label={t('employees.form.fullName')}
-              value={form.fullName}
-              onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))}
+              value={inviteForm.fullName}
+              onChange={(e) => setInviteForm((f) => ({ ...f, fullName: e.target.value }))}
+              autoComplete="name"
+              required
+            />
+            <TextField
+              label={t('employees.form.email')}
+              type="email"
+              value={inviteForm.email}
+              onChange={(e) => setInviteForm((f) => ({ ...f, email: e.target.value }))}
+              hint={t('employees.form.emailHint')}
+              autoComplete="email"
+              required
+            />
+          </FormSection>
+
+          <FormSection>
+            <SelectField
+              label={t('employees.form.role')}
+              labelAdornment={<ContextualHelp termId="employeeRole" />}
+              value={inviteForm.role}
+              onChange={(e) =>
+                setInviteForm((f) => ({
+                  ...f,
+                  role: e.target.value as EmployeeAccountRole,
+                }))
+              }
+              hint={t('employees.form.roleHint')}
+              options={ROLE_OPTIONS.map((r) => ({
+                value: r,
+                label: t(`employees.role.${r}` as TranslationKey),
+              }))}
+            />
+          </FormSection>
+
+          <FormSection title={t('employees.form.branches')}>
+            {branches.length === 0 ? (
+              <p className="field__hint">{t('employees.form.noBranches')}</p>
+            ) : (
+              <FormGrid columns={2}>
+                {branches.map((b) => (
+                  <CheckboxField
+                    key={b.branchId}
+                    label={b.branchName}
+                    checked={inviteForm.branchIds.includes(b.branchId)}
+                    onChange={() => toggleInviteBranch(b.branchId)}
+                  />
+                ))}
+              </FormGrid>
+            )}
+          </FormSection>
+        </Form>
+      </Dialog>
+
+      {/* Physical Worker Form Dialog */}
+      <Dialog
+        open={physicalFormOpen}
+        size="md"
+        onClose={() => setPhysicalFormOpen(false)}
+        title={t('employees.dialog.physicalTitle')}
+        footer={
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => setPhysicalFormOpen(false)}
+              disabled={physicalBusy}
+            >
+              {t('ui.dialog.cancel')}
+            </Button>
+            <Button
+              onClick={() => void submitPhysical()}
+              loading={physicalBusy}
+              disabled={physicalBusy || !physicalForm.fullName.trim()}
+            >
+              {physicalBusy ? t('employees.saving') : t('employees.actions.add')}
+            </Button>
+          </>
+        }
+      >
+        <Form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!physicalBusy && physicalForm.fullName.trim()) {
+              void submitPhysical();
+            }
+          }}
+          noValidate
+        >
+          {physicalFormError ? <Alert tone="danger">{physicalFormError}</Alert> : null}
+
+          <Alert tone="info">{t('employees.dialog.physicalHint')}</Alert>
+
+          <FormSection>
+            <TextField
+              label={t('employees.form.fullName')}
+              value={physicalForm.fullName}
+              onChange={(e) => setPhysicalForm((f) => ({ ...f, fullName: e.target.value }))}
+              autoComplete="name"
+              required
+            />
+            <TextField
+              label={t('employees.form.phone')}
+              type="tel"
+              value={physicalForm.phone}
+              onChange={(e) => setPhysicalForm((f) => ({ ...f, phone: e.target.value }))}
+              autoComplete="tel"
+            />
+          </FormSection>
+
+          <FormSection title={t('employees.form.branches')}>
+            {branches.length === 0 ? (
+              <p className="field__hint">{t('employees.form.noBranches')}</p>
+            ) : (
+              <FormGrid columns={2}>
+                {branches.map((b) => (
+                  <CheckboxField
+                    key={b.branchId}
+                    label={b.branchName}
+                    checked={physicalForm.branchIds.includes(b.branchId)}
+                    onChange={() => togglePhysicalBranch(b.branchId)}
+                  />
+                ))}
+              </FormGrid>
+            )}
+          </FormSection>
+        </Form>
+      </Dialog>
+
+      {/* Edit Dialog */}
+      <Dialog
+        open={editFormOpen}
+        size="md"
+        onClose={() => setEditFormOpen(false)}
+        title={t('employees.dialog.editTitle')}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setEditFormOpen(false)} disabled={editBusy}>
+              {t('ui.dialog.cancel')}
+            </Button>
+            <Button
+              onClick={() => void submitEdit()}
+              loading={editBusy}
+              disabled={editBusy || !editForm.fullName.trim()}
+            >
+              {editBusy ? t('employees.saving') : t('employees.save')}
+            </Button>
+          </>
+        }
+      >
+        <Form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!editBusy && editForm.fullName.trim()) {
+              void submitEdit();
+            }
+          }}
+          noValidate
+        >
+          {editFormError ? <Alert tone="danger">{editFormError}</Alert> : null}
+
+          <FormSection>
+            <TextField
+              label={t('employees.form.fullName')}
+              value={editForm.fullName}
+              onChange={(e) => setEditForm((f) => ({ ...f, fullName: e.target.value }))}
               autoComplete="name"
               required
             />
@@ -464,17 +840,15 @@ export function EmployeesPage() {
               <TextField
                 label={t('employees.form.email')}
                 type="email"
-                value={form.email}
-                onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                hint={inviting ? t('employees.form.emailHint') : undefined}
+                value={editForm.email}
+                onChange={(e) => setEditForm((f) => ({ ...f, email: e.target.value }))}
                 autoComplete="email"
-                required={inviting}
               />
               <TextField
                 label={t('employees.form.phone')}
                 type="tel"
-                value={form.phone}
-                onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+                value={editForm.phone}
+                onChange={(e) => setEditForm((f) => ({ ...f, phone: e.target.value }))}
                 autoComplete="tel"
               />
             </FormGrid>
@@ -485,24 +859,27 @@ export function EmployeesPage() {
               <SelectField
                 label={t('employees.form.role')}
                 labelAdornment={<ContextualHelp termId="employeeRole" />}
-                value={form.role}
+                value={editForm.role}
                 onChange={(e) =>
-                  setForm((f) => ({
+                  setEditForm((f) => ({
                     ...f,
-                    role: e.target.value as EmployeeAccountRole | 'seller',
+                    role: e.target.value as EmployeeAccountRole,
                   }))
                 }
-                hint={t('employees.form.roleHint')}
-                options={ROLE_OPTIONS.map((r) => ({
-                  value: r,
-                  label: t(`employees.role.${r}` as TranslationKey),
-                }))}
+                hint={
+                  editForm.role ? t('employees.form.roleHint') : t('employees.form.roleHintSeller')
+                }
+                options={[
+                  { value: 'manager', label: t('employees.role.manager') },
+                  { value: 'cashier', label: t('employees.role.cashier') },
+                  { value: 'seller', label: t('employees.role.seller') },
+                ]}
               />
               <TextField
                 label={t('employees.form.hiredAt')}
                 type="date"
-                value={form.hiredAt}
-                onChange={(e) => setForm((f) => ({ ...f, hiredAt: e.target.value }))}
+                value={editForm.hiredAt}
+                onChange={(e) => setEditForm((f) => ({ ...f, hiredAt: e.target.value }))}
               />
             </FormGrid>
           </FormSection>
@@ -516,8 +893,8 @@ export function EmployeesPage() {
                   <CheckboxField
                     key={b.branchId}
                     label={b.branchName}
-                    checked={form.branchIds.includes(b.branchId)}
-                    onChange={() => toggleBranch(b.branchId)}
+                    checked={editForm.branchIds.includes(b.branchId)}
+                    onChange={() => toggleEditBranch(b.branchId)}
                   />
                 ))}
               </FormGrid>
@@ -535,7 +912,7 @@ export function EmployeesPage() {
             <Button variant="secondary" onClick={() => setConfirmOff(null)}>
               {t('ui.dialog.cancel')}
             </Button>
-            <Button variant="danger" onClick={() => void confirmDeactivate()} disabled={busy}>
+            <Button variant="danger" onClick={() => void confirmDeactivate()} disabled={editBusy}>
               {t('employees.actions.deactivate')}
             </Button>
           </>
