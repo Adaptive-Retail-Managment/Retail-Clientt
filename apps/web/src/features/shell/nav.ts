@@ -27,16 +27,11 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/app', labelKey: 'nav.overview' },
   { to: '/app/businesses', labelKey: 'nav.businesses' },
   {
-    to: '/app/products',
-    labelKey: 'nav.products',
-    anyOf: ['catalog.manage', 'catalog.view'],
-  },
-  {
-    // Inventory covers business-wide records (owner) and physical
-    // branch operations (manager) — one module, role-gated inside.
-    to: '/app/inventory',
-    labelKey: 'nav.inventory',
-    anyOf: ['inventory.manage', 'inventory.records', 'inventory.physical'],
+    // Unified Products & Inventory module — combines product catalog
+    // and stock management into one connected experience.
+    to: '/app/products-inventory',
+    labelKey: 'nav.productsInventory',
+    anyOf: ['catalog.manage', 'catalog.view', 'inventory.manage', 'inventory.records', 'inventory.physical'],
   },
   { to: '/app/sales', labelKey: 'nav.sales', permission: 'sales.view' },
   {

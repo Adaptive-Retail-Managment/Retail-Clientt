@@ -12,6 +12,7 @@ export const am: Record<TranslationKey, string> = {
   'nav.overview': 'አጠቃላይ እይታ',
   'nav.products': 'እቃዎች',
   'nav.inventory': 'እቃ ክምችት',
+  'nav.productsInventory': 'እቃዎች እና ክምችት',
   'nav.stockOps': 'የእቃ ክምችት ኦፕሬሽኖች',
   'nav.sales': 'ሽያጭ',
   'nav.purchasing': 'ግዢ',
@@ -639,6 +640,30 @@ export const am: Record<TranslationKey, string> = {
     'የመደበኛ {industry} {count} ምድቦች እስካሁን በዝርዝርዎ ውስጥ የሉም — በአንድ ጠቅታ ያክሉ።',
   'catalog.categories.addAll': 'ሁሉንም ጨምር',
   'catalog.categories.toast.addedAll': '{count} ምድቦች ተጨምረዋል።',
+
+  // -- Unified Products & Inventory -----------------------------------------
+  'productsInventory.tabs.label': 'የእቃዎች እና ክምችት ክፍሎች',
+  'productsInventory.tabs.overview': 'አጠቃላይ እይታ',
+  'productsInventory.tabs.catalogue': 'የእቃ ካታሎግ',
+  'productsInventory.tabs.stock': 'የእቃ ክምችት አስተዳደር',
+  'productsInventory.tabs.movements': 'የእቃ እንቅስቃሴዎች',
+  'productsInventory.tabs.receiving': 'መቀበያ',
+  'productsInventory.tabs.adjustments': 'የእቃ ማስተካከያዎች',
+  'productsInventory.tabs.stocktakes': 'የእቃ ቆጠራዎች',
+  'productsInventory.tabs.transfers': 'ዝውውሮች',
+  'productsInventory.tabs.expiry': 'የሚያበቃ እና ማግለያ',
+
+  'productsInventory.overview.title': 'እቃዎች እና ክምችት',
+  'productsInventory.overview.subtitleBranch': 'የ{branch} እቃዎች እና ክምችት።',
+  'productsInventory.overview.subtitleAll': 'በሁሉም ቅርንጫፎች ላይ ያሉ እቃዎች እና ክምችት።',
+  'productsInventory.overview.manageProducts': 'እቃዎችን አስተዳደር',
+  'productsInventory.overview.manageStock': 'ክምችትን አስተዳደር',
+  'productsInventory.overview.pendingWork': 'የሚጠብቁ ሥራዎች',
+  'productsInventory.overview.recentMovements': 'የቅርብ ጊዜ የእቃ እንቅስቃሴዎች',
+  'productsInventory.overview.viewAllMovements': 'ሁሉንም እንቅስቃሴዎች ይመልከቱ',
+
+  'productsInventory.adjustments.title': 'የእቃ ማስተካከያዎች',
+  'productsInventory.adjustments.subtitle': 'ክምችት ያሉት ልዩነቶችን በኦዲት መዝገብ አስተካክል።',
 
   // -- Inventory management -------------------------------------------------
   'inventory.tabs.label': 'የእቃ ክምችት ክፍሎች',

@@ -6,6 +6,7 @@ export const en = {
   'nav.overview': 'Overview',
   'nav.products': 'Products',
   'nav.inventory': 'Inventory',
+  'nav.productsInventory': 'Products & Inventory',
   'nav.stockOps': 'Stock operations',
   'nav.sales': 'Sales',
   'nav.purchasing': 'Purchasing',
@@ -860,6 +861,30 @@ export const en = {
     '{count} standard {industry} categories are not in your list yet — add them in one click.',
   'catalog.categories.addAll': 'Add all',
   'catalog.categories.toast.addedAll': '{count} categories were added.',
+
+  // -- Unified Products & Inventory -----------------------------------------
+  'productsInventory.tabs.label': 'Products & Inventory sections',
+  'productsInventory.tabs.overview': 'Overview',
+  'productsInventory.tabs.catalogue': 'Product Catalogue',
+  'productsInventory.tabs.stock': 'Stock Management',
+  'productsInventory.tabs.movements': 'Stock Movements',
+  'productsInventory.tabs.receiving': 'Receiving',
+  'productsInventory.tabs.adjustments': 'Stock Adjustments',
+  'productsInventory.tabs.stocktakes': 'Stock Counts',
+  'productsInventory.tabs.transfers': 'Transfers',
+  'productsInventory.tabs.expiry': 'Expiry & quarantine',
+
+  'productsInventory.overview.title': 'Products & Inventory',
+  'productsInventory.overview.subtitleBranch': 'Products and stock for {branch}.',
+  'productsInventory.overview.subtitleAll': 'Products and stock across all branches.',
+  'productsInventory.overview.manageProducts': 'Manage Products',
+  'productsInventory.overview.manageStock': 'Manage Stock',
+  'productsInventory.overview.pendingWork': 'Pending work',
+  'productsInventory.overview.recentMovements': 'Recent stock movements',
+  'productsInventory.overview.viewAllMovements': 'View all movements',
+
+  'productsInventory.adjustments.title': 'Stock Adjustments',
+  'productsInventory.adjustments.subtitle': 'Correct stock discrepancies with audit trail.',
 
   // -- Inventory management -------------------------------------------------
   'inventory.tabs.label': 'Inventory sections',

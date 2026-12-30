@@ -769,7 +769,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
       if (isEdit && productId) {
         const saved = await service.updateProduct(businessId, productId, input);
         push(t('catalog.toast.updated', { name: saved.name }), 'success');
-        navigate(`/app/products/${saved.id}`);
+        navigate(`/app/products-inventory/catalogue/${saved.id}`);
       } else {
         const saved = await service.createProduct(businessId, input);
         push(t('catalog.toast.created', { name: saved.name }), 'success');
@@ -789,10 +789,11 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
           setPhase('step-1');
           setSaving(false);
         } else {
-          // Navigate to receiving page
+          // Navigate to receiving page for new products
+          // The receiving page will handle creating the stock receipt
           const initialStock = num(form.initialStock);
           navigate(
-            `/app/inventory/receiving?productId=${saved.id}${
+            `/app/products-inventory/receiving?productId=${saved.id}${
               saved.variants[0]?.id ? `&variantId=${saved.variants[0]?.id}` : ''
             }${initialStock ? `&initialQuantity=${initialStock}` : ''}`,
           );
@@ -850,7 +851,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
       <EmptyState
         title={t('catalog.form.notFound')}
         action={
-          <Button variant="secondary" onClick={() => navigate('/app/products')}>
+          <Button variant="secondary" onClick={() => navigate('/app/products-inventory/catalogue')}>
             {t('catalog.form.backToList')}
           </Button>
         }
@@ -898,7 +899,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
           </p>
         </div>
         <div className="page-header__actions">
-          <Button variant="secondary" onClick={() => navigate('/app/products')}>
+          <Button variant="secondary" onClick={() => navigate('/app/products-inventory/catalogue')}>
             {t('catalog.form.cancel')}
           </Button>
           {phase === 'step-3' ? (
