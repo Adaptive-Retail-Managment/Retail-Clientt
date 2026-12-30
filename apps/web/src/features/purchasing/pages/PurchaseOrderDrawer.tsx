@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
-import { usePurchasingService } from '../hooks/use-purchasing';
 import { PurchaseOrderFormPage } from './PurchaseOrderFormPage';
 import { Drawer } from '../../../components/ui';
 
@@ -20,7 +19,6 @@ export function PurchaseOrderDrawer() {
   const location = useLocation();
   const navigate = useNavigate();
   const { orderId } = useParams<{ orderId: string }>();
-  const ctx = usePurchasingService();
   
   // Check if we're in drawer mode via URL param
   const searchParams = new URLSearchParams(location.search);
@@ -49,8 +47,8 @@ export function PurchaseOrderDrawer() {
       open
       size="lg"
       onClose={() => onCloseRef.current?.()}
-      title={isEdit ? t('purchasing.form.editTitle') : t('purchasing.form.createTitle')}
-      description={isEdit ? '' : t('purchasing.form.createSubtitle')}
+      title={isEdit ? t('purchasing.form.title.edit') : t('purchasing.form.title.new')}
+      description=""
       preventClose={false}
     >
       <PurchaseOrderFormPage onClose={() => onCloseRef.current?.()} />

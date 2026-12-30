@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { getCatalogService } from '../../../lib/service-factories';
-import type { CatalogService } from '../api/catalog.service';
 import { ProductFormPage } from './ProductFormPage';
 import { Dialog } from '../../../components/ui';
 
