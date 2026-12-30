@@ -49,15 +49,12 @@ function renderShell(initialPath = '/app') {
   );
 }
 
-const MANAGEMENT_LINKS = [
-  'Products',
-  'Inventory',
+const MODULE_LINKS = [
+  'Products & Inventory',
   'Sales',
-  'Purchasing',
-  'Employees',
-  'Reports',
-  'AI Insights',
-  'Settings',
+  'Purchasing & Expenses',
+  'Financial Reports & AI Insights',
+  'Employee & Branch Management',
 ] as const;
 
 afterEach(() => {
@@ -81,23 +78,15 @@ describe('AppLayout navigation', () => {
     expect(screen.getByText('More tools').closest('details')).toHaveAttribute('open');
   });
 
-  it('owner sees all management modules plus the POS entry', async () => {
+  it('owner sees all six business modules plus the POS entry', async () => {
     mockSession = authenticated('owner');
     renderShell();
 
     expect(await screen.findByRole('link', { name: 'Overview' })).toBeInTheDocument();
-    for (const name of MANAGEMENT_LINKS) {
+    for (const name of MODULE_LINKS) {
       expect(screen.getByRole('link', { name })).toBeInTheDocument();
     }
     // pos.access mirrors the backend owner bypass — POS entry is visible.
-    expect(screen.getByRole('link', { name: 'Open POS' })).toHaveAttribute('href', '/pos');
-  });
-
-  it('manager sees the Open POS entry (pos.access in assigned branches)', async () => {
-    mockSession = authenticated('manager');
-    renderShell();
-
-    expect(await screen.findByRole('link', { name: 'Overview' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open POS' })).toHaveAttribute('href', '/pos');
   });
 
@@ -107,33 +96,41 @@ describe('AppLayout navigation', () => {
 
     expect(await screen.findByRole('link', { name: 'Overview' })).toBeInTheDocument();
     // catalog.view + sales.view + purchasing.prepare + reports.branch
-    // + inventory.physical → the unified inventory module.
-    for (const name of ['Products', 'Inventory', 'Sales', 'Purchasing', 'Reports']) {
+    // + inventory.physical → four operational modules.
+    for (const name of [
+      'Products & Inventory',
+      'Sales',
+      'Purchasing & Expenses',
+      'Financial Reports & AI Insights',
+    ]) {
       expect(screen.getByRole('link', { name })).toBeInTheDocument();
     }
-    // No employee, ownership, AI, or settings access.
-    for (const name of ['Employees', 'AI Insights', 'Settings']) {
-      expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
-    }
+    // No employee/ownership administration module access.
+    expect(
+      screen.queryByRole('link', { name: 'Employee & Branch Management' }),
+    ).not.toBeInTheDocument();
     // pos.access is part of the manager role — the till entry is visible.
     expect(screen.getByRole('link', { name: 'Open POS' })).toBeInTheDocument();
   });
 
-  it('every inventory role sees the unified inventory destination', async () => {
-    // inventory.manage (owner) and inventory.physical (manager) both
-    // resolve to /app/inventory; cashier has pos.access only.
+  it('every inventory role sees the unified products & inventory module', async () => {
+    // catalog.view/inventory.physical (manager) and catalog.manage/
+    // inventory.manage (owner) both resolve to the same module; cashier
+    // has pos.access only.
     for (const role of ['owner', 'manager'] as const) {
       mockSession = authenticated(role);
       const { unmount } = renderShell();
       await screen.findByRole('link', { name: 'Overview' });
-      expect(screen.getByRole('link', { name: 'Inventory' })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Products & Inventory' })).toBeInTheDocument();
       unmount();
     }
 
     mockSession = authenticated('cashier');
     const { unmount } = renderShell();
     await screen.findByRole('link', { name: 'Overview' });
-    expect(screen.queryByRole('link', { name: 'Inventory' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: 'Products & Inventory' }),
+    ).not.toBeInTheDocument();
     unmount();
   });
 
@@ -142,7 +139,7 @@ describe('AppLayout navigation', () => {
     renderShell();
 
     expect(await screen.findByRole('link', { name: 'Overview' })).toBeInTheDocument();
-    for (const name of MANAGEMENT_LINKS) {
+    for (const name of MODULE_LINKS) {
       expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
     }
     expect(screen.getByRole('link', { name: 'Open POS' })).toBeInTheDocument();
@@ -172,6 +169,6 @@ describe('AppLayout navigation', () => {
 
     const nav = await screen.findByRole('navigation', { name: 'Breadcrumbs' });
     expect(nav).toHaveTextContent('Overview');
-    expect(nav).toHaveTextContent('Products');
+    expect(nav).toHaveTextContent('Products & Inventory');
   });
 });

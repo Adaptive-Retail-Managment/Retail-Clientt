@@ -27,7 +27,7 @@ import { ProductDetailPage } from '../features/catalog/pages/ProductDetailPage';
 import { CategoriesPage } from '../features/catalog/pages/CategoriesPage';
 import { ProductImportPage } from '../features/catalog/pages/ProductImportPage';
 
-import { InventoryLayout } from '../features/inventory/pages/InventoryLayout';
+import { ProductsInventoryLayout } from '../features/inventory/pages/ProductsInventoryLayout';
 import { InventoryOverviewPage } from '../features/inventory/pages/InventoryOverviewPage';
 import { StockPage } from '../features/inventory/pages/StockPage';
 import { MovementsPage } from '../features/inventory/pages/MovementsPage';
@@ -71,6 +71,10 @@ import { SubscriptionSettings } from '../features/settings/components/Subscripti
 import { BranchesPage } from '../features/branches/pages/BranchesPage';
 import { EmployeesPage } from '../features/employees/pages/EmployeesPage';
 import { SalaryPage } from '../features/employees/pages/SalaryPage';
+import {
+  EmployeeBranchLayout,
+  EmployeeBranchRedirect,
+} from '../features/employees/pages/EmployeeBranchLayout';
 import { ExpensesPage } from '../features/finance/pages/ExpensesPage';
 import { AiInsightsPage } from '../features/ai-insights/pages/AiInsightsPage';
 import { SubscriptionPage } from '../features/subscription/pages/SubscriptionPage';
@@ -165,58 +169,91 @@ const routes = [
         children: [
           { index: true, element: <DashboardPage /> },
           { path: 'businesses', element: <BusinessesPage /> },
-          { path: 'products', element: <ProductsPage /> },
-          { path: 'products/new', element: <ProductFormModal /> },
-          { path: 'products/import', element: <ProductImportPage /> },
-          { path: 'products/categories', element: <CategoriesPage /> },
-          { path: 'products/:productId', element: <ProductDetailPage /> },
-          { path: 'products/:productId/edit', element: <ProductFormModal /> },
           {
-            path: 'inventory',
-            element: <InventoryLayout />,
+            // Products & Inventory module — catalogue and stock workspace
+            // share one tab bar; all existing routes are preserved.
+            element: <ProductsInventoryLayout />,
             children: [
-              { index: true, element: <InventoryOverviewPage /> },
-              { path: 'stock', element: <StockPage /> },
-              { path: 'movements', element: <MovementsPage /> },
-              { path: 'stocktakes', element: <StocktakesPage /> },
-              { path: 'stocktakes/:stocktakeId', element: <StocktakeDetailPage /> },
-              { path: 'transfers', element: <TransfersPage /> },
-              { path: 'transfers/:transferId', element: <TransferDetailPage /> },
-              { path: 'receiving', element: <ReceivingPage /> },
-              { path: 'expiry', element: <ExpiryPage /> },
+              { path: 'products', element: <ProductsPage /> },
+              { path: 'products/new', element: <ProductFormModal /> },
+              { path: 'products/import', element: <ProductImportPage /> },
+              { path: 'products/categories', element: <CategoriesPage /> },
+              { path: 'products/:productId', element: <ProductDetailPage /> },
+              { path: 'products/:productId/edit', element: <ProductFormModal /> },
+              {
+                path: 'inventory',
+                element: <Outlet />,
+                children: [
+                  { index: true, element: <InventoryOverviewPage /> },
+                  { path: 'stock', element: <StockPage /> },
+                  { path: 'movements', element: <MovementsPage /> },
+                  { path: 'stocktakes', element: <StocktakesPage /> },
+                  { path: 'stocktakes/:stocktakeId', element: <StocktakeDetailPage /> },
+                  { path: 'transfers', element: <TransfersPage /> },
+                  { path: 'transfers/:transferId', element: <TransferDetailPage /> },
+                  { path: 'receiving', element: <ReceivingPage /> },
+                  { path: 'expiry', element: <ExpiryPage /> },
+                ],
+              },
             ],
           },
           { path: 'sales', element: <SalesPage /> },
           { path: 'sales/:saleId', element: <SaleDetailPage /> },
           {
-            path: 'purchasing',
+            // Purchasing & Expenses module — one tab bar across purchasing
+            // and business expenses; all existing routes are preserved.
             element: <PurchasingLayout />,
             children: [
-              { index: true, element: <PurchasingOverviewPage /> },
-              { path: 'orders', element: <PurchaseOrdersPage /> },
-              { path: 'orders/new', element: <PurchaseOrderDrawer /> },
-              { path: 'orders/:orderId', element: <PurchaseOrderDetailPage /> },
-              { path: 'orders/:orderId/edit', element: <PurchaseOrderDrawer /> },
-              { path: 'suppliers', element: <SuppliersPage /> },
-              { path: 'suppliers/:supplierId', element: <SupplierDetailPage /> },
+              {
+                path: 'purchasing',
+                element: <Outlet />,
+                children: [
+                  { index: true, element: <PurchasingOverviewPage /> },
+                  { path: 'orders', element: <PurchaseOrdersPage /> },
+                  { path: 'orders/new', element: <PurchaseOrderDrawer /> },
+                  { path: 'orders/:orderId', element: <PurchaseOrderDetailPage /> },
+                  { path: 'orders/:orderId/edit', element: <PurchaseOrderDrawer /> },
+                  { path: 'suppliers', element: <SuppliersPage /> },
+                  { path: 'suppliers/:supplierId', element: <SupplierDetailPage /> },
+                ],
+              },
+              { path: 'expenses', element: <ExpensesPage /> },
             ],
           },
           {
-            path: 'reports',
+            // Financial Reports & AI Insights module — report categories and
+            // AI insights share one tab bar; all existing routes preserved.
             element: <ReportsLayout />,
             children: [
-              { index: true, element: <ReportsOverviewPage /> },
-              { path: 'sales', element: <SalesReportPage /> },
-              { path: 'inventory', element: <InventoryReportPage /> },
-              { path: 'products', element: <ProductReportPage /> },
-              { path: 'purchasing', element: <PurchasingReportPage /> },
-              { path: 'profit-loss', element: <ProfitLossReportPage /> },
-              { path: 'branches', element: <BranchComparisonPage /> },
-              { path: 'activity', element: <ActivityReportPage /> },
+              {
+                path: 'reports',
+                element: <Outlet />,
+                children: [
+                  { index: true, element: <ReportsOverviewPage /> },
+                  { path: 'sales', element: <SalesReportPage /> },
+                  { path: 'inventory', element: <InventoryReportPage /> },
+                  { path: 'products', element: <ProductReportPage /> },
+                  { path: 'purchasing', element: <PurchasingReportPage /> },
+                  { path: 'profit-loss', element: <ProfitLossReportPage /> },
+                  { path: 'branches', element: <BranchComparisonPage /> },
+                  { path: 'activity', element: <ActivityReportPage /> },
+                ],
+              },
+              { path: 'ai-insights', element: <AiInsightsPage /> },
             ],
           },
           { path: 'notifications', element: <NotificationsPage /> },
-          { path: 'branches', element: <BranchesPage /> },
+          {
+            // Employee & Branch Management module — /app/people redirects to
+            // the first section the caller's role and plan allow.
+            element: <EmployeeBranchLayout />,
+            children: [
+              { path: 'people', element: <EmployeeBranchRedirect /> },
+              { path: 'employees', element: <EmployeesPage /> },
+              { path: 'employees/salary', element: <SalaryPage /> },
+              { path: 'branches', element: <BranchesPage /> },
+            ],
+          },
           {
             path: 'settings',
             element: <BusinessSettingsLayout />,
@@ -232,10 +269,6 @@ const routes = [
               { path: 'subscription', element: <SubscriptionSettings /> },
             ],
           },
-          { path: 'employees', element: <EmployeesPage /> },
-          { path: 'employees/salary', element: <SalaryPage /> },
-          { path: 'expenses', element: <ExpensesPage /> },
-          { path: 'ai-insights', element: <AiInsightsPage /> },
           { path: 'subscription', element: <SubscriptionPage /> },
         ],
       },

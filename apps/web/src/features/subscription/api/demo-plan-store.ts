@@ -1,4 +1,8 @@
 import { useSyncExternalStore } from 'react';
+import { useSession } from '../../../app/contexts/session';
+import { useWorkspace } from '../../../app/contexts/workspace';
+import { getServiceMode } from '../../../lib/service-mode';
+import { apiPlanAllows } from './plan-entitlements';
 import { findPlan, SUBSCRIPTION_PLANS, type PlanDefinition } from './subscription-plans';
 import type { TranslationKey } from '../../../lib/i18n/en';
 
@@ -129,6 +133,24 @@ export function planFeaturesInclude(planId: string, requiredFeatures: readonly s
   const plan = findPlan(planId);
   if (!plan) return false;
   return requiredFeatures.some((f) => plan.featureKeys.includes(f));
+}
+
+/**
+ * Reactive plan-entitlement check for the active business — demo mode reads
+ * the demo plan store, API mode reads the subscription summary attached to
+ * the membership (same resolution as RequireModuleAccess). UX gating only;
+ * the backend re-checks every request.
+ */
+export function usePlanAllows(requiredFeatures: readonly string[]): boolean {
+  const { session } = useSession();
+  const { workspace } = useWorkspace();
+  const isDemo = getServiceMode() === 'demo';
+  const planId = useDemoPlanId(workspace.activeBusinessId);
+  if (isDemo) return planFeaturesInclude(planId, requiredFeatures);
+  const membershipPlan = session.memberships.find(
+    (m) => m.businessId === workspace.activeBusinessId,
+  )?.plan;
+  return apiPlanAllows(membershipPlan, requiredFeatures);
 }
 
 /**

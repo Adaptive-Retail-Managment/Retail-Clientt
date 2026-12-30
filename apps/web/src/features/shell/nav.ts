@@ -88,6 +88,91 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/app/notifications', labelKey: 'nav.notifications' },
 ];
 
+/**
+ * Business-user sidebar modules — exactly six top-level entries plus the
+ * separate POS entry point. Each module groups several NAV_ITEMS routes
+ * under one label; the routes themselves (and their permission/plan
+ * guards) are unchanged.
+ *
+ * `activePrefixes` lists the route prefixes that highlight the module —
+ * the literal '/app' prefix matches the overview route exactly so it
+ * doesn't claim every /app/* path.
+ */
+export interface ModuleNavItem {
+  to: string;
+  labelKey: TranslationKey;
+  permission?: string;
+  anyOf?: readonly string[];
+  planFeatures?: readonly string[];
+  activePrefixes: readonly string[];
+}
+
+export const MODULE_NAV: readonly ModuleNavItem[] = [
+  {
+    to: '/app',
+    labelKey: 'nav.overview',
+    activePrefixes: ['/app'],
+  },
+  {
+    to: '/app/products',
+    labelKey: 'nav.productsInventory',
+    anyOf: [
+      'catalog.manage',
+      'catalog.view',
+      'inventory.manage',
+      'inventory.records',
+      'inventory.physical',
+    ],
+    activePrefixes: ['/app/products', '/app/inventory'],
+  },
+  {
+    to: '/app/sales',
+    labelKey: 'nav.sales',
+    permission: 'sales.view',
+    activePrefixes: ['/app/sales'],
+  },
+  {
+    to: '/app/purchasing',
+    labelKey: 'nav.purchasingExpenses',
+    anyOf: [
+      'purchasing.manage',
+      'purchasing.records',
+      'purchasing.prepare',
+      'expenses.manage',
+    ],
+    planFeatures: ['subscription.feature.purchasing', 'subscription.feature.expenses'],
+    activePrefixes: ['/app/purchasing', '/app/expenses'],
+  },
+  {
+    to: '/app/reports',
+    labelKey: 'nav.financialInsights',
+    anyOf: ['reports.view', 'reports.branch', 'ai.insights'],
+    planFeatures: [
+      'subscription.feature.reports',
+      'subscription.feature.reportsBasic',
+      'subscription.feature.aiInsights',
+    ],
+    activePrefixes: ['/app/reports', '/app/ai-insights'],
+  },
+  {
+    to: '/app/people',
+    labelKey: 'nav.peopleBranches',
+    anyOf: ['employees.manage', 'business.manage'],
+    planFeatures: ['subscription.feature.employees'],
+    activePrefixes: ['/app/people', '/app/employees', '/app/branches'],
+  },
+];
+
+/** Whether `pathname` falls under one of the module's active prefixes. */
+export function moduleMatchesPath(
+  module: Pick<ModuleNavItem, 'activePrefixes'>,
+  pathname: string,
+): boolean {
+  return module.activePrefixes.some((prefix) =>
+    prefix === '/app' ? pathname === '/app' : pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
 /** POS is a separate full-screen workspace for till operators. */
 export const POS_PERMISSION = 'pos.access';
 export const POS_ROUTE = '/pos';

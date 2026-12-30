@@ -4,10 +4,13 @@ import { BrandMark } from '../../../components/BrandMark';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { ROLE_PERMISSIONS, useSession } from '../../../app/contexts/session';
 import { useWorkspace } from '../../../app/contexts/workspace';
-import { NAV_ITEMS, POS_PERMISSION, POS_ROUTE } from '../nav';
+import { MODULE_NAV, NAV_ITEMS, moduleMatchesPath, POS_PERMISSION, POS_ROUTE } from '../nav';
 import { useHelp } from '../../help/help-context';
 
-function canSee(item: (typeof NAV_ITEMS)[number], permissions: readonly string[]): boolean {
+function canSee(
+  item: (typeof NAV_ITEMS)[number] | (typeof MODULE_NAV)[number],
+  permissions: readonly string[],
+): boolean {
   if (item.anyOf) return item.anyOf.some((p) => permissions.includes(p));
   if (item.permission) return permissions.includes(item.permission);
   return true;
@@ -61,6 +64,14 @@ const NAV_ICONS: Record<string, ReactNode> = {
       <path d="M2 3h3l2.6 12.4a1.5 1.5 0 0 0 1.5 1.2h8.9a1.5 1.5 0 0 0 1.5-1.2L21 7H6" />
     </svg>
   ),
+  '/app/people': (
+    <svg {...ICON_PROPS}>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.9" />
+      <path d="M16 3.1a4 4 0 0 1 0 7.8" />
+    </svg>
+  ),
   '/app/employees': (
     <svg {...ICON_PROPS}>
       <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -108,16 +119,6 @@ const POS_ICON = (
   </svg>
 );
 
-const PRIMARY_ROUTES = new Set([
-  '/app',
-  '/app/products',
-  '/app/inventory',
-  '/app/sales',
-  '/app/purchasing',
-  '/app/expenses',
-  '/app/reports',
-]);
-
 /** Dark evergreen sidebar with permission-filtered management navigation. */
 export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate?: () => void }) {
   const { t } = useTranslation();
@@ -134,9 +135,18 @@ export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate?: () =
     : session.memberships[0];
   const permissions = membership ? getPermissions(membership.role) : [];
   const canPos = permissions.includes(POS_PERMISSION);
+  const modules = MODULE_NAV.filter((item) => canSee(item, permissions));
   const visibleItems = NAV_ITEMS.filter((item) => canSee(item, permissions));
-  const primaryItems = visibleItems.filter((item) => PRIMARY_ROUTES.has(item.to));
-  const secondaryItems = visibleItems.filter((item) => !PRIMARY_ROUTES.has(item.to));
+  // Routes absorbed into a module never appear as separate entries; what
+  // remains (settings, subscription, notifications, businesses) stays
+  // reachable under "More tools".
+  const secondaryItems = visibleItems.filter(
+    (item) =>
+      item.to !== '/app' &&
+      !modules.some(
+        (m) => m.to === item.to || moduleMatchesPath(m, item.to),
+      ),
+  );
 
   return (
     <aside
@@ -156,14 +166,13 @@ export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate?: () =
 
       <nav className="app-sidebar__nav">
         <ul>
-          {primaryItems.map((item) => (
+          {modules.map((item) => (
             <li key={item.to}>
               <NavLink
                 to={item.to}
-                end={item.to === '/app'}
-                className={({ isActive }) =>
-                  `app-sidebar__link${isActive ? ' app-sidebar__link--active' : ''}`
-                }
+                className={`app-sidebar__link${
+                  moduleMatchesPath(item, pathname) ? ' app-sidebar__link--active' : ''
+                }`}
                 onClick={onNavigate}
               >
                 <span className="app-sidebar__icon">{NAV_ICONS[item.to]}</span>

@@ -1,11 +1,10 @@
 import '../reports.css';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import { useReportsService } from '../hooks/use-reports';
-import { useWorkspace } from '../../../app/contexts/workspace';
-import { useDemoPlanId, planFeaturesInclude } from '../../subscription/api/demo-plan-store';
-import { getServiceMode } from '../../../lib/service-mode';
+import { useActivePermissions } from '../../../app/hooks/use-permissions';
+import { usePlanAllows } from '../../subscription/api/demo-plan-store';
 
 interface TabDef {
   to: string;
@@ -26,30 +25,39 @@ const TABS: TabDef[] = [
   { to: '/app/reports/activity', labelKey: 'reports.tabs.activity', requires: 'branch' },
 ];
 
-/** Reports & BI shell — sub-navigation across the six report categories. */
+/**
+ * Financial Reports & AI Insights module shell — sub-navigation across the
+ * report categories plus the AI insights page. The AI Insights tab requires
+ * ai.insights plus the aiInsights plan feature; the insights page renders
+ * its own header, so the reports header is hidden there.
+ */
 export function ReportsLayout() {
   const { t } = useTranslation();
   const { canViewBusiness, canViewBranch, canViewPurchasing } = useReportsService();
-  const { workspace } = useWorkspace();
-  const planId = useDemoPlanId(workspace.activeBusinessId);
-  // Demo plan dimension: the purchasing report belongs to the purchasing
-  // feature — Starter excludes it, so the tab is hidden (direct URLs still
-  // hit the PlanLocked route guard).
-  const purchasingPlanOk =
-    getServiceMode() !== 'demo' || planFeaturesInclude(planId, ['subscription.feature.purchasing']);
+  const { can } = useActivePermissions();
+  const { pathname } = useLocation();
+  const purchasingPlanOk = usePlanAllows(['subscription.feature.purchasing']);
+  const aiInsightsPlanOk = usePlanAllows(['subscription.feature.aiInsights']);
+  const aiInsightsOk = can('ai.insights') && aiInsightsPlanOk;
   const allowed = (req?: TabDef['requires']) => {
     if (!req || req === 'branch') return canViewBusiness || canViewBranch;
     if (req === 'purchasing') return canViewPurchasing && purchasingPlanOk;
     return true;
   };
   const tabs = TABS.filter((tab) => allowed(tab.requires));
+  if (aiInsightsOk) {
+    tabs.push({ to: '/app/ai-insights', labelKey: 'nav.aiInsights' });
+  }
+  const isInsights = pathname.startsWith('/app/ai-insights');
 
   return (
     <div className="reports-layout">
-      <header className="reports-header" data-tour="reports-header">
-        <h1>{t('reports.title')}</h1>
-        <p className="reports-header__sub">{t('reports.subtitle')}</p>
-      </header>
+      {isInsights ? null : (
+        <header className="reports-header" data-tour="reports-header">
+          <h1>{t('reports.title')}</h1>
+          <p className="reports-header__sub">{t('reports.subtitle')}</p>
+        </header>
+      )}
       <nav className="reports-tabs" aria-label={t('reports.tabs.label')} data-tour="reports-tabs">
         {tabs.map((tab) => (
           <NavLink

@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
-import { NAV_ITEMS } from '../nav';
+import { MODULE_NAV, NAV_ITEMS, moduleMatchesPath } from '../nav';
 
 /** Breadcrumb trail derived from the current path + nav labels. */
 export function Breadcrumbs() {
@@ -12,9 +12,10 @@ export function Breadcrumbs() {
   if (segments[0] !== 'app') return null;
 
   const labelFor = (segment: string): TranslationKey => {
-    const item = NAV_ITEMS.find(
-      (n) => n.to === `/app/${segment}` || (segment === 'app' && n.to === '/app'),
-    );
+    const path = `/app/${segment}`;
+    const module = MODULE_NAV.find((m) => moduleMatchesPath(m, path));
+    if (module) return module.labelKey;
+    const item = NAV_ITEMS.find((n) => n.to === path);
     return item?.labelKey ?? 'nav.overview';
   };
 
