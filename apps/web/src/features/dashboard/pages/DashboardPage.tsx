@@ -50,8 +50,8 @@ const QUICK_ACTIONS: readonly QuickActionRule[] = [
     permission: 'pos.access',
   },
   {
-    to: '/app/inventory/stock',
-    labelKey: 'inventory.stock.title',
+    to: '/app/inventory/adjustments',
+    labelKey: 'inventory.adjustments.title',
     descKey: 'dashboard.action.stock.desc',
     icon: 'stock',
     permission: 'inventory.manage',

@@ -41,6 +41,12 @@
   border-bottom-color: var(--accent);
 }
 
+/* Slim action bar shown by embedded workflows inside combined sections */
+.inv-section-bar {
+  display: flex;
+  justify-content: flex-end;
+}
+
 /* Header helpers */
 .inv-actions {
   display: flex;

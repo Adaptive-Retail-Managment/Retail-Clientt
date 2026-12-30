@@ -116,6 +116,7 @@ function AdjustDialog({
       open
       size="sm"
       onClose={onClose}
+      preventClose={busy}
       title={t('inventory.adjust.title')}
       footer={
         <>
@@ -270,14 +271,7 @@ export function StockPage({
 
   return (
     <div className="page-stack">
-      <header className="page-header" data-tour="stock-header">
-        <div>
-          <h1>{t('inventory.stock.title')}</h1>
-          <p className="page-header__sub">{t('inventory.stock.subtitle')}</p>
-        </div>
-      </header>
-
-      <Card>
+      <Card data-tour="stock-header">
         <div className="inv-filters">
           <TextField
             label={t('inventory.stock.search')}

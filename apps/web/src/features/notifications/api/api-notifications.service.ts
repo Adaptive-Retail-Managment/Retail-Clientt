@@ -41,7 +41,7 @@ export class ApiNotificationsService implements NotificationsService {
             severity: 'danger',
             titleKey: 'notifications.kind.out_of_stock.title',
             params: { name: b.productName },
-            href: '/app/inventory/stock',
+            href: '/app/inventory/adjustments',
             at: b.updatedAt,
           });
         } else if (available <= reorderLevel) {
@@ -52,7 +52,7 @@ export class ApiNotificationsService implements NotificationsService {
             titleKey: 'notifications.kind.low_stock.title',
             params: { name: b.productName, qty: available },
             detailKey: 'notifications.kind.low_stock.detail',
-            href: '/app/inventory/stock',
+            href: '/app/inventory/adjustments',
             at: b.updatedAt,
           });
         }

@@ -117,7 +117,7 @@ const ITEM_SPECS: readonly ItemSpec[] = [
   },
   {
     id: 'inventory',
-    href: '/app/inventory/stock',
+    href: '/app/inventory/adjustments',
     tourId: 'inventory-stock',
     labelKey: 'help.checklist.item.inventory',
     hintKey: 'help.checklist.item.inventoryHint',

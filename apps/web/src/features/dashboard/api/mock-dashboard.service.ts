@@ -35,7 +35,7 @@ const MODULES: readonly ModuleDescriptor[] = [
     nameKey: 'dashboard.module.inventory',
     descKey: 'dashboard.module.inventory.desc',
     available: true,
-    to: '/app/inventory',
+    to: '/app/inventory/stock-flow',
     anyOf: ['inventory.manage', 'inventory.records', 'inventory.physical'],
   },
   {

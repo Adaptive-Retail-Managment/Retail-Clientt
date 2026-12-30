@@ -39,7 +39,6 @@ import type {
 import { useProduct } from '../hooks/use-catalog';
 import { ATTRIBUTE_LABELS, suggestSku, VARIANT_AXIS_KEYS_BY_TYPE } from '../api/product-options';
 import type { IndustryProductSeed } from '../api/industry-products';
-import { ProductPicker } from './ProductPicker';
 import { ContextualHelp } from '../../help/components/ContextualHelp';
 import { validateRequiredString, validateSku, validateNumber } from '../../../lib/validation';
 import '../catalog.css';
@@ -200,25 +199,24 @@ interface ProductFormPageProps {
   service?: CatalogService;
   /** Optional callback for modal mode - called when form should close */
   onClose?: () => void;
+  /** Reports submit-in-progress so an overlay can block accidental close. */
+  onBusyChange?: (busy: boolean) => void;
 }
 
 /**
- * Form phases: quick-start (template picker optional), then 3-step wizard.
- */
-type FormPhase = 'quick-start' | 'step-1' | 'step-2' | 'step-3' | 'review';
-
-/**
- * Product create/edit form — redesigned 3-step industry-aware workflow.
+ * Product create/edit form — ONE unified, industry-aware form.
  *
- * Step 1: Product Information (name, category, product type, brand, description)
- * Step 2: Variants, Pricing & Stock (variants toggle, pricing, opening stock)
- * Step 3: Review & Save (summary, save actions)
- *
- * The template picker is an optional Quick Start before Step 1.
- * Stock creation remains in the receiving workflow - the form only captures
- * initial quantity for the receiving page.
+ * A single scrollable surface shows only the fields relevant to the
+ * business industry and selected product type: product information,
+ * industry attributes, pricing, opening stock and variants. Stock
+ * creation itself stays in the receiving workflow — the form only
+ * captures the initial quantity used to prefill receiving.
  */
-export function ProductFormPage({ service = getCatalogService(), onClose }: ProductFormPageProps) {
+export function ProductFormPage({
+  service = getCatalogService(),
+  onClose,
+  onBusyChange,
+}: ProductFormPageProps) {
   const { t } = useTranslation();
   const catT = useCatalogT();
   const navigate = useNavigate();
@@ -239,7 +237,6 @@ export function ProductFormPage({ service = getCatalogService(), onClose }: Prod
   const [units, setUnits] = useState<UnitRef[]>([]);
   const [attrDefs, setAttrDefs] = useState<AttributeDefRef[]>([]);
   const [productRefs, setProductRefs] = useState<IndustryProductSeed[]>([]);
-  const [refsLoaded, setRefsLoaded] = useState(false);
   /** Business industry — scopes translated catalogue labels. */
   const [industry, setIndustry] = useState<IndustryId>('grocery');
 
@@ -273,9 +270,7 @@ export function ProductFormPage({ service = getCatalogService(), onClose }: Prod
       load(service.listUnits(businessId), setUnits),
       load(service.listAttributeDefinitions(businessId), setAttrDefs),
       load(service.listProductReferences(businessId), setProductRefs),
-    ]).then(() => {
-      if (!cancelled) setRefsLoaded(true);
-    });
+    ]);
     return () => {
       cancelled = true;
     };
@@ -288,10 +283,8 @@ export function ProductFormPage({ service = getCatalogService(), onClose }: Prod
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [hydrated, setHydrated] = useState(false);
-  /** Form phase: quick-start picker or wizard steps. */
-  const [phase, setPhase] = useState<FormPhase>(isEdit ? 'step-1' : 'quick-start');
-  /** For "Save and add another" - retain category and product type if user chooses. */
-  const [retainContext, setRetainContext] = useState(false);
+  /** Selected catalogue template id (quick-fill, create mode only). */
+  const [templatePick, setTemplatePick] = useState('');
   /** Category name typed into the picker awaiting explicit creation. */
   const [pendingCategory, setPendingCategory] = useState('');
   const [creatingCategory, setCreatingCategory] = useState(false);
@@ -481,16 +474,9 @@ export function ProductFormPage({ service = getCatalogService(), onClose }: Prod
     setPendingCategoryHint(null);
   }, [categories, pendingCategoryHint]);
 
-  const selectTemplate = (tpl: ProductTemplateRef) => {
-    applyTemplate(tpl.id);
-    setPhase('step-1');
-  };
-
-  const startCustomProduct = () => {
-    setPendingCategoryHint(null);
-    setForm(createEmptyForm());
-    setErrors({});
-    setPhase('step-1');
+  const onTemplatePick = (tplId: string) => {
+    setTemplatePick(tplId);
+    if (tplId) applyTemplate(tplId);
   };
 
   useEffect(() => {
@@ -764,9 +750,10 @@ export function ProductFormPage({ service = getCatalogService(), onClose }: Prod
     }
   };
 
-  const save = async (saveAndAddAnother = false) => {
+  const save = async () => {
     if (!input || !validate() || !businessId) return;
     setSaving(true);
+    onBusyChange?.(true);
     try {
       if (isEdit && productId) {
         const saved = await service.updateProduct(businessId, productId, input);
@@ -780,34 +767,19 @@ export function ProductFormPage({ service = getCatalogService(), onClose }: Prod
         const saved = await service.createProduct(businessId, input);
         push(t('catalog.toast.created', { name: saved.name }), 'success');
 
-        if (saveAndAddAnother) {
-          // Reset form for "Save and add another"
-          const retainedCategoryId = retainContext ? form.categoryId : '';
-          const retainedProductTypeKey = retainContext ? form.productTypeKey : '';
-          setForm({
-            ...createEmptyForm(),
-            categoryId: retainedCategoryId,
-            productTypeKey: retainedProductTypeKey,
-          });
-          setVariantsEnabled(false);
-          setAxisPicks({});
-          setErrors({});
-          setPhase('step-1');
-          setSaving(false);
+        // Hand off to the receiving workflow with the new product
+        // preselected — stock is only ever created there.
+        const initialStock = num(form.initialStock);
+        const receivingPath = `/app/inventory/stock-flow?tab=receive&productId=${saved.id}${
+          saved.variants[0]?.id ? `&variantId=${saved.variants[0]?.id}` : ''
+        }${initialStock ? `&initialQuantity=${initialStock}` : ''}`;
+
+        if (onClose) {
+          onClose();
+          // Navigate after closing
+          setTimeout(() => navigate(receivingPath), 0);
         } else {
-          // Navigate to receiving page
-          const initialStock = num(form.initialStock);
-          const receivingPath = `/app/inventory/receiving?productId=${saved.id}${
-            saved.variants[0]?.id ? `&variantId=${saved.variants[0]?.id}` : ''
-          }${initialStock ? `&initialQuantity=${initialStock}` : ''}`;
-          
-          if (onClose) {
-            onClose();
-            // Navigate after closing
-            setTimeout(() => navigate(receivingPath), 0);
-          } else {
-            navigate(receivingPath);
-          }
+          navigate(receivingPath);
         }
       }
     } catch (error) {
@@ -817,25 +789,9 @@ export function ProductFormPage({ service = getCatalogService(), onClose }: Prod
         push(t('catalog.toast.error'), 'error');
       }
     } finally {
-      if (!saveAndAddAnother) {
-        setSaving(false);
-      }
+      setSaving(false);
+      onBusyChange?.(false);
     }
-  };
-
-  const goToStep = (step: FormPhase) => {
-    // Validate current step before moving forward
-    if (step === 'step-2' && phase === 'step-1') {
-      const next: Record<string, string> = {};
-      const nameError = validateRequiredString(form.name, 2, 200);
-      if (nameError) next.name = t(nameError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
-      if (Object.keys(next).length > 0) {
-        setErrors(next);
-        return;
-      }
-    }
-    setErrors({});
-    setPhase(step);
   };
 
   if (!canManage) {
@@ -893,16 +849,10 @@ export function ProductFormPage({ service = getCatalogService(), onClose }: Prod
     }
   };
 
-  // Step indicator
-  const steps = [
-    { id: 'step-1', label: t('catalog.form.step1Label') },
-    { id: 'step-2', label: t('catalog.form.step2Label') },
-    { id: 'step-3', label: t('catalog.form.step3Label') },
-  ];
-
   return (
     <div className="catalog-form">
-      {/* Page header - only shown in non-modal mode */}
+      {/* Page header - only shown in non-modal mode; actions live in the
+          footer so they are reachable inside the modal overlay too. */}
       <header className="page-header" style={{ display: onClose ? 'none' : undefined }}>
         <div>
           <h1>{isEdit ? t('catalog.form.editTitle') : t('catalog.form.createTitle')}</h1>
@@ -910,72 +860,28 @@ export function ProductFormPage({ service = getCatalogService(), onClose }: Prod
             {isEdit ? product?.name : t('catalog.form.createSubtitle')}
           </p>
         </div>
-        <div className="page-header__actions">
-          <Button variant="secondary" onClick={() => onClose ? onClose() : navigate('/app/products')}>
-            {t('catalog.form.cancel')}
-          </Button>
-          {phase === 'step-3' ? (
-            <>
-              <Button
-                variant="secondary"
-                loading={saving}
-                disabled={!input}
-                onClick={() => save(true)}
-              >
-                {t('catalog.form.saveAndAddAnother')}
-              </Button>
-              <Button
-                variant="primary"
-                loading={saving}
-                disabled={!input}
-                onClick={() => save(false)}
-              >
-                {isEdit ? t('catalog.form.save') : t('catalog.form.create')}
-              </Button>
-            </>
-          ) : null}
-        </div>
       </header>
 
-      {phase === 'quick-start' ? (
-        <ProductPicker
-          templates={templates}
-          categories={categories}
-          productTypes={productTypes}
-          loading={!refsLoaded}
-          onSelect={selectTemplate}
-          onCustom={startCustomProduct}
-        />
-      ) : null}
-
-      {phase !== 'quick-start' ? (
+      {(
         <>
-          {!isEdit ? (
-            <div className="catalog-form__actions">
-              <Button variant="ghost" className="btn--sm" onClick={() => setPhase('quick-start')}>
-                {t('catalog.picker.changeProduct')}
-              </Button>
-            </div>
-          ) : null}
-
-          {/* Step Indicator */}
-          <div className="step-indicator">
-            {steps.map((step, idx) => (
-              <div
-                key={step.id}
-                className={`step-indicator__item${phase === step.id ? ' step-indicator__item--active' : ''}${steps.findIndex((s) => s.id === phase) > idx ? ' step-indicator__item--completed' : ''}`}
-              >
-                <div className="step-indicator__number">{idx + 1}</div>
-                <div className="step-indicator__label">{step.label}</div>
-              </div>
-            ))}
-          </div>
-
           {errors.form ? <Alert tone="danger">{errors.form}</Alert> : null}
 
-          {/* STEP 1: Product Information */}
-          {phase === 'step-1' ? (
-            <>
+          {/* Optional template quick-fill — pre-fills fields, never required. */}
+          {!isEdit && templates.length > 0 ? (
+            <Card>
+              <SearchableSelect
+                label={t('catalog.picker.selectTemplate')}
+                value={templatePick}
+                onChange={onTemplatePick}
+                options={templates.map((tpl) => ({ value: tpl.id, label: tpl.name }))}
+                placeholder={t('catalog.picker.selectTemplatePlaceholder')}
+                hint={t('catalog.form.templateHint')}
+              />
+            </Card>
+          ) : null}
+
+          {/* Product information */}
+          <>
               <Card data-tour="product-form-basics">
                 <h2 className="form-section__title">{t('catalog.form.step1Title')}</h2>
                 <div className="form-grid">
@@ -1123,17 +1029,10 @@ export function ProductFormPage({ service = getCatalogService(), onClose }: Prod
                 </details>
               </Card>
 
-              <div className="form-actions">
-                <Button variant="primary" onClick={() => goToStep('step-2')}>
-                  {t('catalog.form.next')}
-                </Button>
-              </div>
-            </>
-          ) : null}
+          </>
 
-          {/* STEP 2: Variants, Pricing & Stock */}
-          {phase === 'step-2' ? (
-            <>
+          {/* Pricing & stock */}
+          <>
               <Card data-tour="product-form-pricing">
                 <h2 className="form-section__title">{t('catalog.form.step2Title')}</h2>
                 <div className="form-grid">
@@ -1420,96 +1319,27 @@ export function ProductFormPage({ service = getCatalogService(), onClose }: Prod
                 )}
               </Card>
 
-              <div className="form-actions">
-                <Button variant="secondary" onClick={() => goToStep('step-1')}>
-                  {t('catalog.form.back')}
-                </Button>
-                <Button variant="primary" onClick={() => goToStep('step-3')}>
-                  {t('catalog.form.next')}
-                </Button>
-              </div>
-            </>
-          ) : null}
+          </>
 
-          {/* STEP 3: Review & Save */}
-          {phase === 'step-3' ? (
-            <>
-              <Card>
-                <h2 className="form-section__title">{t('catalog.form.step3Title')}</h2>
-                <div className="review-summary">
-                  <div className="review-summary__row">
-                    <span className="review-summary__label">{t('catalog.form.name')}:</span>
-                    <span className="review-summary__value">{form.name}</span>
-                  </div>
-                  <div className="review-summary__row">
-                    <span className="review-summary__label">{t('catalog.form.sku')}:</span>
-                    <span className="review-summary__value">{form.sku}</span>
-                  </div>
-                  <div className="review-summary__row">
-                    <span className="review-summary__label">{t('catalog.form.category')}:</span>
-                    <span className="review-summary__value">
-                      {categories.find((c) => c.id === form.categoryId)?.name || '—'}
-                    </span>
-                  </div>
-                  <div className="review-summary__row">
-                    <span className="review-summary__label">{t('catalog.form.productType')}:</span>
-                    <span className="review-summary__value">
-                      {productTypes.find((pt) => pt.key === form.productTypeKey)?.name || '—'}
-                    </span>
-                  </div>
-                  <div className="review-summary__row">
-                    <span className="review-summary__label">{t('catalog.form.brand')}:</span>
-                    <span className="review-summary__value">
-                      {form.brand || t('catalog.form.unbranded')}
-                    </span>
-                  </div>
-                  <div className="review-summary__row">
-                    <span className="review-summary__label">{t('catalog.form.sellingPrice')}:</span>
-                    <span className="review-summary__value">
-                      {form.sellingPrice ? `${form.sellingPrice} ETB` : '—'}
-                    </span>
-                  </div>
-                  <div className="review-summary__row">
-                    <span className="review-summary__label">{t('catalog.form.costPrice')}:</span>
-                    <span className="review-summary__value">
-                      {form.costPrice ? `${form.costPrice} ETB` : '—'}
-                    </span>
-                  </div>
-                  <div className="review-summary__row">
-                    <span className="review-summary__label">{t('catalog.form.initialStock')}:</span>
-                    <span className="review-summary__value">{form.initialStock || '0'}</span>
-                  </div>
-                  {variantsEnabled && form.variants.length > 0 ? (
-                    <div className="review-summary__row">
-                      <span className="review-summary__label">Variants:</span>
-                      <span className="review-summary__value">
-                        {form.variants.filter((v) => v.status !== 'archived').length}
-                      </span>
-                    </div>
-                  ) : null}
-                </div>
-
-                {!isEdit ? (
-                  <label className="field field--checkbox" style={{ marginTop: '1rem' }}>
-                    <input
-                      type="checkbox"
-                      checked={retainContext}
-                      onChange={(e) => setRetainContext(e.target.checked)}
-                    />
-                    <span>{t('catalog.form.retainContext')}</span>
-                  </label>
-                ) : null}
-              </Card>
-
-              <div className="form-actions">
-                <Button variant="secondary" onClick={() => goToStep('step-2')}>
-                  {t('catalog.form.back')}
-                </Button>
-              </div>
-            </>
-          ) : null}
+          {/* Save actions — always visible, including inside the modal overlay */}
+          <div className="form-actions form-actions--end">
+            <Button
+              variant="secondary"
+              onClick={() => (onClose ? onClose() : navigate('/app/products'))}
+            >
+              {t('catalog.form.cancel')}
+            </Button>
+            <Button
+              variant="primary"
+              loading={saving}
+              disabled={!input}
+              onClick={() => void save()}
+            >
+              {isEdit ? t('catalog.form.save') : t('catalog.form.create')}
+            </Button>
+          </div>
         </>
-      ) : null}
+      )}
     </div>
   );
 }

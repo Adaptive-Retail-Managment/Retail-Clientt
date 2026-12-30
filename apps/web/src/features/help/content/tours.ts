@@ -256,12 +256,12 @@ export const HELP_TOURS: readonly TourDef[] = [
     descriptionKey: 'help.tour.inventoryStock.desc',
     roles: ['owner', 'manager'],
     requiredAnyPermissions: ['inventory.manage', 'inventory.records', 'inventory.physical'],
-    startRoute: '/app/inventory',
+    startRoute: '/app/inventory/stock-flow',
     estimatedMinutes: 3,
     steps: [
       {
         id: 'inv-overview',
-        route: '/app/inventory',
+        route: '/app/inventory/stock-flow',
         target: '[data-tour="inventory-tabs"]',
         titleKey: 'help.tour.inventoryStock.s1.title',
         bodyKey: 'help.tour.inventoryStock.s1.body',
@@ -275,7 +275,7 @@ export const HELP_TOURS: readonly TourDef[] = [
       },
       {
         id: 'inv-stock',
-        route: '/app/inventory/stock',
+        route: '/app/inventory/adjustments',
         target: '[data-tour="stock-header"]',
         titleKey: 'help.tour.inventoryStock.s2.title',
         bodyKey: 'help.tour.inventoryStock.s2.body',

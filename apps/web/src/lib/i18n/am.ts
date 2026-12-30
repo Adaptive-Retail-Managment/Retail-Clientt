@@ -337,6 +337,7 @@ export const am: Record<TranslationKey, string> = {
   'catalog.actions.edit': 'አርትዕ',
   'catalog.actions.archive': 'አስቀምጥ',
   'catalog.actions.restore': 'መልስ',
+  'catalog.actions.receiveStock': 'እቃ ክምችት ቀበል',
   'catalog.count': '{total} ምርቶች ከ{shown} እያሳየን',
   'catalog.empty.title': 'ምንም ምርት አልተገኘም',
   'catalog.empty.body': 'ፍለጋዎን ወይም ማጣሪያዎችን ይሞክሩ፣ ወይም አዲስ ምርት ይጨምሩ።',
@@ -499,6 +500,8 @@ export const am: Record<TranslationKey, string> = {
   'catalog.form.saveAndAddAnother': 'አስቀምጥ እና ሌላ ጨምር',
   'catalog.form.retainContext': 'ምድብ እና የምርት አይነት ለቀጣይ ምርት ያስቀምጡ',
   'catalog.form.moreDetails': 'ተጨማሪ ዝርዝሮች',
+  'catalog.form.templateHint':
+    'አማራጭ — ቲምፕሌት ሲመረጥ ከታች ያሉትን መስኮች ይሞላል; ሁሉም ሊስተካከል ይችላል።',
   'catalog.quickAdd.title': 'ከካታሎጋ ፈጣን መጨመር',
   'catalog.quickAdd.hint': 'ቅጥያ ለመሙላት የተለመደ እቃ ይምረጡ — ሁሉም መስኮች ሊስተካከሉ ይችላሉ።',
   'catalog.quickAdd.search': 'ምርቶችን ይፈልጉ…',
@@ -665,6 +668,21 @@ export const am: Record<TranslationKey, string> = {
   'inventory.tabs.expiry': 'የሚያበቃ እና ማግለያ',
   'productsInventory.tabs.label': 'የምርት እና እቃ ክምችት ክፍሎች',
   'productsInventory.tabs.catalogue': 'የምርት ካታሎግ',
+  'productsInventory.tabs.stockFlow': 'መቀበያ እና ዝውውር',
+  'productsInventory.tabs.adjustments': 'ማስተካከያዎች እና ቆጠራዎች',
+  'productsInventory.tabs.movements': 'እንቅስቃሴዎች',
+
+  'inventory.stockFlow.title': 'መቀበያ እና ዝውውር',
+  'inventory.stockFlow.subtitle':
+    'ከአቅራቢዎች የተቀበሉትን እቃ ክምችት ይመዝግቡ እና እቃ ክምችትን በቅርንጫፎች መካከል ያዛውሩ።',
+  'inventory.stockFlow.tab.receive': 'እቃ ክምችት ቀበል',
+  'inventory.stockFlow.tab.transfer': 'እቃ ክምችት ዝውውር',
+
+  'inventory.adjustments.title': 'የእቃ ክምችት ማስተካከያዎች እና ቆጠራዎች',
+  'inventory.adjustments.subtitle':
+    'የሚታወቁ ልዩነቶችን ያስተካክሉ እና የእቃ ቆጠራዎችን ያስተካክሉ።',
+  'inventory.adjustments.tab.adjust': 'እቃ ክምችት አስተካክል',
+  'inventory.adjustments.tab.count': 'የእቃ ቆጠራ',
 
   'inventory.error.title': 'የእቃ ክምችት አልተገኘም',
   'inventory.error.body': 'የእቃ ክምችት ውሂብ ማስገባት አልተቻለም። እባክዎ እንደገና ይሞክሩ።',

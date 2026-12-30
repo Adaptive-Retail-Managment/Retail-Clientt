@@ -28,14 +28,11 @@ import { CategoriesPage } from '../features/catalog/pages/CategoriesPage';
 import { ProductImportPage } from '../features/catalog/pages/ProductImportPage';
 
 import { ProductsInventoryLayout } from '../features/inventory/pages/ProductsInventoryLayout';
-import { InventoryOverviewPage } from '../features/inventory/pages/InventoryOverviewPage';
-import { StockPage } from '../features/inventory/pages/StockPage';
+import { StockFlowPage, ReceivingRedirect } from '../features/inventory/pages/StockFlowPage';
+import { AdjustmentsCountsPage } from '../features/inventory/pages/AdjustmentsCountsPage';
 import { MovementsPage } from '../features/inventory/pages/MovementsPage';
-import { StocktakesPage } from '../features/inventory/pages/StocktakesPage';
 import { StocktakeDetailPage } from '../features/inventory/pages/StocktakeDetailPage';
-import { TransfersPage } from '../features/inventory/pages/TransfersPage';
 import { TransferDetailPage } from '../features/inventory/pages/TransferDetailPage';
-import { ReceivingPage } from '../features/inventory/pages/ReceivingPage';
 import { ExpiryPage } from '../features/inventory/pages/ExpiryPage';
 
 import { SalesPage } from '../features/pos/pages/SalesPage';
@@ -170,8 +167,10 @@ const routes = [
           { index: true, element: <DashboardPage /> },
           { path: 'businesses', element: <BusinessesPage /> },
           {
-            // Products & Inventory module — catalogue and stock workspace
-            // share one tab bar; all existing routes are preserved.
+            // Products & Inventory module — four sections only: product
+            // catalogue (with stock visibility/actions), receiving &
+            // transfers, adjustments & counts, and stock movements.
+            // Legacy inventory routes redirect into the combined sections.
             element: <ProductsInventoryLayout />,
             children: [
               { path: 'products', element: <ProductsPage /> },
@@ -184,15 +183,29 @@ const routes = [
                 path: 'inventory',
                 element: <Outlet />,
                 children: [
-                  { index: true, element: <InventoryOverviewPage /> },
-                  { path: 'stock', element: <StockPage /> },
+                  { index: true, element: <Navigate to="/app/inventory/stock-flow" replace /> },
+                  { path: 'stock-flow', element: <StockFlowPage /> },
+                  { path: 'adjustments', element: <AdjustmentsCountsPage /> },
                   { path: 'movements', element: <MovementsPage /> },
-                  { path: 'stocktakes', element: <StocktakesPage /> },
-                  { path: 'stocktakes/:stocktakeId', element: <StocktakeDetailPage /> },
-                  { path: 'transfers', element: <TransfersPage /> },
-                  { path: 'transfers/:transferId', element: <TransferDetailPage /> },
-                  { path: 'receiving', element: <ReceivingPage /> },
+                  // Pharmacy-only expiry/quarantine workflow — kept reachable
+                  // (e.g. from the dashboard) without a module tab.
                   { path: 'expiry', element: <ExpiryPage /> },
+                  // Legacy routes → combined sections (deep links preserved).
+                  { path: 'receiving', element: <ReceivingRedirect /> },
+                  {
+                    path: 'transfers',
+                    element: <Navigate to="/app/inventory/stock-flow?tab=transfer" replace />,
+                  },
+                  { path: 'transfers/:transferId', element: <TransferDetailPage /> },
+                  {
+                    path: 'stocktakes',
+                    element: <Navigate to="/app/inventory/adjustments?tab=count" replace />,
+                  },
+                  { path: 'stocktakes/:stocktakeId', element: <StocktakeDetailPage /> },
+                  {
+                    path: 'stock',
+                    element: <Navigate to="/app/inventory/adjustments?tab=adjust" replace />,
+                  },
                 ],
               },
             ],

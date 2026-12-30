@@ -85,6 +85,7 @@ function NewStocktakeDialog({
       open
       size="sm"
       onClose={onClose}
+      preventClose={busy}
       title={t('inventory.stocktake.newTitle')}
       description={t('inventory.stocktake.newHint')}
       footer={
@@ -124,11 +125,14 @@ function NewStocktakeDialog({
   );
 }
 
-/** Physical stocktake list — draft → in progress → review → completed. */
+/** Physical stocktake list — draft → in progress → review → completed.
+ *  `embedded` renders inside a combined section (no page header). */
 export function StocktakesPage({
   service: serviceProp,
+  embedded = false,
 }: {
   service?: ReturnType<typeof useInventoryService>['service'];
+  embedded?: boolean;
 }) {
   const { t } = useTranslation();
   const { workspace } = useWorkspace();
@@ -148,15 +152,23 @@ export function StocktakesPage({
 
   return (
     <div className="page-stack">
-      <header className="page-header">
-        <div>
-          <h1>{t('inventory.stocktake.title')}</h1>
-          <p className="page-header__sub">{t('inventory.stocktake.subtitle')}</p>
-        </div>
-        {ctx.canPhysical && businessId ? (
-          <Button onClick={() => setCreating(true)}>{t('inventory.stocktake.new')}</Button>
-        ) : null}
-      </header>
+      {embedded ? (
+        ctx.canPhysical && businessId ? (
+          <div className="inv-section-bar">
+            <Button onClick={() => setCreating(true)}>{t('inventory.stocktake.new')}</Button>
+          </div>
+        ) : null
+      ) : (
+        <header className="page-header">
+          <div>
+            <h1>{t('inventory.stocktake.title')}</h1>
+            <p className="page-header__sub">{t('inventory.stocktake.subtitle')}</p>
+          </div>
+          {ctx.canPhysical && businessId ? (
+            <Button onClick={() => setCreating(true)}>{t('inventory.stocktake.new')}</Button>
+          ) : null}
+        </header>
+      )}
 
       <Card>
         {stocktakes.status === 'loading' || stocktakes.status === 'idle' ? (

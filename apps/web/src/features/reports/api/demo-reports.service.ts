@@ -754,7 +754,7 @@ export class DemoReportsService implements ReportsService {
         label: `Stocktake ${s.id.slice(0, 8)}`,
         status: s.status,
         at: s.createdAt,
-        href: '/app/inventory/stocktakes',
+        href: '/app/inventory/adjustments?tab=count',
       });
     }
     for (const t of transfers.slice(0, 15)) {
@@ -766,7 +766,7 @@ export class DemoReportsService implements ReportsService {
         label: `Transfer ${t.id.slice(0, 8)}`,
         status: t.status,
         at: t.createdAt,
-        href: '/app/inventory/transfers',
+        href: '/app/inventory/stock-flow?tab=transfer',
       });
     }
     for (const r of receiving.slice(0, 15)) {
@@ -778,7 +778,7 @@ export class DemoReportsService implements ReportsService {
         label: `Receiving ${r.reference ?? r.id.slice(0, 8)}`,
         status: r.status,
         at: r.createdAt,
-        href: '/app/inventory/receiving',
+        href: '/app/inventory/stock-flow?tab=receive',
       });
     }
     for (const o of orders.slice(0, 20)) {

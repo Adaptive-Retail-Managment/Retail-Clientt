@@ -76,7 +76,7 @@ export const HELP_ARTICLES: readonly HelpArticleDef[] = [
       grocery: 'help.industry.grocery.inventory',
       pharmacy: 'help.industry.pharmacy.inventory',
     },
-    route: '/app/inventory/stock',
+    route: '/app/inventory/adjustments',
     routeLabelKey: 'inventory.tabs.stock',
     tourId: 'inventory-stock',
   },

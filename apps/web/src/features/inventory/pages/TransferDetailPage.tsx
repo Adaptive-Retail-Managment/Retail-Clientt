@@ -98,7 +98,7 @@ export function TransferDetailPage({
       <header className="page-header">
         <div>
           <h1>
-            <Link to="/app/inventory/transfers" className="inv-back-link">
+            <Link to="/app/inventory/stock-flow?tab=transfer" className="inv-back-link">
               ← {t('inventory.transfer.back')}
             </Link>{' '}
             {tr.id}
@@ -212,7 +212,7 @@ export function TransferDetailPage({
         </div>
       </Dialog>
 
-      <Button variant="ghost" onClick={() => navigate('/app/inventory/transfers')}>
+      <Button variant="ghost" onClick={() => navigate('/app/inventory/stock-flow?tab=transfer')}>
         {t('inventory.common.back')}
       </Button>
     </div>

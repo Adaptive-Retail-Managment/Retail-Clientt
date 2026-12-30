@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { getCatalogService } from '../../../lib/service-factories';
@@ -28,6 +28,8 @@ export function ProductFormModal() {
   const isEdit = Boolean(productId);
   
   const onCloseRef = useRef<(() => void) | null>(null);
+  /** True while the form is submitting — blocks Escape/backdrop close. */
+  const [busy, setBusy] = useState(false);
 
   // Set up close handler that navigates back when in modal mode
   useEffect(() => {
@@ -49,13 +51,15 @@ export function ProductFormModal() {
       open
       size="xl"
       onClose={() => onCloseRef.current?.()}
+      preventClose={busy}
       title={isEdit ? t('catalog.form.editTitle') : t('catalog.form.createTitle')}
       description={isEdit ? '' : t('catalog.form.createSubtitle')}
       // No footer - ProductFormPage has its own action buttons
     >
-      <ProductFormPage 
+      <ProductFormPage
         service={service}
         onClose={() => onCloseRef.current?.()}
+        onBusyChange={setBusy}
       />
     </Dialog>
   );

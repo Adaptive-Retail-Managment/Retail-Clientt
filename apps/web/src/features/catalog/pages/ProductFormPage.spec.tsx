@@ -66,7 +66,7 @@ function renderForm(path = '/app/products/new', businessId = 'biz-demo-grocery')
                 path="/app/products/:productId/edit"
                 element={<ProductFormPage service={service} />}
               />
-              <Route path="/app/inventory/receiving" element={<div>Receiving</div>} />
+              <Route path="/app/inventory/stock-flow" element={<div>Receiving</div>} />
             </Routes>
           </WorkspaceProvider>
         </ToastProvider>
@@ -89,34 +89,27 @@ async function pickProductType(name: string) {
   fireEvent.click(await screen.findByRole('button', { name: new RegExp('^' + name + '$', 'i') }));
 }
 
-/** Leave the choose-a-product step via the custom-product path. */
+/** The unified form renders all sections at once — wait for it to appear. */
 async function enterCustomProduct() {
-  fireEvent.click(await screen.findByRole('button', { name: /Create custom product/ }));
-  // Now on Step 1 of the 3-step wizard
+  await screen.findByLabelText('Product name');
 }
 
-/** Navigate to Step 2 (Pricing & Stock) */
+/** Pricing fields are visible without stepping — just wait for them. */
 async function goToStep2() {
-  fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
+  await screen.findByLabelText('Selling price');
 }
 
-/** Navigate to Step 3 (Review & Save) */
+/** Save actions sit in the always-visible footer. */
 async function goToStep3() {
-  fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
+  await screen.findByRole('button', { name: 'Create product' });
 }
 
-/** Leave the choose-a-product step by picking a template from the dropdown. */
-async function pickTemplate(name: RegExp | string) {
+/** Pick a catalogue template from the quick-fill select. */
+async function pickTemplate(query: string, optionName: RegExp | string = query) {
   const templateSelect = await screen.findByLabelText('Select a product template');
-  // Type in the search box to filter and select the template
-  const nameStr = typeof name === 'string' ? name : name.source;
-  fireEvent.change(templateSelect, { target: { value: nameStr } });
-  // Wait for options to appear
-  await waitFor(() => {
-    expect(screen.queryByRole('button', { name })).toBeInTheDocument();
-  });
-  const optionButton = screen.getByRole('button', { name });
-  fireEvent.click(optionButton);
+  fireEvent.focus(templateSelect);
+  fireEvent.change(templateSelect, { target: { value: query } });
+  fireEvent.click(await screen.findByRole('button', { name: optionName }));
 }
 
 afterEach(cleanup);
@@ -124,7 +117,7 @@ afterEach(cleanup);
 describe('ProductFormPage — selection-first UX', () => {
   it('populates fields from a selected product template', async () => {
     renderForm();
-    await pickTemplate(/Teff \(1 kg\)/);
+    await pickTemplate('Teff', /Teff \(1 kg\)/);
 
     await waitFor(() => {
       expect(screen.getByLabelText('Product name')).toHaveValue('Teff (1 kg)');
@@ -179,16 +172,22 @@ describe('ProductFormPage — selection-first UX', () => {
     });
   });
 
-  it('offers a custom-product path that resets template values', async () => {
+  it('applies a template and keeps every field editable', async () => {
     renderForm();
-    await pickTemplate(/Teff \(1 kg\)/);
+    await pickTemplate('Teff', /Teff \(1 kg\)/);
     await waitFor(() => {
       expect(screen.getByLabelText('Product name')).toHaveValue('Teff (1 kg)');
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /Choose a different product/ }));
-    await enterCustomProduct();
-    expect(screen.getByLabelText('Product name')).toHaveValue('');
+    // The unified form has no separate "choose product" step — users can
+    // simply overwrite any pre-filled value.
+    const nameInput = screen.getByLabelText('Product name');
+    fireEvent.focus(nameInput);
+    fireEvent.change(nameInput, { target: { value: 'Custom Name' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Custom Name' }));
+    await waitFor(() => {
+      expect(screen.getByLabelText('Product name')).toHaveValue('Custom Name');
+    });
   });
 
   it('offers searchable category, brand and unit dropdowns', async () => {
@@ -329,7 +328,7 @@ describe('ProductFormPage — selection-first UX', () => {
 
     // After creation, navigates to receiving page
     await waitFor(() => {
-      expect(window.location.pathname).toContain('/inventory/receiving');
+      expect(window.location.pathname).toContain('/inventory/stock-flow');
     });
 
     // The product exists but holds zero stock — creation never adds inventory.
@@ -466,7 +465,7 @@ describe('ProductFormPage — industry adaptation', () => {
 
   it('template selection fills the industry product type', async () => {
     renderForm('/app/products/new', 'biz-demo-grocery');
-    await pickTemplate(/Teff \(1 kg\)/);
+    await pickTemplate('Teff', /Teff \(1 kg\)/);
     await waitFor(() => {
       expect(screen.getByRole('combobox', { name: 'Product type' })).toHaveValue(
         'Grains & Cereals',
@@ -559,7 +558,7 @@ describe('ProductFormPage — structured industry attributes', () => {
 
     // After creation, navigates to receiving page
     await waitFor(() => {
-      expect(window.location.pathname).toContain('/inventory/receiving');
+      expect(window.location.pathname).toContain('/inventory/stock-flow');
     });
 
     const page = await service.listProducts('biz-demo-cosmetics', { q: 'Multi Use Balm' });
@@ -629,7 +628,7 @@ describe('ProductFormPage — variants', () => {
 
     // After creation, navigates to receiving page
     await waitFor(() => {
-      expect(window.location.pathname).toContain('/inventory/receiving');
+      expect(window.location.pathname).toContain('/inventory/stock-flow');
     });
 
     const page = await service.listProducts('biz-demo-grocery', { q: 'Plain Rice' });

@@ -150,7 +150,7 @@ describe('DashboardPage — quick actions', () => {
     renderPage();
     await waitForDashboard();
 
-    for (const name of ['Add product', 'Open POS', 'Stock overview', 'Expenses']) {
+    for (const name of ['Add product', 'Open POS', 'Stock adjustments & counts', 'Expenses']) {
       expect(screen.getByRole('link', { name })).toBeInTheDocument();
     }
     expect(screen.getByText('Add a product to your catalog')).toBeInTheDocument();
@@ -164,9 +164,9 @@ describe('DashboardPage — quick actions', () => {
     expect(screen.queryByRole('link', { name: 'Add product' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Expenses' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open POS' })).toHaveAttribute('href', '/pos');
-    expect(screen.getByRole('link', { name: 'Stock overview' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Stock adjustments & counts' })).toHaveAttribute(
       'href',
-      '/app/inventory/stock',
+      '/app/inventory/adjustments',
     );
   });
 });

@@ -184,6 +184,7 @@ function NewReceivingDialog({
       open
       size="lg"
       onClose={onClose}
+      preventClose={busy}
       title={t('inventory.receiving.newTitle')}
       footer={
         <>
@@ -376,7 +377,7 @@ function InspectDialog({
   };
 
   return (
-    <Dialog open onClose={onClose} title={t('inventory.receiving.inspectTitle')}>
+    <Dialog open onClose={onClose} preventClose={busy} title={t('inventory.receiving.inspectTitle')}>
       <div className="inv-form">
         {error ? <Alert tone="danger">{error}</Alert> : null}
         <p className="muted">{t('inventory.receiving.inspectHint')}</p>
@@ -439,11 +440,14 @@ function InspectDialog({
   );
 }
 
-/** Receiving & inspection — pending deliveries await manager inspection. */
+/** Receiving & inspection — pending deliveries await manager inspection.
+ *  `embedded` renders the workflow inside a combined section (no page header). */
 export function ReceivingPage({
   service: serviceProp,
+  embedded = false,
 }: {
   service?: ReturnType<typeof useInventoryService>['service'];
+  embedded?: boolean;
 }) {
   const { t } = useTranslation();
   const { workspace } = useWorkspace();
@@ -513,22 +517,37 @@ export function ReceivingPage({
 
   return (
     <div className="page-stack">
-      <header className="page-header">
-        <div>
-          <h1>{t('inventory.receiving.title')}</h1>
-          <p className="page-header__sub">{t('inventory.receiving.subtitle')}</p>
-        </div>
-        {ctx.canPhysical && businessId ? (
-          <Button
-            onClick={() => {
-              setDialogPreset(null);
-              setCreating(true);
-            }}
-          >
-            {t('inventory.receiving.new')}
-          </Button>
-        ) : null}
-      </header>
+      {embedded ? (
+        ctx.canPhysical && businessId ? (
+          <div className="inv-section-bar">
+            <Button
+              onClick={() => {
+                setDialogPreset(null);
+                setCreating(true);
+              }}
+            >
+              {t('inventory.receiving.new')}
+            </Button>
+          </div>
+        ) : null
+      ) : (
+        <header className="page-header">
+          <div>
+            <h1>{t('inventory.receiving.title')}</h1>
+            <p className="page-header__sub">{t('inventory.receiving.subtitle')}</p>
+          </div>
+          {ctx.canPhysical && businessId ? (
+            <Button
+              onClick={() => {
+                setDialogPreset(null);
+                setCreating(true);
+              }}
+            >
+              {t('inventory.receiving.new')}
+            </Button>
+          ) : null}
+        </header>
+      )}
 
       <Card>
         <h2 className="inv-card-title">{t('inventory.receiving.pendingTitle')}</h2>

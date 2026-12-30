@@ -12,7 +12,6 @@ import { DemoInventoryService, type InventoryActor } from '../api/demo-inventory
 import { DemoCatalogService } from '../../catalog/api/demo-catalog.service';
 import type { InventoryService } from '../api/inventory.service';
 import { StockPage } from './StockPage';
-import { InventoryOverviewPage } from './InventoryOverviewPage';
 import { StocktakesPage } from './StocktakesPage';
 
 let mockSession: SessionState = { status: 'unauthenticated', user: null, memberships: [] };
@@ -131,7 +130,7 @@ describe('Inventory pages', () => {
     // One balance row per branch.
     expect((await screen.findAllByText('Long Grain Rice 5kg')).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('button', { name: 'Adjust' }).length).toBeGreaterThan(0);
-    expect(screen.getByText('Stock overview')).toBeInTheDocument();
+    expect(screen.getAllByText(/On hand/).length).toBeGreaterThan(0);
   });
 
   it('manager sees adjust actions — inventory.physical covers stock ops', async () => {
@@ -191,17 +190,6 @@ describe('Inventory pages', () => {
     expect(movements.items.length).toBeGreaterThan(0);
     expect(movements.items[0]!.qtyDelta).toBe(-2);
     expect(bal).toBeTruthy();
-  });
-
-  it('overview renders summary cards from real data', async () => {
-    await setup('owner', OWNER_ACTOR);
-    renderAt('/app/inventory', <InventoryOverviewPage />);
-
-    expect(await screen.findByText('Inventory overview')).toBeInTheDocument();
-    expect(await screen.findByText('Stock items')).toBeInTheDocument();
-    expect(screen.getAllByText('Pending work').length).toBeGreaterThan(0);
-    // Seeded workflows → pending counts are non-zero somewhere on the page.
-    expect(await screen.findByText('Recent stock movements')).toBeInTheDocument();
   });
 
   it('stocktakes page lists seeded stocktakes with status badges', async () => {

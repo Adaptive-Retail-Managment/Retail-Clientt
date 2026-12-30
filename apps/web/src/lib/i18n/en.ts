@@ -549,6 +549,7 @@ export const en = {
   'catalog.actions.edit': 'Edit',
   'catalog.actions.archive': 'Archive',
   'catalog.actions.restore': 'Restore',
+  'catalog.actions.receiveStock': 'Receive stock',
   'catalog.count': 'Showing {shown} of {total} products',
   'catalog.empty.title': 'No products found',
   'catalog.empty.body': 'Try adjusting your search or filters, or add a new product.',
@@ -715,6 +716,8 @@ export const en = {
   'catalog.form.saveAndAddAnother': 'Save and add another',
   'catalog.form.retainContext': 'Keep category and product type for next product',
   'catalog.form.moreDetails': 'More details',
+  'catalog.form.templateHint':
+    'Optional — picking a template pre-fills the fields below; everything stays editable.',
   'catalog.quickAdd.title': 'Quick add from catalogue',
   'catalog.quickAdd.hint': 'Pick a common item to prefill the form — every field stays editable.',
   'catalog.quickAdd.search': 'Search products…',
@@ -886,6 +889,21 @@ export const en = {
   'inventory.tabs.expiry': 'Expiry & quarantine',
   'productsInventory.tabs.label': 'Products and inventory sections',
   'productsInventory.tabs.catalogue': 'Product catalogue',
+  'productsInventory.tabs.stockFlow': 'Receiving & transfers',
+  'productsInventory.tabs.adjustments': 'Adjustments & counts',
+  'productsInventory.tabs.movements': 'Movements',
+
+  'inventory.stockFlow.title': 'Receiving & transfers',
+  'inventory.stockFlow.subtitle':
+    'Record stock received from suppliers and move stock between branches.',
+  'inventory.stockFlow.tab.receive': 'Receive stock',
+  'inventory.stockFlow.tab.transfer': 'Transfer stock',
+
+  'inventory.adjustments.title': 'Stock adjustments & counts',
+  'inventory.adjustments.subtitle':
+    'Correct known discrepancies and reconcile physical stock counts.',
+  'inventory.adjustments.tab.adjust': 'Adjust stock',
+  'inventory.adjustments.tab.count': 'Stock count',
 
   'inventory.error.title': 'Inventory unavailable',
   'inventory.error.body': 'Inventory data could not be loaded. Please try again.',

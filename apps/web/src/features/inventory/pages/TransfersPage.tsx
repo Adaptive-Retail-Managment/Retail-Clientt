@@ -155,6 +155,7 @@ function NewTransferDialog({
       open
       size="lg"
       onClose={onClose}
+      preventClose={busy}
       title={t('inventory.transfer.newTitle')}
       footer={
         <>
@@ -264,11 +265,13 @@ function NewTransferDialog({
   );
 }
 
-/** Inter-branch transfer list. */
+/** Inter-branch transfer list. `embedded` renders inside a combined section. */
 export function TransfersPage({
   service: serviceProp,
+  embedded = false,
 }: {
   service?: ReturnType<typeof useInventoryService>['service'];
+  embedded?: boolean;
 }) {
   const { t } = useTranslation();
   const { workspace } = useWorkspace();
@@ -289,15 +292,23 @@ export function TransfersPage({
 
   return (
     <div className="page-stack">
-      <header className="page-header">
-        <div>
-          <h1>{t('inventory.transfer.title')}</h1>
-          <p className="page-header__sub">{t('inventory.transfer.subtitle')}</p>
-        </div>
-        {ctx.canPhysical && businessId ? (
-          <Button onClick={() => setCreating(true)}>{t('inventory.transfer.new')}</Button>
-        ) : null}
-      </header>
+      {embedded ? (
+        ctx.canPhysical && businessId ? (
+          <div className="inv-section-bar">
+            <Button onClick={() => setCreating(true)}>{t('inventory.transfer.new')}</Button>
+          </div>
+        ) : null
+      ) : (
+        <header className="page-header">
+          <div>
+            <h1>{t('inventory.transfer.title')}</h1>
+            <p className="page-header__sub">{t('inventory.transfer.subtitle')}</p>
+          </div>
+          {ctx.canPhysical && businessId ? (
+            <Button onClick={() => setCreating(true)}>{t('inventory.transfer.new')}</Button>
+          ) : null}
+        </header>
+      )}
 
       <Card>
         {transfers.status === 'loading' || transfers.status === 'idle' ? (

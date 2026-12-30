@@ -128,7 +128,7 @@ export function StocktakeDetailPage({
       <header className="page-header">
         <div>
           <h1>
-            <Link to="/app/inventory/stocktakes" className="inv-back-link">
+            <Link to="/app/inventory/adjustments?tab=count" className="inv-back-link">
               ← {t('inventory.stocktake.back')}
             </Link>{' '}
             {st.id}
@@ -287,7 +287,7 @@ export function StocktakeDetailPage({
         </div>
       </Dialog>
 
-      <Button variant="ghost" onClick={() => navigate('/app/inventory/stocktakes')}>
+      <Button variant="ghost" onClick={() => navigate('/app/inventory/adjustments?tab=count')}>
         {t('inventory.common.back')}
       </Button>
     </div>

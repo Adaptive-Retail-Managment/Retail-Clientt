@@ -98,7 +98,7 @@ export class DemoNotificationsService implements NotificationsService {
                 titleKey: 'notifications.kind.low_stock.title',
                 params: { name: b.productName, qty: availableOf(b) },
                 detailKey: 'notifications.kind.low_stock.detail',
-                href: '/app/inventory/stock',
+                href: '/app/inventory/adjustments',
                 at: b.updatedAt,
               });
             } else if (status === 'out_of_stock' || status === 'quarantined') {
@@ -108,7 +108,7 @@ export class DemoNotificationsService implements NotificationsService {
                 severity: 'danger',
                 titleKey: 'notifications.kind.out_of_stock.title',
                 params: { name: b.productName },
-                href: '/app/inventory/stock',
+                href: '/app/inventory/adjustments',
                 at: b.updatedAt,
               });
             }
@@ -130,7 +130,7 @@ export class DemoNotificationsService implements NotificationsService {
               params: { id: s.id.slice(0, 8) },
               detailKey: 'notifications.kind.stocktake_pending.detail',
               detailParams: { status: s.status },
-              href: '/app/inventory/stocktakes',
+              href: '/app/inventory/adjustments?tab=count',
               at: s.createdAt,
             });
           }
@@ -143,7 +143,7 @@ export class DemoNotificationsService implements NotificationsService {
               params: { id: t.id.slice(0, 8) },
               detailKey: 'notifications.kind.transfer_pending.detail',
               detailParams: { status: t.status },
-              href: '/app/inventory/transfers',
+              href: '/app/inventory/stock-flow?tab=transfer',
               at: t.createdAt,
             });
           }
@@ -154,7 +154,7 @@ export class DemoNotificationsService implements NotificationsService {
               severity: 'warning',
               titleKey: 'notifications.kind.receiving_pending.title',
               params: { ref: r.reference ?? r.id.slice(0, 8) },
-              href: '/app/inventory/receiving',
+              href: '/app/inventory/stock-flow?tab=receive',
               at: r.createdAt,
             });
           }

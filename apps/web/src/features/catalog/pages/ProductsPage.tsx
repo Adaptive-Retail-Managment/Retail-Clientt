@@ -49,9 +49,20 @@ function ProductThumb({ product }: { product: Product }) {
 function StockBadge({ product, branchId }: { product: Product; branchId: string | null }) {
   const { t } = useTranslation();
   const qty = stockAtBranch(product, branchId);
-  if (qty === 0) return <Badge tone="danger">{t('catalog.stock.out')}</Badge>;
-  if (isLowStock(product, branchId)) return <Badge tone="warning">{t('catalog.stock.low')}</Badge>;
-  return <Badge tone="success">{t('catalog.stock.in')}</Badge>;
+  const badge =
+    qty === 0 ? (
+      <Badge tone="danger">{t('catalog.stock.out')}</Badge>
+    ) : isLowStock(product, branchId) ? (
+      <Badge tone="warning">{t('catalog.stock.low')}</Badge>
+    ) : (
+      <Badge tone="success">{t('catalog.stock.in')}</Badge>
+    );
+  return (
+    <span className="stock-cell">
+      <span className="stock-cell__qty">{qty}</span>
+      {badge}
+    </span>
+  );
 }
 
 interface ProductsPageProps {
@@ -73,22 +84,30 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
   const { push } = useToast();
 
   const canManage = can('catalog.manage');
+  // Routine stock actions (e.g. receive stock) follow inventory permissions.
+  const canStock = can('inventory.physical') || can('inventory.manage');
   const businessId = workspace.activeBusinessId;
   const branchId = workspace.activeBranchId;
   const [industry, setIndustry] = useState<string | null>(null);
+  const [branches, setBranches] = useState<{ branchId: string; branchName: string }[]>([]);
   useEffect(() => {
     if (!businessId) return;
     let cancelled = false;
     void getBusinessContextService()
       .getContext(businessId)
       .then((profile) => {
-        if (!cancelled) setIndustry(profile.industry);
+        if (cancelled) return;
+        setIndustry(profile.industry);
+        setBranches(profile.branches ?? []);
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
   }, [businessId]);
+  const branchName = branchId
+    ? (branches.find((b) => b.branchId === branchId)?.branchName ?? branchId)
+    : t('inventory.stock.allBranches');
   const compactCatalog =
     industry === 'fashion' ||
     industry === 'cosmetics' ||
@@ -341,6 +360,7 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
                   <TH>{t('catalog.table.category')}</TH>
                   <TH>{t('catalog.table.price')}</TH>
                   {canManage ? <TH>{t('catalog.table.cost')}</TH> : null}
+                  <TH>{t('inventory.stock.col.branch')}</TH>
                   <TH>{t('catalog.table.stock')}</TH>
                   <TH>{t('catalog.table.status')}</TH>
                   <TH>{t('catalog.table.actions')}</TH>
@@ -385,6 +405,7 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
                       ) : null}
                     </TD>
                     {canManage ? <TD>{formatETB(p.costPrice)}</TD> : null}
+                    <TD>{branchName}</TD>
                     <TD>
                       <StockBadge product={p} branchId={branchId} />
                     </TD>
@@ -439,6 +460,19 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
                             onClick={() => setConfirmRestore(p)}
                           >
                             {t('catalog.actions.restore')}
+                          </Button>
+                        ) : null}
+                        {canStock && p.status === 'active' ? (
+                          <Button
+                            variant="ghost"
+                            className="btn--sm"
+                            onClick={() =>
+                              navigate(
+                                `/app/inventory/stock-flow?tab=receive&productId=${p.id}${p.variants[0]?.id ? `&variantId=${p.variants[0].id}` : ''}`,
+                              )
+                            }
+                          >
+                            {t('catalog.actions.receiveStock')}
                           </Button>
                         ) : null}
                       </span>
