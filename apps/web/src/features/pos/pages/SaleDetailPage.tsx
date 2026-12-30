@@ -14,7 +14,7 @@ import { useWorkspace } from '../../../app/contexts/workspace';
 import { formatETB } from '../../dashboard/lib/format';
 import type { Sale } from '../api/sales.types';
 import { useReturns, useSale, useSalesBusinessProfile, useSalesService } from '../hooks/use-sales';
-import { SyncBadge } from './SalesPage';
+import { SyncBadge } from './SalesHistoryPage';
 import '../pos.css';
 import '../../inventory/inventory.css';
 

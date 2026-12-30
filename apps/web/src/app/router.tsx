@@ -35,7 +35,10 @@ import { StocktakeDetailPage } from '../features/inventory/pages/StocktakeDetail
 import { TransferDetailPage } from '../features/inventory/pages/TransferDetailPage';
 import { ExpiryPage } from '../features/inventory/pages/ExpiryPage';
 
-import { SalesPage } from '../features/pos/pages/SalesPage';
+import { SalesLayout } from '../features/pos/pages/SalesLayout';
+import { SalesHistoryPage } from '../features/pos/pages/SalesHistoryPage';
+import { RegisterSettingsPage } from '../features/pos/pages/RegisterSettingsPage';
+import { SalesAnalyticsPage } from '../features/pos/pages/SalesAnalyticsPage';
 import { SaleDetailPage } from '../features/pos/pages/SaleDetailPage';
 
 import { PurchasingLayout } from '../features/purchasing/pages/PurchasingLayout';
@@ -210,7 +213,20 @@ const routes = [
               },
             ],
           },
-          { path: 'sales', element: <SalesPage /> },
+          {
+            // Sales module — three sections only: sales history, register
+            // settings and sales analytics & reports (analytics, reports,
+            // pending sync and exceptions are internal tabs of the last
+            // section). The POS checkout remains the separate /pos route.
+            element: <SalesLayout />,
+            children: [
+              { index: true, element: <SalesHistoryPage /> },
+              { path: 'registers', element: <RegisterSettingsPage /> },
+              { path: 'analytics', element: <SalesAnalyticsPage /> },
+            ],
+          },
+          // Sale detail stays a standalone page (receipt, returns) outside
+          // the section tab bar; deep links keep working.
           { path: 'sales/:saleId', element: <SaleDetailPage /> },
           {
             // Purchasing & Expenses module — one tab bar across purchasing

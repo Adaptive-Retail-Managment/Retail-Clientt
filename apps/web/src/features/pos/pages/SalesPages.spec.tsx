@@ -15,7 +15,10 @@ import {
   type InventoryActor,
 } from '../../inventory/api/demo-inventory.service';
 import { DemoSalesService, type SalesActor } from '../api/demo-sales.service';
-import { SalesPage } from './SalesPage';
+import { SalesLayout } from './SalesLayout';
+import { SalesHistoryPage } from './SalesHistoryPage';
+import { RegisterSettingsPage } from './RegisterSettingsPage';
+import { SalesAnalyticsPage } from './SalesAnalyticsPage';
 import { SaleDetailPage } from './SaleDetailPage';
 
 const GROCERY = 'biz-demo-grocery';
@@ -86,7 +89,8 @@ function SetWorkspace() {
   return null;
 }
 
-function renderAt(path: string, element: React.ReactNode) {
+/** Mounts the real /app/sales route tree: layout sections + sale detail. */
+function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <I18nProvider>
@@ -94,8 +98,12 @@ function renderAt(path: string, element: React.ReactNode) {
           <WorkspaceProvider>
             <SetWorkspace />
             <Routes>
-              <Route path="/app/sales" element={element} />
-              <Route path="/app/sales/:saleId" element={element} />
+              <Route path="/app/sales" element={<SalesLayout />}>
+                <Route index element={<SalesHistoryPage />} />
+                <Route path="registers" element={<RegisterSettingsPage />} />
+                <Route path="analytics" element={<SalesAnalyticsPage />} />
+              </Route>
+              <Route path="/app/sales/:saleId" element={<SaleDetailPage />} />
             </Routes>
           </WorkspaceProvider>
         </ToastProvider>
@@ -145,10 +153,10 @@ afterAll(() => {
   setOnline(true);
 });
 
-describe('SalesPage', () => {
+describe('Sales module', () => {
   it('lists seeded sales history for the active business', async () => {
     mockSession = sessionFor('manager');
-    renderAt('/app/sales', <SalesPage />);
+    renderAt('/app/sales');
 
     expect(await screen.findAllByText(/RCP-G-/)).not.toHaveLength(0);
     // Pharmacy receipts never leak into the grocery business view.
@@ -157,7 +165,7 @@ describe('SalesPage', () => {
 
   it('search filters the sales history', async () => {
     mockSession = sessionFor('manager');
-    renderAt('/app/sales', <SalesPage />);
+    renderAt('/app/sales');
     await screen.findAllByText(/RCP-G-/);
 
     fireEvent.change(screen.getByLabelText('Search'), {
@@ -166,12 +174,10 @@ describe('SalesPage', () => {
     expect(await screen.findByText('No sales match the current filters.')).toBeInTheDocument();
   });
 
-  it('registers tab shows session history with expected cash', async () => {
+  it('register settings section shows session history with expected cash', async () => {
     mockSession = sessionFor('manager');
-    renderAt('/app/sales', <SalesPage />);
-    await screen.findAllByText(/RCP-G-/);
+    renderAt('/app/sales/registers');
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Registers' }));
     expect(await screen.findAllByText('Register 1')).not.toHaveLength(0);
     expect(screen.getAllByText('Open').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Closed').length).toBeGreaterThan(0);
@@ -179,7 +185,7 @@ describe('SalesPage', () => {
 
   it('cashier sees exceptions but cannot resolve them', async () => {
     mockSession = sessionFor('cashier');
-    renderAt('/app/sales', <SalesPage />);
+    renderAt('/app/sales/analytics');
 
     fireEvent.click(screen.getByRole('tab', { name: 'Exceptions' }));
     expect(await screen.findByText(/Insufficient stock/i)).toBeInTheDocument();
@@ -188,8 +194,8 @@ describe('SalesPage', () => {
 
   it('manager resolves an exception as written off', async () => {
     mockSession = sessionFor('manager');
-    renderAt('/app/sales', <SalesPage />);
-    await screen.findAllByText(/RCP-G-/);
+    renderAt('/app/sales/analytics');
+    await screen.findAllByRole('tab', { name: 'Exceptions' });
 
     fireEvent.click(screen.getByRole('tab', { name: 'Exceptions' }));
     const resolveBtn = await screen.findByRole('button', { name: 'Resolve' });
@@ -209,7 +215,7 @@ describe('SalesPage', () => {
 describe('SaleDetailPage', () => {
   it('shows the receipt and offers return processing to physical roles', async () => {
     mockSession = sessionFor('manager');
-    renderAt('/app/sales/sale-demo-g-001', <SaleDetailPage />);
+    renderAt('/app/sales/sale-demo-g-001');
 
     expect((await screen.findAllByText('RCP-G-0001')).length).toBeGreaterThan(0);
     expect(screen.getByText('Receipt no.')).toBeInTheDocument();
