@@ -136,30 +136,80 @@ export class ApiSubscriptionService implements SubscriptionService {
     if (!findPlan(planId)) {
       throw new DemoSubscriptionError('Unknown plan', 'FORBIDDEN');
     }
-    const res = await apiInitializePayment({
-      businessId,
-      planCode: planId,
-      billingCycle: toApiCycle(cycle),
-      idempotencyKey: crypto.randomUUID(),
-    });
-    // Hand the browser to the hosted Chapa checkout. If the provider is
-    // unavailable the API already rejected — there is no fallback.
-    if (res.checkoutUrl) {
-      window.location.assign(res.checkoutUrl);
+    // Use sessionStorage to persist idempotency key across retries for the same payment
+    // Key is stored for 5 minutes to allow retries while preventing duplicate attempts
+    const storageKey = `payment-idempotency-${businessId}-${planId}-${cycle}`;
+    let idempotencyKey = sessionStorage.getItem(storageKey);
+    if (!idempotencyKey) {
+      idempotencyKey = crypto.randomUUID();
+      sessionStorage.setItem(storageKey, idempotencyKey);
+      // Clear the key after 5 minutes to allow new payment attempts
+      setTimeout(() => sessionStorage.removeItem(storageKey), 5 * 60 * 1000);
     }
-    return {
-      id: res.txRef,
-      businessId,
-      subscriptionId: '',
-      planId,
-      cycle,
-      amountEtb: res.amount,
-      status: 'pending',
-      provider: 'chapa',
-      reference: res.txRef,
-      instructionsKey: 'subscription.pay.chapa',
-      createdAt: new Date().toISOString(),
-    };
+    try {
+      const res = await apiInitializePayment({
+        businessId,
+        planCode: planId,
+        billingCycle: toApiCycle(cycle),
+        idempotencyKey,
+      });
+      // Hand the browser to the hosted Chapa checkout. If the provider is
+      // unavailable the API already rejected — there is no fallback.
+      if (res.checkoutUrl) {
+        window.location.assign(res.checkoutUrl);
+      }
+      return {
+        id: res.txRef,
+        businessId,
+        subscriptionId: '',
+        planId,
+        cycle,
+        amountEtb: res.amount,
+        status: 'pending',
+        provider: 'chapa',
+        reference: res.txRef,
+        instructionsKey: 'subscription.pay.chapa',
+        createdAt: new Date().toISOString(),
+      };
+    } catch (error: unknown) {
+      // If we get a 409 Conflict, the idempotency key was already used
+      // Clear the stored key and retry with a fresh one
+      if (
+        error &&
+        typeof error === 'object' &&
+        'status' in error &&
+        error.status === 409
+      ) {
+        sessionStorage.removeItem(storageKey);
+        // Retry once with a fresh idempotency key
+        const freshKey = crypto.randomUUID();
+        sessionStorage.setItem(storageKey, freshKey);
+        setTimeout(() => sessionStorage.removeItem(storageKey), 5 * 60 * 1000);
+        const res = await apiInitializePayment({
+          businessId,
+          planCode: planId,
+          billingCycle: toApiCycle(cycle),
+          idempotencyKey: freshKey,
+        });
+        if (res.checkoutUrl) {
+          window.location.assign(res.checkoutUrl);
+        }
+        return {
+          id: res.txRef,
+          businessId,
+          subscriptionId: '',
+          planId,
+          cycle,
+          amountEtb: res.amount,
+          status: 'pending',
+          provider: 'chapa',
+          reference: res.txRef,
+          instructionsKey: 'subscription.pay.chapa',
+          createdAt: new Date().toISOString(),
+        };
+      }
+      throw error;
+    }
   }
 
   async confirmPayment(businessId: string, attemptId: string): Promise<PaymentAttempt> {
