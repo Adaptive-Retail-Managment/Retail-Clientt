@@ -789,11 +789,12 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
           setPhase('step-1');
           setSaving(false);
         } else {
-          // Navigate to receiving page
+          // Navigate to receiving page for initial stock entry
           const initialStock = num(form.initialStock);
+          const variantId = saved.variants.find((v) => v.isDefault)?.id ?? saved.variants[0]?.id;
           navigate(
             `/app/inventory/receiving?productId=${saved.id}${
-              saved.variants[0]?.id ? `&variantId=${saved.variants[0]?.id}` : ''
+              variantId ? `&variantId=${variantId}` : ''
             }${initialStock ? `&initialQuantity=${initialStock}` : ''}`,
           );
         }
@@ -1456,6 +1457,14 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                       {form.sellingPrice ? `${form.sellingPrice} ETB` : '—'}
                     </span>
                   </div>
+                  {form.compareAtPrice ? (
+                    <div className="review-summary__row">
+                      <span className="review-summary__label">
+                        {t('catalog.form.compareAtPrice')}:
+                      </span>
+                      <span className="review-summary__value">{form.compareAtPrice} ETB</span>
+                    </div>
+                  ) : null}
                   <div className="review-summary__row">
                     <span className="review-summary__label">{t('catalog.form.costPrice')}:</span>
                     <span className="review-summary__value">

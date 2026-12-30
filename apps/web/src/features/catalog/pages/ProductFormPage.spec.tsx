@@ -553,11 +553,13 @@ describe('ProductFormPage — structured industry attributes', () => {
     await goToStep2();
     // SKU is now auto-generated and read-only
     fireEvent.change(screen.getByLabelText('Selling price'), { target: { value: '10' } });
+    // Enter initial stock to trigger receiving workflow
+    fireEvent.change(screen.getByLabelText('Initial stock'), { target: { value: '5' } });
     // Navigate to Step 3 and create
     await goToStep3();
     fireEvent.click(screen.getByRole('button', { name: 'Create product' }));
 
-    // After creation, navigates to receiving page
+    // After creation with initial stock, navigates to receiving page
     await waitFor(() => {
       expect(window.location.pathname).toContain('/inventory/receiving');
     });
@@ -623,11 +625,13 @@ describe('ProductFormPage — variants', () => {
     await goToStep2();
     // SKU is now auto-generated and read-only
     fireEvent.change(screen.getByLabelText('Selling price'), { target: { value: '30' } });
+    // Enter initial stock to trigger receiving workflow
+    fireEvent.change(screen.getByLabelText('Initial stock'), { target: { value: '10' } });
     // Navigate to Step 3 and create
     await goToStep3();
     fireEvent.click(screen.getByRole('button', { name: 'Create product' }));
 
-    // After creation, navigates to receiving page
+    // After creation with initial stock, navigates to receiving page
     await waitFor(() => {
       expect(window.location.pathname).toContain('/inventory/receiving');
     });
