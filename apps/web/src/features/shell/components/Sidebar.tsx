@@ -48,6 +48,15 @@ const NAV_ICONS: Record<string, ReactNode> = {
       <path d="M12 13v8" />
     </svg>
   ),
+  '/app/products-inventory': (
+    <svg {...ICON_PROPS}>
+      <path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" />
+      <path d="M3 8l9 5 9-5" />
+      <path d="M12 13v8" />
+      <path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z" />
+      <circle cx="7.5" cy="7.5" r="1.2" />
+    </svg>
+  ),
   '/app/sales': (
     <svg {...ICON_PROPS}>
       <path d="M3 3v18h18" />
@@ -110,8 +119,7 @@ const POS_ICON = (
 
 const PRIMARY_ROUTES = new Set([
   '/app',
-  '/app/products',
-  '/app/inventory',
+  '/app/products-inventory',
   '/app/sales',
   '/app/purchasing',
   '/app/expenses',

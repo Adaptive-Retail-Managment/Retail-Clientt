@@ -38,6 +38,17 @@ import { TransferDetailPage } from '../features/inventory/pages/TransferDetailPa
 import { ReceivingPage } from '../features/inventory/pages/ReceivingPage';
 import { ExpiryPage } from '../features/inventory/pages/ExpiryPage';
 
+import { ProductsInventoryLayout } from '../features/products-inventory/pages/ProductsInventoryLayout';
+import { ProductsInventoryOverviewPage } from '../features/products-inventory/pages/ProductsInventoryOverviewPage';
+import { ProductCataloguePage } from '../features/products-inventory/pages/ProductCataloguePage';
+import { StockManagementPage } from '../features/products-inventory/pages/StockManagementPage';
+import { StockMovementsPage } from '../features/products-inventory/pages/StockMovementsPage';
+import { StockReceivingPage } from '../features/products-inventory/pages/StockReceivingPage';
+import { StockAdjustmentsPage } from '../features/products-inventory/pages/StockAdjustmentsPage';
+import { StockCountsPage } from '../features/products-inventory/pages/StockCountsPage';
+import { TransfersPageWrapper } from '../features/products-inventory/pages/TransfersPage';
+import { ExpiryPageWrapper } from '../features/products-inventory/pages/ExpiryPage';
+
 import { SalesPage } from '../features/pos/pages/SalesPage';
 import { SaleDetailPage } from '../features/pos/pages/SaleDetailPage';
 
@@ -161,27 +172,45 @@ const routes = [
         children: [
           { index: true, element: <DashboardPage /> },
           { path: 'businesses', element: <BusinessesPage /> },
-          { path: 'products', element: <ProductsPage /> },
-          { path: 'products/new', element: <ProductFormPage /> },
-          { path: 'products/import', element: <ProductImportPage /> },
-          { path: 'products/categories', element: <CategoriesPage /> },
-          { path: 'products/:productId', element: <ProductDetailPage /> },
-          { path: 'products/:productId/edit', element: <ProductFormPage /> },
+          // Unified Products & Inventory module
           {
-            path: 'inventory',
-            element: <InventoryLayout />,
+            path: 'products-inventory',
+            element: <ProductsInventoryLayout />,
             children: [
-              { index: true, element: <InventoryOverviewPage /> },
-              { path: 'stock', element: <StockPage /> },
-              { path: 'movements', element: <MovementsPage /> },
-              { path: 'stocktakes', element: <StocktakesPage /> },
+              { index: true, element: <ProductsInventoryOverviewPage /> },
+              { path: 'catalogue', element: <ProductCataloguePage /> },
+              { path: 'catalogue/new', element: <ProductFormPage /> },
+              { path: 'catalogue/import', element: <ProductImportPage /> },
+              { path: 'catalogue/categories', element: <CategoriesPage /> },
+              { path: 'catalogue/:productId', element: <ProductDetailPage /> },
+              { path: 'catalogue/:productId/edit', element: <ProductFormPage /> },
+              { path: 'stock', element: <StockManagementPage /> },
+              { path: 'movements', element: <StockMovementsPage /> },
+              { path: 'receiving', element: <StockReceivingPage /> },
+              { path: 'adjustments', element: <StockAdjustmentsPage /> },
+              { path: 'stocktakes', element: <StockCountsPage /> },
               { path: 'stocktakes/:stocktakeId', element: <StocktakeDetailPage /> },
-              { path: 'transfers', element: <TransfersPage /> },
+              { path: 'transfers', element: <TransfersPageWrapper /> },
               { path: 'transfers/:transferId', element: <TransferDetailPage /> },
-              { path: 'receiving', element: <ReceivingPage /> },
-              { path: 'expiry', element: <ExpiryPage /> },
+              { path: 'expiry', element: <ExpiryPageWrapper /> },
             ],
           },
+          // Legacy redirects for backward compatibility
+          { path: 'products', element: <Navigate to="/app/products-inventory/catalogue" replace /> },
+          { path: 'products/new', element: <Navigate to="/app/products-inventory/catalogue/new" replace /> },
+          { path: 'products/import', element: <Navigate to="/app/products-inventory/catalogue/import" replace /> },
+          { path: 'products/categories', element: <Navigate to="/app/products-inventory/catalogue/categories" replace /> },
+          { path: 'products/:productId', element: <Navigate to="/app/products-inventory/catalogue/:productId" replace /> },
+          { path: 'products/:productId/edit', element: <Navigate to="/app/products-inventory/catalogue/:productId/edit" replace /> },
+          { path: 'inventory', element: <Navigate to="/app/products-inventory" replace /> },
+          { path: 'inventory/stock', element: <Navigate to="/app/products-inventory/stock" replace /> },
+          { path: 'inventory/movements', element: <Navigate to="/app/products-inventory/movements" replace /> },
+          { path: 'inventory/stocktakes', element: <Navigate to="/app/products-inventory/stocktakes" replace /> },
+          { path: 'inventory/stocktakes/:stocktakeId', element: <StocktakeDetailPage /> },
+          { path: 'inventory/transfers', element: <Navigate to="/app/products-inventory/transfers" replace /> },
+          { path: 'inventory/transfers/:transferId', element: <TransferDetailPage /> },
+          { path: 'inventory/receiving', element: <Navigate to="/app/products-inventory/receiving" replace /> },
+          { path: 'inventory/expiry', element: <Navigate to="/app/products-inventory/expiry" replace /> },
           { path: 'sales', element: <SalesPage /> },
           { path: 'sales/:saleId', element: <SaleDetailPage /> },
           {
