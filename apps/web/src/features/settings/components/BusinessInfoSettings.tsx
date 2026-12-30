@@ -2,14 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { useWorkspace } from '../../../app/contexts/workspace';
 import { useSession } from '../../../app/contexts/session';
-import {
-  Card,
-  Form,
-  FormSection,
-  TextField,
-  Button,
-  useToast,
-} from '../../../components/ui';
+import { Card, Form, FormSection, TextField, Button, useToast } from '../../../components/ui';
 import { apiRequestOrThrow } from '../../../lib/api-client';
 import '../settings-section.css';
 
@@ -49,9 +42,7 @@ export function BusinessInfoSettings() {
 
     try {
       setLoading(true);
-      const response = await apiRequestOrThrow<BusinessData>(
-        `/v1/businesses/${businessId}`,
-      );
+      const response = await apiRequestOrThrow<BusinessData>(`/v1/businesses/${businessId}`);
       if (response) {
         setFormData({
           name: response.name || '',
@@ -80,13 +71,10 @@ export function BusinessInfoSettings() {
 
     try {
       setSaving(true);
-      await apiRequestOrThrow<BusinessData>(
-        `/v1/businesses/${businessId}`,
-        {
-          method: 'PATCH',
-          body: JSON.stringify(formData),
-        },
-      );
+      await apiRequestOrThrow<BusinessData>(`/v1/businesses/${businessId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(formData),
+      });
       push(t('settings.business.saveSuccess'), 'success');
       await loadBusiness();
     } catch (_error) {
@@ -127,33 +115,43 @@ export function BusinessInfoSettings() {
             <TextField
               label={t('settings.business.name')}
               value={formData.name}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, name: e.target.value })}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setFormData({ ...formData, name: e.target.value })
+              }
               required
             />
 
             <TextField
               label="Description"
               value={formData.description}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, description: e.target.value })}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setFormData({ ...formData, description: e.target.value })
+              }
             />
 
             <TextField
               label={t('settings.business.phone')}
               value={formData.phone}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, phone: e.target.value })}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setFormData({ ...formData, phone: e.target.value })
+              }
             />
 
             <TextField
               label={t('settings.business.email')}
               type="email"
               value={formData.email}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, email: e.target.value })}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setFormData({ ...formData, email: e.target.value })
+              }
             />
 
             <TextField
               label={t('settings.business.address')}
               value={formData.address}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, address: e.target.value })}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setFormData({ ...formData, address: e.target.value })
+              }
             />
           </FormSection>
 

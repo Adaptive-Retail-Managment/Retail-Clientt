@@ -2083,7 +2083,8 @@ export const en = {
   'settings.pos.description': 'Configure POS register preferences and receipt settings.',
   'settings.pos.comingSoon': 'POS preferences will be available in a future update.',
   'settings.subscription.description': 'View and manage your subscription plan and billing.',
-  'settings.subscription.note': 'Subscription management is handled through the dedicated Subscription page.',
+  'settings.subscription.note':
+    'Subscription management is handled through the dedicated Subscription page.',
   'settings.subscription.managePlan': 'Manage Subscription',
   'settings.business.title': 'Business Information',
   'settings.business.description': 'Manage your business profile and contact information.',
