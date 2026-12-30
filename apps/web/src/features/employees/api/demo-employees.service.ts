@@ -296,6 +296,9 @@ export class DemoEmployeesService implements EmployeesService {
     if (!input.role) {
       throw new DemoEmployeesError('A digital role is required for invitations', 'VALIDATION');
     }
+    if (!input.branchIds || input.branchIds.length === 0) {
+      throw new DemoEmployeesError('Branch assignment is required for invitations', 'VALIDATION');
+    }
     const store = readStore();
     const list = listFor(store, businessId);
     const dup = list.find(
@@ -331,6 +334,39 @@ export class DemoEmployeesService implements EmployeesService {
     list.push(record);
     writeStore(store);
     return record;
+  }
+
+  async resendInvitation(businessId: string, employeeId: string): Promise<void> {
+    this.requireManage();
+    const store = readStore();
+    const list = listFor(store, businessId);
+    const idx = list.findIndex((e) => e.id === employeeId);
+    if (idx === -1) throw new DemoEmployeesError('Employee not found', 'NOT_FOUND');
+    const cur = list[idx]!;
+    if (cur.status !== 'invited') {
+      throw new DemoEmployeesError('Only pending invitations can be resent', 'CONFLICT');
+    }
+    // In demo mode, just update the timestamp to simulate resend
+    list[idx] = {
+      ...cur,
+      updatedAt: new Date().toISOString(),
+    };
+    writeStore(store);
+  }
+
+  async revokeInvitation(businessId: string, employeeId: string): Promise<void> {
+    this.requireManage();
+    const store = readStore();
+    const list = listFor(store, businessId);
+    const idx = list.findIndex((e) => e.id === employeeId);
+    if (idx === -1) throw new DemoEmployeesError('Employee not found', 'NOT_FOUND');
+    const cur = list[idx]!;
+    if (cur.status !== 'invited') {
+      throw new DemoEmployeesError('Only pending invitations can be revoked', 'CONFLICT');
+    }
+    // Remove the invited employee record
+    list.splice(idx, 1);
+    writeStore(store);
   }
 }
 

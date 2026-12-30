@@ -1,0 +1,68 @@
+.branches-page {
+  max-width: 1000px;
+}
+
+.branches-quota-warning {
+  margin-bottom: 24px;
+}
+
+.branches-list {
+  display: grid;
+  gap: 16px;
+}
+
+.branches-empty {
+  text-align: center;
+  padding: 48px 24px;
+  color: #666;
+}
+
+.branch-card {
+  position: relative;
+}
+
+.branch-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.branch-card__header h3 {
+  margin: 0 0 4px 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.branch-card__code {
+  font-size: 13px;
+  color: #666;
+  background: #f5f5f5;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.branch-card__info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.branch-card__info dt {
+  font-size: 13px;
+  color: #6b7280;
+  margin-bottom: 4px;
+}
+
+.branch-card__info dd {
+  font-weight: 500;
+  color: #111827;
+}
+
+.branch-card__actions {
+  display: flex;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e5e5;
+}

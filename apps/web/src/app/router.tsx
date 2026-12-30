@@ -16,6 +16,7 @@ import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
 import { VerifyEmailPage } from '../features/auth/pages/VerifyEmailPage';
 import { ResendVerificationPage } from '../features/auth/pages/ResendVerificationPage';
+import { AcceptInvitationPage } from '../features/auth/pages/AcceptInvitationPage';
 import { DashboardPage } from '../features/dashboard/pages/DashboardPage';
 import { AppLayout } from '../features/shell/AppLayout';
 import { PosPage } from '../features/pos/PosPage';
@@ -67,6 +68,7 @@ import { BusinessInfoSettings } from '../features/settings/components/BusinessIn
 import { BranchSettings } from '../features/settings/components/BranchSettings';
 import { POSSettings } from '../features/settings/components/POSSettings';
 import { SubscriptionSettings } from '../features/settings/components/SubscriptionSettings';
+import { BranchesPage } from '../features/branches/pages/BranchesPage';
 import { EmployeesPage } from '../features/employees/pages/EmployeesPage';
 import { SalaryPage } from '../features/employees/pages/SalaryPage';
 import { ExpensesPage } from '../features/finance/pages/ExpensesPage';
@@ -117,6 +119,10 @@ const routes = [
   {
     path: '/resend-verification',
     element: <ResendVerificationPage />,
+  },
+  {
+    path: '/accept-invitation',
+    element: <AcceptInvitationPage />,
   },
   {
     // Chapa browser return URL — verifies server-side, never trusts params.
@@ -210,17 +216,22 @@ const routes = [
             ],
           },
           { path: 'notifications', element: <NotificationsPage /> },
-          { path: 'settings', element: <BusinessSettingsLayout />, children: [
-            { index: true, element: <ProfileSettings /> },
-            { path: 'profile', element: <ProfileSettings /> },
-            { path: 'preferences', element: <PreferencesSettings /> },
-            { path: 'security', element: <SecuritySettings /> },
-            { path: 'notifications', element: <NotificationSettings /> },
-            { path: 'business', element: <BusinessInfoSettings /> },
-            { path: 'branches', element: <BranchSettings /> },
-            { path: 'pos', element: <POSSettings /> },
-            { path: 'subscription', element: <SubscriptionSettings /> },
-          ] },
+          { path: 'branches', element: <BranchesPage /> },
+          {
+            path: 'settings',
+            element: <BusinessSettingsLayout />,
+            children: [
+              { index: true, element: <ProfileSettings /> },
+              { path: 'profile', element: <ProfileSettings /> },
+              { path: 'preferences', element: <PreferencesSettings /> },
+              { path: 'security', element: <SecuritySettings /> },
+              { path: 'notifications', element: <NotificationSettings /> },
+              { path: 'business', element: <BusinessInfoSettings /> },
+              { path: 'branches', element: <BranchSettings /> },
+              { path: 'pos', element: <POSSettings /> },
+              { path: 'subscription', element: <SubscriptionSettings /> },
+            ],
+          },
           { path: 'employees', element: <EmployeesPage /> },
           { path: 'employees/salary', element: <SalaryPage /> },
           { path: 'expenses', element: <ExpensesPage /> },

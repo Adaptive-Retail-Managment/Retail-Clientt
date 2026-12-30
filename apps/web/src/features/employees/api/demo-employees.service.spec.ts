@@ -116,7 +116,7 @@ describe('DemoEmployeesService', () => {
         fullName: 'Dup',
         email: 'invited@demo.example',
         role: 'cashier',
-        branchIds: [],
+        branchIds: ['br1'],
       }),
     ).rejects.toMatchObject({ code: 'CONFLICT' });
 
@@ -129,7 +129,7 @@ describe('DemoEmployeesService', () => {
       fullName: 'Reinvite',
       email: 'invited@demo.example',
       role: 'cashier',
-      branchIds: [],
+      branchIds: ['br1'],
     });
     expect(again.status).toBe('invited');
   });
@@ -147,5 +147,74 @@ describe('DemoEmployeesService', () => {
     const deactivated = await svc.list(BIZ, { status: 'deactivated' });
     expect(deactivated.every((e) => e.status === 'deactivated')).toBe(true);
     expect(all.length).toBeGreaterThan(0);
+  });
+
+  it('creates physical worker without email or digital role', async () => {
+    const svc = new DemoEmployeesService(OWNER);
+    const physical = await svc.create(BIZ, {
+      fullName: 'Physical Worker',
+      phone: '+251911000001',
+      branchIds: ['br1'],
+    });
+    expect(physical.fullName).toBe('Physical Worker');
+    expect(physical.phone).toBe('+251911000001');
+    expect(physical.role).toBeUndefined();
+    expect(physical.email).toBeUndefined();
+    expect(physical.status).toBe('active');
+  });
+
+  it('resends invitation updates timestamp for pending invitations', async () => {
+    const svc = new DemoEmployeesService(OWNER);
+    const inv = await svc.invite(BIZ, {
+      fullName: 'Resend Test',
+      email: 'resend@test.com',
+      role: 'manager',
+      branchIds: ['br1'],
+    });
+    const originalUpdatedAt = inv.updatedAt;
+
+    // Wait a bit to ensure timestamp changes
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    await svc.resendInvitation(BIZ, inv.id);
+    const all = await svc.list(BIZ);
+    const updated = all.find((e) => e.id === inv.id);
+    expect(updated).toBeDefined();
+    expect(updated!.updatedAt).not.toBe(originalUpdatedAt);
+  });
+
+  it('rejects resend for non-invited employees', async () => {
+    const svc = new DemoEmployeesService(OWNER);
+    const emp = await svc.create(BIZ, {
+      fullName: 'Active Employee',
+      role: 'cashier',
+      branchIds: [],
+    });
+    await expect(svc.resendInvitation(BIZ, emp.id)).rejects.toMatchObject({ code: 'CONFLICT' });
+  });
+
+  it('revokes invitation removes the invited employee', async () => {
+    const svc = new DemoEmployeesService(OWNER);
+    const inv = await svc.invite(BIZ, {
+      fullName: 'Revoke Test',
+      email: 'revoke@test.com',
+      role: 'manager',
+      branchIds: ['br1'],
+    });
+
+    await svc.revokeInvitation(BIZ, inv.id);
+    const all = await svc.list(BIZ);
+    const revoked = all.find((e) => e.id === inv.id);
+    expect(revoked).toBeUndefined();
+  });
+
+  it('rejects revoke for non-invited employees', async () => {
+    const svc = new DemoEmployeesService(OWNER);
+    const emp = await svc.create(BIZ, {
+      fullName: 'Active Employee',
+      role: 'cashier',
+      branchIds: [],
+    });
+    await expect(svc.revokeInvitation(BIZ, emp.id)).rejects.toMatchObject({ code: 'CONFLICT' });
   });
 });

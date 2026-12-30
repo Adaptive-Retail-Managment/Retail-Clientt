@@ -385,21 +385,19 @@ export class ApiCatalogService implements CatalogService {
   }
 
   async listProductReferences(businessId: string): Promise<IndustryProductSeed[]> {
-    const body = await apiRequestOrThrow<unknown>(`${base(businessId)}/product-references`);
+    const body = await apiRequestOrThrow<unknown>(`${base(businessId)}/product-types`);
     const rows = unwrap<
       {
         key: string;
         name: string;
-        categoryKey?: string;
-        productTypeKey?: string;
         sortOrder: number;
       }[]
     >(body);
     return rows.map((r) => ({
       key: r.key,
       name: r.name,
-      categoryKey: r.categoryKey,
-      productTypeKey: r.productTypeKey,
+      categoryKey: undefined,
+      productTypeKey: r.key,
       sortOrder: r.sortOrder,
     }));
   }
