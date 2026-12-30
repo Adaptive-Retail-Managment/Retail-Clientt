@@ -87,7 +87,10 @@ async function fetchAllSales(sales: SalesService, businessId: string): Promise<A
   return out;
 }
 
-async function fetchAllBalances(inventory: InventoryService, businessId: string): Promise<ApiBalance[]> {
+async function fetchAllBalances(
+  inventory: InventoryService,
+  businessId: string,
+): Promise<ApiBalance[]> {
   const out: ApiBalance[] = [];
   for (let page = 1; page <= MAX_PAGES; page++) {
     const res = await inventory.listBalances(businessId, { page, pageSize: 50 });
@@ -101,7 +104,10 @@ function keyOf(b: { productId: string; variantId?: string | null }): string {
   return `${b.productId}|${b.variantId ?? '-'}`;
 }
 
-function recId(kind: string, b: { productId: string; variantId?: string | null; branchId: string }): string {
+function recId(
+  kind: string,
+  b: { productId: string; variantId?: string | null; branchId: string },
+): string {
   return `${kind}|${keyOf(b)}|${b.branchId}`;
 }
 
@@ -164,7 +170,11 @@ export class ApiAiInsightsService implements AiInsightsService {
     };
   }
 
-  private buildInsights(balances: ApiBalance[], sales: ApiSale[], todayIso: string): ProductInsight[] {
+  private buildInsights(
+    balances: ApiBalance[],
+    sales: ApiSale[],
+    todayIso: string,
+  ): ProductInsight[] {
     const eventsByKey = new Map<string, { at: string; qty: number }[]>();
     const productNames = new Map<string, string>();
     for (const s of sales) {
