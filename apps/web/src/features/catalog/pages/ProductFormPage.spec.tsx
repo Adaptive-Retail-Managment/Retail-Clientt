@@ -92,6 +92,17 @@ async function pickProductType(name: string) {
 /** Leave the choose-a-product step via the custom-product path. */
 async function enterCustomProduct() {
   fireEvent.click(await screen.findByRole('button', { name: /Create custom product/ }));
+  // Now on Step 1 of the 3-step wizard
+}
+
+/** Navigate to Step 2 (Pricing & Stock) */
+async function goToStep2() {
+  fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
+}
+
+/** Navigate to Step 3 (Review & Save) */
+async function goToStep3() {
+  fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
 }
 
 /** Leave the choose-a-product step by picking a template card. */
@@ -236,6 +247,8 @@ describe('ProductFormPage — selection-first UX', () => {
   it('shows shelf life when a product is marked perishable', async () => {
     renderForm();
     await enterCustomProduct();
+    // Perishable checkbox is in Step 2 (Pricing & Stock)
+    await goToStep2();
     expect(screen.queryByLabelText('Shelf life (days)')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('checkbox', { name: 'Perishable product' }));
     expect(screen.getByLabelText('Shelf life (days)')).toBeInTheDocument();
@@ -244,14 +257,13 @@ describe('ProductFormPage — selection-first UX', () => {
   it('explains size and color variants for fashion products', async () => {
     renderForm('/app/products/new', 'biz-demo-fashion');
     await enterCustomProduct();
+    // Category is now directly visible in Step 1, not in a details group
+    expect(screen.getByLabelText('Category')).toBeInTheDocument();
+    // Navigate to Step 2 to see variants hint
+    await goToStep2();
     expect(
       await screen.findByText('Use variants to track each size and color separately.'),
     ).toBeInTheDocument();
-    const grouping = screen.getByText('Catalog grouping (optional)');
-    expect(grouping.closest('details')).not.toHaveAttribute('open');
-    fireEvent.click(grouping);
-    expect(grouping.closest('details')).toHaveAttribute('open');
-    expect(screen.getByLabelText('Category')).toBeInTheDocument();
   });
 
   it('keeps footwear size separate from clothing size and hides expiry fields', async () => {
@@ -261,6 +273,8 @@ describe('ProductFormPage — selection-first UX', () => {
     expect(await screen.findByLabelText('Shoe size')).toBeInTheDocument();
     expect(screen.queryByLabelText('Size')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Clothing type')).not.toBeInTheDocument();
+    // Navigate to Step 2 for perishable field check
+    await goToStep2();
     expect(screen.queryByLabelText('Perishable product')).not.toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(/This product has variants/));
     expect(screen.getAllByLabelText('Shoe size')).toHaveLength(1);
@@ -274,12 +288,14 @@ describe('ProductFormPage — selection-first UX', () => {
     await waitFor(() => {
       expect(screen.getByLabelText('Packaging')).toBeInTheDocument();
     });
-    expect(screen.getByLabelText('Perishable product')).toBeInTheDocument();
-    expect(screen.queryByLabelText('Perishable')).not.toBeInTheDocument();
     expect(screen.getByLabelText('Storage')).toBeInTheDocument();
     // Pharmacy-only fields must not appear.
     expect(screen.queryByLabelText('Strength')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('SPF')).not.toBeInTheDocument();
+    // Perishable is now in Step 2
+    await goToStep2();
+    expect(screen.getByLabelText('Perishable product')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Perishable')).not.toBeInTheDocument();
   });
 
   it('keeps grocery perishability in one field and moves pack weight to variants', async () => {
@@ -288,6 +304,8 @@ describe('ProductFormPage — selection-first UX', () => {
     await pickProductType('Grains & Cereals');
     expect(await screen.findByLabelText('Weight / size')).toBeInTheDocument();
     expect(screen.queryByLabelText('Perishable')).not.toBeInTheDocument();
+    // Perishable is in Step 2
+    await goToStep2();
     fireEvent.click(screen.getByLabelText('Perishable product'));
     expect(screen.getByLabelText('Shelf life (days)')).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(/different weights or volumes/i));
@@ -301,7 +319,14 @@ describe('ProductFormPage — selection-first UX', () => {
     fireEvent.change(nameInput, { target: { value: 'Test Soap' } });
     // Click the custom option in the dropdown to select it
     fireEvent.click(await screen.findByRole('button', { name: 'Test Soap' }));
-    // SKU is now auto-generated and read-only, so we don't set it manually
+    // Navigate to Step 2 (Pricing & Stock)
+    await goToStep2();
+    // Set selling price
+    const priceInput = screen.getByLabelText('Selling price');
+    fireEvent.change(priceInput, { target: { value: '10.00' } });
+    // Navigate to Step 3 (Review & Save)
+    await goToStep3();
+    // Create product
     fireEvent.click(screen.getByRole('button', { name: 'Create product' }));
 
     // After creation, navigates to receiving page
