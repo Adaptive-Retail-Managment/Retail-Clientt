@@ -711,6 +711,8 @@ export const en = {
   'catalog.picker.subtitle':
     'Search or browse the catalogue — selecting an item prefills the details for you.',
   'catalog.picker.selectTemplate': 'Select a product template',
+  'catalog.picker.selectTemplatePlaceholder': 'Search templates…',
+  'catalog.picker.filterCategory': 'Category',
   'catalog.picker.searchPlaceholder': 'Search by name, type or category…',
   'catalog.picker.filterType': 'Product type',
   'catalog.picker.allTypes': 'All product types',

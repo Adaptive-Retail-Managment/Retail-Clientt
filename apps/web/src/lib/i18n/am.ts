@@ -494,6 +494,8 @@ export const am: Record<TranslationKey, string> = {
   'catalog.picker.title': 'ምርት ይምረጡ',
   'catalog.picker.subtitle': 'ካታሎጉን ይፈልጉ ወይም ይሰሉ — እቃ መምረጥ ዝርዝሮችን ይሞላል።',
   'catalog.picker.selectTemplate': 'የምርት ቲምፕሌት ይምረጡ',
+  'catalog.picker.selectTemplatePlaceholder': 'ቲምፕሌቶችን ይፈልጉ…',
+  'catalog.picker.filterCategory': 'ምድብ',
   'catalog.picker.searchPlaceholder': 'በስም፣ በአይነት ወይም በምድብ ይፈልጉ…',
   'catalog.picker.filterType': 'የምርት አይነት',
   'catalog.picker.allTypes': 'ሁሉም የምርት አይነቶች',
