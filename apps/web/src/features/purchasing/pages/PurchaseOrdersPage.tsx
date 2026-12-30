@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import {
@@ -39,6 +39,7 @@ const PAGE_SIZE = 10;
 /** Purchase order list with status/supplier/branch/date filters. */
 export function PurchaseOrdersPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { workspace } = useWorkspace();
   const ctx = usePurchasingService();
   const businessId = workspace.activeBusinessId;
@@ -80,9 +81,9 @@ export function PurchaseOrdersPage() {
           <p className="page-header__sub">{t('purchasing.orders.subtitle')}</p>
         </div>
         {ctx.canWriteOrders && businessId ? (
-          <Link to="/app/purchasing/orders/new">
-            <Button>{t('purchasing.orders.new')}</Button>
-          </Link>
+          <Button onClick={() => navigate('/app/purchasing/orders/new?modal=true')}>
+            {t('purchasing.orders.new')}
+          </Button>
         ) : null}
       </header>
 

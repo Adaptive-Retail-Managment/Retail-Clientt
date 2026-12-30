@@ -1106,6 +1106,11 @@ textarea.field__input,
   display: none;
 }
 
+/* Modal mode for PurchaseOrderFormPage - hide page header when in Drawer */
+.drawer .page-header {
+  display: none;
+}
+
 /* Tabs */
 .tabs {
   display: flex;

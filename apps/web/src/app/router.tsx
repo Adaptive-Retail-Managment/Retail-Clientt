@@ -44,7 +44,7 @@ import { SaleDetailPage } from '../features/pos/pages/SaleDetailPage';
 import { PurchasingLayout } from '../features/purchasing/pages/PurchasingLayout';
 import { PurchasingOverviewPage } from '../features/purchasing/pages/PurchasingOverviewPage';
 import { PurchaseOrdersPage } from '../features/purchasing/pages/PurchaseOrdersPage';
-import { PurchaseOrderFormPage } from '../features/purchasing/pages/PurchaseOrderFormPage';
+import { PurchaseOrderDrawer } from '../features/purchasing/pages/PurchaseOrderDrawer';
 import { PurchaseOrderDetailPage } from '../features/purchasing/pages/PurchaseOrderDetailPage';
 import { SuppliersPage } from '../features/purchasing/pages/SuppliersPage';
 import { SupplierDetailPage } from '../features/purchasing/pages/SupplierDetailPage';
@@ -194,9 +194,9 @@ const routes = [
             children: [
               { index: true, element: <PurchasingOverviewPage /> },
               { path: 'orders', element: <PurchaseOrdersPage /> },
-              { path: 'orders/new', element: <PurchaseOrderFormPage /> },
+              { path: 'orders/new', element: <PurchaseOrderDrawer /> },
               { path: 'orders/:orderId', element: <PurchaseOrderDetailPage /> },
-              { path: 'orders/:orderId/edit', element: <PurchaseOrderFormPage /> },
+              { path: 'orders/:orderId/edit', element: <PurchaseOrderDrawer /> },
               { path: 'suppliers', element: <SuppliersPage /> },
               { path: 'suppliers/:supplierId', element: <SupplierDetailPage /> },
             ],

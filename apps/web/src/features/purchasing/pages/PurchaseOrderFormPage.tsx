@@ -50,8 +50,12 @@ function defaultCostFor(key: string, options: ReturnType<typeof productOptions>)
   return options.find((o) => o.key === key)?.cost ?? 0;
 }
 
+interface PurchaseOrderFormPageProps {
+  onClose?: () => void;
+}
+
 /** Create or edit (draft-only) a purchase order. */
-export function PurchaseOrderFormPage() {
+export function PurchaseOrderFormPage({ onClose }: PurchaseOrderFormPageProps) {
   const { t } = useTranslation();
   const { orderId } = useParams<{ orderId: string }>();
   const isEdit = Boolean(orderId);
@@ -158,7 +162,11 @@ export function PurchaseOrderFormPage() {
         await ctx.service.createOrder(businessId, input);
         push(t('purchasing.form.toast.created'), 'success');
       }
-      navigate('/app/purchasing/orders');
+      if (onClose) {
+        onClose();
+      } else {
+        navigate('/app/purchasing/orders');
+      }
     } catch (e) {
       setError(e instanceof DemoPurchasingError ? e.message : t('purchasing.form.error.generic'));
       setBusy(false);
@@ -175,7 +183,7 @@ export function PurchaseOrderFormPage() {
 
   return (
     <div className="page-stack">
-      <header className="page-header" data-tour="po-form-header">
+      <header className="page-header" data-tour="po-form-header" style={{ display: onClose ? 'none' : undefined }}>
         <div>
           <h1>
             {isEdit ? t('purchasing.form.title.edit') : t('purchasing.form.title.new')}
@@ -355,7 +363,7 @@ export function PurchaseOrderFormPage() {
           </FormSection>
 
           <FormActions>
-            <Button variant="secondary" onClick={() => navigate(-1)} disabled={busy}>
+            <Button variant="secondary" onClick={() => onClose ? onClose() : navigate(-1)} disabled={busy}>
               {t('purchasing.common.cancel')}
             </Button>
             <Button type="submit" disabled={busy} loading={busy}>
