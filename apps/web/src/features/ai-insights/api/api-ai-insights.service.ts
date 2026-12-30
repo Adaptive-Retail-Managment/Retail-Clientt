@@ -26,6 +26,30 @@ interface Deps {
 
 type Decisions = Record<string, { decision: 'approved' | 'dismissed'; decidedAt: string }>;
 
+interface ApiBalance {
+  productId: string;
+  variantId?: string | null;
+  productName: string;
+  productSku?: string;
+  variantSku?: string;
+  branchId: string;
+  availableQuantity?: number;
+  onHand?: number;
+  reorderLevel?: number;
+}
+
+interface ApiSale {
+  createdAt: string;
+  branchId: string;
+  status: string;
+  items: Array<{
+    productId: string;
+    variantId?: string | null;
+    productName: string;
+    qty: number;
+  }>;
+}
+
 function readDecisions(businessId: string): Decisions {
   try {
     const raw = window.localStorage.getItem(DECISIONS_KEY);
@@ -48,8 +72,8 @@ function writeDecision(businessId: string, id: string, decision: Decisions[strin
   }
 }
 
-async function fetchAllSales(sales: SalesService, businessId: string) {
-  const out = [];
+async function fetchAllSales(sales: SalesService, businessId: string): Promise<ApiSale[]> {
+  const out: ApiSale[] = [];
   for (let page = 1; page <= MAX_PAGES; page++) {
     const res = await sales.listSales(businessId, {
       page,
@@ -63,8 +87,8 @@ async function fetchAllSales(sales: SalesService, businessId: string) {
   return out;
 }
 
-async function fetchAllBalances(inventory: InventoryService, businessId: string) {
-  const out = [];
+async function fetchAllBalances(inventory: InventoryService, businessId: string): Promise<ApiBalance[]> {
+  const out: ApiBalance[] = [];
   for (let page = 1; page <= MAX_PAGES; page++) {
     const res = await inventory.listBalances(businessId, { page, pageSize: 50 });
     out.push(...res.items);
@@ -73,11 +97,11 @@ async function fetchAllBalances(inventory: InventoryService, businessId: string)
   return out;
 }
 
-function keyOf(b: any): string {
+function keyOf(b: { productId: string; variantId?: string | null }): string {
   return `${b.productId}|${b.variantId ?? '-'}`;
 }
 
-function recId(kind: string, b: any): string {
+function recId(kind: string, b: { productId: string; variantId?: string | null; branchId: string }): string {
   return `${kind}|${keyOf(b)}|${b.branchId}`;
 }
 
@@ -118,7 +142,7 @@ export class ApiAiInsightsService implements AiInsightsService {
   private async collect(
     businessId: string,
     branchId?: string | null,
-  ): Promise<{ balances: any[]; sales: any[]; todayIso: string }> {
+  ): Promise<{ balances: ApiBalance[]; sales: ApiSale[]; todayIso: string }> {
     const [balances, sales] = await Promise.all([
       fetchAllBalances(this.deps.inventory, businessId),
       fetchAllSales(this.deps.sales, businessId),
@@ -140,7 +164,7 @@ export class ApiAiInsightsService implements AiInsightsService {
     };
   }
 
-  private buildInsights(balances: any[], sales: any[], todayIso: string): ProductInsight[] {
+  private buildInsights(balances: ApiBalance[], sales: ApiSale[], todayIso: string): ProductInsight[] {
     const eventsByKey = new Map<string, { at: string; qty: number }[]>();
     const productNames = new Map<string, string>();
     for (const s of sales) {
@@ -200,7 +224,7 @@ export class ApiAiInsightsService implements AiInsightsService {
   }
 
   private buildRecommendations(
-    balances: any[],
+    balances: ApiBalance[],
     insights: ProductInsight[],
     decisions: Decisions,
     todayIso: string,

@@ -1,4 +1,4 @@
-import { getServiceMode, unavailableService } from './service-mode';
+import { getServiceMode } from './service-mode';
 import type { CatalogService } from '../features/catalog/api/catalog.service';
 import { defaultCatalogService } from '../features/catalog/api/demo-catalog.service';
 import { ApiCatalogService } from '../features/catalog/api/api-catalog.service';
