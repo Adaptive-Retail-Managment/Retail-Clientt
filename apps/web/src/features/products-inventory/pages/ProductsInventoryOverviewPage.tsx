@@ -146,7 +146,10 @@ export function ProductsInventoryOverviewPage() {
           <Button variant="secondary" onClick={() => navigate('/app/products-inventory/stock')}>
             {t('productsInventory.overview.manageStock')}
           </Button>
-          <Button variant="primary" onClick={() => navigate('/app/products-inventory/catalogue/new')}>
+          <Button
+            variant="primary"
+            onClick={() => navigate('/app/products-inventory/catalogue/new')}
+          >
             {t('catalog.addProduct')}
           </Button>
         </div>

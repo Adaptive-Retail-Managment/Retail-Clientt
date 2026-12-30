@@ -200,21 +200,57 @@ const routes = [
             ],
           },
           // Legacy redirects for backward compatibility
-          { path: 'products', element: <Navigate to="/app/products-inventory/catalogue" replace /> },
-          { path: 'products/new', element: <Navigate to="/app/products-inventory/catalogue/new" replace /> },
-          { path: 'products/import', element: <Navigate to="/app/products-inventory/catalogue/import" replace /> },
-          { path: 'products/categories', element: <Navigate to="/app/products-inventory/catalogue/categories" replace /> },
-          { path: 'products/:productId', element: <Navigate to="/app/products-inventory/catalogue/:productId" replace /> },
-          { path: 'products/:productId/edit', element: <Navigate to="/app/products-inventory/catalogue/:productId/edit" replace /> },
+          {
+            path: 'products',
+            element: <Navigate to="/app/products-inventory/catalogue" replace />,
+          },
+          {
+            path: 'products/new',
+            element: <Navigate to="/app/products-inventory/catalogue/new" replace />,
+          },
+          {
+            path: 'products/import',
+            element: <Navigate to="/app/products-inventory/catalogue/import" replace />,
+          },
+          {
+            path: 'products/categories',
+            element: <Navigate to="/app/products-inventory/catalogue/categories" replace />,
+          },
+          {
+            path: 'products/:productId',
+            element: <Navigate to="/app/products-inventory/catalogue/:productId" replace />,
+          },
+          {
+            path: 'products/:productId/edit',
+            element: <Navigate to="/app/products-inventory/catalogue/:productId/edit" replace />,
+          },
           { path: 'inventory', element: <Navigate to="/app/products-inventory" replace /> },
-          { path: 'inventory/stock', element: <Navigate to="/app/products-inventory/stock" replace /> },
-          { path: 'inventory/movements', element: <Navigate to="/app/products-inventory/movements" replace /> },
-          { path: 'inventory/stocktakes', element: <Navigate to="/app/products-inventory/stocktakes" replace /> },
+          {
+            path: 'inventory/stock',
+            element: <Navigate to="/app/products-inventory/stock" replace />,
+          },
+          {
+            path: 'inventory/movements',
+            element: <Navigate to="/app/products-inventory/movements" replace />,
+          },
+          {
+            path: 'inventory/stocktakes',
+            element: <Navigate to="/app/products-inventory/stocktakes" replace />,
+          },
           { path: 'inventory/stocktakes/:stocktakeId', element: <StocktakeDetailPage /> },
-          { path: 'inventory/transfers', element: <Navigate to="/app/products-inventory/transfers" replace /> },
+          {
+            path: 'inventory/transfers',
+            element: <Navigate to="/app/products-inventory/transfers" replace />,
+          },
           { path: 'inventory/transfers/:transferId', element: <TransferDetailPage /> },
-          { path: 'inventory/receiving', element: <Navigate to="/app/products-inventory/receiving" replace /> },
-          { path: 'inventory/expiry', element: <Navigate to="/app/products-inventory/expiry" replace /> },
+          {
+            path: 'inventory/receiving',
+            element: <Navigate to="/app/products-inventory/receiving" replace />,
+          },
+          {
+            path: 'inventory/expiry',
+            element: <Navigate to="/app/products-inventory/expiry" replace />,
+          },
           { path: 'sales', element: <SalesPage /> },
           { path: 'sales/:saleId', element: <SaleDetailPage /> },
           {

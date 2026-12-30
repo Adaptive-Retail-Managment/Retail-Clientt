@@ -31,7 +31,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     // and stock management into one connected experience.
     to: '/app/products-inventory',
     labelKey: 'nav.productsInventory',
-    anyOf: ['catalog.manage', 'catalog.view', 'inventory.manage', 'inventory.records', 'inventory.physical'],
+    anyOf: [
+      'catalog.manage',
+      'catalog.view',
+      'inventory.manage',
+      'inventory.records',
+      'inventory.physical',
+    ],
   },
   { to: '/app/sales', labelKey: 'nav.sales', permission: 'sales.view' },
   {

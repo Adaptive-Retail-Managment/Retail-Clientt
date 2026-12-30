@@ -204,7 +204,10 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
           <p className="page-header__sub">{t('catalog.subtitle')}</p>
         </div>
         <div className="page-header__actions">
-          <Button variant="secondary" onClick={() => navigate('/app/products-inventory/catalogue/categories')}>
+          <Button
+            variant="secondary"
+            onClick={() => navigate('/app/products-inventory/catalogue/categories')}
+          >
             {t('catalog.categories.manage')}
           </Button>
           {canManage && getServiceMode() === 'api' ? (
@@ -324,7 +327,10 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
             description={t('catalog.empty.body')}
             action={
               canManage ? (
-                <Button variant="primary" onClick={() => navigate('/app/products-inventory/catalogue/new')}>
+                <Button
+                  variant="primary"
+                  onClick={() => navigate('/app/products-inventory/catalogue/new')}
+                >
                   {t('catalog.addProduct')}
                 </Button>
               ) : undefined
@@ -353,7 +359,10 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
                       <span className="product-cell">
                         <ProductThumb product={p} />
                         <span className="product-cell__name">
-                          <Link to={`/app/products-inventory/catalogue/${p.id}`} className="product-cell__link">
+                          <Link
+                            to={`/app/products-inventory/catalogue/${p.id}`}
+                            className="product-cell__link"
+                          >
                             {p.name}
                           </Link>
                           {compactCatalog && p.brand ? (
@@ -418,7 +427,9 @@ export function ProductsPage({ service = getCatalogService() }: ProductsPageProp
                           <Button
                             variant="ghost"
                             className="btn--sm"
-                            onClick={() => navigate(`/app/products-inventory/catalogue/${p.id}/edit`)}
+                            onClick={() =>
+                              navigate(`/app/products-inventory/catalogue/${p.id}/edit`)
+                            }
                           >
                             {t('catalog.actions.edit')}
                           </Button>

@@ -379,7 +379,10 @@ export function StockAdjustmentsPage({
                 {items.map((b) => (
                   <TR key={b.id}>
                     <TD>
-                      <Link to={`/app/products-inventory/catalogue/${b.productId}`} className="inv-product-link">
+                      <Link
+                        to={`/app/products-inventory/catalogue/${b.productId}`}
+                        className="inv-product-link"
+                      >
                         {b.productName}
                       </Link>
                       <div className="muted">

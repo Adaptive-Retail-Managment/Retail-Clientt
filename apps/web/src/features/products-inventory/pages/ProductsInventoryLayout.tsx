@@ -32,7 +32,12 @@ export function ProductsInventoryLayout() {
     { to: '/app/products-inventory/stocktakes', labelKey: 'productsInventory.tabs.stocktakes' },
     { to: '/app/products-inventory/transfers', labelKey: 'productsInventory.tabs.transfers' },
     ...(isPharmacy
-      ? [{ to: '/app/products-inventory/expiry', labelKey: 'productsInventory.tabs.expiry' } as TabDef]
+      ? [
+          {
+            to: '/app/products-inventory/expiry',
+            labelKey: 'productsInventory.tabs.expiry',
+          } as TabDef,
+        ]
       : []),
   ];
 

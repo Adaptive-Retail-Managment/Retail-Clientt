@@ -40,7 +40,9 @@ function Probe() {
     <div>
       <button onClick={() => signInDemo('owner')}>probe-signin-owner</button>
       <button onClick={() => signInDemo('cashier')}>probe-signin-cashier</button>
-      <button onClick={() => navigate('/app/products-inventory')}>probe-goto-products-inventory</button>
+      <button onClick={() => navigate('/app/products-inventory')}>
+        probe-goto-products-inventory
+      </button>
       <button onClick={signOut}>probe-signout</button>
     </div>
   );
@@ -90,8 +92,14 @@ function tree(entry: string) {
                   <Route index element={<div>dashboard-stub</div>} />
                   <Route path="products-inventory" element={<div>products-inventory-stub</div>} />
                   <Route path="products-inventory/catalogue" element={<div>products-stub</div>} />
-                  <Route path="products-inventory/catalogue/new" element={<div>product-form-stub</div>} />
-                  <Route path="products-inventory/stocktakes" element={<div>stocktakes-stub</div>} />
+                  <Route
+                    path="products-inventory/catalogue/new"
+                    element={<div>product-form-stub</div>}
+                  />
+                  <Route
+                    path="products-inventory/stocktakes"
+                    element={<div>stocktakes-stub</div>}
+                  />
                   <Route path="sales" element={<div>sales-stub</div>} />
                   <Route path="purchasing" element={<div>purchasing-stub</div>} />
                   <Route path="purchasing/orders/new" element={<div>po-form-stub</div>} />
