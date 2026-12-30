@@ -34,7 +34,7 @@ interface ApiBalance {
   variantSku?: string;
   branchId: string;
   availableQuantity?: number;
-  onHand?: number;
+  onHand: number;
   reorderLevel?: number;
 }
 
@@ -204,7 +204,7 @@ export class ApiAiInsightsService implements AiInsightsService {
         productSku: b.variantSku ?? b.productSku ?? '',
         branchId: b.branchId,
         available,
-        onHand: b.onHand,
+        onHand: b.onHand ?? 0,
         reorderLevel: b.reorderLevel,
         soldLast30d,
         forecast,
