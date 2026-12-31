@@ -1665,7 +1665,7 @@ export const en = {
   'auth.register.fullName': 'Full name',
   'auth.register.email': 'Email',
   'auth.register.password': 'Password',
-  'auth.register.passwordHint': 'At least 8 characters.',
+  'auth.register.passwordHint': 'At least 8 characters, with uppercase, lowercase, number, and special character.',
   'auth.register.confirmPassword': 'Confirm password',
   'auth.register.phone': 'Phone (optional)',
   'auth.register.businessName': 'Business name',
