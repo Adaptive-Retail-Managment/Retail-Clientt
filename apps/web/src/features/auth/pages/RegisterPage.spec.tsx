@@ -154,7 +154,9 @@ describe('RegisterPage', () => {
     fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'One' } });
     fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'invalid-email' } });
     fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'Secret123!' } });
-    fireEvent.change(screen.getByLabelText(/confirm password/i), { target: { value: 'Secret123!' } });
+    fireEvent.change(screen.getByLabelText(/confirm password/i), {
+      target: { value: 'Secret123!' },
+    });
     fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: '+251911000000' } });
 
     fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
@@ -169,7 +171,9 @@ describe('RegisterPage', () => {
     fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'One' } });
     fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'owner@example.com' } });
     fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'Secret123!' } });
-    fireEvent.change(screen.getByLabelText(/confirm password/i), { target: { value: 'Secret123!' } });
+    fireEvent.change(screen.getByLabelText(/confirm password/i), {
+      target: { value: 'Secret123!' },
+    });
     fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: 'invalid-phone' } });
 
     fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
@@ -199,7 +203,9 @@ describe('RegisterPage', () => {
     fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'One' } });
     fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'owner@example.com' } });
     fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'Lowercase123' } });
-    fireEvent.change(screen.getByLabelText(/confirm password/i), { target: { value: 'Lowercase123' } });
+    fireEvent.change(screen.getByLabelText(/confirm password/i), {
+      target: { value: 'Lowercase123' },
+    });
     fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: '+251911000000' } });
 
     fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
@@ -214,7 +220,9 @@ describe('RegisterPage', () => {
     fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'One' } });
     fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'owner@example.com' } });
     fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'Uppercase123' } });
-    fireEvent.change(screen.getByLabelText(/confirm password/i), { target: { value: 'Uppercase123' } });
+    fireEvent.change(screen.getByLabelText(/confirm password/i), {
+      target: { value: 'Uppercase123' },
+    });
     fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: '+251911000000' } });
 
     fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
@@ -229,7 +237,9 @@ describe('RegisterPage', () => {
     fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'One' } });
     fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'owner@example.com' } });
     fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'Secret123!' } });
-    fireEvent.change(screen.getByLabelText(/confirm password/i), { target: { value: 'Secret123!' } });
+    fireEvent.change(screen.getByLabelText(/confirm password/i), {
+      target: { value: 'Secret123!' },
+    });
     fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: '+251911000000' } });
 
     fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
@@ -245,7 +255,9 @@ describe('RegisterPage', () => {
     fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'One' } });
     fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'o@x.example' } });
     fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'Secret123!' } });
-    fireEvent.change(screen.getByLabelText(/confirm password/i), { target: { value: 'Secret123!' } });
+    fireEvent.change(screen.getByLabelText(/confirm password/i), {
+      target: { value: 'Secret123!' },
+    });
     fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: '+251911000000' } });
     fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
 
@@ -265,7 +277,9 @@ describe('RegisterPage', () => {
     fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'One' } });
     fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'o@x.example' } });
     fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'Secret123!' } });
-    fireEvent.change(screen.getByLabelText(/confirm password/i), { target: { value: 'Secret123!' } });
+    fireEvent.change(screen.getByLabelText(/confirm password/i), {
+      target: { value: 'Secret123!' },
+    });
     fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: '+251911000000' } });
     fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
 
@@ -280,8 +294,7 @@ describe('RegisterPage', () => {
 
   it('prevents double submission with disabled button', async () => {
     apiOnboardBusiness.mockImplementation(
-      () =>
-        new Promise<Record<string, unknown>>((resolve) => setTimeout(() => resolve({}), 1000)),
+      () => new Promise<Record<string, unknown>>((resolve) => setTimeout(() => resolve({}), 1000)),
     );
     renderRegister();
     fillValidForm();

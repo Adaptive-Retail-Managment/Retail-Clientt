@@ -158,7 +158,8 @@ function validatePhone(phone: string): string | undefined {
   if (!phone.trim()) return 'Phone number is required';
   const phoneRegex = /^\+?[0-9]{10,15}$/;
   const cleaned = phone.trim().replace(/\s+/g, '');
-  if (!phoneRegex.test(cleaned)) return 'Please enter a valid phone number (10-15 digits, optional +)';
+  if (!phoneRegex.test(cleaned))
+    return 'Please enter a valid phone number (10-15 digits, optional +)';
   return undefined;
 }
 
@@ -169,7 +170,8 @@ function validatePassword(password: string): string | undefined {
   if (!/[A-Z]/.test(password)) return 'Password must contain at least one uppercase letter';
   if (!/[a-z]/.test(password)) return 'Password must contain at least one lowercase letter';
   if (!/[0-9]/.test(password)) return 'Password must contain at least one number';
-  if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) return 'Password must contain at least one special character';
+  if (!/[!@#$%^&*(),.?":{}|<>]/.test(password))
+    return 'Password must contain at least one special character';
   return undefined;
 }
 
@@ -256,7 +258,7 @@ export function RegisterPage() {
     errors.email = validateEmail(form.email);
     errors.phone = validatePhone(form.phone);
     errors.password = validatePassword(form.password);
-    
+
     if (form.password && form.confirmPassword) {
       if (form.password !== form.confirmPassword) {
         errors.confirmPassword = 'Passwords do not match';
@@ -267,7 +269,7 @@ export function RegisterPage() {
 
     const hasErrors = Object.values(errors).some((e) => e !== undefined);
     setFieldErrors(errors);
-    
+
     if (hasErrors) {
       setError('Please fix the errors above to continue');
       return false;
@@ -280,10 +282,10 @@ export function RegisterPage() {
     const errors: FormErrors = {};
     errors.businessName = validateBusinessName(form.businessName);
     errors.industry = !form.industry ? 'Please select an industry' : undefined;
-    
+
     const hasErrors = Object.values(errors).some((e) => e !== undefined);
     setFieldErrors(errors);
-    
+
     if (hasErrors) {
       setError('Please fix the errors above to continue');
       return false;
@@ -295,10 +297,10 @@ export function RegisterPage() {
   const validateStep3 = (): boolean => {
     const errors: FormErrors = {};
     errors.branchName = validateBranchName(form.branchName);
-    
+
     const hasErrors = Object.values(errors).some((e) => e !== undefined);
     setFieldErrors(errors);
-    
+
     if (hasErrors) {
       setError('Please fix the errors above to continue');
       return false;

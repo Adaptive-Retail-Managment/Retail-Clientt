@@ -174,12 +174,7 @@ export class ApiSubscriptionService implements SubscriptionService {
     } catch (error: unknown) {
       // If we get a 409 Conflict, the idempotency key was already used
       // Clear the stored key and retry with a fresh one
-      if (
-        error &&
-        typeof error === 'object' &&
-        'status' in error &&
-        error.status === 409
-      ) {
+      if (error && typeof error === 'object' && 'status' in error && error.status === 409) {
         sessionStorage.removeItem(storageKey);
         // Retry once with a fresh idempotency key
         const freshKey = crypto.randomUUID();
