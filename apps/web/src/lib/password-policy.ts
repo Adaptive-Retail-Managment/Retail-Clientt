@@ -23,10 +23,7 @@ export type PasswordIssue = 'length' | 'lowercase' | 'uppercase' | 'digit' | 'sp
 /** Machine-readable policy violations, in reporting order. */
 export function passwordIssues(password: string): PasswordIssue[] {
   const issues: PasswordIssue[] = [];
-  if (
-    password.length < PASSWORD_MIN_LENGTH ||
-    password.length > PASSWORD_MAX_LENGTH
-  ) {
+  if (password.length < PASSWORD_MIN_LENGTH || password.length > PASSWORD_MAX_LENGTH) {
     issues.push('length');
   }
   if (!/[a-z]/.test(password)) issues.push('lowercase');
