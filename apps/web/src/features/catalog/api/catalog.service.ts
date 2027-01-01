@@ -49,6 +49,11 @@ export interface CatalogService {
   /** Industry-specific product name references for the business's industry. */
   listProductReferences(businessId: string): Promise<IndustryProductSeed[]>;
   createCategory(businessId: string, input: CategoryInput): Promise<ProductCategory>;
+  updateCategory(
+    businessId: string,
+    categoryId: string,
+    input: CategoryInput,
+  ): Promise<ProductCategory>;
   setCategoryArchived(businessId: string, categoryId: string, archived: boolean): Promise<void>;
   getSummary(businessId: string): Promise<CatalogSummary>;
   /** Demo only: wipe stored demo records and reseed from fixtures. */

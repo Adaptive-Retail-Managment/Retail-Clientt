@@ -139,7 +139,8 @@ export interface ProductVariantInput {
 
 export interface CategoryInput {
   name: string;
-  parentId?: string;
+  /** undefined = unchanged on update; null = explicitly clear the parent. */
+  parentId?: string | null;
   sortOrder?: number;
 }
 

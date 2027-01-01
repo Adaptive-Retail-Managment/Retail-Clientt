@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { useTranslation } from '../../lib/i18n/i18n';
 
-export type DialogSize = 'sm' | 'md' | 'lg' | 'xl';
+export type DialogSize = 'sm' | 'md' | 'lg' | 'xl' | 'workspace';
 
 interface DialogProps {
   open: boolean;
@@ -121,7 +121,10 @@ export function Dialog({
   if (!open) return null;
 
   return (
-    <div className="dialog-backdrop" onClick={() => onCloseRef.current()}>
+    <div
+      className={`dialog-backdrop${size === 'workspace' ? ' dialog-backdrop--workspace' : ''}`}
+      onClick={() => onCloseRef.current()}
+    >
       <div
         ref={ref}
         className={`dialog dialog--${size}`}

@@ -936,6 +936,18 @@ export const en = {
     '{count} standard {industry} categories are not in your list yet — add them in one click.',
   'catalog.categories.addAll': 'Add all',
   'catalog.categories.toast.addedAll': '{count} categories were added.',
+  'catalog.categories.viewerTitle': 'Categories',
+  'catalog.categories.formCreate': 'Add category',
+  'catalog.categories.formEdit': 'Edit category',
+  'catalog.categories.parent': 'Parent category',
+  'catalog.categories.noParent': 'None (top level)',
+  'catalog.categories.sortOrder': 'Sort order',
+  'catalog.categories.sortOrderInvalid': 'Sort order must be a whole number of 0 or more.',
+  'catalog.categories.nameRequired': 'Category name is required.',
+  'catalog.categories.searchPlaceholder': 'Search categories…',
+  'catalog.categories.inParent': 'in {parent}',
+  'catalog.categories.toast.updated': 'Category "{name}" was updated.',
+  'catalog.viewer.title': 'Product catalogue',
 
   // -- Unified Products & Inventory -----------------------------------------
   'productsInventory.tabs.label': 'Products & Inventory sections',
@@ -984,15 +996,18 @@ export const en = {
   'productsInventory.home.stockNote':
     'Stock receiving, transfers, adjustments and counts are handled in Stock Operations.',
   'productsInventory.cards.open': 'Open',
-  'productsInventory.cards.catalogue.title': 'Product Catalogue',
-  'productsInventory.cards.catalogue.desc':
-    'View and manage all registered products, with search and filters.',
   'productsInventory.cards.addProduct.title': 'Add Product',
   'productsInventory.cards.addProduct.desc':
     'Register a new product with the industry-adaptive form.',
+  'productsInventory.cards.categories.title': 'Add Categories',
+  'productsInventory.cards.categories.desc':
+    'Create and manage the categories your products are organized into.',
   'productsInventory.cards.import.title': 'Import Products',
   'productsInventory.cards.import.desc':
     'Upload a CSV or Excel file to register your existing product list.',
+  'productsInventory.cards.view.title': 'View Products',
+  'productsInventory.cards.view.desc':
+    'Browse the full product catalogue — search, filter, view details and edit.',
 
   'productsInventory.adjustments.title': 'Stock Adjustments',
   'productsInventory.adjustments.subtitle': 'Correct stock discrepancies with audit trail.',

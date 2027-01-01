@@ -832,6 +832,13 @@ textarea.field__input,
   width: min(960px, 100%);
 }
 
+/* Workspace surface — large action viewer/form (~1200px, ~88dvh).
+   Used by module action surfaces that host tables, wizards and reviews. */
+.dialog--workspace {
+  width: min(1200px, 94vw);
+  min-height: min(88dvh, 88vh);
+}
+
 .dialog__header {
   display: flex;
   align-items: flex-start;
@@ -906,6 +913,13 @@ textarea.field__input,
   border-top: 1px solid var(--border);
 }
 
+@media (max-width: 1024px) {
+  .dialog--workspace {
+    width: min(94vw, 100%);
+    min-height: min(90dvh, 90vh);
+  }
+}
+
 @media (max-width: 640px) {
   .dialog-backdrop {
     padding: var(--space-2);
@@ -915,6 +929,21 @@ textarea.field__input,
   .dialog {
     max-height: min(92dvh, 92vh);
     border-radius: var(--radius-lg) var(--radius-lg) var(--radius-md) var(--radius-md);
+  }
+
+  /* Workspace actions go full-screen on phones — no cramped modal. */
+  .dialog-backdrop--workspace {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .dialog.dialog--workspace {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
   }
 
   .dialog__header,
@@ -932,6 +961,25 @@ textarea.field__input,
   .dialog__footer > .btn,
   .dialog__actions > .btn {
     width: 100%;
+  }
+}
+
+/* Keep primary form/import actions visible while long steps scroll. */
+.dialog__body .form-actions,
+.dialog__body .import-actions {
+  position: sticky;
+  bottom: calc(-1 * var(--space-5));
+  z-index: 2;
+  margin: var(--space-4) calc(-1 * var(--space-5)) calc(-1 * var(--space-5));
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface-elevated);
+}
+
+@media (max-width: 640px) {
+  .dialog__body .form-actions,
+  .dialog__body .import-actions {
+    margin: var(--space-4) calc(-1 * var(--space-4)) calc(-1 * var(--space-4));
+    padding: var(--space-4);
   }
 }
 

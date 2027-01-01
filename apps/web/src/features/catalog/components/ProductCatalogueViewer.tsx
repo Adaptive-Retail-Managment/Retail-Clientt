@@ -143,7 +143,7 @@ export function ProductCatalogueViewer({
       ? t('catalog.viewer.detailTitle')
       : view.type === 'edit'
         ? t('catalog.form.editTitle')
-        : t('productsInventory.cards.catalogue.title');
+        : t('catalog.viewer.title');
 
   const stockBadge = (p: Product) => {
     const status = catalogStockStatusOf(p, branchId);
@@ -157,7 +157,7 @@ export function ProductCatalogueViewer({
   };
 
   return (
-    <Dialog open={open} onClose={handleClose} title={title} size="xl">
+    <Dialog open={open} onClose={handleClose} title={title} size="workspace">
       {view.type === 'detail' ? (
         <ProductDetailPage
           service={service}

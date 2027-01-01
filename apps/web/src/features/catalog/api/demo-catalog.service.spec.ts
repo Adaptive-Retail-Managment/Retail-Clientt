@@ -193,6 +193,28 @@ describe('categories', () => {
     const after = await service.listCategories(GROCERY);
     expect(after.find((c) => c.id === created.id)?.status).toBe('archived');
   });
+
+  it('distinguishes omitted parentId from explicit null on update', async () => {
+    const parent = await service.createCategory(GROCERY, { name: 'Parent Cat' });
+    const child = await service.createCategory(GROCERY, {
+      name: 'Child Cat',
+      parentId: parent.id,
+    });
+    expect(child.parentId).toBe(parent.id);
+
+    // Omitted parentId leaves the parent unchanged.
+    const unchanged = await service.updateCategory(GROCERY, child.id, {
+      name: 'Child Cat',
+    });
+    expect(unchanged.parentId).toBe(parent.id);
+
+    // Explicit null clears the parent.
+    const cleared = await service.updateCategory(GROCERY, child.id, {
+      name: 'Child Cat',
+      parentId: null,
+    });
+    expect(cleared.parentId).toBeUndefined();
+  });
 });
 
 describe('summary', () => {

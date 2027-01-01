@@ -32,6 +32,7 @@ export interface CatalogState {
     status: Exclude<ProductStatus, 'draft'>,
   ) => Promise<Product>;
   createCategory: (input: CategoryInput) => Promise<ProductCategory>;
+  updateCategory: (categoryId: string, input: CategoryInput) => Promise<ProductCategory>;
   setCategoryArchived: (categoryId: string, archived: boolean) => Promise<void>;
   resetDemoData: () => Promise<void>;
 }
@@ -126,6 +127,15 @@ export function useCatalog({ service, businessId, query }: UseCatalogOptions): C
     [service, requireBusiness, refresh],
   );
 
+  const updateCategory = useCallback(
+    async (categoryId: string, input: CategoryInput) => {
+      const category = await service.updateCategory(requireBusiness(), categoryId, input);
+      refresh();
+      return category;
+    },
+    [service, requireBusiness, refresh],
+  );
+
   const setCategoryArchived = useCallback(
     async (categoryId: string, archived: boolean) => {
       await service.setCategoryArchived(requireBusiness(), categoryId, archived);
@@ -149,6 +159,7 @@ export function useCatalog({ service, businessId, query }: UseCatalogOptions): C
     updateProduct,
     setProductStatus,
     createCategory,
+    updateCategory,
     setCategoryArchived,
     resetDemoData,
   };

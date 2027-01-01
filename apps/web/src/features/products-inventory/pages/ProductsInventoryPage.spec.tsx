@@ -61,16 +61,17 @@ function renderPage(role: AppRole) {
 afterEach(cleanup);
 
 describe('ProductsInventoryPage', () => {
-  it('renders exactly the three functional cards for a manager-role user', () => {
+  it('renders exactly the four functional cards for an owner', () => {
     renderPage('owner');
-    expect(screen.getByText('Product Catalogue')).toBeInTheDocument();
     expect(screen.getByText('Add Product')).toBeInTheDocument();
+    expect(screen.getByText('Add Categories')).toBeInTheDocument();
     expect(screen.getByText('Import Products')).toBeInTheDocument();
+    expect(screen.getByText('View Products')).toBeInTheDocument();
   });
 
-  it('opens the catalogue action viewer with search and filters', async () => {
+  it('opens the view-products action viewer with search and filters', async () => {
     renderPage('owner');
-    fireEvent.click(screen.getByText('Product Catalogue'));
+    fireEvent.click(screen.getByText('View Products'));
 
     const search = await screen.findByLabelText(/search/i);
     // Search filters the catalogue (debounced) — proves the query pipeline works.
@@ -89,6 +90,28 @@ describe('ProductsInventoryPage', () => {
     expect(screen.getByText('Create custom product')).toBeInTheDocument();
   });
 
+  it('opens the categories action viewer with the category list', async () => {
+    renderPage('owner');
+    fireEvent.click(screen.getByText('Add Categories'));
+
+    expect(
+      await screen.findByText('Categories', { selector: '.dialog__heading h2, h2' }),
+    ).toBeInTheDocument();
+    // Seeded demo categories load inside the dialog.
+    expect((await screen.findAllByText('Beverages', {}, { timeout: 8000 })).length).toBeGreaterThan(
+      0,
+    );
+  });
+
+  it('opens the category create form from the viewer', async () => {
+    renderPage('owner');
+    fireEvent.click(screen.getByText('Add Categories'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Add category' }));
+
+    expect(await screen.findByLabelText('Name')).toBeInTheDocument();
+    expect(screen.getByLabelText('Parent category')).toBeInTheDocument();
+  });
+
   it('opens the import action form for users with catalog.manage', async () => {
     renderPage('owner');
     fireEvent.click(screen.getByText('Import Products'));
@@ -100,13 +123,14 @@ describe('ProductsInventoryPage', () => {
 
   it('hides manage-only cards from view-only roles', () => {
     renderPage('manager');
-    expect(screen.getByText('Product Catalogue')).toBeInTheDocument();
+    expect(screen.getByText('View Products')).toBeInTheDocument();
+    expect(screen.getByText('Add Categories')).toBeInTheDocument();
     expect(screen.queryByText('Add Product')).not.toBeInTheDocument();
     expect(screen.queryByText('Import Products')).not.toBeInTheDocument();
   });
 
   it('shows a permission empty state without catalog access', () => {
     renderPage('cashier');
-    expect(screen.queryByText('Product Catalogue')).not.toBeInTheDocument();
+    expect(screen.queryByText('View Products')).not.toBeInTheDocument();
   });
 });
