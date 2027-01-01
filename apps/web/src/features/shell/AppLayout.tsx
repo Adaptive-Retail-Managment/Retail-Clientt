@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Link, Outlet } from 'react-router-dom';
+import { Menu } from 'lucide-react';
 import { DemoEnvironmentBanner } from '../../components/DemoEnvironmentBanner';
 import { useTranslation } from '../../lib/i18n/i18n';
 import { useSession } from '../../app/contexts/session';
 import { getServiceMode } from '../../lib/service-mode';
 import { Sidebar } from './components/Sidebar';
-import { Breadcrumbs } from './components/Breadcrumbs';
 import { BusinessContextSwitcher } from './components/BusinessContextSwitcher';
 import { DemoModeDropdown } from './components/DemoModeDropdown';
 import { PlanIndicator } from './components/PlanIndicator';
@@ -14,9 +14,8 @@ import { HelpOverlays } from '../help/components/HelpOverlays';
 import './shell.css';
 
 /**
- * Management application shell: dark evergreen sidebar + light workspace
- * topbar + routed content. Used by all management-area routes (/app/*).
- * The POS workspace uses its own chrome (features/pos).
+ * Management application shell: minimal sidebar + clean topbar + routed content.
+ * Used by all management-area routes (/app/*). The POS workspace uses its own chrome.
  */
 export function AppLayout() {
   const { t } = useTranslation();
@@ -45,9 +44,8 @@ export function AppLayout() {
             aria-label={t('shell.nav.toggle')}
             onClick={() => setNavOpen((v) => !v)}
           >
-            <span aria-hidden="true">☰</span>
+            <Menu width={20} height={20} strokeWidth={1.8} aria-hidden="true" />
           </button>
-          <Breadcrumbs />
           <div className="app-topbar__tools">
             {getServiceMode() === 'demo' ? <DemoModeDropdown /> : null}
             {getServiceMode() === 'demo-api' ? (

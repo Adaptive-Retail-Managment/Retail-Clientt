@@ -33,6 +33,7 @@ import type {
   BranchStock,
   CatalogPage,
   CatalogQuery,
+  CatalogStockStatus,
   CatalogSummary,
   CategoryInput,
   Product,
@@ -491,6 +492,12 @@ export class DemoCatalogService implements CatalogService {
     if (query.status && query.status !== 'all') {
       result = result.filter((p) => p.status === query.status);
     }
+    if (query.productTypeKey) {
+      result = result.filter((p) => p.productTypeKey === query.productTypeKey);
+    }
+    if (query.stockStatus && query.stockStatus !== 'all') {
+      result = result.filter((p) => catalogStockStatusOf(p, query.branchId) === query.stockStatus);
+    }
 
     const dir = query.sort?.startsWith('-') ? -1 : 1;
     const sortKey = (query.sort ?? 'name').replace(/^-/, '');
@@ -673,6 +680,27 @@ export function isOutOfStock(p: Product, branchId?: string | null): boolean {
 export function isLowStock(p: Product, branchId?: string | null): boolean {
   const qty = stockAtBranch(p, branchId);
   return qty > 0 && qty <= (p.reorderLevel ?? 5);
+}
+
+/** Available units at one branch (on-hand minus reservations), or across all
+ * branches when no branch is selected. */
+export function availableAtBranch(
+  p: Pick<Product, 'stockByBranch'>,
+  branchId?: string | null,
+): number {
+  const rows = branchId ? p.stockByBranch.filter((s) => s.branchId === branchId) : p.stockByBranch;
+  return rows.reduce((sum, s) => sum + Math.max(0, s.onHand - (s.reserved ?? 0)), 0);
+}
+
+/** Catalog-level stock bucket used by the catalogue viewer filters. */
+export function catalogStockStatusOf(
+  p: Pick<Product, 'stockByBranch' | 'reorderLevel'>,
+  branchId?: string | null,
+): CatalogStockStatus {
+  const available = availableAtBranch(p, branchId);
+  if (available <= 0) return 'out_of_stock';
+  if (available <= (p.reorderLevel ?? 5)) return 'low_stock';
+  return 'in_stock';
 }
 
 // -- Stock overlay ---------------------------------------------------------

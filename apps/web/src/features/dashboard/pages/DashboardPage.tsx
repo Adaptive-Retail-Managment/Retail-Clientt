@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Badge, Button, Spinner } from '../../../components/ui';
+import { Badge, Button, Skeleton } from '../../../components/ui';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import type { BusinessContextService } from '../api/business-context.service';
@@ -13,107 +13,66 @@ import { useDashboardService } from '../hooks/use-dashboard-service';
 import { useActivePermissions } from '../../../app/hooks/use-permissions';
 import { useWorkspace } from '../../../app/contexts/workspace';
 import { useSession } from '../../../app/contexts/session';
-import { useNotifications } from '../../notifications/hooks/use-notifications';
-import { GettingStartedChecklist } from '../../help/components/GettingStartedChecklist';
 import { formatETB } from '../lib/format';
 import { intlTagFor } from '../../../lib/format';
 import { DashboardSection, SummaryCard } from '../components/SummaryCard';
-import { SalesChart } from '../components/SalesChart';
-import { ActivityList } from '../components/ActivityList';
-import { ModuleGrid } from '../components/ModuleGrid';
-import { INDUSTRY_WIDGETS } from '../components/industry-widgets';
-import { FinancialOverview } from '../../finance/components/FinancialOverview';
+import { SaleRecordRow } from '../components/SaleRecordRow';
+import { TodaySalesViewer } from '../components/TodaySalesViewer';
+import { CatalogueViewer } from '../components/CatalogueViewer';
+import { StockStatusViewer } from '../components/StockStatusViewer';
+import { RecentSalesViewer } from '../components/RecentSalesViewer';
+import { AttentionViewer, type AttentionEntry } from '../components/AttentionViewer';
+import {
+  AlertTriangle,
+  ArrowRight,
+  Banknote,
+  Package,
+  XCircle,
+} from 'lucide-react';
 import '../dashboard.css';
 
 interface DashboardPageProps {
-  /** Injectable services â€” tests pass failing/empty mocks. */
+  /** Injectable services — tests pass failing/empty mocks. */
   businessContext?: BusinessContextService;
   dashboard?: DashboardService;
 }
 
-const SALES_DAYS = 14;
-const ATTENTION_LIMIT = 4;
+const SALES_HISTORY_URL = '/app/sales';
 
-interface QuickAction {
-  to: string;
-  label: TranslationKey;
-  permission: string;
-  alternative?: string;
-  ownerOnly?: boolean;
-}
+type ViewerKind = 'today' | 'products' | 'low-stock' | 'out-of-stock' | 'recent' | 'attention';
 
-const QUICK_ACTIONS: readonly QuickAction[] = [
-  {
-    to: '/app/products/new',
-    label: 'catalog.addProduct',
-    permission: 'catalog.manage',
-    ownerOnly: true,
-  },
-  { to: '/pos', label: 'nav.pos', permission: 'pos.access' },
-  {
-    to: '/app/inventory/stock',
-    label: 'inventory.stock.title',
-    permission: 'inventory.manage',
-    alternative: 'inventory.physical',
-  },
-  { to: '/app/expenses', label: 'expenses.title', permission: 'expenses.manage', ownerOnly: true },
-];
-
-function MetricIcon({
-  kind,
-}: {
-  kind: 'sales' | 'transactions' | 'inventory' | 'lowstock' | 'orders';
-}) {
-  const common = {
-    viewBox: '0 0 24 24',
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeWidth: 1.8,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
-    'aria-hidden': true,
-  };
-  switch (kind) {
-    case 'sales':
-      return (
-        <svg {...common}>
-          <path d="M12 2v20" />
-          <path d="M17 6.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2 2.7 5 3.5 5 1.6 5 3.5-2.2 3-5 3-5-1.1-5-3" />
-        </svg>
-      );
-    case 'transactions':
-      return (
-        <svg {...common}>
-          <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
-          <rect x="9" y="3" width="6" height="4" rx="1" />
-          <path d="M9 12h6M9 16h4" />
-        </svg>
-      );
-    case 'inventory':
-      return (
-        <svg {...common}>
-          <path d="M21 8l-9-5-9 5v8l9 5 9-5V8z" />
-          <path d="M3 8l9 5 9-5" />
-          <path d="M12 13v8" />
-        </svg>
-      );
-    case 'lowstock':
-      return (
-        <svg {...common}>
-          <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
-          <path d="M12 9v4" />
-          <path d="M12 17h.01" />
-        </svg>
-      );
-    case 'orders':
-      return (
-        <svg {...common}>
-          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4H6z" />
-          <path d="M3 6h18" />
-          <path d="M16 10a4 4 0 0 1-8 0" />
-        </svg>
-      );
-  }
+/** First-load placeholder — fixed geometry so nothing shifts on arrival. */
+function DashboardSkeleton() {
+  return (
+    <main className="dashboard-page" aria-busy="true">
+      <header className="dashboard-header">
+        <Skeleton width="12rem" height="0.9rem" />
+        <Skeleton width="16rem" height="1.6rem" />
+        <Skeleton width="20rem" height="0.9rem" />
+      </header>
+      <section className="summary-grid" aria-hidden="true">
+        {Array.from({ length: 4 }, (_, i) => (
+          <article key={i} className="ui-card summary-card">
+            <Skeleton width="44px" height="44px" />
+            <div className="summary-card__body">
+              <Skeleton width="7rem" height="0.85rem" />
+              <Skeleton width="4rem" height="1.35rem" />
+            </div>
+          </article>
+        ))}
+      </section>
+      <div className="dashboard-columns">
+        <section className="ui-card dashboard-section">
+          <Skeleton width="8rem" height="1.05rem" />
+          <Skeleton lines={4} height="2.4rem" />
+        </section>
+        <section className="ui-card dashboard-section">
+          <Skeleton width="8rem" height="1.05rem" />
+          <Skeleton lines={3} height="2.4rem" />
+        </section>
+      </div>
+    </main>
+  );
 }
 
 export function DashboardPage({ businessContext, dashboard }: DashboardPageProps) {
@@ -124,13 +83,15 @@ export function DashboardPage({ businessContext, dashboard }: DashboardPageProps
   const contextService =
     businessContext ??
     (getServiceMode() === 'api' ? apiBusinessContextService : defaultBusinessContextService);
-  const { role, can } = useActivePermissions();
+  const { role } = useActivePermissions();
   const { workspace } = useWorkspace();
   const { session } = useSession();
   // Live service aggregates real demo data; injectable prop still wins for tests.
   const liveDashboard = useDashboardService();
   const dashboardService = dashboard ?? liveDashboard;
   const [reloadToken, setReloadToken] = useState(0);
+  const [viewer, setViewer] = useState<ViewerKind | null>(null);
+  const closeViewer = () => setViewer(null);
   const data = useDashboard({
     businessContext: contextService,
     dashboard: dashboardService,
@@ -138,35 +99,49 @@ export function DashboardPage({ businessContext, dashboard }: DashboardPageProps
     branchId: workspace.activeBranchId,
     reloadToken,
   });
-  // Real, permission-scoped attention feed â€” same service the
-  // notifications center uses; never fabricated counts.
-  const notifications = useNotifications();
+  const retry = () => setReloadToken((n) => n + 1);
 
   const profile = data.profile;
   const industryNameKey = profile
     ? (`onboarding.industry.${profile.industry}.name` as TranslationKey)
     : null;
 
-  const industryWidgets = useMemo(
-    () => (profile ? INDUSTRY_WIDGETS[profile.industry] : []),
-    [profile],
-  );
+  const inventory = data.summary?.inventory ?? null;
+  const lowStockCount = inventory?.lowStock ?? 0;
+  const outOfStockCount = inventory?.outOfStock ?? 0;
+  const expiringSoonCount = data.summary?.expiringSoonItems ?? 0;
 
-  const visibleModules = useMemo(
-    () => data.modules.filter((m) => !m.anyOf || m.anyOf.some((p) => can(p))),
-    [data.modules, can],
-  );
-
-  const quickActions = QUICK_ACTIONS.filter(
-    (action) =>
-      (!action.ownerOnly || role === 'owner') &&
-      (can(action.permission) || (action.alternative ? can(action.alternative) : false)),
-  );
-
-  const attentionItems = useMemo(
-    () => notifications.items.slice(0, ATTENTION_LIMIT),
-    [notifications.items],
-  );
+  const attentionItems = useMemo<AttentionEntry[]>(() => {
+    const items: AttentionEntry[] = [];
+    if (lowStockCount > 0) {
+      items.push({
+        id: 'low-stock',
+        labelKey: 'dashboard.attention.lowStock',
+        count: lowStockCount,
+        to: '/app/products-inventory?status=low_stock',
+        tone: 'warning',
+      });
+    }
+    if (outOfStockCount > 0) {
+      items.push({
+        id: 'out-of-stock',
+        labelKey: 'dashboard.attention.outOfStock',
+        count: outOfStockCount,
+        to: '/app/products-inventory?status=out_of_stock',
+        tone: 'danger',
+      });
+    }
+    if (expiringSoonCount > 0) {
+      items.push({
+        id: 'expiry',
+        labelKey: 'dashboard.attention.expiry',
+        count: expiringSoonCount,
+        to: '/app/products-inventory/expiry',
+        tone: 'warning',
+      });
+    }
+    return items;
+  }, [lowStockCount, outOfStockCount, expiringSoonCount]);
 
   const today = new Date().toLocaleDateString(intlTagFor(locale), {
     weekday: 'long',
@@ -175,12 +150,8 @@ export function DashboardPage({ businessContext, dashboard }: DashboardPageProps
     day: 'numeric',
   });
 
-  if (session.status === 'loading' || data.status === 'loading') {
-    return (
-      <main className="dashboard-page" aria-busy="true">
-        <Spinner label={t('dashboard.loading')} />
-      </main>
-    );
+  if (session.status === 'loading' || (data.status === 'loading' && !profile)) {
+    return <DashboardSkeleton />;
   }
 
   // No active workspace (unauthenticated or no memberships): fail closed
@@ -205,16 +176,13 @@ export function DashboardPage({ businessContext, dashboard }: DashboardPageProps
         <section className="ui-card dashboard-error">
           <h1>{t('dashboard.error.title')}</h1>
           <p>{t('dashboard.error.body')}</p>
-          <Button onClick={() => setReloadToken((n) => n + 1)}>{t('dashboard.error.retry')}</Button>
+          <Button onClick={retry}>{t('dashboard.error.retry')}</Button>
         </section>
       </main>
     );
   }
 
-  const { summary } = data;
-  const lowStockCount = summary?.inventory?.lowStock ?? 0;
-
-  // Cashier role: the dashboard collapses to a POS-focused landing â€” no
+  // Cashier role: the dashboard collapses to a POS-focused landing — no
   // management metrics the role cannot act on.
   if (role === 'cashier') {
     return (
@@ -262,163 +230,103 @@ export function DashboardPage({ businessContext, dashboard }: DashboardPageProps
 
       <section aria-label={t('dashboard.summary.title')} className="summary-grid">
         <SummaryCard
-          icon={<MetricIcon kind="sales" />}
+          icon={<Banknote />}
           labelKey="dashboard.summary.todaySales"
-          value={summary?.todaySales != null ? formatETB(summary.todaySales) : 'â€”'}
+          value={data.summary?.todaySales != null ? formatETB(data.summary.todaySales) : '—'}
+          onOpen={() => setViewer('today')}
         />
         <SummaryCard
-          icon={<MetricIcon kind="transactions" />}
-          labelKey="dashboard.summary.transactions"
-          value={summary?.transactionsToday != null ? String(summary.transactionsToday) : 'â€”'}
-          hint={t('dashboard.summary.transactionsHint')}
+          icon={<Package />}
+          labelKey="dashboard.summary.totalProducts"
+          value={inventory ? String(inventory.totalSkus) : '—'}
+          onOpen={() => setViewer('products')}
         />
         <SummaryCard
-          icon={<MetricIcon kind="inventory" />}
-          labelKey="dashboard.summary.inventory"
-          value={summary?.inventory ? String(summary.inventory.totalSkus) : 'â€”'}
-          hint={
-            summary?.inventory
-              ? t('dashboard.summary.inventoryHint', { total: summary.inventory.totalSkus })
-              : undefined
-          }
-        />
-        <SummaryCard
-          icon={<MetricIcon kind="lowstock" />}
+          icon={<AlertTriangle />}
           labelKey="dashboard.summary.lowStock"
-          value={summary?.inventory ? String(lowStockCount) : 'â€”'}
-          hint={
-            summary?.inventory
-              ? t('dashboard.summary.lowStockHint', { count: lowStockCount })
-              : undefined
-          }
+          value={inventory ? String(lowStockCount) : '—'}
+          onOpen={() => setViewer('low-stock')}
         />
-        {summary && summary.pendingPurchaseOrders !== null ? (
-          <SummaryCard
-            icon={<MetricIcon kind="orders" />}
-            labelKey="dashboard.summary.pendingPos"
-            value={String(summary.pendingPurchaseOrders)}
-            hint={t('dashboard.summary.pendingPosHint')}
-          />
-        ) : null}
+        <SummaryCard
+          icon={<XCircle />}
+          labelKey="dashboard.summary.outOfStock"
+          value={inventory ? String(outOfStockCount) : '—'}
+          onOpen={() => setViewer('out-of-stock')}
+        />
       </section>
 
-      {quickActions.length > 0 ? (
-        <DashboardSection titleKey="dashboard.actions.title">
-          <div className="dashboard-actions">
-            {quickActions.map((action) => (
-              <Link key={action.to} to={action.to} className="btn btn--secondary">
-                {t(action.label)}
-              </Link>
-            ))}
-          </div>
+      <div className="dashboard-columns">
+        <DashboardSection
+          titleKey="dashboard.recentSales.title"
+          onOpenTitle={() => setViewer('recent')}
+          action={
+            <Link to={SALES_HISTORY_URL} className="dashboard-section__link">
+              {t('dashboard.recentSales.viewAll')}
+              <ArrowRight aria-hidden="true" />
+            </Link>
+          }
+        >
+          {data.recentSales === null ? (
+            <div className="dashboard-section__notice" role="alert">
+              <p>{t('dashboard.recentSales.error')}</p>
+              <Button onClick={retry}>{t('dashboard.error.retry')}</Button>
+            </div>
+          ) : data.recentSales.length === 0 ? (
+            <p className="dashboard-section__empty">{t('dashboard.recentSales.empty')}</p>
+          ) : (
+            <ul className="recent-sales-list">
+              {data.recentSales.slice(0, 5).map((sale) => (
+                <SaleRecordRow key={sale.id} sale={sale} />
+              ))}
+            </ul>
+          )}
         </DashboardSection>
-      ) : null}
 
-      {role === 'owner' ? (
-        <GettingStartedChecklist
-          businessId={profile.businessId}
-          hasBusiness
-          hasBranch={profile.branches.length > 0}
-        />
-      ) : null}
-
-      {data.hasEmptySections ? (
-        <section className="ui-card dashboard-empty-state">
-          <h2>{t('dashboard.empty.title')}</h2>
-          <p>{t('dashboard.empty.body')}</p>
-          <Link to="/onboarding" className="btn btn--secondary">
-            {t('onboarding.title')}
-          </Link>
-        </section>
-      ) : null}
-
-      {role === 'manager' ? (
-        <DashboardSection titleKey="dashboard.ops.title">
-          <p className="dashboard-section__subtitle">{t('dashboard.ops.subtitle')}</p>
-          <div className="ops-links">
-            <Link to="/app/inventory/receiving">{t('dashboard.ops.receiving')}</Link>
-            <Link to="/app/inventory/stocktakes">{t('dashboard.ops.stocktakes')}</Link>
-            <Link to="/app/inventory/transfers">{t('dashboard.ops.transfers')}</Link>
-            {profile.industry === 'pharmacy' ? (
-              <Link to="/app/inventory/expiry">{t('dashboard.ops.expiry')}</Link>
-            ) : null}
-            <Link to="/app/sales">{t('dashboard.ops.sales')}</Link>
-            <Link to="/app/purchasing/orders/new">{t('dashboard.ops.orders')}</Link>
-          </div>
-        </DashboardSection>
-      ) : null}
-
-      {can('reports.view') || can('reports.branch') ? (
-        <details className="ui-card dashboard-section dashboard-more-tools">
-          <summary>{t('finance.overview.title')}</summary>
-          <FinancialOverview />
-        </details>
-      ) : null}
-
-      {attentionItems.length > 0 ? (
-        <DashboardSection titleKey="dashboard.attention.title">
-          <ul className="attention-list">
-            {attentionItems.map((n) => (
-              <li key={n.id} className="attention-item">
-                <span className={`attention-dot attention-dot--${n.severity}`} aria-hidden="true" />
-                <div className="attention-item__main">
-                  <p className="attention-item__title">
-                    {t(n.titleKey as TranslationKey, n.params)}
-                  </p>
-                  {n.detailKey ? (
-                    <p className="attention-item__detail">
-                      {t(n.detailKey as TranslationKey, n.detailParams)}
+        {attentionItems.length > 0 ? (
+          <DashboardSection
+            titleKey="dashboard.attention.title"
+            onOpenTitle={() => setViewer('attention')}
+          >
+            <ul className="attention-list">
+              {attentionItems.slice(0, 3).map((item) => (
+                <li key={item.id} className="attention-item">
+                  <span
+                    className={`attention-dot attention-dot--${item.tone === 'danger' ? 'danger' : 'warning'}`}
+                    aria-hidden="true"
+                  />
+                  <div className="attention-item__main">
+                    <p className="attention-item__title">
+                      {t(item.labelKey, { count: item.count })}
                     </p>
-                  ) : null}
-                </div>
-                {n.href ? (
-                  <Link to={n.href} className="attention-item__link">
+                  </div>
+                  <Link to={item.to} className="attention-item__link">
                     {t('dashboard.attention.open')}
                   </Link>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-          <Link to="/app/notifications" className="attention-view-all">
-            {t('dashboard.attention.viewAll')}
-          </Link>
-        </DashboardSection>
+                </li>
+              ))}
+            </ul>
+          </DashboardSection>
+        ) : null}
+      </div>
+
+      {viewer === 'today' ? (
+        <TodaySalesViewer onClose={closeViewer} summary={data.summary} />
       ) : null}
-
-      {profile.industry !== 'fashion' && summary && summary.lowStockItems.length > 0 ? (
-        <DashboardSection titleKey="dashboard.lowStock.title" badgeKey="dashboard.demoBadge">
-          <ul className="low-stock-list">
-            {summary.lowStockItems.map((item) => (
-              <li key={item.name}>
-                <span>{item.name}</span>
-                <Badge tone={item.quantity === 0 ? 'danger' : 'warning'}>
-                  {item.quantity} {item.unit}
-                </Badge>
-              </li>
-            ))}
-          </ul>
-        </DashboardSection>
+      {viewer === 'products' ? (
+        <CatalogueViewer onClose={closeViewer} />
       ) : null}
-
-      <DashboardSection titleKey="dashboard.sales.title" badgeKey="dashboard.demoBadge">
-        <p className="dashboard-section__subtitle">
-          {t('dashboard.sales.subtitle', { days: SALES_DAYS })}
-        </p>
-        <SalesChart points={data.salesSeries} />
-      </DashboardSection>
-
-      <DashboardSection titleKey="dashboard.activity.title">
-        <ActivityList items={data.activity} />
-      </DashboardSection>
-
-      <details className="ui-card dashboard-section dashboard-more-tools">
-        <summary>{t('dashboard.modules.title')}</summary>
-        <ModuleGrid modules={visibleModules} />
-      </details>
-
-      {industryWidgets.map((Widget, i) => (
-        <Widget key={`${profile.businessId}-${profile.branchId}-${i}`} profile={profile} />
-      ))}
+      {viewer === 'low-stock' ? (
+        <StockStatusViewer onClose={closeViewer} status="low_stock" count={lowStockCount} />
+      ) : null}
+      {viewer === 'out-of-stock' ? (
+        <StockStatusViewer onClose={closeViewer} status="out_of_stock" count={outOfStockCount} />
+      ) : null}
+      {viewer === 'recent' ? (
+        <RecentSalesViewer onClose={closeViewer} sales={data.recentSales} onRetry={retry} />
+      ) : null}
+      {viewer === 'attention' ? (
+        <AttentionViewer onClose={closeViewer} items={attentionItems} />
+      ) : null}
     </main>
   );
 }

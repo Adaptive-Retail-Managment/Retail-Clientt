@@ -96,10 +96,10 @@ function tree(entry: string) {
                     path="products-inventory/catalogue/new"
                     element={<div>product-form-stub</div>}
                   />
-                  <Route
-                    path="products-inventory/stocktakes"
-                    element={<div>stocktakes-stub</div>}
-                  />
+                  <Route path="products-inventory/stock" element={<div>stock-stub</div>} />
+                  <Route path="products-inventory/stocktakes" element={<div>stocktakes-stub</div>} />
+                  <Route path="products-inventory/receiving" element={<div>receiving-stub</div>} />
+                  <Route path="stock" element={<div>stock-stub</div>} />
                   <Route path="sales" element={<div>sales-stub</div>} />
                   <Route path="purchasing" element={<div>purchasing-stub</div>} />
                   <Route path="purchasing/orders/new" element={<div>po-form-stub</div>} />
@@ -222,23 +222,28 @@ describe('RequireModuleAccess — role enforcement on direct routes', () => {
     expect(await screen.findByText('pos-stub')).toBeInTheDocument();
   });
 
-  it('manager keeps branch operations and branch reports but not settings', async () => {
+  it('manager keeps branch operations and branch reports', async () => {
     seedSession('manager');
     cleanup();
-    render(tree('/app/products-inventory/stocktakes'));
-    expect(await screen.findByText('stocktakes-stub')).toBeInTheDocument();
+    render(tree('/app/products-inventory/stock'));
+    expect(await screen.findByText('stock-stub')).toBeInTheDocument();
 
+    // Stock Receiving keeps its stricter gate (inventory.manage/records)
+    // even though it is no longer a sidebar destination.
     cleanup();
-    render(tree('/app/purchasing/orders/new'));
-    expect(await screen.findByText('po-form-stub')).toBeInTheDocument();
+    render(tree('/app/products-inventory/receiving'));
+    expect(await screen.findByText('Access denied')).toBeInTheDocument();
+    expect(screen.queryByText('receiving-stub')).not.toBeInTheDocument();
 
     cleanup();
     render(tree('/app/reports'));
     expect(await screen.findByText('reports-stub')).toBeInTheDocument();
 
+    // /app/settings resolves to the open dashboard nav entry — the layout
+    // itself gates owner-only tabs (business, branches, POS, subscription).
     cleanup();
     render(tree('/app/settings'));
-    expect(await screen.findByText('Access denied')).toBeInTheDocument();
+    expect(await screen.findByText('settings-stub')).toBeInTheDocument();
   });
 
   it('every demo role can open POS — owner, manager and cashier all hold pos.access', async () => {

@@ -7,60 +7,64 @@
 :root {
   color-scheme: light;
 
-  /* --- Brand palette ---------------------------------------------------- */
-  --brand-evergreen: #0b1325; /* Midnight Navy — primary dark, sidebar */
-  --brand-teal: #4a6e89; /* Steel Blue — primary interactive brand color */
-  --brand-lime: #c1d1e0; /* Ice Blue — soft highlights & active accent */
-  --brand-slate: #1d374e; /* Deep Slate — secondary dark surfaces */
-  --brand-mist: #8aa9be; /* Mist Blue — secondary visual elements */
+  /* --- Brand palette (Blue-Teal) -------------------------------------- */
+  --brand-evergreen: #123B5D; /* Primary deep blue — sidebar, structure */
+  --brand-teal: #138A8A; /* Primary teal — actions, highlights */
+  --brand-olive: #1D5F91; /* Secondary blue — complementary accent */
+  --brand-sage: #32A6A0; /* Secondary teal — highlights */
+  --brand-lime: #EAF6F5; /* Light teal background — subtle surfaces */
+  --brand-charcoal: #172B3A; /* Primary text — deep blue-grey */
+  --brand-slate: #657786; /* Secondary text — muted blue-grey */
 
   /* --- Surfaces & text -------------------------------------------------- */
-  --bg: #f5f8fb; /* main light background */
-  --bg-secondary: #eaf0f5; /* secondary light background */
-  --surface: #ffffff; /* cards, panels */
-  --surface-muted: #eaf0f5; /* subtle surface, hover */
-  --surface-elevated: #ffffff; /* popovers, dialogs */
-  --border: #dce5ed;
-  --text: #172536;
-  --text-secondary: #4f6173;
-  --text-muted: #66788a;
-  --accent-text: #35546c;
+  --bg: #F5F8FA; /* Neutral background */
+  --bg-secondary: #EAF6F5; /* Light teal background */
+  --surface: #FFFFFF; /* Cards, panels */
+  --surface-muted: #F0F4F6; /* Subtle surface, hover */
+  --surface-elevated: #FFFFFF; /* Popovers, dialogs */
+  --border: #D1D9E0;
+  --text: var(--brand-charcoal);
+  --text-secondary: var(--brand-slate);
+  --text-muted: #8B9AA6;
+  --accent-text: #32A6A0;
 
   /* --- Semantic colors --------------------------------------------------- */
-  --success: #16845b;
-  --success-soft: #e2f3ea;
-  --warning: #d99525;
-  --warning-soft: #fdf3da;
-  --error: #d84b4b;
-  --error-soft: #fbe7e7;
-  --info: #3478c7;
-  --info-soft: #e6effa;
+  --success: #059669; /* Emerald green */
+  --success-soft: #ECFDF5;
+  --warning: #D97706; /* Amber */
+  --warning-soft: #FEF3C7;
+  --error: #DC2626; /* Red */
+  --error-soft: #FEE2E2;
+  --info: #0284C7; /* Blue */
+  --info-soft: #E0F2FE;
 
   /* --- Industry accents (contextual indicators only) -------------------- */
-  --industry-grocery: #26945c;
-  --industry-fashion: #8763c5;
-  --industry-pharmacy: #397dc8;
-  --industry-cosmetics: #d66b91;
+  --industry-grocery: #059669;
+  --industry-fashion: #7C3AED;
+  --industry-pharmacy: #0284C7;
+  --industry-cosmetics: #DB2777;
 
-  /* --- Sidebar (Midnight Navy / Deep Slate workspace chrome) ------------ */
-  --sidebar-bg: #0b1325;
-  --sidebar-bg-raised: #1d374e;
-  --sidebar-text: #c1d1e0;
-  --sidebar-text-muted: #8aa9be;
-  --sidebar-border: #1d374e;
-  --sidebar-active-bg: rgb(74 110 137 / 28%);
-  --sidebar-active-text: #ffffff;
-  --sidebar-active-indicator: #c1d1e0;
+  /* --- Sidebar (Deep blue workspace chrome) ----------------------------- */
+  --sidebar-bg: var(--brand-evergreen);
+  --sidebar-bg-raised: #1D5F91;
+  --sidebar-text: #EAF6F5;
+  --sidebar-text-muted: #8B9AA6;
+  --sidebar-border: #1D5F91;
+  --sidebar-active-bg: rgb(19 138 138 / 22%);
+  --sidebar-active-text: #FFFFFF;
+  --sidebar-active-indicator: #32A6A0;
 
   /* --- Topbar ------------------------------------------------------------ */
   --topbar-height: 64px;
   --sidebar-width: 250px;
+  --sidebar-width-collapsed: 76px;
 
   /* --- Legacy aliases (kept so existing components keep working) --------- */
   --accent: var(--brand-teal);
-  --accent-soft: #eaf0f5;
+  --accent-soft: var(--brand-lime);
   --danger: var(--error);
   --danger-soft: var(--error-soft);
+  --brand-teal: var(--brand-teal); /* Self-reference for clarity */
 
   /* --- Spacing scale ------------------------------------------------------ */
   --space-1: 0.25rem;
@@ -118,54 +122,52 @@
 /* --- Dark theme ---------------------------------------------------------- */
 
 @media (prefers-color-scheme: dark) {
-  /* Only follow the OS when the user has not explicitly chosen light —
-     index.html always sets data-theme, so an explicit 'light' must win. */
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --bg: #0b1325;
-    --bg-secondary: #111d30;
-    --surface: #132136;
-    --surface-muted: #1d374e;
-    --surface-elevated: #1d374e;
-    --border: #26435e;
-    --text: #f5f8fb;
-    --text-secondary: #b6c5d2;
-    --text-muted: #8aa9be;
-    --accent-text: #a9c7dd;
-    --accent-soft: #1d374e;
-    --success-soft: #12301f;
-    --warning-soft: #33270f;
-    --error-soft: #3a1717;
-    --info-soft: #16283c;
-    --sidebar-bg: #070d1a;
-    --sidebar-bg-raised: #1d374e;
-    --sidebar-border: #1d374e;
-    --sidebar-active-bg: rgb(74 110 137 / 28%);
+    --bg: #0A1E2E;
+    --bg-secondary: #0D2638;
+    --surface: #122E44;
+    --surface-muted: #1D3F56;
+    --surface-elevated: #1D3F56;
+    --border: #2A4A62;
+    --text: #EAF6F5;
+    --text-secondary: #B8D4E0;
+    --text-muted: #8B9AA6;
+    --accent-text: #32A6A0;
+    --accent-soft: #1D3F56;
+    --success-soft: #0A2A1A;
+    --warning-soft: #2A1F0A;
+    --error-soft: #2A0A0A;
+    --info-soft: #0A1A2A;
+    --sidebar-bg: #081826;
+    --sidebar-bg-raised: #1D3F56;
+    --sidebar-border: #1D3F56;
+    --sidebar-active-bg: rgb(19 138 138 / 22%);
     --shadow: none;
   }
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0b1325;
-  --bg-secondary: #111d30;
-  --surface: #132136;
-  --surface-muted: #1d374e;
-  --surface-elevated: #1d374e;
-  --border: #26435e;
-  --text: #f5f8fb;
-  --text-secondary: #b6c5d2;
-  --text-muted: #8aa9be;
-  --accent-text: #a9c7dd;
-  --accent-soft: #1d374e;
-  --success-soft: #12301f;
-  --warning-soft: #33270f;
-  --error-soft: #3a1717;
-  --info-soft: #16283c;
-  --sidebar-bg: #070d1a;
-  --sidebar-bg-raised: #1d374e;
-  --sidebar-border: #1d374e;
-  --sidebar-active-bg: rgb(74 110 137 / 28%);
+  --bg: #0A1E2E;
+  --bg-secondary: #0D2638;
+  --surface: #122E44;
+  --surface-muted: #1D3F56;
+  --surface-elevated: #1D3F56;
+  --border: #2A4A62;
+  --text: #EAF6F5;
+  --text-secondary: #B8D4E0;
+  --text-muted: #8B9AA6;
+  --accent-text: #32A6A0;
+  --accent-soft: #1D3F56;
+  --success-soft: #0A2A1A;
+  --warning-soft: #2A1F0A;
+  --error-soft: #2A0A0A;
+  --info-soft: #0A1A2A;
+  --sidebar-bg: #081826;
+  --sidebar-bg-raised: #1D3F56;
+  --sidebar-border: #1D3F56;
+  --sidebar-active-bg: rgb(19 138 138 / 22%);
   --shadow: none;
 }
 

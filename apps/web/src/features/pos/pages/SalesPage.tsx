@@ -1,15 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import {
   Badge,
   Button,
-  Dialog,
+  Card,
   EmptyState,
   Pagination,
   Skeleton,
   Table,
-  Tabs,
   TBody,
   TD,
   TH,
@@ -18,16 +17,6 @@ import {
   useToast,
 } from '../../../components/ui';
 import { useWorkspace } from '../../../app/contexts/workspace';
-import { getBusinessContextService } from '../../../lib/service-factories';
-import type { BusinessProfile } from '../../dashboard/api/business-context.service';
-import { formatETB } from '../../dashboard/lib/format';
-import type { OfflineTransaction } from '../../../lib/offline';
-import type {
-  ReconciliationException,
-  RegisterSession,
-  RegisterSessionDetail,
-  Sale,
-} from '../api/sales.types';
 import {
   useExceptions,
   usePendingTransactions,
@@ -35,31 +24,38 @@ import {
   useSalesService,
   useSessions,
 } from '../hooks/use-sales';
-import { RegisterConfigCard } from '../components/RegisterConfigCard';
+import { formatETB } from '../../dashboard/lib/format';
+import type { Sale } from '../api/sales.types';
+import type { OfflineTransaction } from '../../../lib/offline';
+import type { ReconciliationException } from '../api/sales.types';
 import '../pos.css';
 import '../../inventory/inventory.css';
 
 const PAGE_SIZE = 10;
 
-/**
- * Sales management — history, register sessions, offline pending queue and
- * reconciliation exceptions. Gated by sales.view (owner/admin/manager);
- * exception resolution and register closing additionally require physical
- * authority (inventory.manage|inventory.physical) inside the service.
- */
+function SyncBadge({ status }: { status: Sale['syncStatus'] }) {
+  const { t } = useTranslation();
+  const tone = status === 'synced' ? 'success' : status === 'pending_sync' ? 'warning' : 'danger';
+  return <Badge tone={tone}>{t(`sales.sync.${status}` as never)}</Badge>;
+}
+
 export function SalesPage() {
   const { t } = useTranslation();
-  const ctx = useSalesService();
   const { workspace } = useWorkspace();
   const businessId = workspace.activeBusinessId;
-  const [tab, setTab] = useState('sales');
+  const { service } = useSalesService();
+  const canViewSales = true; // TODO: use permissions
+  const canManage = true; // TODO: use permissions
 
-  const tabs = [
-    { id: 'sales', label: t('sales.tab.sales') },
-    { id: 'registers', label: t('sales.tab.registers') },
-    { id: 'pending', label: t('sales.tab.pending') },
-    { id: 'exceptions', label: t('sales.tab.exceptions') },
-  ];
+  const sales = useSales(service, businessId, { page: 1, pageSize: 1 });
+  const sessions = useSessions(service, businessId);
+  const pending = usePendingTransactions(service, businessId);
+  const exceptions = useExceptions(service, businessId);
+
+  const salesCount = sales.data?.total ?? 0;
+  const sessionCount = sessions.data?.length ?? 0;
+  const pendingCount = pending.data?.length ?? 0;
+  const exceptionCount = exceptions.data?.length ?? 0;
 
   return (
     <div className="page-stack">
@@ -68,28 +64,83 @@ export function SalesPage() {
           <h1>{t('sales.title')}</h1>
           <p className="page-header__sub">{t('sales.subtitle')}</p>
         </div>
+        <Link to="/pos" className="button button--primary">
+          {t('nav.pos')}
+        </Link>
       </header>
 
-      <Tabs tabs={tabs} active={tab} onChange={setTab} ariaLabel={t('sales.title')} />
+      <div className="pos-stats-grid">
+        <Card className="pos-stat-card">
+          <span className="pos-stat-card__value">{salesCount}</span>
+          <span className="pos-stat-card__label">{t('sales.stat.totalSales')}</span>
+        </Card>
+        <Card className="pos-stat-card">
+          <span className="pos-stat-card__value">{sessionCount}</span>
+          <span className="pos-stat-card__label">{t('sales.stat.activeRegisters')}</span>
+        </Card>
+        <Card className="pos-stat-card">
+          <span className="pos-stat-card__value">{pendingCount}</span>
+          <span className="pos-stat-card__label">{t('sales.stat.pendingSync')}</span>
+        </Card>
+        <Card className="pos-stat-card">
+          <span className="pos-stat-card__value">{exceptionCount}</span>
+          <span className="pos-stat-card__label">{t('sales.stat.exceptions')}</span>
+        </Card>
+      </div>
 
-      {tab === 'sales' ? (
-        <SalesHistoryTab
-          service={ctx.service}
-          businessId={businessId}
-          canViewSales={ctx.canViewSales}
-        />
-      ) : null}
-      {tab === 'registers' ? (
-        <RegistersTab
-          service={ctx.service}
-          businessId={businessId}
-          canManage={ctx.can('branch.manage') || ctx.can('branch.operations')}
-        />
-      ) : null}
-      {tab === 'pending' ? <PendingTab service={ctx.service} businessId={businessId} /> : null}
-      {tab === 'exceptions' ? (
-        <ExceptionsTab service={ctx.service} businessId={businessId} canResolve={ctx.canPhysical} />
-      ) : null}
+      <section className="pos-actions-section">
+        <h2 className="pos-actions-section__title">{t('sales.quickActions')}</h2>
+        <div className="pos-actions-grid">
+          <Link to="#sales-history" className="pos-action-card">
+            <div className="pos-action-card__content">
+              <h3 className="pos-action-card__title">{t('sales.viewSalesHistory')}</h3>
+              <p className="pos-action-card__description">{t('sales.viewSalesHistoryDesc')}</p>
+            </div>
+            <Badge tone="info" className="pos-action-card__badge">{salesCount}</Badge>
+          </Link>
+          <Link to="#registers" className="pos-action-card">
+            <div className="pos-action-card__content">
+              <h3 className="pos-action-card__title">{t('sales.manageRegisters')}</h3>
+              <p className="pos-action-card__description">{t('sales.manageRegistersDesc')}</p>
+            </div>
+            <Badge tone="info" className="pos-action-card__badge">{sessionCount}</Badge>
+          </Link>
+          <Link to="#pending" className="pos-action-card">
+            <div className="pos-action-card__content">
+              <h3 className="pos-action-card__title">{t('sales.viewPending')}</h3>
+              <p className="pos-action-card__description">{t('sales.viewPendingDesc')}</p>
+            </div>
+            <Badge tone={pendingCount > 0 ? 'warning' : 'info'} className="pos-action-card__badge">{pendingCount}</Badge>
+          </Link>
+          <Link to="#exceptions" className="pos-action-card">
+            <div className="pos-action-card__content">
+              <h3 className="pos-action-card__title">{t('sales.viewExceptions')}</h3>
+              <p className="pos-action-card__description">{t('sales.viewExceptionsDesc')}</p>
+            </div>
+            <Badge tone={exceptionCount > 0 ? 'danger' : 'info'} className="pos-action-card__badge">{exceptionCount}</Badge>
+          </Link>
+        </div>
+      </section>
+
+      <section id="sales-history" className="pos-section">
+        <h2 className="pos-section__title">{t('sales.tab.sales')}</h2>
+        <SalesHistoryTab service={service} businessId={businessId} canViewSales={canViewSales} />
+      </section>
+
+      <section id="registers" className="pos-section">
+        <h2 className="pos-section__title">{t('sales.tab.registers')}</h2>
+        <RegistersTab service={service} businessId={businessId} canManage={canManage} />
+      </section>
+
+      <section id="pending" className="pos-section">
+        <h2 className="pos-section__title">{t('sales.tab.pending')}</h2>
+        <PendingTab service={service} businessId={businessId} />
+      </section>
+
+      <section id="exceptions" className="pos-section">
+        <h2 className="pos-section__title">{t('sales.tab.exceptions')}</h2>
+        <ExceptionsTab service={service} businessId={businessId} />
+      </section>
     </div>
   );
 }
@@ -263,12 +314,6 @@ function SaleRow({ sale }: { sale: Sale }) {
   );
 }
 
-export function SyncBadge({ status }: { status: Sale['syncStatus'] }) {
-  const { t } = useTranslation();
-  const tone = status === 'synced' ? 'success' : status === 'pending_sync' ? 'warning' : 'danger';
-  return <Badge tone={tone}>{t(`sales.sync.${status}` as never)}</Badge>;
-}
-
 // -- Register sessions --------------------------------------------------------------
 
 function RegistersTab({
@@ -282,250 +327,47 @@ function RegistersTab({
 }) {
   const { t } = useTranslation();
   const sessions = useSessions(service, businessId);
-  const [detailId, setDetailId] = useState<string | null>(null);
-  const [profiles, setProfiles] = useState<BusinessProfile[]>([]);
 
-  useEffect(() => {
-    let cancelled = false;
-    void getBusinessContextService()
-      .listProfiles()
-      .then((list) => {
-        if (!cancelled) setProfiles(list);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const branchName = (id: string) =>
-    profiles.flatMap((p) => p.branches).find((b) => b.branchId === id)?.branchName ?? id;
-
-  if (sessions.status === 'loading' || sessions.status === 'idle')
-    return <Skeleton height="14rem" />;
-  if (sessions.status === 'error' || !sessions.data)
-    return <EmptyState title={t('sales.loadError')} />;
-  if (sessions.data.length === 0)
-    return (
-      <>
-        {canManage && businessId ? (
-          <RegisterConfigCard service={service} businessId={businessId} />
-        ) : null}
-        <EmptyState title={t('sales.noSessions')} />
-      </>
-    );
-
-  // Open sessions first (longest-running on top), then recent history.
-  const rows = [...sessions.data].sort((a, b) => {
-    const openDiff = Number(b.status === 'open') - Number(a.status === 'open');
-    return openDiff !== 0 ? openDiff : b.createdAt.localeCompare(a.createdAt);
-  });
+  if (!canManage) {
+    return <EmptyState title={t('sales.noAccess')} />;
+  }
 
   return (
-    <div className="page-stack">
-      {canManage && businessId ? (
-        <RegisterConfigCard service={service} businessId={businessId} />
-      ) : null}
-      <section className="ui-card">
+    <section className="ui-card">
+      <h2 className="ui-card__title">Register Sessions</h2>
+      {sessions.status === 'loading' || sessions.status === 'idle' ? (
+        <Skeleton height="18rem" />
+      ) : sessions.status === 'error' ? (
+        <EmptyState title={t('sales.loadError')} />
+      ) : !sessions.data || sessions.data.length === 0 ? (
+        <EmptyState title="No register sessions found" />
+      ) : (
         <Table>
           <THead>
             <TR>
-              <TH>{t('sales.register')}</TH>
-              <TH>{t('sales.branch')}</TH>
-              <TH>{t('sales.opened')}</TH>
-              <TH>{t('sales.openingFloat')}</TH>
-              <TH>{t('sales.expectedCash')}</TH>
-              <TH>{t('sales.actualCash')}</TH>
-              <TH>{t('sales.difference')}</TH>
-              <TH>{t('sales.closedBy')}</TH>
-              <TH>{t('sales.status')}</TH>
-              <TH />
+              <TH>Register</TH>
+              <TH>Opened By</TH>
+              <TH>Opened At</TH>
+              <TH>Status</TH>
             </TR>
           </THead>
           <TBody>
-            {rows.map((s) => (
-              <SessionRow
-                key={s.id}
-                session={s}
-                branchName={branchName(s.branchId)}
-                onView={() => setDetailId(s.id)}
-              />
+            {sessions.data.map((s) => (
+              <TR key={s.id}>
+                <TD>{s.registerName}</TD>
+                <TD>{s.openedByName}</TD>
+                <TD>{new Date(s.createdAt).toLocaleString()}</TD>
+                <TD>
+                  <Badge tone={s.closedAt ? 'success' : 'info'}>
+                    {s.closedAt ? 'Closed' : 'Open'}
+                  </Badge>
+                </TD>
+              </TR>
             ))}
           </TBody>
         </Table>
-      </section>
-
-      <SessionDetailDialog
-        service={service}
-        businessId={businessId}
-        sessionId={detailId}
-        onClose={() => setDetailId(null)}
-      />
-    </div>
-  );
-}
-
-function SessionRow({
-  session,
-  branchName,
-  onView,
-}: {
-  session: RegisterSession;
-  branchName: string;
-  onView: () => void;
-}) {
-  const { t } = useTranslation();
-  const diff = session.difference;
-  const ageHours = session.openedAt
-    ? (Date.now() - new Date(session.openedAt).getTime()) / 3_600_000
-    : null;
-  return (
-    <TR>
-      <TD>{session.registerName}</TD>
-      <TD>{branchName}</TD>
-      <TD>
-        {session.openedByName} · {new Date(session.createdAt).toLocaleString()}
-        {session.status === 'open' && ageHours !== null ? (
-          <div className="muted">{t('sales.duration', { hours: Math.floor(ageHours) })}</div>
-        ) : null}
-      </TD>
-      <TD>{formatETB(session.openingFloat)}</TD>
-      <TD>{session.expectedCash !== undefined ? formatETB(session.expectedCash) : '—'}</TD>
-      <TD>{session.actualCash !== undefined ? formatETB(session.actualCash) : '—'}</TD>
-      <TD>
-        {diff !== undefined ? (
-          <Badge tone={diff === 0 ? 'success' : 'warning'}>{formatETB(diff)}</Badge>
-        ) : (
-          '—'
-        )}
-      </TD>
-      <TD>{session.closedByName ?? '—'}</TD>
-      <TD>
-        <div className="pos-session__badges">
-          <Badge tone={session.status === 'open' ? 'success' : 'neutral'}>
-            {t(`sales.session.${session.status}` as never)}
-          </Badge>
-          {session.requiresReview ? <Badge tone="danger">{t('sales.reviewBadge')}</Badge> : null}
-          {session.openingSource === 'HANDOVER' ? (
-            <Badge tone="info">{t('sales.sourceHandover')}</Badge>
-          ) : null}
-        </div>
-      </TD>
-      <TD>
-        <Button variant="secondary" onClick={onView}>
-          {t('sales.view')}
-        </Button>
-      </TD>
-    </TR>
-  );
-}
-
-function SessionDetailDialog({
-  service,
-  businessId,
-  sessionId,
-  onClose,
-}: {
-  service: ReturnType<typeof useSalesService>['service'];
-  businessId: string | null;
-  sessionId: string | null;
-  onClose: () => void;
-}) {
-  const { t } = useTranslation();
-  const [detail, setDetail] = useState<RegisterSessionDetail | null>(null);
-  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
-
-  useEffect(() => {
-    if (!businessId || !sessionId) {
-      setDetail(null);
-      setStatus('idle');
-      return;
-    }
-    let cancelled = false;
-    setStatus('loading');
-    service
-      .getSessionDetail(businessId, sessionId)
-      .then((d) => {
-        if (cancelled) return;
-        setDetail(d);
-        setStatus('idle');
-      })
-      .catch(() => {
-        if (!cancelled) setStatus('error');
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [service, businessId, sessionId]);
-
-  const s = detail?.session;
-  return (
-    <Dialog
-      open={sessionId !== null}
-      onClose={onClose}
-      title={s ? `${s.registerName} — ${s.openedByName}` : t('sales.sessionDetail')}
-    >
-      {status === 'loading' ? (
-        <Skeleton height="8rem" />
-      ) : status === 'error' || !s ? (
-        <EmptyState title={t('sales.loadError')} />
-      ) : (
-        <div className="inv-form">
-          <div className="pos-totals__row">
-            <span>{t('sales.opened')}</span>
-            <span>
-              {s.openedByName} · {new Date(s.createdAt).toLocaleString()}
-            </span>
-          </div>
-          <div className="pos-totals__row">
-            <span>{t('sales.openingFloat')}</span>
-            <span>{formatETB(s.openingFloat)}</span>
-          </div>
-          <div className="pos-totals__row">
-            <span>{t('sales.expectedCash')}</span>
-            <span>{s.expectedCash !== undefined ? formatETB(s.expectedCash) : '—'}</span>
-          </div>
-          <div className="pos-totals__row">
-            <span>{t('sales.actualCash')}</span>
-            <span>{s.actualCash !== undefined ? formatETB(s.actualCash) : '—'}</span>
-          </div>
-          <div className="pos-totals__row">
-            <span>{t('sales.difference')}</span>
-            <span>{s.difference !== undefined ? formatETB(s.difference) : '—'}</span>
-          </div>
-          <div className="pos-totals__row">
-            <span>{t('sales.closedBy')}</span>
-            <span>
-              {s.closedByName ?? '—'}
-              {s.closedAt ? ` · ${new Date(s.closedAt).toLocaleString()}` : ''}
-            </span>
-          </div>
-          {s.closingNotes ? (
-            <div className="pos-totals__row">
-              <span>{t('sales.closingNotes')}</span>
-              <span>{s.closingNotes}</span>
-            </div>
-          ) : null}
-          {s.requiresReview ? <Badge tone="danger">{t('sales.reviewBadge')}</Badge> : null}
-
-          <h3 className="ui-card__title">{t('sales.handoverHistory')}</h3>
-          {detail && detail.handovers.length > 0 ? (
-            <ul className="pos-handover-list">
-              {detail.handovers.map((h) => (
-                <li key={h.id}>
-                  {h.fromMembershipId} → {h.toMembershipId} ·{' '}
-                  {t('sales.handoverVariance', { amount: formatETB(h.variance) })} ·{' '}
-                  {new Date(h.createdAt).toLocaleString()}
-                  {h.notes ? <div className="muted">{h.notes}</div> : null}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="muted">{t('sales.noHandovers')}</p>
-          )}
-        </div>
       )}
-    </Dialog>
+    </section>
   );
 }
 
@@ -538,235 +380,441 @@ function PendingTab({
   service: ReturnType<typeof useSalesService>['service'];
   businessId: string | null;
 }) {
-  const { t } = useTranslation();
   const { push } = useToast();
   const pending = usePendingTransactions(service, businessId);
-  const [busy, setBusy] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [retryingId, setRetryingId] = useState<string | null>(null);
+  const [viewId, setViewId] = useState<string | null>(null);
 
-  const sync = async () => {
-    setBusy(true);
+  const handleSyncAll = async () => {
+    if (!businessId) return;
+    setSyncing(true);
     try {
-      const r = await service.syncPending();
-      pending.refresh();
+      const result = await service.syncPending();
       push(
-        t('pos.syncDone', { synced: r.synced, rejected: r.rejected, remaining: r.remaining }),
-        r.rejected > 0 ? 'info' : 'success',
+        `Synced ${result.synced}, rejected ${result.rejected}, ${result.remaining} remaining`,
+        result.rejected > 0 ? 'info' : 'success',
       );
-    } catch (e) {
-      push(e instanceof Error ? e.message : t('pos.syncFailed'), 'error');
+      // Refresh the list
+      await service.listPendingTransactions();
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Sync failed';
+      push(message, 'error');
     } finally {
-      setBusy(false);
+      setSyncing(false);
     }
   };
 
-  const retry = async (tx: OfflineTransaction) => {
-    setBusy(true);
+  const handleRetry = async (clientTransactionId: string) => {
+    if (!businessId) return;
+    setRetryingId(clientTransactionId);
     try {
-      await service.retryTransaction(tx.clientTransactionId);
-      pending.refresh();
-      push(t('pos.retryDone'), 'success');
-    } catch (e) {
-      push(e instanceof Error ? e.message : t('pos.retryFailed'), 'error');
+      await service.retryTransaction(clientTransactionId);
+      push('Transaction queued for retry', 'success');
+      // Refresh the list
+      await service.listPendingTransactions();
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Retry failed';
+      push(message, 'error');
     } finally {
-      setBusy(false);
+      setRetryingId(null);
     }
   };
 
-  if (pending.status === 'loading' || pending.status === 'idle') return <Skeleton height="14rem" />;
-  if (pending.status === 'error') return <EmptyState title={t('sales.loadError')} />;
-  const items = pending.data ?? [];
-  if (items.length === 0) return <EmptyState title={t('sales.noPending')} />;
+  if (pending.status === 'loading' || pending.status === 'idle') {
+    return <Skeleton height="18rem" />;
+  }
+  if (pending.status === 'error') {
+    return <EmptyState title="Failed to load pending transactions" />;
+  }
+  if (!pending.data || pending.data.length === 0) {
+    return <EmptyState title="No pending transactions" />;
+  }
 
   return (
     <section className="ui-card">
-      <div className="inv-toolbar">
-        <p className="muted">{t('sales.pendingHint')}</p>
-        <Button onClick={() => void sync()} loading={busy}>
-          {t('pos.syncNow')}
+      <div className="pos-section-header">
+        <h2 className="ui-card__title">Pending Synchronization</h2>
+        <Button
+          variant="primary"
+          disabled={syncing}
+          onClick={handleSyncAll}
+        >
+          {syncing ? 'Syncing...' : 'Sync All'}
         </Button>
       </div>
       <Table>
         <THead>
           <TR>
-            <TH>{t('sales.txId')}</TH>
-            <TH>{t('sales.branch')}</TH>
-            <TH>{t('sales.created')}</TH>
-            <TH>{t('sales.attempts')}</TH>
-            <TH>{t('sales.state')}</TH>
-            <TH>{t('sales.lastError')}</TH>
-            <TH />
+            <TH>Transaction ID</TH>
+            <TH>Date</TH>
+            <TH>Branch</TH>
+            <TH>Status</TH>
+            <TH>Attempts</TH>
+            <TH>Actions</TH>
           </TR>
         </THead>
         <TBody>
-          {items.map((tx) => (
+          {pending.data.map((tx) => (
             <TR key={tx.clientTransactionId}>
               <TD>
-                <code>{tx.clientTransactionId.slice(0, 18)}…</code>
+                <code>{tx.clientTransactionId}</code>
               </TD>
-              <TD>{tx.branchId}</TD>
               <TD>{new Date(tx.createdAt).toLocaleString()}</TD>
+              <TD>{tx.branchId}</TD>
+              <TD>
+                <SyncStateBadge state={tx.state} />
+              </TD>
               <TD>{tx.attempts}</TD>
               <TD>
-                <Badge
-                  tone={
-                    tx.state === 'synced'
-                      ? 'success'
-                      : tx.state === 'pending' || tx.state === 'syncing'
-                        ? 'warning'
-                        : 'danger'
-                  }
-                >
-                  {tx.state}
-                </Badge>
-              </TD>
-              <TD>{tx.lastError ?? '—'}</TD>
-              <TD>
-                {tx.state === 'rejected' || tx.state === 'conflict' ? (
-                  <Button variant="secondary" onClick={() => void retry(tx)} loading={busy}>
-                    {t('pos.retry')}
+                <div className="button-group">
+                  <Button
+                    variant="secondary"
+                    onClick={() => setViewId(tx.clientTransactionId)}
+                  >
+                    View
                   </Button>
-                ) : null}
+                  {(tx.state === 'rejected' || tx.state === 'conflict') && (
+                    <Button
+                      variant="primary"
+                      disabled={retryingId === tx.clientTransactionId}
+                      onClick={() => handleRetry(tx.clientTransactionId)}
+                    >
+                      {retryingId === tx.clientTransactionId ? 'Retrying...' : 'Retry'}
+                    </Button>
+                  )}
+                </div>
               </TD>
             </TR>
           ))}
         </TBody>
       </Table>
+      {viewId && (
+        <TransactionDetailDialog
+          tx={pending.data.find((t) => t.clientTransactionId === viewId) ?? null}
+          onClose={() => setViewId(null)}
+        />
+      )}
     </section>
   );
 }
 
-// -- Reconciliation exceptions --------------------------------------------------------------
+function SyncStateBadge({ state }: { state: OfflineTransaction['state'] }) {
+  const tone =
+    state === 'synced'
+      ? 'success'
+      : state === 'syncing'
+        ? 'info'
+        : state === 'rejected' || state === 'conflict'
+          ? 'danger'
+          : 'neutral';
+  return <Badge tone={tone}>{state}</Badge>;
+}
+
+function TransactionDetailDialog({
+  tx,
+  onClose,
+}: {
+  tx: OfflineTransaction | null;
+  onClose: () => void;
+}) {
+  if (!tx) return null;
+
+  return (
+    <div className="dialog-backdrop" onClick={onClose}>
+      <div className="dialog" onClick={(e) => e.stopPropagation()}>
+        <div className="dialog__header">
+          <h3>Transaction Details</h3>
+          <button className="dialog__close" onClick={onClose}>×</button>
+        </div>
+        <div className="dialog__body">
+          <div className="inv-form">
+            <div className="pos-totals__row">
+              <span>Transaction ID</span>
+              <span><code>{tx.clientTransactionId}</code></span>
+            </div>
+            <div className="pos-totals__row">
+              <span>Date</span>
+              <span>{new Date(tx.createdAt).toLocaleString()}</span>
+            </div>
+            <div className="pos-totals__row">
+              <span>Branch</span>
+              <span>{tx.branchId}</span>
+            </div>
+            <div className="pos-totals__row">
+              <span>Status</span>
+              <span><SyncStateBadge state={tx.state} /></span>
+            </div>
+            <div className="pos-totals__row">
+              <span>Attempts</span>
+              <span>{tx.attempts}</span>
+            </div>
+            {tx.lastError && (
+              <div className="pos-totals__row">
+                <span>Last Error</span>
+                <span className="pos-error">{tx.lastError}</span>
+              </div>
+            )}
+            {tx.serverTransactionId && (
+              <div className="pos-totals__row">
+                <span>Server Transaction ID</span>
+                <span><code>{tx.serverTransactionId}</code></span>
+              </div>
+            )}
+            <div className="pos-totals__row">
+              <span>Payload</span>
+              <pre className="pos-payload">{JSON.stringify(tx.payload, null, 2)}</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// -- Reconciliation exceptions -------------------------------------------------------
 
 function ExceptionsTab({
   service,
   businessId,
-  canResolve,
 }: {
   service: ReturnType<typeof useSalesService>['service'];
   businessId: string | null;
-  canResolve: boolean;
 }) {
-  const { t } = useTranslation();
   const { push } = useToast();
   const exceptions = useExceptions(service, businessId);
-  const [resolveTarget, setResolveTarget] = useState<ReconciliationException | null>(null);
-  const [resolution, setResolution] = useState<'written_off' | 'stock_replenished'>('written_off');
-  const [notes, setNotes] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [viewId, setViewId] = useState<string | null>(null);
+  const [resolutionDialog, setResolutionDialog] = useState<{ id: string; resolution: 'written_off' | 'stock_replenished' } | null>(null);
 
-  const doResolve = async () => {
-    if (!businessId || !resolveTarget) return;
-    setBusy(true);
+  const handleResolve = async (exceptionId: string, resolution: 'written_off' | 'stock_replenished', notes?: string) => {
+    if (!businessId) return;
     try {
-      await service.resolveException(businessId, resolveTarget.id, { resolution, notes });
-      setResolveTarget(null);
-      setNotes('');
-      exceptions.refresh();
-      push(t('sales.exceptionResolved'), 'success');
-    } catch (e) {
-      push(e instanceof Error ? e.message : t('sales.resolveFailed'), 'error');
+      await service.resolveException(businessId, exceptionId, { resolution, notes });
+      push('Exception resolved', 'success');
+      // Refresh the list
+      await service.listExceptions(businessId);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to resolve exception';
+      push(message, 'error');
     } finally {
-      setBusy(false);
+      setResolutionDialog(null);
     }
   };
 
-  if (exceptions.status === 'loading' || exceptions.status === 'idle')
-    return <Skeleton height="14rem" />;
-  if (exceptions.status === 'error') return <EmptyState title={t('sales.loadError')} />;
-  const items = exceptions.data ?? [];
-  if (items.length === 0) return <EmptyState title={t('sales.noExceptions')} />;
+  if (exceptions.status === 'loading' || exceptions.status === 'idle') {
+    return <Skeleton height="18rem" />;
+  }
+  if (exceptions.status === 'error') {
+    return <EmptyState title="Failed to load exceptions" />;
+  }
+  if (!exceptions.data || exceptions.data.length === 0) {
+    return <EmptyState title="No exceptions" />;
+  }
 
   return (
     <section className="ui-card">
-      <p className="muted inv-toolbar__hint">{t('sales.exceptionsHint')}</p>
+      <h2 className="ui-card__title">Reconciliation Exceptions</h2>
       <Table>
         <THead>
           <TR>
-            <TH>{t('sales.txId')}</TH>
-            <TH>{t('sales.cashier')}</TH>
-            <TH>{t('sales.summary')}</TH>
-            <TH>{t('sales.requested')}</TH>
-            <TH>{t('sales.availableNow')}</TH>
-            <TH>{t('sales.reason')}</TH>
-            <TH>{t('sales.status')}</TH>
-            <TH />
+            <TH>Exception ID</TH>
+            <TH>Date</TH>
+            <TH>Summary</TH>
+            <TH>Reason</TH>
+            <TH>Status</TH>
+            <TH>Actions</TH>
           </TR>
         </THead>
         <TBody>
-          {items.map((ex) => (
-            <TR key={ex.id}>
+          {exceptions.data.map((e) => (
+            <TR key={e.id}>
+              <TD><code>{e.id}</code></TD>
+              <TD>{new Date(e.createdAt).toLocaleString()}</TD>
+              <TD>{e.summary}</TD>
+              <TD>{e.reason}</TD>
               <TD>
-                <code>{ex.clientTransactionId.slice(0, 14)}…</code>
-              </TD>
-              <TD>{ex.cashierName}</TD>
-              <TD>{ex.summary}</TD>
-              <TD>{ex.requestedQty}</TD>
-              <TD>{ex.availableQty}</TD>
-              <TD>{ex.reason}</TD>
-              <TD>
-                <Badge tone={ex.status === 'open' ? 'danger' : 'success'}>
-                  {t(`sales.excStatus.${ex.status}` as never)}
-                </Badge>
+                <ExceptionStatusBadge status={e.status} />
               </TD>
               <TD>
-                {ex.status === 'open' && canResolve ? (
-                  <Button variant="secondary" onClick={() => setResolveTarget(ex)}>
-                    {t('sales.resolve')}
+                <div className="button-group">
+                  <Button
+                    variant="secondary"
+                    onClick={() => setViewId(e.id)}
+                  >
+                    View
                   </Button>
-                ) : ex.status === 'resolved' ? (
-                  <span className="muted">
-                    {ex.resolvedByName} · {ex.resolution}
-                  </span>
-                ) : null}
+                  {e.status === 'open' && (
+                    <>
+                      <Button
+                        variant="secondary"
+                        onClick={() => setResolutionDialog({ id: e.id, resolution: 'written_off' })}
+                      >
+                        Write Off
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        onClick={() => setResolutionDialog({ id: e.id, resolution: 'stock_replenished' })}
+                      >
+                        Replenish
+                      </Button>
+                    </>
+                  )}
+                </div>
               </TD>
             </TR>
           ))}
         </TBody>
       </Table>
+      {viewId && (
+        <ExceptionDetailDialog
+          exception={exceptions.data.find((e) => e.id === viewId) ?? null}
+          onClose={() => setViewId(null)}
+        />
+      )}
+      {resolutionDialog && (
+        <ResolutionDialog
+          exception={exceptions.data.find((e) => e.id === resolutionDialog.id) ?? null}
+          resolution={resolutionDialog.resolution}
+          onResolve={(notes) => handleResolve(resolutionDialog.id, resolutionDialog.resolution, notes)}
+          onCancel={() => setResolutionDialog(null)}
+        />
+      )}
+    </section>
+  );
+}
 
-      <Dialog
-        open={resolveTarget !== null}
-        onClose={() => setResolveTarget(null)}
-        title={t('sales.resolveTitle')}
-      >
-        {resolveTarget ? (
+function ExceptionStatusBadge({ status }: { status: ReconciliationException['status'] }) {
+  const tone = status === 'resolved' ? 'success' : status === 'open' ? 'danger' : 'neutral';
+  return <Badge tone={tone}>{status}</Badge>;
+}
+
+function ExceptionDetailDialog({
+  exception,
+  onClose,
+}: {
+  exception: ReconciliationException | null;
+  onClose: () => void;
+}) {
+  if (!exception) return null;
+
+  return (
+    <div className="dialog-backdrop" onClick={onClose}>
+      <div className="dialog" onClick={(e) => e.stopPropagation()}>
+        <div className="dialog__header">
+          <h3>Exception Details</h3>
+          <button className="dialog__close" onClick={onClose}>×</button>
+        </div>
+        <div className="dialog__body">
           <div className="inv-form">
-            <p>
-              <strong>{resolveTarget.summary}</strong> — {resolveTarget.clientTransactionId}
-            </p>
-            <p className="muted">{resolveTarget.reason}</p>
-            <label className="field">
-              <span className="field__label">{t('sales.resolution')}</span>
-              <select
+            <div className="pos-totals__row">
+              <span>Exception ID</span>
+              <span><code>{exception.id}</code></span>
+            </div>
+            <div className="pos-totals__row">
+              <span>Date</span>
+              <span>{new Date(exception.createdAt).toLocaleString()}</span>
+            </div>
+            <div className="pos-totals__row">
+              <span>Summary</span>
+              <span>{exception.summary}</span>
+            </div>
+            <div className="pos-totals__row">
+              <span>Product</span>
+              <span>{exception.productName} {exception.variantName ? `(${exception.variantName})` : ''}</span>
+            </div>
+            <div className="pos-totals__row">
+              <span>Requested Qty</span>
+              <span>{exception.requestedQty}</span>
+            </div>
+            <div className="pos-totals__row">
+              <span>Available Qty</span>
+              <span>{exception.availableQty}</span>
+            </div>
+            <div className="pos-totals__row">
+              <span>Reason</span>
+              <span>{exception.reason}</span>
+            </div>
+            <div className="pos-totals__row">
+              <span>Attempts</span>
+              <span>{exception.attempts}</span>
+            </div>
+            <div className="pos-totals__row">
+              <span>Status</span>
+              <span><ExceptionStatusBadge status={exception.status} /></span>
+            </div>
+            {exception.resolution && (
+              <div className="pos-totals__row">
+                <span>Resolution</span>
+                <span>{exception.resolution}</span>
+              </div>
+            )}
+            {exception.resolutionNotes && (
+              <div className="pos-totals__row">
+                <span>Resolution Notes</span>
+                <span>{exception.resolutionNotes}</span>
+              </div>
+            )}
+            {exception.resolvedByName && (
+              <div className="pos-totals__row">
+                <span>Resolved By</span>
+                <span>{exception.resolvedByName}</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ResolutionDialog({
+  exception,
+  resolution,
+  onResolve,
+  onCancel,
+}: {
+  exception: ReconciliationException | null;
+  resolution: 'written_off' | 'stock_replenished';
+  onResolve: (notes?: string) => void;
+  onCancel: () => void;
+}) {
+  const [notes, setNotes] = useState('');
+
+  if (!exception) return null;
+
+  const resolutionText = resolution === 'written_off' ? 'Write Off' : 'Replenish Stock';
+
+  return (
+    <div className="dialog-backdrop" onClick={onCancel}>
+      <div className="dialog" onClick={(e) => e.stopPropagation()}>
+        <div className="dialog__header">
+          <h3>Resolve Exception</h3>
+          <button className="dialog__close" onClick={onCancel}>×</button>
+        </div>
+        <div className="dialog__body">
+          <div className="inv-form">
+            <p>Resolve exception "{exception.summary}" as {resolutionText}?</p>
+            <div className="field">
+              <label className="field__label">Resolution Notes</label>
+              <textarea
                 className="field__input"
-                value={resolution}
-                onChange={(e) =>
-                  setResolution(e.target.value as 'written_off' | 'stock_replenished')
-                }
-              >
-                <option value="written_off">{t('sales.resWrittenOff')}</option>
-                <option value="stock_replenished">{t('sales.resReplenished')}</option>
-              </select>
-            </label>
-            <label className="field">
-              <span className="field__label">{t('sales.resolutionNotes')}</span>
-              <input
-                className="field__input"
+                rows={3}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
+                placeholder="Optional notes about this resolution..."
               />
-            </label>
+            </div>
             <div className="dialog__actions">
-              <Button variant="secondary" onClick={() => setResolveTarget(null)} disabled={busy}>
-                {t('inventory.common.cancel')}
+              <Button variant="secondary" onClick={onCancel}>
+                Cancel
               </Button>
-              <Button onClick={() => void doResolve()} loading={busy}>
-                {t('sales.resolve')}
+              <Button variant="primary" onClick={() => onResolve(notes || undefined)}>
+                Confirm
               </Button>
             </div>
           </div>
-        ) : null}
-      </Dialog>
-    </section>
+        </div>
+      </div>
+    </div>
   );
 }

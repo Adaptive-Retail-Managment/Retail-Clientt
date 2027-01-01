@@ -510,6 +510,14 @@ export class ApiSalesService implements SalesService {
     }
   }
 
+  async voidSale(businessId: string, saleId: string, reason: string): Promise<Sale> {
+    const result = await this.post<ApiSale>(
+      `${base(businessId)}/sales/${saleId}/void`,
+      { reason },
+    );
+    return toSale(result);
+  }
+
   async resetDemoData(): Promise<void> {
     throw new Error('resetDemoData is only available in Demo Mode');
   }

@@ -1,11 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { BusinessContextService, BusinessProfile } from '../api/business-context.service';
 import type {
-  ActivityItem,
   DashboardService,
   DashboardSummary,
-  ModuleDescriptor,
-  SalesPoint,
+  RecentSale,
 } from '../api/dashboard.service';
 
 export type DashboardStatus = 'loading' | 'ready' | 'error';
@@ -14,11 +12,8 @@ export interface DashboardData {
   status: DashboardStatus;
   profile: BusinessProfile | null;
   summary: DashboardSummary | null;
-  salesSeries: SalesPoint[];
-  activity: ActivityItem[];
-  modules: ModuleDescriptor[];
-  /** True when any section returned no data (distinct from hard failure). */
-  hasEmptySections: boolean;
+  /** null = the request failed (distinct from a genuinely empty list). */
+  recentSales: RecentSale[] | null;
 }
 
 interface UseDashboardOptions {
@@ -33,13 +28,19 @@ interface UseDashboardOptions {
 }
 
 /**
- * Loads the dashboard for the ACTIVE WORKSPACE business/branch — the same
+ * Loads the Overview for the ACTIVE WORKSPACE business/branch — the same
  * selection the topbar switcher and every other module use. There is no
  * fallback to an arbitrary business: a null businessId yields an empty,
  * ready state so the page can show an honest "no workspace" prompt.
  *
- * Sections load independently so one failure doesn't blank the page; a
- * total failure surfaces as status 'error'.
+ * Stability rules:
+ * - Exactly two service calls per load (summary + recent sales) — no
+ *   chart/activity/module fetches the Overview no longer renders.
+ * - Previous data stays on screen while a reload (branch switch, retry)
+ *   is in flight; states are only replaced when fresh data arrives, so
+ *   the UI never flashes back to a skeleton.
+ * - 'loading' is only reported before the FIRST successful resolution —
+ *   later failures keep the last good data instead of error-flashing.
  */
 export function useDashboard({
   businessContext,
@@ -50,25 +51,25 @@ export function useDashboard({
 }: UseDashboardOptions): DashboardData {
   const [profile, setProfile] = useState<BusinessProfile | null>(null);
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
-  const [salesSeries, setSalesSeries] = useState<SalesPoint[]>([]);
-  const [activity, setActivity] = useState<ActivityItem[]>([]);
-  const [modules, setModules] = useState<ModuleDescriptor[]>([]);
+  const [recentSales, setRecentSales] = useState<RecentSale[] | null>(null);
   const [status, setStatus] = useState<DashboardStatus>('loading');
+  // True once any load has resolved — gates the full-page loading/error
+  // states so refetches never blank the dashboard.
+  const resolvedRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
 
     async function load() {
       if (!businessId) {
+        resolvedRef.current = false;
         setProfile(null);
         setSummary(null);
-        setSalesSeries([]);
-        setActivity([]);
-        setModules([]);
+        setRecentSales(null);
         setStatus('ready');
         return;
       }
-      setStatus('loading');
+      if (!resolvedRef.current) setStatus('loading');
       try {
         const base = await businessContext.getContext(businessId);
         if (cancelled) return;
@@ -82,25 +83,34 @@ export function useDashboard({
         const ctx: BusinessProfile = active
           ? { ...base, branchId: active.branchId, branchName: active.branchName }
           : base;
-        setProfile(ctx);
 
-        const [sum, series, acts, mods] = await Promise.allSettled([
+        const [sum, sales] = await Promise.allSettled([
           dashboard.getSummary(ctx),
-          dashboard.getSalesSeries(ctx, 14),
-          dashboard.getRecentActivity(ctx),
-          dashboard.getModules(),
+          dashboard.getRecentSales(ctx),
         ]);
         if (cancelled) return;
 
+        // Commit profile + metrics together so the header and cards can
+        // never disagree about which business/branch the numbers belong to.
+        setProfile(ctx);
         setSummary(sum.status === 'fulfilled' ? sum.value : null);
-        setSalesSeries(series.status === 'fulfilled' ? series.value : []);
-        setActivity(acts.status === 'fulfilled' ? acts.value : []);
-        setModules(mods.status === 'fulfilled' ? mods.value : []);
+        setRecentSales(sales.status === 'fulfilled' ? sales.value : null);
 
-        const allFailed = [sum, series, acts].every((r) => r.status === 'rejected');
-        setStatus(allFailed ? 'error' : 'ready');
+        const firstLoad = !resolvedRef.current;
+        resolvedRef.current = true;
+        if (firstLoad && sum.status === 'rejected' && sales.status === 'rejected') {
+          setStatus('error');
+        } else {
+          setStatus('ready');
+        }
       } catch {
-        if (!cancelled) setStatus('error');
+        if (cancelled) return;
+        if (!resolvedRef.current) {
+          resolvedRef.current = true;
+          setStatus('error');
+        }
+        // After a successful load a failed refetch keeps the last good
+        // data on screen — no error flash on transient failures.
       }
     }
 
@@ -110,10 +120,5 @@ export function useDashboard({
     };
   }, [businessContext, dashboard, businessId, branchId, reloadToken]);
 
-  const hasEmptySections =
-    status === 'ready' &&
-    businessId !== null &&
-    (summary === null || salesSeries.length === 0 || activity.length === 0 || modules.length === 0);
-
-  return { status, profile, summary, salesSeries, activity, modules, hasEmptySections };
+  return { status, profile, summary, recentSales };
 }

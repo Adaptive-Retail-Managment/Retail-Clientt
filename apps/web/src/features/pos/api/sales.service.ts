@@ -94,6 +94,8 @@ export interface SalesService {
   checkout(businessId: string, input: CheckoutInput): Promise<CheckoutResult>;
   listSales(businessId: string, query?: SaleQuery): Promise<SalePage>;
   getSale(businessId: string, saleId: string): Promise<Sale | null>;
+  /** Void a completed sale and restore stock (sales.view+) */
+  voidSale(businessId: string, saleId: string, reason: string): Promise<Sale>;
   /** Demo only: wipe sales-domain records and reseed fixtures. */
   resetDemoData(): Promise<void>;
 

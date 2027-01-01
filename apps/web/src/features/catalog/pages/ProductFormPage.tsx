@@ -24,6 +24,7 @@ import { pharmacyFieldVisible, pharmacyVariantAxis } from '../api/pharmacy-form'
 import { cosmeticsFieldVisible, cosmeticsVariantAxis } from '../api/cosmetics-form';
 import { isBrandRelevantToIndustry } from '../api/brand-reference';
 import type { CatalogService } from '../api/catalog.service';
+import type { Product } from '../api/catalog.types';
 import type {
   AttributeDefRef,
   BrandReference,
@@ -82,8 +83,6 @@ interface VariantRow {
   sku: string;
   sellingPrice: string;
   costPrice: string;
-  /** Initial stock quantity for this variant */
-  initialStock: string;
   /** 'archived' rows stay on the product but are not sellable. */
   status: ProductStatus;
   /** Free-form "key=value; key=value" attributes, parsed on submit. */
@@ -96,7 +95,6 @@ function newVariantRow(patch?: Partial<VariantRow>): VariantRow {
     sku: '',
     sellingPrice: '',
     costPrice: '',
-    initialStock: '',
     status: 'active',
     attributes: '',
     ...patch,
@@ -119,8 +117,6 @@ interface FormState {
   isPerishable: boolean;
   shelfLifeDays: string;
   reorderLevel: string;
-  /** Initial stock quantity for the product (only used in create mode) */
-  initialStock: string;
   variants: VariantRow[];
   /** Industry-specific attributes (string values). */
   attributes: Record<string, string>;
@@ -148,7 +144,6 @@ function createEmptyForm(): FormState {
     isPerishable: false,
     shelfLifeDays: '',
     reorderLevel: '',
-    initialStock: '',
     variants: [],
     attributes: {},
   };
@@ -198,6 +193,12 @@ function splitAttrValues(value: string | undefined): string[] {
 
 interface ProductFormPageProps {
   service?: CatalogService;
+  /** Edit target when rendered outside a route (e.g. inside a dialog). */
+  productId?: string;
+  /** Dialog-embedded mode: no page header; save/cancel go through callbacks. */
+  embedded?: boolean;
+  onCancel?: () => void;
+  onSaved?: (product: Product, mode: 'created' | 'updated') => void;
 }
 
 /**
@@ -209,18 +210,26 @@ type FormPhase = 'quick-start' | 'step-1' | 'step-2' | 'step-3' | 'review';
  * Product create/edit form — redesigned 3-step industry-aware workflow.
  *
  * Step 1: Product Information (name, category, product type, brand, description)
- * Step 2: Variants, Pricing & Stock (variants toggle, pricing, opening stock)
+ * Step 2: Variants, Pricing & Inventory attributes (variants toggle, pricing,
+ *         perishable/shelf-life, reorder level)
  * Step 3: Review & Save (summary, save actions)
  *
  * The template picker is an optional Quick Start before Step 1.
- * Stock creation remains in the receiving workflow - the form only captures
- * initial quantity for the receiving page.
+ * Creating a product never creates stock — receiving/opening stock is a
+ * separate Stock Operations concern.
  */
-export function ProductFormPage({ service = getCatalogService() }: ProductFormPageProps) {
+export function ProductFormPage({
+  service = getCatalogService(),
+  productId: productIdProp,
+  embedded = false,
+  onCancel,
+  onSaved,
+}: ProductFormPageProps) {
   const { t } = useTranslation();
   const catT = useCatalogT();
   const navigate = useNavigate();
-  const { productId } = useParams<{ productId: string }>();
+  const params = useParams<{ productId: string }>();
+  const productId = productIdProp ?? params.productId;
   const isEdit = Boolean(productId);
   const { workspace } = useWorkspace();
   const { can } = useActivePermissions();
@@ -513,7 +522,6 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
           false,
         shelfLifeDays: product.shelfLifeDays !== undefined ? String(product.shelfLifeDays) : '',
         reorderLevel: product.reorderLevel !== undefined ? String(product.reorderLevel) : '',
-        initialStock: '',
         variants: product.variants
           .filter((v) => !v.isDefault)
           .map((v) => ({
@@ -522,7 +530,6 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
             sku: v.sku,
             sellingPrice: v.sellingPrice !== undefined ? String(v.sellingPrice) : '',
             costPrice: v.costPrice !== undefined ? String(v.costPrice) : '',
-            initialStock: '',
             status: v.status,
             attributes: attrsToText(v.attributes),
           })),
@@ -584,7 +591,6 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
           sku: suggestSku(`${form.name}-${variantName}`),
           sellingPrice: form.sellingPrice,
           costPrice: form.costPrice,
-          initialStock: '',
           attributes: attrsToText(attrs),
         });
       })
@@ -707,10 +713,6 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
     if (reorderLevelError && form.reorderLevel.trim())
       next.reorderLevel = t(reorderLevelError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
 
-    const initialStockError = validateNumber(form.initialStock, 0, undefined, true);
-    if (initialStockError && form.initialStock.trim())
-      next.initialStock = t(initialStockError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
-
     if (
       variantsEnabled &&
       form.variants.some(
@@ -733,10 +735,6 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
           const vSellError = validateNumber(v.sellingPrice, 0, undefined, false);
           if (vSellError && v.sellingPrice.trim()) {
             next[`variant-${idx}-sellingPrice`] = t(vSellError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
-          }
-          const vStockError = validateNumber(v.initialStock, 0, undefined, true);
-          if (vStockError && v.initialStock.trim()) {
-            next[`variant-${idx}-initialStock`] = t(vStockError as any); // eslint-disable-line @typescript-eslint/no-explicit-any
           }
         }
       });
@@ -769,7 +767,11 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
       if (isEdit && productId) {
         const saved = await service.updateProduct(businessId, productId, input);
         push(t('catalog.toast.updated', { name: saved.name }), 'success');
-        navigate(`/app/products-inventory/catalogue/${saved.id}`);
+        if (onSaved) {
+          onSaved(saved, 'updated');
+        } else {
+          navigate(`/app/products-inventory/catalogue/${saved.id}`);
+        }
       } else {
         const saved = await service.createProduct(businessId, input);
         push(t('catalog.toast.created', { name: saved.name }), 'success');
@@ -788,15 +790,12 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
           setErrors({});
           setPhase('step-1');
           setSaving(false);
+        } else if (onSaved) {
+          onSaved(saved, 'created');
         } else {
-          // Navigate to receiving page for new products
-          // The receiving page will handle creating the stock receipt
-          const initialStock = num(form.initialStock);
-          navigate(
-            `/app/products-inventory/receiving?productId=${saved.id}${
-              saved.variants[0]?.id ? `&variantId=${saved.variants[0]?.id}` : ''
-            }${initialStock ? `&initialQuantity=${initialStock}` : ''}`,
-          );
+          // Product creation never creates stock — open the record so the
+          // user can review it; receiving happens in Stock Operations.
+          navigate(`/app/products-inventory/catalogue/${saved.id}`);
         }
       }
     } catch (error) {
@@ -827,6 +826,8 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
     setPhase(step);
   };
 
+  const handleCancel = onCancel ?? (() => navigate('/app/products-inventory/catalogue'));
+
   if (!canManage) {
     return (
       <EmptyState
@@ -851,7 +852,7 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
       <EmptyState
         title={t('catalog.form.notFound')}
         action={
-          <Button variant="secondary" onClick={() => navigate('/app/products-inventory/catalogue')}>
+          <Button variant="secondary" onClick={handleCancel}>
             {t('catalog.form.backToList')}
           </Button>
         }
@@ -890,40 +891,42 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
   ];
 
   return (
-    <div className="catalog-form">
-      <header className="page-header">
-        <div>
-          <h1>{isEdit ? t('catalog.form.editTitle') : t('catalog.form.createTitle')}</h1>
-          <p className="page-header__sub">
-            {isEdit ? product?.name : t('catalog.form.createSubtitle')}
-          </p>
-        </div>
-        <div className="page-header__actions">
-          <Button variant="secondary" onClick={() => navigate('/app/products-inventory/catalogue')}>
-            {t('catalog.form.cancel')}
-          </Button>
-          {phase === 'step-3' ? (
-            <>
-              <Button
-                variant="secondary"
-                loading={saving}
-                disabled={!input}
-                onClick={() => save(true)}
-              >
-                {t('catalog.form.saveAndAddAnother')}
-              </Button>
-              <Button
-                variant="primary"
-                loading={saving}
-                disabled={!input}
-                onClick={() => save(false)}
-              >
-                {isEdit ? t('catalog.form.save') : t('catalog.form.create')}
-              </Button>
-            </>
-          ) : null}
-        </div>
-      </header>
+    <div className={`catalog-form${embedded ? ' catalog-form--embedded' : ''}`}>
+      {!embedded ? (
+        <header className="page-header">
+          <div>
+            <h1>{isEdit ? t('catalog.form.editTitle') : t('catalog.form.createTitle')}</h1>
+            <p className="page-header__sub">
+              {isEdit ? product?.name : t('catalog.form.createSubtitle')}
+            </p>
+          </div>
+          <div className="page-header__actions">
+            <Button variant="secondary" onClick={handleCancel}>
+              {t('catalog.form.cancel')}
+            </Button>
+            {phase === 'step-3' ? (
+              <>
+                <Button
+                  variant="secondary"
+                  loading={saving}
+                  disabled={!input}
+                  onClick={() => save(true)}
+                >
+                  {t('catalog.form.saveAndAddAnother')}
+                </Button>
+                <Button
+                  variant="primary"
+                  loading={saving}
+                  disabled={!input}
+                  onClick={() => save(false)}
+                >
+                  {isEdit ? t('catalog.form.save') : t('catalog.form.create')}
+                </Button>
+              </>
+            ) : null}
+          </div>
+        </header>
+      ) : null}
 
       {phase === 'quick-start' ? (
         <ProductPicker
@@ -1165,17 +1168,6 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                 <h2 className="form-section__title">{t('catalog.form.sectionInventory')}</h2>
                 <p className="form-section__empty">{t('catalog.form.noStockNote')}</p>
                 <div className="form-grid">
-                  {!isEdit ? (
-                    <TextField
-                      label={t('catalog.form.initialStock')}
-                      type="number"
-                      min="0"
-                      step="1"
-                      value={form.initialStock}
-                      onChange={(e) => set('initialStock', e.target.value)}
-                      hint={t('catalog.form.initialStockHint')}
-                    />
-                  ) : null}
                   {industry !== 'fashion' ? (
                     <label className="field field--checkbox">
                       <input
@@ -1337,20 +1329,6 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                                 value={v.costPrice}
                                 onChange={(e) => updateVariant(i, { costPrice: e.target.value })}
                               />
-                              {!isEdit ? (
-                                <TextField
-                                  id={`variant-${i}-stock`}
-                                  label={t('catalog.form.initialStock')}
-                                  type="number"
-                                  min="0"
-                                  step="1"
-                                  value={v.initialStock}
-                                  onChange={(e) =>
-                                    updateVariant(i, { initialStock: e.target.value })
-                                  }
-                                  hint={t('catalog.form.initialStockHint')}
-                                />
-                              ) : null}
                               {variantAxes.map((axis) => (
                                 <SearchableSelect
                                   key={axis.key}
@@ -1463,10 +1441,6 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                       {form.costPrice ? `${form.costPrice} ETB` : '—'}
                     </span>
                   </div>
-                  <div className="review-summary__row">
-                    <span className="review-summary__label">{t('catalog.form.initialStock')}:</span>
-                    <span className="review-summary__value">{form.initialStock || '0'}</span>
-                  </div>
                   {variantsEnabled && form.variants.length > 0 ? (
                     <div className="review-summary__row">
                       <span className="review-summary__label">Variants:</span>
@@ -1493,6 +1467,28 @@ export function ProductFormPage({ service = getCatalogService() }: ProductFormPa
                 <Button variant="secondary" onClick={() => goToStep('step-2')}>
                   {t('catalog.form.back')}
                 </Button>
+                {embedded ? (
+                  <>
+                    {!isEdit ? (
+                      <Button
+                        variant="secondary"
+                        loading={saving}
+                        disabled={!input}
+                        onClick={() => save(true)}
+                      >
+                        {t('catalog.form.saveAndAddAnother')}
+                      </Button>
+                    ) : null}
+                    <Button
+                      variant="primary"
+                      loading={saving}
+                      disabled={!input}
+                      onClick={() => save(false)}
+                    >
+                      {isEdit ? t('catalog.form.save') : t('catalog.form.create')}
+                    </Button>
+                  </>
+                ) : null}
               </div>
             </>
           ) : null}

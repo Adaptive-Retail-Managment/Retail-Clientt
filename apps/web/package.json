@@ -13,6 +13,7 @@
     "audit:viewports": "node scripts/viewport-audit.mjs"
   },
   "dependencies": {
+    "lucide-react": "^1.97.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-router-dom": "7.18.6"
