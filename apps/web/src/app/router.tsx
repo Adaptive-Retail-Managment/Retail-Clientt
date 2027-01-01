@@ -40,13 +40,6 @@ import { SaleDetailPage } from '../features/pos/pages/SaleDetailPage';
 
 import { ReportsLayout } from '../features/reports/pages/ReportsLayout';
 import { ReportsUnifiedPage } from '../features/reports/pages/ReportsUnifiedPage';
-import { ReportsOverviewPage } from '../features/reports/pages/ReportsOverviewPage';
-import { SalesReportPage } from '../features/reports/pages/SalesReportPage';
-import { InventoryReportPage } from '../features/reports/pages/InventoryReportPage';
-import { ProductReportPage } from '../features/reports/pages/ProductReportPage';
-import { BranchComparisonPage } from '../features/reports/pages/BranchComparisonPage';
-import { ActivityReportPage } from '../features/reports/pages/ActivityReportPage';
-import { AiInsightsPage } from '../features/ai-insights/pages/AiInsightsPage';
 import { NotificationsPage } from '../features/notifications/pages/NotificationsPage';
 import { BusinessSettingsLayout } from '../features/settings/components/BusinessSettingsLayout';
 import { ProfileSettings } from '../features/settings/components/ProfileSettings';
@@ -285,17 +278,31 @@ const routes = [
             element: <ReportsLayout />,
             children: [
               { index: true, element: <ReportsUnifiedPage /> },
-              { path: 'overview', element: <ReportsOverviewPage /> },
-              { path: 'sales', element: <SalesReportPage /> },
-              { path: 'inventory', element: <InventoryReportPage /> },
-              { path: 'products', element: <ProductReportPage /> },
+              // Legacy report sub-routes redirect into the matching Action
+              // Viewer on the module page (?viewer=… deep-links the dialog).
+              { path: 'overview', element: <Navigate to="/app/reports?viewer=sales" replace /> },
+              { path: 'sales', element: <Navigate to="/app/reports?viewer=sales" replace /> },
+              {
+                path: 'inventory',
+                element: <Navigate to="/app/reports?viewer=inventory" replace />,
+              },
+              { path: 'products', element: <Navigate to="/app/reports?viewer=sales" replace /> },
               // Hide purchasing and profit-loss reports from inventory-focused scope
               { path: 'purchasing', element: <Navigate to="/app/reports" replace /> },
-              { path: 'profit-loss', element: <Navigate to="/app/reports" replace /> },
-              { path: 'branches', element: <BranchComparisonPage /> },
-              { path: 'activity', element: <ActivityReportPage /> },
-              { path: 'forecasts', element: <AiInsightsPage /> },
-              { path: 'recommendations', element: <AiInsightsPage /> },
+              {
+                path: 'profit-loss',
+                element: <Navigate to="/app/reports?viewer=financial" replace />,
+              },
+              { path: 'branches', element: <Navigate to="/app/reports?viewer=sales" replace /> },
+              {
+                path: 'activity',
+                element: <Navigate to="/app/reports?viewer=inventory" replace />,
+              },
+              { path: 'forecasts', element: <Navigate to="/app/reports?viewer=ai" replace /> },
+              {
+                path: 'recommendations',
+                element: <Navigate to="/app/reports?viewer=ai" replace />,
+              },
             ],
           },
           { path: 'notifications', element: <NotificationsPage /> },

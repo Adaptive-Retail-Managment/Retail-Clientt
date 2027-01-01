@@ -481,3 +481,137 @@
   color: var(--color-text-muted);
   line-height: 1.4;
 }
+
+/* -- Reports & Intelligence module: wide horizontal cards + viewers --------- */
+
+.ri-home .ri-cards {
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+.ri-card {
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.ri-card .mm-card__head {
+  flex: 1;
+  min-width: 0;
+}
+
+.ri-card .mm-card__actions {
+  margin-top: 0;
+  padding-top: 0;
+  flex: none;
+}
+
+.ri-card__lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex: none;
+  margin-left: auto;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--surface-muted, rgba(0, 0, 0, 0.05));
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.ri-card--locked .mm-card__icon {
+  color: var(--text-muted);
+}
+
+.ri-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.ri-viewer .reports-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.ri-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+
+.ri-compare {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-muted, rgba(0, 0, 0, 0.03));
+}
+
+.ri-compare__label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ri-delta {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.ri-delta--up {
+  color: var(--success, #178a4c);
+}
+
+.ri-delta--down {
+  color: var(--danger, #c0392b);
+}
+
+.ri-subhead {
+  margin: 0 0 var(--space-2);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.ri-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+}
+
+.report-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 720px) {
+  .ri-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ri-card .mm-card__actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

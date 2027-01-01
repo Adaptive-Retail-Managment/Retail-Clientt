@@ -62,14 +62,20 @@ describe('demo-plan-store', () => {
   });
 
   it('demoPlanAllows reflects real plan feature keys', () => {
-    // Starter: pos/catalog/inventory/reportsBasic only.
+    // Starter: pos/catalog/inventory + full reports, no AI.
     setDemoPlanId(BIZ, 'starter');
     expect(demoPlanAllows(BIZ, ['subscription.feature.purchasing'])).toBe(false);
     expect(demoPlanAllows(BIZ, ['subscription.feature.employees'])).toBe(false);
     expect(demoPlanAllows(BIZ, ['subscription.feature.aiInsights'])).toBe(false);
+    expect(demoPlanAllows(BIZ, ['subscription.feature.reports'])).toBe(true);
     expect(
       demoPlanAllows(BIZ, ['subscription.feature.reports', 'subscription.feature.reportsBasic']),
     ).toBe(true);
+
+    // Growth: full reports AND aiInsights (corrected entitlement).
+    setDemoPlanId(BIZ, 'growth');
+    expect(demoPlanAllows(BIZ, ['subscription.feature.reports'])).toBe(true);
+    expect(demoPlanAllows(BIZ, ['subscription.feature.aiInsights'])).toBe(true);
 
     // Business: everything including aiInsights.
     setDemoPlanId(BIZ, 'business');
@@ -130,7 +136,7 @@ describe('demo-plan-store', () => {
     expect(planFeaturesInclude('growth', ['subscription.feature.purchasing'])).toBe(true);
     expect(planFeaturesInclude('starter', ['subscription.feature.reportsBasic'])).toBe(true);
     expect(requiredPlanFor(['subscription.feature.purchasing'])?.id).toBe('growth');
-    expect(requiredPlanFor(['subscription.feature.aiInsights'])?.id).toBe('business');
+    expect(requiredPlanFor(['subscription.feature.aiInsights'])?.id).toBe('growth');
     expect(requiredPlanFor(['subscription.feature.pos'])?.id).toBe('starter');
   });
 });
