@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ROLE_PERMISSIONS } from '../../../app/contexts/session';
 import { DEMO_STORES, DemoDatabase } from '../../../lib/demo/idb';
+import { DEMO_ENVIRONMENT } from '../../../lib/demo/mode';
 import { IdbTransactionStore, OfflineQueue } from '../../../lib/offline';
 import { DemoCatalogService } from '../../catalog/api/demo-catalog.service';
 import {
@@ -42,7 +43,7 @@ const OWNER: SalesActor = {
   branchIds: [],
 };
 const CASHIER: SalesActor = {
-  userId: 'demo-cashier',
+  userId: 'demo-user',
   displayName: 'Demo Cashier',
   permissions: ROLE_PERMISSIONS.cashier,
   branchIds: [MAIN, BOLE, P_MAIN],
@@ -646,7 +647,7 @@ describe('hardening regressions', () => {
     // Seed first (stores the numeric seedVersion), then simulate a database
     // written before seedVersion was stored numerically.
     await sales.listSales(GROCERY);
-    await db.setMeta('sales.seedVersion', '1');
+    await db.setMeta('sales.seedVersion', String(DEMO_ENVIRONMENT.seedVersion));
     const { sale } = await sales.checkout(GROCERY, cashCheckout());
     const fresh = new DemoSalesService(db, CASHIER, queue);
     const found = await fresh.getSale(GROCERY, sale.id);
@@ -747,7 +748,7 @@ describe('register automation', () => {
   });
 
   it('ensureSession refuses to take over another cashiers register', async () => {
-    // The seeded MAIN session belongs to demo-cashier.
+    // The seeded MAIN session belongs to demo-user.
     const managerSales = new DemoSalesService(db, MANAGER, queue);
     await expect(managerSales.ensureSession(GROCERY, MAIN)).rejects.toThrow(
       /another cashier|handover/i,

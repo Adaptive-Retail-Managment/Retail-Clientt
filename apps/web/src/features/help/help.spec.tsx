@@ -4,7 +4,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { I18nProvider } from '../../lib/i18n/i18n';
 import { en } from '../../lib/i18n/en';
 import { HELP_TOURS } from './content/tours';
-import { HELP_ARTICLES, HELP_FAQS } from './content/articles';
+import { HELP_TUTORIALS } from './content/tutorials';
+import { HELP_TROUBLESHOOTS } from './content/troubleshooting';
+import { HELP_FAQS } from './content/faqs';
 import { CONTEXTUAL_HELP } from './content/contextual';
 import {
   checklistKey,
@@ -18,9 +20,10 @@ import { ContextualHelp } from './components/ContextualHelp';
 
 /**
  * Help-system contract tests:
- *  - every i18n key referenced by tours/articles/FAQs/contextual defs exists
- *    in the English dictionary (TranslationKey is derived from it, so a
- *    missing key is a type error — these tests guard runtime lookups too);
+ *  - every i18n key referenced by tours/tutorials/FAQs/troubleshooting/
+ *    contextual defs exists in the English dictionary (TranslationKey is
+ *    derived from it, so a missing key is a type error — these tests guard
+ *    runtime lookups too);
  *  - tour steps use stable `[data-tour]` selectors;
  *  - persisted progress is scoped per user and survives reloads;
  *  - ContextualHelp renders an accessible trigger and a beginner-friendly
@@ -38,9 +41,37 @@ afterEach(() => {
 });
 
 describe('help content integrity', () => {
-  it('covers all 14 guided walkthroughs', () => {
-    expect(HELP_TOURS).toHaveLength(14);
-    expect(new Set(HELP_TOURS.map((t) => t.id)).size).toBe(14);
+  it('covers the four-section content model', () => {
+    expect(HELP_TOURS.length).toBeGreaterThanOrEqual(30);
+    expect(new Set(HELP_TOURS.map((t) => t.id)).size).toBe(HELP_TOURS.length);
+    expect(HELP_TUTORIALS.length).toBeGreaterThanOrEqual(15);
+    expect(HELP_FAQS.length).toBeGreaterThanOrEqual(30);
+    expect(HELP_TROUBLESHOOTS.length).toBeGreaterThanOrEqual(10);
+    // Cross-references must resolve: tutorials link to real tours, FAQs and
+    // troubleshooting entries link to real content ids.
+    const tourIds = new Set(HELP_TOURS.map((t) => t.id));
+    const tutorialIds = new Set(HELP_TUTORIALS.map((t) => t.id));
+    const faqIds = new Set(HELP_FAQS.map((f) => f.id));
+    const tsIds = new Set(HELP_TROUBLESHOOTS.map((e) => e.id));
+    for (const tutorial of HELP_TUTORIALS) {
+      if (tutorial.tourId) expect(tourIds.has(tutorial.tourId)).toBe(true);
+      for (const id of tutorial.relatedTutorialIds ?? []) {
+        expect(tutorialIds.has(id)).toBe(true);
+      }
+    }
+    for (const faq of HELP_FAQS) {
+      const rel = faq.related;
+      if (rel?.tourId) expect(tourIds.has(rel.tourId)).toBe(true);
+      if (rel?.tutorialId) expect(tutorialIds.has(rel.tutorialId)).toBe(true);
+      if (rel?.faqId) expect(faqIds.has(rel.faqId)).toBe(true);
+      if (rel?.troubleshootId) expect(tsIds.has(rel.troubleshootId)).toBe(true);
+    }
+    for (const entry of HELP_TROUBLESHOOTS) {
+      const rel = entry.related;
+      if (rel?.tourId) expect(tourIds.has(rel.tourId)).toBe(true);
+      if (rel?.tutorialId) expect(tutorialIds.has(rel.tutorialId)).toBe(true);
+      if (rel?.faqId) expect(faqIds.has(rel.faqId)).toBe(true);
+    }
   });
 
   it('resolves every i18n key referenced by tours', () => {
@@ -62,19 +93,39 @@ describe('help content integrity', () => {
     }
   });
 
-  it('resolves every i18n key referenced by articles and FAQs', () => {
-    for (const article of HELP_ARTICLES) {
-      expectKey(article.titleKey);
-      expectKey(article.summaryKey);
-      expectKey(article.bodyKey);
-      expectKey(article.routeLabelKey);
-      for (const tip of Object.values(article.industryTipKeys ?? {})) {
+  it('resolves every i18n key referenced by tutorials', () => {
+    for (const tutorial of HELP_TUTORIALS) {
+      expectKey(tutorial.titleKey);
+      expectKey(tutorial.summaryKey);
+      expectKey(tutorial.introKey);
+      expectKey(tutorial.whatKey);
+      expectKey(tutorial.whenKey);
+      for (const key of tutorial.prerequisiteKeys) expectKey(key);
+      for (const step of tutorial.steps) {
+        expectKey(step.titleKey);
+        expectKey(step.bodyKey);
+      }
+      expectKey(tutorial.exampleKey);
+      for (const key of tutorial.noteKeys ?? []) expectKey(key);
+      for (const key of tutorial.mistakeKeys ?? []) expectKey(key);
+      for (const tip of Object.values(tutorial.industryTipKeys ?? {})) {
         expectKey(tip);
       }
+      expectKey(tutorial.routeLabelKey);
     }
+  });
+
+  it('resolves every i18n key referenced by FAQs and troubleshooting', () => {
     for (const faq of HELP_FAQS) {
       expectKey(faq.questionKey);
       expectKey(faq.answerKey);
+    }
+    for (const entry of HELP_TROUBLESHOOTS) {
+      expectKey(entry.titleKey);
+      expectKey(entry.problemKey);
+      for (const key of entry.causeKeys) expectKey(key);
+      for (const key of entry.resolutionKeys) expectKey(key);
+      expectKey(entry.escalateKey);
     }
   });
 
@@ -109,22 +160,22 @@ describe('help storage', () => {
   it('round-trips progress per user and isolates users', () => {
     const state: HelpStorageState = {
       ...EMPTY_HELP_STORAGE,
-      completedTours: ['pos-sales'],
-      skippedTours: ['reports'],
-      tourProgress: { 'products-add-import': 2 },
-      viewedArticles: ['pricing-profit'],
+      completedTours: ['pos-checkout'],
+      skippedTours: ['reports-sales'],
+      tourProgress: { 'add-product': 2 },
+      viewedArticles: ['tut-products'],
     };
     saveHelpStorage('user-a', state);
     expect(loadHelpStorage('user-a')).toEqual(state);
     // A different user sees a clean slate.
     expect(loadHelpStorage('user-b')).toEqual(EMPTY_HELP_STORAGE);
-    expect(isTourCompleted(loadHelpStorage('user-a'), 'pos-sales')).toBe(true);
-    expect(isTourSkipped(loadHelpStorage('user-a'), 'reports')).toBe(true);
+    expect(isTourCompleted(loadHelpStorage('user-a'), 'pos-checkout')).toBe(true);
+    expect(isTourSkipped(loadHelpStorage('user-a'), 'reports-sales')).toBe(true);
   });
 
   it('returns empty state for anonymous users and corrupt payloads', () => {
-    saveHelpStorage(null, { ...EMPTY_HELP_STORAGE, completedTours: ['employees'] });
-    expect(loadHelpStorage(null).completedTours).toEqual(['employees']);
+    saveHelpStorage(null, { ...EMPTY_HELP_STORAGE, completedTours: ['add-employee'] });
+    expect(loadHelpStorage(null).completedTours).toEqual(['add-employee']);
     expect(loadHelpStorage('nobody')).toEqual(EMPTY_HELP_STORAGE);
 
     const key = Object.keys(window.localStorage).find((k) => k.includes('arp.help.v1.'))!;

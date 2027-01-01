@@ -3,10 +3,16 @@ import type {
   PlatformAuditEvent,
   PlatformBusinessDetail,
   PlatformBusinessRow,
+  PlatformEntitlementPlan,
+  PlatformEventQuery,
+  PlatformHealth,
+  PlatformIntegrations,
   PlatformOverview,
+  PlatformPaymentDetail,
   PlatformPaymentRow,
   PlatformPlan,
   PlatformSetting,
+  PlatformSubscriptionDetail,
   PlatformSubscriptionRow,
   PlatformUserRow,
 } from './platform-admin.service';
@@ -26,6 +32,8 @@ const iso = (offsetDays: number) => new Date(now - offsetDays * DAY).toISOString
 
 // Business status overrides let suspend/reactivate visibly work in-session.
 const statusOverrides = new Map<string, string>();
+const userStatusOverrides = new Map<string, string>();
+const subscriptionCancelOverrides = new Map<string, boolean>();
 
 const DEMO_BUSINESSES: PlatformBusinessRow[] = [
   {
@@ -475,6 +483,52 @@ const DEMO_AUDIT: PlatformAuditEvent[] = [
     metadata: { reason: 'Invoice settled (demo)' },
     occurredAt: iso(30),
   },
+  // System/business events — surfaced by the Platform Events viewer.
+  {
+    id: 'demo-audit-4',
+    action: 'payment.succeeded',
+    actorType: 'USER',
+    actorUserId: 'demo-u1',
+    targetType: 'PaymentAttempt',
+    targetId: 'demo-pay-1',
+    businessId: 'demo-biz-grocery',
+    businessName: 'Addis Corner Grocery',
+    outcome: 'SUCCESS',
+    before: null,
+    after: { status: 'SUCCESS' },
+    metadata: { txRef: 'TXN-DEMO-0001', amount: 1499 },
+    occurredAt: iso(12),
+  },
+  {
+    id: 'demo-audit-5',
+    action: 'subscription.activated',
+    actorType: 'SYSTEM',
+    actorUserId: null,
+    targetType: 'Subscription',
+    targetId: 'demo-sub-demo-biz-grocery',
+    businessId: 'demo-biz-grocery',
+    businessName: 'Addis Corner Grocery',
+    outcome: 'SUCCESS',
+    before: { status: 'TRIALING' },
+    after: { status: 'ACTIVE', plan: 'growth' },
+    metadata: null,
+    occurredAt: iso(12),
+  },
+  {
+    id: 'demo-audit-6',
+    action: 'subscription.plan_changed',
+    actorType: 'USER',
+    actorUserId: 'demo-u2',
+    targetType: 'Subscription',
+    targetId: 'demo-sub-demo-biz-fashion',
+    businessId: 'demo-biz-fashion',
+    businessName: 'Lomi Fashion House',
+    outcome: 'SUCCESS',
+    before: { plan: 'growth' },
+    after: { plan: 'scale', effectiveAt: iso(-140) },
+    metadata: null,
+    occurredAt: iso(140),
+  },
 ];
 
 const DEMO_SETTINGS: PlatformSetting[] = [
@@ -567,6 +621,10 @@ export function demoPlatformBusinesses(params: {
   type?: string;
   status?: string;
   subscriptionStatus?: string;
+  plan?: string;
+  setup?: 'INCOMPLETE';
+  from?: string;
+  to?: string;
   page?: number;
   pageSize?: number;
 }): Promise<Paged<PlatformBusinessRow>> {
@@ -580,6 +638,12 @@ export function demoPlatformBusinesses(params: {
   if (params.subscriptionStatus) {
     rows = rows.filter((b) => b.subscription?.status === params.subscriptionStatus);
   }
+  if (params.plan) rows = rows.filter((b) => b.subscription?.plan.code === params.plan);
+  if (params.setup === 'INCOMPLETE') {
+    rows = rows.filter((b) => !b.owner || !b.subscription);
+  }
+  if (params.from) rows = rows.filter((b) => b.createdAt >= params.from!);
+  if (params.to) rows = rows.filter((b) => b.createdAt <= `${params.to}T23:59:59.999Z`);
   return Promise.resolve(paged(rows, params.page, params.pageSize));
 }
 
@@ -617,12 +681,17 @@ export function demoPlatformBusinessStatus(
 export function demoPlatformSubscriptions(params: {
   status?: string;
   billingCycle?: string;
+  plan?: string;
   page?: number;
   pageSize?: number;
 }): Promise<Paged<PlatformSubscriptionRow>> {
-  let rows = DEMO_SUBSCRIPTIONS;
+  let rows = DEMO_SUBSCRIPTIONS.map((s) => ({
+    ...s,
+    cancelAtPeriodEnd: subscriptionCancelOverrides.get(s.id) ?? s.cancelAtPeriodEnd,
+  }));
   if (params.status) rows = rows.filter((s) => s.status === params.status);
   if (params.billingCycle) rows = rows.filter((s) => s.billingCycle === params.billingCycle);
+  if (params.plan) rows = rows.filter((s) => s.plan.code === params.plan);
   return Promise.resolve(paged(rows, params.page, params.pageSize));
 }
 
@@ -632,11 +701,24 @@ export function demoPlatformPlans(): Promise<PlatformPlan[]> {
 
 export function demoPlatformPayments(params: {
   status?: string;
+  q?: string;
+  plan?: string;
+  from?: string;
+  to?: string;
   page?: number;
   pageSize?: number;
 }): Promise<Paged<PlatformPaymentRow>> {
   let rows = DEMO_PAYMENTS;
   if (params.status) rows = rows.filter((p) => p.status === params.status);
+  if (params.plan) rows = rows.filter((p) => p.plan.code === params.plan);
+  if (params.q) {
+    const q = params.q.toLowerCase();
+    rows = rows.filter(
+      (p) => p.txRef.toLowerCase().includes(q) || p.business.name.toLowerCase().includes(q),
+    );
+  }
+  if (params.from) rows = rows.filter((p) => p.createdAt >= params.from!);
+  if (params.to) rows = rows.filter((p) => p.createdAt <= `${params.to}T23:59:59.999Z`);
   return Promise.resolve(paged(rows, params.page, params.pageSize));
 }
 
@@ -644,10 +726,15 @@ export function demoPlatformUsers(params: {
   q?: string;
   status?: string;
   platformOnly?: 'true' | 'false';
+  role?: string;
+  businessId?: string;
   page?: number;
   pageSize?: number;
 }): Promise<Paged<PlatformUserRow>> {
-  let rows = DEMO_USERS;
+  let rows = DEMO_USERS.map((u) => ({
+    ...u,
+    status: userStatusOverrides.get(u.id) ?? u.status,
+  }));
   if (params.q) {
     const q = params.q.toLowerCase();
     rows = rows.filter(
@@ -657,6 +744,12 @@ export function demoPlatformUsers(params: {
   if (params.status) rows = rows.filter((u) => u.status === params.status);
   if (params.platformOnly === 'true') rows = rows.filter((u) => u.platformRole);
   if (params.platformOnly === 'false') rows = rows.filter((u) => !u.platformRole);
+  if (params.role) {
+    rows = rows.filter((u) => u.memberships.some((m) => m.role === params.role));
+  }
+  if (params.businessId) {
+    rows = rows.filter((u) => u.memberships.some((m) => m.businessId === params.businessId));
+  }
   return Promise.resolve(paged(rows, params.page, params.pageSize));
 }
 
@@ -668,16 +761,41 @@ export function demoPlatformSetUserRole(
   return Promise.resolve({});
 }
 
-export function demoPlatformAuditLogs(params: {
-  businessId?: string;
-  action?: string;
-  page?: number;
-  pageSize?: number;
-}): Promise<Paged<PlatformAuditEvent>> {
-  let rows = DEMO_AUDIT;
+function filterAuditRows(
+  params: PlatformEventQuery,
+  scope: 'platform' | 'system',
+): PlatformAuditEvent[] {
+  let rows = DEMO_AUDIT.filter((e) =>
+    scope === 'platform' ? e.action.startsWith('platform.') : !e.action.startsWith('platform.'),
+  );
   if (params.businessId) rows = rows.filter((e) => e.businessId === params.businessId);
   if (params.action) rows = rows.filter((e) => e.action.includes(params.action!));
-  return Promise.resolve(paged(rows, params.page, params.pageSize));
+  if (params.actorUserId) rows = rows.filter((e) => e.actorUserId === params.actorUserId);
+  if (params.targetType) rows = rows.filter((e) => e.targetType === params.targetType);
+  if (params.from) rows = rows.filter((e) => e.occurredAt >= params.from!);
+  if (params.to) rows = rows.filter((e) => e.occurredAt <= `${params.to}T23:59:59.999Z`);
+  if (params.actor) {
+    const a = params.actor.toLowerCase();
+    rows = rows.filter((e) => {
+      const u = DEMO_USERS.find((x) => x.id === e.actorUserId);
+      return (
+        e.actorUserId === params.actor ||
+        u?.email.toLowerCase().includes(a) ||
+        u?.fullName.toLowerCase().includes(a)
+      );
+    });
+  }
+  return rows;
+}
+
+export function demoPlatformAuditLogs(
+  params: PlatformEventQuery,
+): Promise<Paged<PlatformAuditEvent>> {
+  return Promise.resolve(paged(filterAuditRows(params, 'platform'), params.page, params.pageSize));
+}
+
+export function demoPlatformEvents(params: PlatformEventQuery): Promise<Paged<PlatformAuditEvent>> {
+  return Promise.resolve(paged(filterAuditRows(params, 'system'), params.page, params.pageSize));
 }
 
 export function demoPlatformSettings(): Promise<PlatformSetting[]> {
@@ -686,4 +804,261 @@ export function demoPlatformSettings(): Promise<PlatformSetting[]> {
 
 export function demoPlatformUpdateSetting(_key: string, _value: unknown): Promise<unknown> {
   return Promise.resolve({});
+}
+
+// ---------------------------------------------------------------------------
+// New platform endpoints — simulated fixtures mirroring the API contract.
+// ---------------------------------------------------------------------------
+
+export function demoPlatformSubscriptionDetail(
+  subscriptionId: string,
+): Promise<PlatformSubscriptionDetail> {
+  const row = DEMO_SUBSCRIPTIONS.find((s) => s.id === subscriptionId) ?? DEMO_SUBSCRIPTIONS[0]!;
+  const biz = DEMO_BUSINESSES.find((b) => b.id === row.business.id)!;
+  const plan = DEMO_PLANS.find((p) => p.code === row.plan.code) ?? DEMO_PLANS[0]!;
+  const cancelAtPeriodEnd = subscriptionCancelOverrides.get(row.id) ?? row.cancelAtPeriodEnd;
+  return Promise.resolve({
+    id: row.id,
+    status: row.status,
+    billingCycle: row.billingCycle,
+    trialStartedAt: null,
+    trialEndsAt: row.trialEndsAt,
+    currentPeriodStart: row.currentPeriodStart,
+    currentPeriodEnd: row.currentPeriodEnd,
+    graceEndsAt: row.graceEndsAt,
+    cancelAtPeriodEnd,
+    cancelledAt: cancelAtPeriodEnd ? new Date().toISOString() : null,
+    pendingPlanEffectiveAt: null,
+    createdAt: row.createdAt,
+    updatedAt: iso(2),
+    business: {
+      id: biz.id,
+      name: biz.name,
+      slug: biz.slug,
+      status: biz.status,
+      type: biz.type,
+      _count: { branches: biz.branchCount, memberships: biz.memberCount },
+    },
+    plan,
+    pendingPlan: null,
+    history: [
+      {
+        id: `demo-hist-${row.id}-1`,
+        eventType: row.status === 'TRIALING' ? 'TRIAL_STARTED' : 'ACTIVATED',
+        effectiveAt: row.createdAt,
+        metadata: null,
+        fromPlan: null,
+        toPlan: { code: plan.code, name: plan.name },
+      },
+    ],
+    invoices: [
+      {
+        id: `demo-inv-${row.id}-1`,
+        number: `INV-DEMO-${row.id.slice(-6)}`,
+        status: row.status === 'ACTIVE' ? 'PAID' : 'ISSUED',
+        currency: 'ETB',
+        total: plan.prices.find((p) => p.billingCycle === row.billingCycle)?.amount ?? '0.00',
+        issuedAt: row.currentPeriodStart ?? row.createdAt,
+        dueAt: row.currentPeriodEnd ?? row.createdAt,
+        paidAt: row.status === 'ACTIVE' ? row.currentPeriodStart : null,
+      },
+    ],
+  });
+}
+
+export function demoPlatformSetSubscriptionCancel(
+  subscriptionId: string,
+  cancelAtPeriodEnd: boolean,
+): Promise<unknown> {
+  const row = DEMO_SUBSCRIPTIONS.find((s) => s.id === subscriptionId);
+  if (!row) return Promise.reject(new Error('Subscription not found'));
+  if (['CANCELLED', 'EXPIRED', 'SUSPENDED'].includes(row.status)) {
+    return Promise.reject(new Error(`Cannot change cancellation on a ${row.status}`));
+  }
+  subscriptionCancelOverrides.set(row.id, cancelAtPeriodEnd);
+  DEMO_AUDIT.unshift({
+    id: `demo-audit-${Date.now()}`,
+    action: cancelAtPeriodEnd
+      ? 'platform.subscription.cancel_scheduled'
+      : 'platform.subscription.cancel_unscheduled',
+    actorType: 'USER',
+    actorUserId: 'demo-owner',
+    targetType: 'Subscription',
+    targetId: row.id,
+    businessId: row.business.id,
+    businessName: row.business.name,
+    outcome: 'SUCCESS',
+    before: null,
+    after: { cancelAtPeriodEnd },
+    metadata: null,
+    occurredAt: new Date().toISOString(),
+  });
+  return Promise.resolve({ id: row.id, cancelAtPeriodEnd });
+}
+
+export function demoPlatformEntitlements(): Promise<PlatformEntitlementPlan[]> {
+  return Promise.resolve(
+    DEMO_PLANS.map((plan) => {
+      const subs = DEMO_SUBSCRIPTIONS.filter((s) => s.plan.code === plan.code);
+      const businesses = subs.map((s) => {
+        const biz = DEMO_BUSINESSES.find((b) => b.id === s.business.id)!;
+        const branchesFeature = plan.features.find((f) => f.featureKey === 'branches');
+        const limit =
+          branchesFeature && !branchesFeature.isUnlimited ? branchesFeature.limitValue : null;
+        return {
+          subscriptionId: s.id,
+          subscriptionStatus: s.status,
+          businessId: biz.id,
+          businessName: biz.name,
+          businessStatus: biz.status,
+          activeBranches: biz.branchCount,
+          exceedsLimit: limit != null && biz.branchCount > limit,
+        };
+      });
+      return {
+        planId: plan.id,
+        code: plan.code,
+        name: plan.name,
+        planStatus: plan.status,
+        branchLimit: plan.features.find((f) => f.featureKey === 'branches')?.limitValue ?? null,
+        branchLimitUnlimited:
+          plan.features.find((f) => f.featureKey === 'branches')?.isUnlimited ?? false,
+        subscriberCount: subs.length,
+        activeBranchesUsed: businesses.reduce((sum, b) => sum + b.activeBranches, 0),
+        businesses,
+      };
+    }),
+  );
+}
+
+export function demoPlatformPaymentDetail(paymentId: string): Promise<PlatformPaymentDetail> {
+  const row = DEMO_PAYMENTS.find((p) => p.id === paymentId) ?? DEMO_PAYMENTS[0]!;
+  const biz = DEMO_BUSINESSES.find((b) => b.id === row.business.id)!;
+  const sub = DEMO_SUBSCRIPTIONS.find((s) => s.business.id === biz.id);
+  const plan = DEMO_PLANS.find((p) => p.code === row.plan.code) ?? DEMO_PLANS[0]!;
+  return Promise.resolve({
+    ...row,
+    pricingBreakdown: {
+      listAmount: row.amount,
+      discountPercent: 0,
+      discountAmount: 0,
+      eligibleBusinesses: 1,
+    },
+    business: { id: biz.id, name: biz.name, slug: biz.slug, status: biz.status },
+    plan,
+    subscription: sub
+      ? {
+          id: sub.id,
+          status: sub.status,
+          billingCycle: sub.billingCycle,
+          currentPeriodEnd: sub.currentPeriodEnd,
+        }
+      : {
+          id: `demo-sub-${biz.id}`,
+          status: 'TRIALING',
+          billingCycle: row.billingCycle,
+          currentPeriodEnd: null,
+        },
+    invoice:
+      row.status === 'SUCCESS'
+        ? {
+            id: `demo-inv-${row.id}`,
+            number: `INV-${row.txRef}`,
+            status: 'PAID',
+            total: row.amount,
+            currency: row.currency,
+            issuedAt: row.createdAt,
+            paidAt: row.verifiedAt,
+          }
+        : null,
+    webhooks:
+      row.status === 'SUCCESS'
+        ? [
+            {
+              id: `demo-wh-${row.id}-1`,
+              provider: 'CHAPA',
+              eventType: 'charge.success',
+              status: 'PROCESSED',
+              signatureValid: true,
+              outcome: 'verified',
+              receivedAt: row.createdAt,
+              processedAt: row.verifiedAt,
+            },
+          ]
+        : [],
+    reconciliationTask: null,
+  });
+}
+
+export function demoPlatformVerifyPayment(
+  paymentId: string,
+): Promise<{ status: string; txRef: string }> {
+  const row = DEMO_PAYMENTS.find((p) => p.id === paymentId);
+  if (!row) return Promise.reject(new Error('Payment attempt not found'));
+  // Demo verification mirrors the real rule: only PENDING attempts are
+  // re-checked, and the simulated provider confirms the recorded outcome.
+  if (row.status !== 'PENDING') {
+    return Promise.resolve({ status: row.status, txRef: row.txRef });
+  }
+  return Promise.resolve({ status: 'PENDING', txRef: row.txRef });
+}
+
+export function demoPlatformSetUserStatus(
+  userId: string,
+  action: 'ACTIVATE' | 'SUSPEND' | 'DEACTIVATE',
+): Promise<unknown> {
+  const user = DEMO_USERS.find((u) => u.id === userId);
+  if (!user) return Promise.reject(new Error('User not found'));
+  if (userId === 'demo-owner' && action !== 'ACTIVATE') {
+    return Promise.reject(new Error('You cannot change your own account status'));
+  }
+  const current = userStatusOverrides.get(userId) ?? user.status;
+  const next =
+    action === 'ACTIVATE' ? 'ACTIVE' : action === 'SUSPEND' ? 'SUSPENDED' : 'DEACTIVATED';
+  const allowed =
+    action === 'ACTIVATE'
+      ? ['SUSPENDED', 'DEACTIVATED'].includes(current)
+      : action === 'SUSPEND'
+        ? current === 'ACTIVE'
+        : ['ACTIVE', 'SUSPENDED'].includes(current);
+  if (!allowed) {
+    return Promise.reject(
+      new Error(`Cannot ${action.toLowerCase()} an account in status ${current}`),
+    );
+  }
+  userStatusOverrides.set(userId, next);
+  DEMO_AUDIT.unshift({
+    id: `demo-audit-${Date.now()}`,
+    action: `platform.user.account_${action.toLowerCase()}`,
+    actorType: 'USER',
+    actorUserId: 'demo-owner',
+    targetType: 'User',
+    targetId: userId,
+    businessId: null,
+    businessName: null,
+    outcome: 'SUCCESS',
+    before: { status: current },
+    after: { status: next },
+    metadata: { targetEmail: user.email },
+    occurredAt: new Date().toISOString(),
+  });
+  return Promise.resolve({ id: userId, status: next });
+}
+
+export function demoPlatformIntegrations(): Promise<PlatformIntegrations> {
+  return Promise.resolve({
+    chapa: { configured: true, provider: 'chapa', baseUrl: 'https://api.chapa.co' },
+    openai: { configured: true, model: 'gpt-4o-mini' },
+  });
+}
+
+export function demoPlatformHealth(): Promise<PlatformHealth> {
+  return Promise.resolve({
+    status: 'ok',
+    service: 'api',
+    version: 'demo',
+    uptimeSeconds: 86_400,
+    timestamp: new Date().toISOString(),
+    checks: { database: { status: 'up' } },
+  });
 }

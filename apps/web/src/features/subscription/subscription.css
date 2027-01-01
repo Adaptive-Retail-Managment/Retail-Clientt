@@ -4,6 +4,11 @@
   gap: var(--space-5, 1.25rem);
 }
 
+.subscription-embedded__bar {
+  display: flex;
+  justify-content: flex-end;
+}
+
 .subscription-state {
   display: flex;
   justify-content: center;

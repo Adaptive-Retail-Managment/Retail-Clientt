@@ -32,10 +32,12 @@ const ICON_PROPS = {
 
 const DEMO_ROLES: {
   role: AppRole;
-  labelKey: 'auth.demo.owner' | 'auth.demo.manager' | 'auth.demo.cashier';
+  labelKey:
+    'auth.demo.owner' | 'auth.demo.manager' | 'auth.demo.cashier' | 'auth.demo.platformOwner';
   descKey: TranslationKey;
   badge: string;
   icon: ReactNode;
+  platformOwner?: boolean;
 }[] = [
   {
     role: 'owner',
@@ -73,6 +75,19 @@ const DEMO_ROLES: {
       </svg>
     ),
   },
+  {
+    role: 'owner',
+    platformOwner: true,
+    labelKey: 'auth.demo.platformOwner',
+    descKey: 'demo.role.platformOwner.desc',
+    badge: 'SaaS Admin',
+    icon: (
+      <svg {...ICON_PROPS}>
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+    ),
+  },
 ];
 
 /**
@@ -94,16 +109,26 @@ export function DemoEntryPage() {
     getDemoPlanId(listDemoBusinesses()[0]?.businessId ?? null),
   );
 
-  const enter = (role: AppRole) => {
+  const enter = (role: AppRole, platformOwner = false) => {
     // Apply the selected plan to every demo business so the experience
-    // preview is consistent wherever the user navigates.
-    for (const biz of listDemoBusinesses()) {
-      setDemoPlanId(biz.businessId, planId);
+    // preview is consistent wherever the user navigates. Platform Owner
+    // skips this — the /platform console sits outside the business
+    // subscription/pricing comparison entirely.
+    if (!platformOwner) {
+      for (const biz of listDemoBusinesses()) {
+        setDemoPlanId(biz.businessId, planId);
+      }
     }
-    signInDemo(role);
+    if (platformOwner) signInDemo(role, { platformOwner: true });
+    else signInDemo(role);
     // Honor the guarded-route `from` so deep links survive the demo gateway.
-    // Cashiers can only land on POS-reachable paths; other roles on /app/*.
+    // Cashiers can only land on POS-reachable paths; other roles on /app/*;
+    // the platform owner lands on the /platform console.
     const from = (location.state as { from?: string } | null)?.from ?? '';
+    if (platformOwner) {
+      navigate(from.startsWith('/platform') ? from : '/platform', { replace: true });
+      return;
+    }
     const fallback = role === 'cashier' ? '/pos' : '/app';
     const usable = role === 'cashier' ? from.startsWith('/pos') : from.startsWith('/app');
     navigate(usable ? from : fallback, { replace: true });
@@ -243,7 +268,7 @@ export function DemoEntryPage() {
                 <p>{t('demo.roles.lede')}</p>
               </div>
               <div className="dm-role-grid">
-                {DEMO_ROLES.map(({ role, labelKey, descKey, badge, icon }) => (
+                {DEMO_ROLES.map(({ role, labelKey, descKey, badge, icon, platformOwner }) => (
                   <article key={labelKey} className="landing-card dm-role-card">
                     <div className="dm-role-card__top">
                       <span className="dm-role-card__icon">{icon}</span>
@@ -252,7 +277,7 @@ export function DemoEntryPage() {
                     <h3>{t(labelKey)}</h3>
                     <p>{t(descKey)}</p>
                     <div className="dm-role-card__cta">
-                      <Button variant="primary" onClick={() => enter(role)}>
+                      <Button variant="primary" onClick={() => enter(role, platformOwner)}>
                         {t('demo.enter')}
                       </Button>
                     </div>
@@ -340,7 +365,7 @@ export function DemoEntryPage() {
                 <p>{t('demo.roles.lede')}</p>
               </div>
               <div className="dm-role-grid">
-                {DEMO_ROLES.map(({ role, labelKey, descKey, badge, icon }) => (
+                {DEMO_ROLES.map(({ role, labelKey, descKey, badge, icon, platformOwner }) => (
                   <article key={labelKey} className="landing-card dm-role-card">
                     <div className="dm-role-card__top">
                       <span className="dm-role-card__icon">{icon}</span>
@@ -349,7 +374,7 @@ export function DemoEntryPage() {
                     <h3>{t(labelKey)}</h3>
                     <p>{t(descKey)}</p>
                     <div className="dm-role-card__cta">
-                      <Button variant="primary" onClick={() => enter(role)}>
+                      <Button variant="primary" onClick={() => enter(role, platformOwner)}>
                         {t('demo.enter')}
                       </Button>
                     </div>

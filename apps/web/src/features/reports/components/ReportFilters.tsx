@@ -73,7 +73,12 @@ export function ReportFilters({
   const set = (patch: Partial<ReportFilterState>) => onChange({ ...value, ...patch });
 
   return (
-    <div className="report-filters" role="search" aria-label={t('reports.filters.label')}>
+    <div
+      className="report-filters"
+      role="search"
+      aria-label={t('reports.filters.label')}
+      data-tour="report-filters"
+    >
       <label className="report-filters__field field">
         <span className="field__label">{t('reports.filters.preset')}</span>
         <select

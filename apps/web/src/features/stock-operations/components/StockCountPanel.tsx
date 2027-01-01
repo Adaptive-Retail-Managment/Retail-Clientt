@@ -230,7 +230,7 @@ function StockCountWizard({
 
   return (
     <div className="so-wizard">
-      <div className="so-steps" aria-hidden="true">
+      <div className="so-steps" aria-hidden="true" data-tour="count-steps">
         {(['start', 'count', 'review'] as const).map((s, i) => (
           <span
             key={s}
@@ -247,6 +247,7 @@ function StockCountWizard({
 
       {step === 'start' ? (
         <Form
+          data-tour="count-start-form"
           onSubmit={(e) => {
             e.preventDefault();
             void start();
@@ -288,7 +289,7 @@ function StockCountWizard({
               {t(`inventory.stocktake.status.${st.status}` as TranslationKey)}
             </Badge>
           </p>
-          <div className="so-scroll-table">
+          <div className="so-scroll-table" data-tour="count-lines">
             <Table>
               <THead>
                 <TR>

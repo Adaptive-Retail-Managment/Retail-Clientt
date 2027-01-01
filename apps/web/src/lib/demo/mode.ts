@@ -22,7 +22,7 @@ export interface DemoEnvironment {
 
 export const DEMO_ENVIRONMENT: DemoEnvironment = {
   enabled: true,
-  seedVersion: 1,
+  seedVersion: 2,
   dataTag: 'demo',
 };
 

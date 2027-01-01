@@ -589,7 +589,9 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
             </p>
 
             {ctx.canSell ? (
-              <Button onClick={() => void ensureSession()}>{t('pos.openRegister')}</Button>
+              <Button data-tour="pos-open-register" onClick={() => void ensureSession()}>
+                {t('pos.openRegister')}
+              </Button>
             ) : (
               <p className="muted">{t('pos.noTillAccess')}</p>
             )}
@@ -610,6 +612,7 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
               <input
                 type="search"
                 className="pos-search"
+                data-tour="pos-search"
                 placeholder={t('pos.search')}
                 aria-label={t('pos.search')}
                 value={query}
@@ -795,6 +798,7 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
                     <Button
                       variant="secondary"
                       className="btn--sm"
+                      data-tour="pos-sync"
                       onClick={() => void handleSync()}
                     >
                       {t('pos.syncNow')}
@@ -822,7 +826,7 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
                         <span className="pos-line__price">{formatETB(line.price)}</span>
                       </div>
 
-                      <div className="pos-line__controls">
+                      <div className="pos-line__controls" data-tour="pos-qty">
                         <button
                           type="button"
                           className="pos-qty"
@@ -884,6 +888,7 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
               <Button
                 variant="primary"
                 className="pos-charge"
+                data-tour="pos-charge"
                 disabled={cart.length === 0 || !ctx.canSell}
                 onClick={() => setCheckoutOpen(true)}
               >
@@ -1313,6 +1318,7 @@ function CheckoutDialog({
     >
       <form
         className="ui-form"
+        data-tour="pos-checkout-form"
         onSubmit={(e) => {
           e.preventDefault();
           if (!busy && !insufficient) void confirm();
@@ -1477,7 +1483,7 @@ function ReceiptDialog({
 
   return (
     <Dialog open onClose={onClose} title={t('pos.receipt')}>
-      <div className="pos-receipt" id="pos-receipt">
+      <div className="pos-receipt" id="pos-receipt" data-tour="pos-receipt">
         <div className="pos-receipt__head">
           <strong>{businessName || t('app.name')}</strong>
           <span>{branchName}</span>

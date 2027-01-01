@@ -65,7 +65,7 @@ const CARDS: {
 ];
 
 /**
- * Reports & Intelligence module — exactly four wide horizontal cards, each
+ * Reports & Intelligence module — exactly four cards in a 2×2 grid, each
  * opening a contextual Action Viewer in the shared workspace dialog.
  * Analysis only: every viewer reads existing services and never mutates
  * operational data.
@@ -123,6 +123,7 @@ export function ReportsUnifiedPage() {
               key={card.id}
               type="button"
               className={`mm-card ri-card${locked ? ' ri-card--locked' : ''}`}
+              data-tour={`ri-card-${card.id}`}
               onClick={() => setActive(card.id)}
               aria-label={`${t(card.titleKey)} — ${t('reports.module.open')}`}
             >

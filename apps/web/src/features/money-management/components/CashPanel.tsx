@@ -400,6 +400,7 @@ export function CashPanel({
         title={t('money.cash.formTitle')}
       >
         <Form
+          data-tour="cash-form"
           onSubmit={(e) => {
             e.preventDefault();
             if (!busy) void submitForm();

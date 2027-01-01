@@ -131,7 +131,13 @@ export function PeopleBranchPage() {
                   <button
                     type="button"
                     className="btn btn--sm"
-                    data-tour={card.id === 'employees' ? 'pb-card-employees-open' : undefined}
+                    data-tour={
+                      card.id === 'employees'
+                        ? 'pb-card-employees-open'
+                        : card.id === 'branches'
+                          ? 'pb-card-branches-open'
+                          : 'pb-card-roles-open'
+                    }
                     aria-label={`${t(card.titleKey)} — ${t(card.actionKey)}`}
                     onClick={() => open(card.id, card.action)}
                   >

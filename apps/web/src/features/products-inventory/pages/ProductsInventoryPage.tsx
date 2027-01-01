@@ -45,7 +45,12 @@ export function ProductsInventoryPage() {
 
       <section className="pi-cards" aria-label={t('productsInventory.home.title')}>
         {canManage ? (
-          <button type="button" className="pi-card" onClick={() => setActive('add')}>
+          <button
+            type="button"
+            className="pi-card"
+            data-tour="pi-card-add"
+            onClick={() => setActive('add')}
+          >
             <span className="pi-card__icon" aria-hidden="true">
               <PackagePlus size={26} strokeWidth={1.8} />
             </span>
@@ -59,7 +64,12 @@ export function ProductsInventoryPage() {
           </button>
         ) : null}
 
-        <button type="button" className="pi-card" onClick={() => setActive('categories')}>
+        <button
+          type="button"
+          className="pi-card"
+          data-tour="pi-card-categories"
+          onClick={() => setActive('categories')}
+        >
           <span className="pi-card__icon" aria-hidden="true">
             <FolderTree size={26} strokeWidth={1.8} />
           </span>
@@ -71,7 +81,12 @@ export function ProductsInventoryPage() {
         </button>
 
         {canManage ? (
-          <button type="button" className="pi-card" onClick={() => setActive('import')}>
+          <button
+            type="button"
+            className="pi-card"
+            data-tour="pi-card-import"
+            onClick={() => setActive('import')}
+          >
             <span className="pi-card__icon" aria-hidden="true">
               <FileUp size={26} strokeWidth={1.8} />
             </span>
@@ -86,6 +101,7 @@ export function ProductsInventoryPage() {
         <button
           type="button"
           className="pi-card pi-card--featured"
+          data-tour="pi-card-view"
           onClick={() => setActive('view')}
         >
           <span className="pi-card__icon" aria-hidden="true">

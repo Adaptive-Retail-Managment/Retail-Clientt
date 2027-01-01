@@ -216,6 +216,7 @@ function ReceiptForm({
 
   return (
     <Form
+      data-tour="recv-form"
       onSubmit={(e) => {
         e.preventDefault();
         void submit();
@@ -346,7 +347,7 @@ function ReceiptForm({
         <Button variant="secondary" onClick={onCancel} disabled={busy}>
           {t('inventory.common.cancel')}
         </Button>
-        <Button onClick={() => void submit()} disabled={busy}>
+        <Button onClick={() => void submit()} disabled={busy} data-tour="recv-submit">
           {t('inventory.receiving.create')}
         </Button>
       </div>

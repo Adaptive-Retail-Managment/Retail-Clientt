@@ -179,7 +179,7 @@ export function MovementsPanel({
       description={t('stockOperations.movements.subtitle')}
       size="workspace"
     >
-      <div className="inv-filters">
+      <div className="inv-filters" data-tour="mov-filters">
         <TextField
           label={t('inventory.movements.search')}
           value={search}
@@ -269,7 +269,7 @@ export function MovementsPanel({
         />
       ) : (
         <>
-          <div className="so-scroll-table">
+          <div className="so-scroll-table" data-tour="mov-list">
             <Table>
               <THead>
                 <TR>

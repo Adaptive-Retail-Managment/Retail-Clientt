@@ -2912,6 +2912,184 @@ export const en = {
   'platform.settings.col.value': 'Value',
   'platform.settings.col.description': 'Description',
   'platform.settings.col.updated': 'Updated',
+  'platform.common.continue': 'Continue',
+  'platform.common.manage': 'Manage',
+  'platform.nav.overviewDash': 'Dashboard',
+  'platform.nav.activity': 'Platform Activity',
+  'platform.cards.label': 'Platform modules',
+  'platform.cards.open': 'Open',
+  'platform.viewer.refresh': 'Refresh',
+  'platform.viewer.loading': 'Loading…',
+  'platform.viewer.empty': 'Nothing to show',
+  'platform.industry.GROCERY': 'Grocery & Food',
+  'platform.industry.FASHION': 'Fashion & Clothing',
+  'platform.industry.PHARMACY': 'Pharmacy & Medicine',
+  'platform.industry.COSMETICS': 'Cosmetics & Beauty',
+  'platform.overview.months': 'Period',
+  'platform.overview.months3': '3 months',
+  'platform.overview.months6': '6 months',
+  'platform.overview.months12': '12 months',
+  'platform.overview.growth': 'Business growth',
+  'platform.overview.viewAllActivity': 'View all activity',
+  'platform.overview.card.totalBusinesses': 'Total Businesses',
+  'platform.overview.card.totalBusinessesDesc': 'All registered businesses on the platform.',
+  'platform.overview.card.activeBusinesses': 'Active Businesses',
+  'platform.overview.card.activeBusinessesDesc': 'Businesses with active access.',
+  'platform.overview.card.suspendedBusinesses': 'Suspended Businesses',
+  'platform.overview.card.suspendedBusinessesDesc': 'Businesses currently suspended.',
+  'platform.overview.card.totalUsers': 'Total Registered Users',
+  'platform.overview.card.totalUsersDesc': 'All user accounts across the platform.',
+  'platform.overview.card.activeSubscriptions': 'Active Subscriptions',
+  'platform.overview.card.activeSubscriptionsDesc': 'Subscriptions currently active.',
+  'platform.overview.card.verifiedRevenue': 'Verified Subscription Revenue',
+  'platform.overview.card.verifiedRevenueDesc': 'Verified subscription payments this year.',
+  'platform.biz.card.all': 'All Businesses',
+  'platform.biz.card.registrations': 'Business Registration',
+  'platform.biz.card.status': 'Business Status Management',
+  'platform.biz.card.details': 'Business Details',
+  'platform.biz.allDesc': 'Search and filter every business; open full details.',
+  'platform.biz.registrationsDesc': 'Review new registrations and incomplete onboarding.',
+  'platform.biz.statusDesc': 'Activate, suspend or restore business access with an audit trail.',
+  'platform.biz.detailsDesc': 'Inspect a business profile, subscription and history.',
+  'platform.biz.setup': 'Setup',
+  'platform.biz.incomplete': 'Incomplete',
+  'platform.biz.complete': 'Complete',
+  'platform.biz.from': 'From',
+  'platform.biz.to': 'To',
+  'platform.biz.activateTitle': 'Activate this business?',
+  'platform.biz.activateBody':
+    'The business will be restored to ACTIVE. This action is recorded in the audit log.',
+  'platform.biz.action': 'Action',
+  'platform.biz.statusSection': 'Business status',
+  'platform.biz.reasonRequired': 'A reason is required to suspend a business.',
+  'platform.biz.confirmTitle': 'Confirm action',
+  'platform.biz.confirmBody': 'This change is recorded in the platform audit log.',
+  'platform.biz.selectBusiness': 'Business',
+  'platform.biz.selectBusinessPlaceholder': 'Select a business…',
+  'platform.biz.selectHint': 'Select a business to inspect its record.',
+  'platform.users.card.all': 'All Users',
+  'platform.users.card.manage': 'User Account Management',
+  'platform.users.card.access': 'Platform Access',
+  'platform.users.allDesc': 'Search and filter every account; inspect memberships and status.',
+  'platform.users.manageDesc': 'Activate, suspend or deactivate accounts with confirmation.',
+  'platform.users.accessDesc': 'Review platform-level access and manage PLATFORM_OWNER grants.',
+  'platform.users.accountSection': 'Account',
+  'platform.users.noPlatformRole': 'No platform role',
+  'platform.users.lastLogin': 'Last login',
+  'platform.users.emailVerified': 'Email verified',
+  'platform.users.memberships': 'Business memberships',
+  'platform.users.noMemberships': 'No business memberships',
+  'platform.users.role': 'Role',
+  'platform.users.business': 'Business',
+  'platform.users.manageTitle': 'Manage account',
+  'platform.users.action': 'Action',
+  'platform.users.action.ACTIVATE': 'Activate',
+  'platform.users.action.SUSPEND': 'Suspend',
+  'platform.users.action.DEACTIVATE': 'Deactivate',
+  'platform.users.actionBody.ACTIVATE': 'The account will be reactivated and able to sign in.',
+  'platform.users.actionBody.SUSPEND': 'The account will be suspended and blocked from signing in.',
+  'platform.users.actionBody.DEACTIVATE': 'The account will be permanently deactivated.',
+  'platform.users.confirmTitle': 'Confirm account change',
+  'platform.users.confirmBody': 'This administrative action is recorded in the audit log.',
+  'platform.users.accessSection': 'Platform access',
+  'platform.users.accessEmpty': 'No platform access holders found',
+  'platform.subscriptions.col.business': 'Business',
+  'platform.subscriptions.col.status': 'Status',
+  'platform.subs.card.overview': 'Subscription Overview',
+  'platform.subs.card.plans': 'Plan Catalogue',
+  'platform.subs.card.manage': 'Subscription Management',
+  'platform.subs.card.entitlements': 'Entitlements & Usage',
+  'platform.subs.overviewDesc': 'All subscriptions with plan, cycle and lifecycle filters.',
+  'platform.subs.plansDesc': 'Existing plans, prices and entitlements.',
+  'platform.subs.manageDesc': 'Inspect a subscription and manage its lifecycle.',
+  'platform.subs.entitlementsDesc': 'Plan limits vs actual branch usage per business.',
+  'platform.subs.currentSection': 'Current subscription',
+  'platform.subs.pendingPlan': 'Pending plan',
+  'platform.subs.graceEnds': 'Grace ends',
+  'platform.subs.cancelledAt': 'Cancelled at',
+  'platform.subs.entitlements': 'Entitlements',
+  'platform.subs.history': 'Subscription history',
+  'platform.subs.noHistory': 'No history recorded',
+  'platform.subs.col.event': 'Event',
+  'platform.subs.col.effective': 'Effective',
+  'platform.subs.scheduleCancel': 'Schedule cancellation',
+  'platform.subs.unscheduleCancel': 'Undo scheduled cancellation',
+  'platform.subs.cancelConfirmTitle': 'Confirm subscription change',
+  'platform.subs.scheduleConfirmBody':
+    'The subscription will cancel at the end of the current period. Access continues until then.',
+  'platform.subs.unscheduleConfirmBody': 'The scheduled cancellation will be removed.',
+  'platform.plans.empty': 'No plans configured',
+  'platform.plans.noFeatures': 'No entitlements configured',
+  'platform.plans.priceInactive': 'Inactive',
+  'platform.plans.unlimited': 'Unlimited',
+  'platform.plans.col.feature': 'Feature',
+  'platform.plans.col.limit': 'Limit',
+  'platform.plans.col.unit': 'Unit',
+  'platform.entitlements.empty': 'No entitlement data',
+  'platform.entitlements.subscribers': 'Subscribers',
+  'platform.entitlements.branchLimit': 'Branch limit',
+  'platform.entitlements.branchesUsed': 'Active branches used',
+  'platform.entitlements.activeBranches': 'Active branches',
+  'platform.entitlements.withinLimit': 'Within limit',
+  'platform.entitlements.exceeded': 'Exceeded',
+  'platform.entitlements.ok': 'OK',
+  'platform.pay.card.all': 'All Payments',
+  'platform.pay.card.details': 'Payment Details',
+  'platform.pay.card.recon': 'Payment Reconciliation',
+  'platform.pay.allDesc': 'Chapa transactions with search, plan and status filters.',
+  'platform.pay.detailsDesc': 'Inspect a transaction, verification and webhook history.',
+  'platform.pay.reconDesc': 'Pending and failed payments — re-verify through Chapa.',
+  'platform.pay.reconEmpty': 'No payments need reconciliation',
+  'platform.pay.searchPlaceholder': 'Search reference or business',
+  'platform.pay.verify': 'Re-verify',
+  'platform.pay.verifyTitle': 'Verification result',
+  'platform.pay.verifyResult': 'Verification returned status {status} for {txRef}.',
+  'platform.pay.detail.transaction': 'Transaction',
+  'platform.pay.detail.associated': 'Associated records',
+  'platform.pay.expiresAt': 'Expires at',
+  'platform.pay.billingCycle': 'Billing cycle',
+  'platform.pay.failureReason': 'Failure reason',
+  'platform.pay.subscriptionStatus': 'Subscription status',
+  'platform.pay.invoice': 'Invoice',
+  'platform.pay.webhooks': 'Webhooks',
+  'platform.pay.noWebhooks': 'No webhook events recorded',
+  'platform.pay.col.event': 'Event',
+  'platform.pay.col.webhookStatus': 'Status',
+  'platform.pay.signature': 'Signature valid',
+  'platform.pay.processedAt': 'Processed at',
+  'platform.pay.reconciliation': 'Reconciliation',
+  'platform.pay.reconReason': 'Reason',
+  'platform.act.title': 'Platform Activity',
+  'platform.act.subtitle': 'Administrative actions and system events.',
+  'platform.act.card.audit': 'Audit Logs',
+  'platform.act.card.events': 'Platform Events',
+  'platform.act.auditDesc': 'Administrative actions with actor, target and outcome.',
+  'platform.act.eventsDesc': 'System events: registrations, payments and subscriptions.',
+  'platform.act.eventsEmpty': 'No platform events recorded',
+  'platform.act.actor': 'Actor',
+  'platform.act.actorPlaceholder': 'Actor name or ID',
+  'platform.act.targetType': 'Target type',
+  'platform.act.col.action': 'Action',
+  'platform.set.card.config': 'General Platform Configuration',
+  'platform.set.card.integrations': 'Platform Integrations',
+  'platform.set.card.admin': 'Platform Administration',
+  'platform.set.configDesc': 'View and update platform-wide settings.',
+  'platform.set.integrationsDesc': 'Chapa and OpenAI integration status.',
+  'platform.set.adminDesc': 'System health and operational indicators.',
+  'platform.set.editSection': 'Edit setting',
+  'platform.set.valueHint': 'Enter the new value (JSON, number, true/false or text).',
+  'platform.set.configured': 'Configured',
+  'platform.set.notConfigured': 'Not configured',
+  'platform.set.provider': 'Provider',
+  'platform.set.baseUrl': 'Base URL',
+  'platform.set.model': 'Model',
+  'platform.set.serviceHealth': 'Service health',
+  'platform.set.service': 'Service',
+  'platform.set.version': 'Version',
+  'platform.set.uptime': 'Uptime',
+  'platform.set.hours': '{count} h',
+  'platform.set.checkedAt': 'Checked at',
+  'platform.set.checks': 'Checks',
   'auth.api.error.unreachable':
     'The live API is not connected yet — the backend has not been deployed. You can explore Demo Mode instead, or try again later.',
 
@@ -3416,11 +3594,11 @@ export const en = {
   'help.tour.reports.s2.tip': 'Reports only include data your role is allowed to see.',
   'help.tour.reports.s3.title': 'Inventory report',
   'help.tour.reports.s3.body': 'Stock valuation, movement and aging across branches.',
-  'help.tour.aiInsights.title': 'AI Insights tour',
-  'help.tour.aiInsights.desc': 'What the insights feed shows and how to use it.',
-  'help.tour.aiInsights.s1.title': 'Insights feed',
+  'help.tour.aiInsights.title': 'AI insights & forecasts',
+  'help.tour.aiInsights.desc': 'AI-powered observations about your sales and stock.',
+  'help.tour.aiInsights.s1.title': 'AI insights card',
   'help.tour.aiInsights.s1.body':
-    'AI surfaces observations about sales, stock and opportunities. Each recommendation can be reviewed, acted on or dismissed.',
+    'The AI card is plan-gated. When available, it surfaces patterns worth acting on — shortages, slow movers, unusual trends.',
   'help.tour.aiInsights.s1.tip': 'Insights are suggestions — you always decide.',
   'help.tour.subscription.title': 'Subscription management',
   'help.tour.subscription.desc': 'Plans, trials, payments and entitlements.',
@@ -4117,6 +4295,1473 @@ export const en = {
   'reports.ai.planLocked.body':
     'This feature is included in the Growth and Business plans. Upgrade to unlock demand forecasting, replenishment recommendations and AI business intelligence.',
   'reports.ai.planLocked.upgrade': 'View plans',
+
+  // -- Help Center: four-section learning & support center -------------------
+  'help.section.walkthroughs': 'Walkthroughs',
+  'help.section.walkthroughsDesc':
+    'Short interactive tours that highlight the real buttons and fields for each task.',
+  'help.section.tutorials': 'Tutorials',
+  'help.section.tutorialsDesc':
+    'Detailed guides that explain how each feature works, step by step.',
+  'help.section.faqs': 'FAQs',
+  'help.section.faqsDesc': 'Quick answers to the questions owners ask most often.',
+  'help.section.troubleshooting': 'Troubleshooting',
+  'help.section.troubleshootingDesc':
+    'Fix common problems — login, stock, payments, POS sync and more.',
+  'help.group.getting-started': 'Getting started',
+  'help.group.products': 'Products & inventory',
+  'help.group.stock': 'Stock operations',
+  'help.group.money': 'Money management',
+  'help.group.people': 'People & branch',
+  'help.group.pos': 'POS & sales',
+  'help.group.reports': 'Reports & intelligence',
+  'help.group.subscription': 'Subscription',
+  'help.category.reports': 'Reports & intelligence',
+  'help.category.settings': 'Account & settings',
+  'help.center.searchResults': '{count} results',
+  'help.center.itemCount': '{count} guides',
+  'help.center.openPage': 'Open page',
+  'help.center.startWalkthrough': 'Start walkthrough',
+  'help.center.relatedHelp': 'Related help',
+  'help.center.relatedTutorial': 'Tutorial: {title}',
+  'help.center.relatedWalkthrough': 'Walkthrough: {title}',
+  'help.center.relatedFaq': 'FAQ: {title}',
+  'help.center.relatedTroubleshoot': 'Troubleshooting: {title}',
+  'help.center.relatedTutorials': 'Related tutorials',
+  'help.center.backToTutorials': 'All tutorials',
+  'help.center.backToFaqs': 'All questions',
+  'help.center.backToTroubleshooting': 'All topics',
+  'help.tutorial.whatItDoes': 'What it does',
+  'help.tutorial.whenToUse': 'When to use it',
+  'help.tutorial.prerequisites': 'Before you start',
+  'help.tutorial.steps': 'Step by step',
+  'help.tutorial.example': 'Example',
+  'help.tutorial.notes': 'Good to know',
+  'help.tutorial.commonMistakes': 'Common mistakes',
+  'help.troubleshoot.problem': 'The problem',
+  'help.troubleshoot.possibleCauses': 'Possible causes',
+  'help.troubleshoot.resolution': 'How to fix it',
+  'help.troubleshoot.stillStuck': 'If the problem continues',
+  'help.tour.waitingForElement':
+    'Waiting for the highlighted area — follow the instruction on this step, then press Next.',
+
+  // -- Walkthroughs: Getting started ------------------------------------------
+  'help.tour.gettingStarted.title': 'Navigate Modern Manage',
+  'help.tour.gettingStarted.desc':
+    'A quick tour of the dashboard, navigation and the checklist that guides your setup.',
+  'help.tour.gettingStarted.s1.title': 'Your dashboard',
+  'help.tour.gettingStarted.s1.body':
+    'This is home base — today\u2019s sales, stock alerts and quick actions for the active business and branch.',
+  'help.tour.gettingStarted.s2.title': 'Summary cards',
+  'help.tour.gettingStarted.s2.body':
+    'Key numbers at a glance: sales, expenses and stock health. Tap a card to jump into the related module.',
+  'help.tour.gettingStarted.s3.title': 'Main navigation',
+  'help.tour.gettingStarted.s3.body':
+    'The sidebar holds your six modules plus POS & Sales. Entries appear based on your role and plan.',
+  'help.tour.gettingStarted.s4.title': 'Getting-started checklist',
+  'help.tour.gettingStarted.s4.body':
+    'A short checklist tracks setup: business, branch, products, stock, team and first sale. It updates automatically as you work.',
+  'help.tour.gettingStarted.s4.tip':
+    'You can dismiss the checklist anytime — it never blocks your work.',
+  'help.tour.gettingStarted.s5.title': 'Help is always here',
+  'help.tour.gettingStarted.s5.body':
+    'The ? button opens this Help Center — walkthroughs, tutorials, FAQs and troubleshooting in one place.',
+  'help.tour.switchContext.title': 'Switch business & branch',
+  'help.tour.switchContext.desc':
+    'Learn how to move between businesses and branches without losing your place.',
+  'help.tour.switchContext.s1.title': 'The context switcher',
+  'help.tour.switchContext.s1.body':
+    'This pill shows the business and branch you are working in. Everything you see — stock, sales, reports — belongs to this context.',
+  'help.tour.switchContext.s2.title': 'Your businesses',
+  'help.tour.switchContext.s2.body':
+    'This page lists every business you own or belong to. Open one to switch your active workspace.',
+  'help.tour.switchContext.s3.title': 'Settings',
+  'help.tour.switchContext.s3.body':
+    'Business details, branches and account preferences live under Settings.',
+
+  // -- Walkthroughs: Products & inventory --------------------------------------
+  'help.tour.addProduct.title': 'Add a product',
+  'help.tour.addProduct.desc': 'Create a new product with prices, stock settings and attributes.',
+  'help.tour.addProduct.s1.title': 'Open the product form',
+  'help.tour.addProduct.s1.body':
+    'Products & Inventory groups everything about your catalog. Use this card to create a single product.',
+  'help.tour.addProduct.s2.title': 'Click to open the form',
+  'help.tour.addProduct.s2.body':
+    'Press the card (or its button) to open the product form. This walkthrough waits while you do.',
+  'help.tour.addProduct.s3.title': 'The basics',
+  'help.tour.addProduct.s3.body':
+    'Name, category, brand, product type and unit define the product. Product type controls which extra fields appear.',
+  'help.tour.addProduct.s4.title': 'Pricing & stock',
+  'help.tour.addProduct.s4.body':
+    'Cost price feeds profit reports; selling price is what customers pay. Stock fields control reorder alerts and opening quantities.',
+  'help.tour.addProduct.s4.tip': 'The "?" icons on fields explain each one — hover or tap them.',
+  'help.tour.addProduct.s5.title': 'Save when ready',
+  'help.tour.addProduct.s5.body':
+    'Review the form and press Save. This walkthrough never submits the form for you — you confirm every save.',
+  'help.tour.addCategory.title': 'Add a category',
+  'help.tour.addCategory.desc':
+    'Create catalog categories that organize products for browsing and reports.',
+  'help.tour.addCategory.s1.title': 'Categories card',
+  'help.tour.addCategory.s1.body':
+    'Categories group your products — think "Beverages" or "Shampoos". Open this card to manage them.',
+  'help.tour.addCategory.s2.title': 'Open the manager',
+  'help.tour.addCategory.s2.body': 'Click the card to open the category manager.',
+  'help.tour.addCategory.s3.title': 'The category list',
+  'help.tour.addCategory.s3.body':
+    'Every category appears here with its product count. You can rename or remove categories from this list.',
+  'help.tour.addCategory.s4.title': 'Add a new one',
+  'help.tour.addCategory.s4.body':
+    'Press "Add category", type a name and save. Products can then be assigned to it.',
+  'help.tour.addCategory.s4.tip':
+    'Keep names short and consistent — they show up in filters and reports.',
+  'help.tour.importProducts.title': 'Import products from Excel',
+  'help.tour.importProducts.desc': 'Bulk-create products from a spreadsheet in three guided steps.',
+  'help.tour.importProducts.s1.title': 'Import card',
+  'help.tour.importProducts.s1.body':
+    'For large catalogs, importing beats typing. This card opens the guided importer.',
+  'help.tour.importProducts.s2.title': 'Open the importer',
+  'help.tour.importProducts.s2.body': 'Click the card to open the import wizard.',
+  'help.tour.importProducts.s3.title': 'The three steps',
+  'help.tour.importProducts.s3.body':
+    'Download the template, fill in your products, then upload the file. The importer validates every row before saving.',
+  'help.tour.importProducts.s4.title': 'Upload your file',
+  'help.tour.importProducts.s4.body':
+    'Choose your completed .xlsx or .csv file here. Rows with errors are flagged so you can fix and retry.',
+  'help.tour.importProducts.s4.tip': 'Always download the template first — column order matters.',
+  'help.tour.productVariants.title': 'Understand product variants',
+  'help.tour.productVariants.desc':
+    'Sell the same product in different sizes, colors or shades as separate stock items.',
+  'help.tour.productVariants.s1.title': 'Attributes drive variants',
+  'help.tour.productVariants.s1.body':
+    'Variants come from attributes like Size or Color Shade. Each combination becomes its own SKU with its own stock and price.',
+  'help.tour.productVariants.s2.title': 'Variant section',
+  'help.tour.productVariants.s2.body':
+    'Here you define attribute values and per-variant prices or stock. A T-shirt in S/M/L is three sellable items.',
+  'help.tour.productVariants.s2.tip':
+    'Simple products without variants are fine — variants are optional.',
+  'help.tour.viewEditProducts.title': 'View & edit products',
+  'help.tour.viewEditProducts.desc': 'Find, filter and update products already in your catalog.',
+  'help.tour.viewEditProducts.s1.title': 'Product catalog card',
+  'help.tour.viewEditProducts.s1.body':
+    'The catalog viewer lists every product with prices, stock and status.',
+  'help.tour.viewEditProducts.s2.title': 'Open the catalog',
+  'help.tour.viewEditProducts.s2.body': 'Click the card to browse your products.',
+  'help.tour.viewEditProducts.s3.title': 'Search & filters',
+  'help.tour.viewEditProducts.s3.body':
+    'Filter by category, type, stock status or search by name/SKU to find a product fast.',
+  'help.tour.viewEditProducts.s4.title': 'Editing',
+  'help.tour.viewEditProducts.s4.body':
+    'Open a product and press Edit to change prices, stock settings or attributes. Saving never changes past sales.',
+
+  // -- Walkthroughs: Stock operations -------------------------------------------
+  'help.tour.receiveStock.title': 'Receive stock',
+  'help.tour.receiveStock.desc': 'Add delivered goods to inventory with a recorded reason.',
+  'help.tour.receiveStock.s1.title': 'Stock operations',
+  'help.tour.receiveStock.s1.body':
+    'Stock Operations holds every way stock changes: receiving, transfers, adjustments, counts and movements.',
+  'help.tour.receiveStock.s2.title': 'Receiving card',
+  'help.tour.receiveStock.s2.body':
+    'Use this when a supplier delivery arrives — it adds quantities and logs the movement.',
+  'help.tour.receiveStock.s3.title': 'The receiving form',
+  'help.tour.receiveStock.s3.body':
+    'Pick the branch and product, enter quantities (and batch/expiry where your industry tracks them), add a note and confirm.',
+  'help.tour.receiveStock.s4.title': 'Confirm the receipt',
+  'help.tour.receiveStock.s4.body':
+    'Review the lines and press confirm. Stock updates immediately and the movement is recorded for audit.',
+  'help.tour.receiveStock.s4.tip':
+    'Receiving is for goods that physically arrived — use Adjustments for corrections.',
+  'help.tour.openingStock.title': 'Record opening stock',
+  'help.tour.openingStock.desc': 'Set the starting quantities when you begin using Modern Manage.',
+  'help.tour.openingStock.s1.title': 'Start with receiving',
+  'help.tour.openingStock.s1.body':
+    'Opening stock uses the same Receiving form — it is the cleanest way to load your current shelf quantities.',
+  'help.tour.openingStock.s2.title': 'The receiving form',
+  'help.tour.openingStock.s2.body':
+    'Choose your branch, add each product with its current on-hand quantity, and add a note like "Opening stock".',
+  'help.tour.openingStock.s3.title': 'Opening reason',
+  'help.tour.openingStock.s3.body':
+    'Mark the movement reason as opening/beginning stock so reports can tell it apart from later deliveries.',
+  'help.tour.openingStock.s2.tip':
+    'Do a physical count first — opening stock should match what is really on shelves.',
+  'help.tour.transferStock.title': 'Transfer stock between branches',
+  'help.tour.transferStock.desc': 'Move quantities from one branch to another with full tracking.',
+  'help.tour.transferStock.s1.title': 'Transfers card',
+  'help.tour.transferStock.s1.body':
+    'Transfers move stock between your branches — the source loses stock and the destination gains it on confirmation.',
+  'help.tour.transferStock.s2.title': 'Open transfers',
+  'help.tour.transferStock.s2.body':
+    'Click the card to see existing transfers and create a new one.',
+  'help.tour.transferStock.s3.title': 'The transfer form',
+  'help.tour.transferStock.s3.body':
+    'Pick source and destination branches, add products and quantities. You cannot send more than the source branch holds.',
+  'help.tour.transferStock.s4.title': 'Confirm the transfer',
+  'help.tour.transferStock.s4.body':
+    'Review and confirm. Both branches\u2019 stock levels update and the movement appears in each branch\u2019s history.',
+  'help.tour.transferStock.s4.tip':
+    'Transfers need at least two branches — add one under People & Branch first.',
+  'help.tour.adjustStock.title': 'Adjust stock',
+  'help.tour.adjustStock.desc':
+    'Correct quantities after damage, loss, count errors or other adjustments.',
+  'help.tour.adjustStock.s1.title': 'Adjustments card',
+  'help.tour.adjustStock.s1.body':
+    'Adjustments change stock without a delivery or sale — always with a recorded reason.',
+  'help.tour.adjustStock.s2.title': 'Open adjustments',
+  'help.tour.adjustStock.s2.body': 'Click the card to view past adjustments and create a new one.',
+  'help.tour.adjustStock.s3.title': 'The adjustment form',
+  'help.tour.adjustStock.s3.body':
+    'Select the branch and product, enter the new quantity or the difference, choose a reason (damage, loss, correction) and add a note.',
+  'help.tour.adjustStock.s4.title': 'Confirm the adjustment',
+  'help.tour.adjustStock.s4.body':
+    'Check the before/after quantities and confirm. The change is logged in Movements for audit.',
+  'help.tour.adjustStock.s3.tip':
+    'Prefer Stock Count for regular shelf checks — adjustments are for exceptions.',
+  'help.tour.stockCount.title': 'Perform a stock count',
+  'help.tour.stockCount.desc': 'Count physical shelves and reconcile them against recorded stock.',
+  'help.tour.stockCount.s1.title': 'Stock counts card',
+  'help.tour.stockCount.s1.body':
+    'A stock count compares what is on the shelf with what the system says you have.',
+  'help.tour.stockCount.s2.title': 'Open stock counts',
+  'help.tour.stockCount.s2.body': 'Click the card to start a new count or review past ones.',
+  'help.tour.stockCount.s3.title': 'The count wizard',
+  'help.tour.stockCount.s3.body':
+    'Choose the branch and scope, then enter the counted quantity for each product. The wizard shows expected vs counted.',
+  'help.tour.stockCount.s4.title': 'Review & post',
+  'help.tour.stockCount.s4.body':
+    'Review the differences and confirm. Confirming posts adjustments so system stock matches the shelf.',
+  'help.tour.stockCount.s4.tip':
+    'Count when the shop is quiet — sales during a count can cause small differences.',
+  'help.tour.stockMovements.title': 'View stock movements',
+  'help.tour.stockMovements.desc': 'The audit trail of every stock change in your business.',
+  'help.tour.stockMovements.s1.title': 'Movements card',
+  'help.tour.stockMovements.s1.body':
+    'Every receipt, sale, transfer, adjustment and count is logged here — nothing changes stock silently.',
+  'help.tour.stockMovements.s2.title': 'Open movements',
+  'help.tour.stockMovements.s2.body': 'Click the card to browse the movement history.',
+  'help.tour.stockMovements.s3.title': 'Filters',
+  'help.tour.stockMovements.s3.body':
+    'Filter by branch, product, movement type or date range to investigate a specific change.',
+  'help.tour.stockMovements.s4.title': 'Reading a movement',
+  'help.tour.stockMovements.s4.body':
+    'Each row shows what changed, by how much, why, and who recorded it. Use it to answer "where did this stock go?"',
+  'help.tour.stockMovements.s4.tip':
+    'If stock looks wrong, check Movements first — the cause is almost always there.',
+
+  // -- Walkthroughs: Money management -------------------------------------------
+  'help.tour.recordExpense.title': 'Record an expense',
+  'help.tour.recordExpense.desc': 'Log business costs like rent, transport or supplies.',
+  'help.tour.recordExpense.s1.title': 'Money Management',
+  'help.tour.recordExpense.s1.body':
+    'Money Management tracks expenses, supplier payments, cash movements and financial records.',
+  'help.tour.recordExpense.s2.title': 'Expenses card',
+  'help.tour.recordExpense.s2.body':
+    'Use this for everyday business costs that are not stock purchases.',
+  'help.tour.recordExpense.s3.title': 'The expense form',
+  'help.tour.recordExpense.s3.body':
+    'Enter the amount, category, date, branch and a description. Attach a receipt photo if you have one, then save.',
+  'help.tour.uploadReceipt.title': 'Upload an expense receipt',
+  'help.tour.uploadReceipt.desc': 'Attach photo proof to an expense for clean records.',
+  'help.tour.uploadReceipt.s1.title': 'Open expenses',
+  'help.tour.uploadReceipt.s1.body':
+    'Receipts attach to expense records — open the Expenses workspace first.',
+  'help.tour.uploadReceipt.s2.title': 'The expense form',
+  'help.tour.uploadReceipt.s2.body':
+    'Fill in the expense details, then use the receipt field to attach a photo or file.',
+  'help.tour.uploadReceipt.s3.title': 'Attach the receipt',
+  'help.tour.uploadReceipt.s3.body':
+    'Take a photo or pick an image file (JPG/PNG). A clear photo of the receipt helps at audit time.',
+  'help.tour.uploadReceipt.s3.tip':
+    'Receipts are optional but strongly recommended for anything over a small amount.',
+  'help.tour.supplierPayment.title': 'Record a supplier payment',
+  'help.tour.supplierPayment.desc':
+    'Pay money you owe a supplier and reduce their outstanding balance.',
+  'help.tour.supplierPayment.s1.title': 'Supplier payments',
+  'help.tour.supplierPayment.s1.body':
+    'Supplier payments settle what you owe for stock purchases. Each payment reduces the supplier\u2019s balance.',
+  'help.tour.supplierPayment.s2.title': 'Open payments',
+  'help.tour.supplierPayment.s2.body':
+    'Click the card to see supplier balances and record payments.',
+  'help.tour.supplierPayment.s3.title': 'The payment form',
+  'help.tour.supplierPayment.s3.body':
+    'Pick the supplier, enter the amount paid, the date and payment method, then save.',
+  'help.tour.partialPayment.title': 'Record a partial payment',
+  'help.tour.partialPayment.desc': 'Pay part of what you owe — the rest stays as balance.',
+  'help.tour.partialPayment.s1.title': 'Supplier payments',
+  'help.tour.partialPayment.s1.body':
+    'Partial payments are normal — suppliers often accept installments.',
+  'help.tour.partialPayment.s2.title': 'Enter the part-payment',
+  'help.tour.partialPayment.s2.body':
+    'Enter only the amount you are paying now — not the full balance. The remaining amount stays outstanding.',
+  'help.tour.partialPayment.s2.tip':
+    'You can make several partial payments — each one reduces the balance.',
+  'help.tour.partialPayment.s3.title': 'Remaining balance',
+  'help.tour.partialPayment.s3.body':
+    'After saving, the supplier\u2019s outstanding balance updates automatically. Check it any time in Supplier Payments.',
+  'help.tour.cashMovement.title': 'Record cash received or paid',
+  'help.tour.cashMovement.desc': 'Log cash that enters or leaves the business outside sales.',
+  'help.tour.cashMovement.s1.title': 'Cash book',
+  'help.tour.cashMovement.s1.body':
+    'The cash book records money moving in and out — owner drawings, bank deposits, petty cash and similar.',
+  'help.tour.cashMovement.s2.title': 'Open the cash book',
+  'help.tour.cashMovement.s2.body': 'Click the card to view cash movements and add a new entry.',
+  'help.tour.cashMovement.s3.title': 'The cash form',
+  'help.tour.cashMovement.s3.body':
+    'Choose received or paid, enter the amount, category, date and branch, then save.',
+
+  // -- Walkthroughs: People & branch ---------------------------------------------
+  'help.tour.addEmployee.title': 'Add an employee',
+  'help.tour.addEmployee.desc': 'Create a staff record — including sellers who never log in.',
+  'help.tour.addEmployee.s1.title': 'People & Branch',
+  'help.tour.addEmployee.s1.body':
+    'This module manages your branches, employees and who can access what.',
+  'help.tour.addEmployee.s2.title': 'Open the form',
+  'help.tour.addEmployee.s2.body': 'Click the card button to open the employee form.',
+  'help.tour.addEmployee.s3.title': 'Employee details',
+  'help.tour.addEmployee.s3.body':
+    'Enter name, role (manager, cashier or seller), branch and contact details. Sellers are records only — they never log in.',
+  'help.tour.addEmployee.s3.tip':
+    'For staff who need to log in, use Roles & Access to send an invite instead.',
+  'help.tour.addBranch.title': 'Add a branch',
+  'help.tour.addBranch.desc': 'Create another shop location under the same business.',
+  'help.tour.addBranch.s1.title': 'People & Branch',
+  'help.tour.addBranch.s1.body':
+    'Branches are your physical locations — each keeps its own stock and sales.',
+  'help.tour.addBranch.s2.title': 'Open the form',
+  'help.tour.addBranch.s2.body': 'Click the card button to open the branch form.',
+  'help.tour.addBranch.s3.title': 'Branch details',
+  'help.tour.addBranch.s3.body':
+    'Enter the branch name, address and contact details. Your plan limits how many branches you can create.',
+  'help.tour.addBranch.s3.tip':
+    'Stock starts empty — use Receiving or a stock transfer to load it.',
+  'help.tour.inviteManager.title': 'Invite a Manager',
+  'help.tour.inviteManager.desc': 'Give a manager their own login with branch-scoped access.',
+  'help.tour.inviteManager.s1.title': 'Roles & Access',
+  'help.tour.inviteManager.s1.body':
+    'Invitations create real logins for managers and cashiers. Each invite picks a role and branches.',
+  'help.tour.inviteManager.s2.title': 'Open the form',
+  'help.tour.inviteManager.s2.body': 'Click the card button to open the invitation form.',
+  'help.tour.inviteManager.s3.title': 'Send the invite',
+  'help.tour.inviteManager.s3.body':
+    'Enter their email, choose Manager, select the branches they can access and send. They get a link to set their password.',
+  'help.tour.inviteManager.s3.tip':
+    'Managers see only the branches you assign — not necessarily all of them.',
+  'help.tour.inviteCashier.title': 'Invite a Cashier',
+  'help.tour.inviteCashier.desc': 'Give a cashier POS access limited to their branch.',
+  'help.tour.inviteCashier.s1.title': 'Roles & Access',
+  'help.tour.inviteCashier.s1.body':
+    'Cashiers get a focused login: the POS workspace for their assigned branches.',
+  'help.tour.inviteCashier.s2.title': 'Send the invite',
+  'help.tour.inviteCashier.s2.body':
+    'Enter their email, choose Cashier, pick the branch(es) and send the invitation.',
+  'help.tour.inviteCashier.s2.tip':
+    'Cashiers cannot see costs, profits or admin settings — only selling tools.',
+  'help.tour.assignAccess.title': 'Assign branch access',
+  'help.tour.assignAccess.desc': 'Control which branches each manager or cashier can work in.',
+  'help.tour.assignAccess.s1.title': 'Roles & Access',
+  'help.tour.assignAccess.s1.body':
+    'Branch access decides where each person can sell, receive stock and see reports.',
+  'help.tour.assignAccess.s2.title': 'Edit access',
+  'help.tour.assignAccess.s2.body':
+    'Open a person\u2019s access settings and tick the branches they may use. Untick to revoke.',
+  'help.tour.assignAccess.s2.tip':
+    'A manager with no branches assigned sees nothing — always assign at least one.',
+
+  // -- Walkthroughs: POS & sales -------------------------------------------------
+  'help.tour.posOpen.title': 'Open the POS',
+  'help.tour.posOpen.desc': 'Start a selling session at the till.',
+  'help.tour.posOpen.s1.title': 'POS workspace',
+  'help.tour.posOpen.s1.body':
+    'The top bar shows the business, branch, connection status and pending offline syncs.',
+  'help.tour.posOpen.s2.title': 'Register status',
+  'help.tour.posOpen.s2.body':
+    'The register panel shows your shift state. Sales need an open register with a cash float.',
+  'help.tour.posOpen.s3.title': 'Open register',
+  'help.tour.posOpen.s3.body':
+    'If the register is closed, press this to open it with the configured float, then start selling.',
+  'help.tour.posSearchCart.title': 'Search products & build the cart',
+  'help.tour.posSearchCart.desc': 'Find items fast and manage quantities before checkout.',
+  'help.tour.posSearchCart.s1.title': 'Product catalog',
+  'help.tour.posSearchCart.s1.body':
+    'The catalog shows everything sellable at this branch. Tap a product to add it to the cart.',
+  'help.tour.posSearchCart.s2.title': 'Search',
+  'help.tour.posSearchCart.s2.body':
+    'Type a name, SKU or barcode to filter instantly — handy for big catalogs.',
+  'help.tour.posSearchCart.s3.title': 'The cart',
+  'help.tour.posSearchCart.s3.body':
+    'Every tapped product lands here with its quantity and price. Remove or adjust lines before charging.',
+  'help.tour.posSearchCart.s4.title': 'Quantities',
+  'help.tour.posSearchCart.s4.body':
+    'Use +/− on each line to change quantities. Stock limits are enforced — you cannot sell what you do not have.',
+  'help.tour.posCheckout.title': 'Complete a sale',
+  'help.tour.posCheckout.desc':
+    'Charge the cart and take payment — you always confirm the final step.',
+  'help.tour.posCheckout.s1.title': 'Charge button',
+  'help.tour.posCheckout.s1.body':
+    'When the cart looks right, press Charge to open the payment dialog.',
+  'help.tour.posCheckout.s2.title': 'The checkout dialog',
+  'help.tour.posCheckout.s2.body':
+    'Confirm the total, choose payment method (cash or card), enter the amount tendered and complete the sale.',
+  'help.tour.posCheckout.s3.title': 'You confirm the sale',
+  'help.tour.posCheckout.s3.body':
+    'This walkthrough never completes a sale for you — review the dialog and press the final button yourself.',
+  'help.tour.posReceipt.title': 'View a receipt',
+  'help.tour.posReceipt.desc': 'Find a past sale and reprint or review its receipt.',
+  'help.tour.posReceipt.s1.title': 'Sales history',
+  'help.tour.posReceipt.s1.body':
+    'Every completed sale is listed here — search by receipt number, date or amount.',
+  'help.tour.posReceipt.s2.title': 'The sales table',
+  'help.tour.posReceipt.s2.body':
+    'Each row is a sale with its total, payment method and status (including pending offline syncs).',
+  'help.tour.posReceipt.s3.title': 'Open a sale',
+  'help.tour.posReceipt.s3.body':
+    'Click a row to see the full receipt — items, totals, payments and the option to print or share it again.',
+  'help.tour.posOffline.title': 'Understand offline sync',
+  'help.tour.posOffline.desc': 'Keep selling when the internet drops — sales sync automatically.',
+  'help.tour.posOffline.s1.title': 'Connection status',
+  'help.tour.posOffline.s1.body':
+    'The top bar shows whether you are online. If it drops, the POS keeps working in offline mode.',
+  'help.tour.posOffline.s2.title': 'Pending syncs',
+  'help.tour.posOffline.s2.body':
+    'Sales made offline are stored on the device and shown as pending. They upload automatically when the connection returns.',
+  'help.tour.posOffline.s2.tip':
+    'Do not clear the browser data while sales are pending — they would be lost.',
+  'help.tour.posOffline.s3.title': 'Sync control',
+  'help.tour.posOffline.s3.body':
+    'Use this to check or trigger synchronization. If pending sales stay stuck, check your connection and try again.',
+
+  // -- Walkthroughs: Reports & intelligence --------------------------------------
+  'help.tour.reportsOverview.title': 'Explore reports',
+  'help.tour.reportsOverview.desc': 'The four report areas: sales, inventory, financial and AI.',
+  'help.tour.reportsOverview.s1.title': 'Reports workspace',
+  'help.tour.reportsOverview.s1.body':
+    'Reports & Intelligence turns your sales and stock data into answers. Each card opens a report viewer.',
+  'help.tour.reportsOverview.s2.title': 'Sales reports',
+  'help.tour.reportsOverview.s2.body':
+    'Revenue, transactions, best sellers and trends — the heartbeat of the business.',
+  'help.tour.reportsOverview.s3.title': 'Inventory reports',
+  'help.tour.reportsOverview.s3.body':
+    'Stock valuation, movement, low stock and aging across your branches.',
+  'help.tour.reportsOverview.s4.title': 'Financial & AI',
+  'help.tour.reportsOverview.s4.body':
+    'Financial reports combine sales, expenses and supplier payments into profit pictures. AI cards (plan-gated) add forecasts and insights.',
+  'help.tour.reportsOverview.s4.tip':
+    'Cards you cannot use are hidden — missing cards usually mean plan limits, not bugs.',
+  'help.tour.reportsSales.title': 'Read the sales report',
+  'help.tour.reportsSales.desc': 'Filter and interpret your sales performance.',
+  'help.tour.reportsSales.s1.title': 'Open sales reports',
+  'help.tour.reportsSales.s1.body': 'Click the sales card to open the sales report viewer.',
+  'help.tour.reportsSales.s2.title': 'Filters',
+  'help.tour.reportsSales.s2.body':
+    'Narrow by date range, branch and payment method. Wider ranges show trends; narrow ones show details.',
+  'help.tour.reportsSales.s3.title': 'Reading the results',
+  'help.tour.reportsSales.s3.body':
+    'Totals, charts and tables update as you filter. Export or compare periods to spot what changed.',
+  'help.tour.reportsSales.s3.tip':
+    'Empty results usually mean no sales in the selected range — widen the dates.',
+  'help.tour.reportsInventory.title': 'Read the inventory report',
+  'help.tour.reportsInventory.desc': 'Stock valuation, levels and movement across branches.',
+  'help.tour.reportsInventory.s1.title': 'Open inventory reports',
+  'help.tour.reportsInventory.s1.body':
+    'Click the inventory card to see stock health across the business.',
+  'help.tour.reportsInventory.s2.title': 'Stock insights',
+  'help.tour.reportsInventory.s2.body':
+    'Valuation, slow movers, low-stock items and movement summaries help you decide what to reorder.',
+  'help.tour.reportsInventory.s2.tip':
+    'Pair this with Stock Operations to act on what the report shows.',
+  'help.tour.reportsFinancial.title': 'Read the financial report',
+  'help.tour.reportsFinancial.desc': 'Profit, expenses and cash position in one view.',
+  'help.tour.reportsFinancial.s1.title': 'Open financial reports',
+  'help.tour.reportsFinancial.s1.body': 'Click the financial card — owner role required.',
+  'help.tour.reportsFinancial.s2.title': 'Profit picture',
+  'help.tour.reportsFinancial.s2.body':
+    'Revenue minus costs (stock, expenses, salaries where tracked) shows whether the business is actually earning.',
+  'help.tour.reportsFinancial.s2.tip':
+    'Accurate expenses and supplier payments make this report trustworthy.',
+  'help.tour.aiInsights.s2.title': 'The insights viewer',
+  'help.tour.aiInsights.s2.body':
+    'Insights are suggestions computed from your real data. Review them, then decide — nothing changes automatically.',
+  'help.tour.aiForecast.title': 'Read demand forecasts',
+  'help.tour.aiForecast.desc': 'Predicted product demand to guide restocking.',
+  'help.tour.aiForecast.s1.title': 'Open AI insights',
+  'help.tour.aiForecast.s1.body':
+    'Demand forecasts live inside the AI insights area — open the AI card.',
+  'help.tour.aiForecast.s2.title': 'The forecast view',
+  'help.tour.aiForecast.s2.body':
+    'Forecasts estimate near-future unit demand per product from your sales history. Use them to decide reorder quantities — they are estimates, not guarantees.',
+  'help.tour.aiForecast.s2.tip':
+    'Forecasts need sales history — new products show "not enough data" until they sell.',
+
+  // -- Tutorials: Getting started ----------------------------------------------
+  'help.tut.dashboard.title': 'Understanding the dashboard',
+  'help.tut.dashboard.summary': 'What the home screen shows and how to use it daily.',
+  'help.tut.dashboard.intro':
+    'The dashboard is your daily command center — it answers "how is the business doing right now?" at a glance.',
+  'help.tut.dashboard.what':
+    'It shows today\u2019s sales, stock alerts, pending work and quick links into every module for the active business and branch.',
+  'help.tut.dashboard.when':
+    'Open it at the start of the day, after a busy period, or whenever you need the big picture before deciding what to do next.',
+  'help.tut.dashboard.pre1': 'A business and branch selected in the top bar.',
+  'help.tut.dashboard.pre2': 'A few sales or stock records so the numbers are meaningful.',
+  'help.tut.dashboard.s1.t': 'Read the header context',
+  'help.tut.dashboard.s1.b':
+    'Confirm the business and branch shown in the top bar — every number below belongs to that context only.',
+  'help.tut.dashboard.s2.t': 'Scan the summary cards',
+  'help.tut.dashboard.s2.b':
+    'Sales, expenses and stock-health cards summarise the period. Tap a card to open the module behind it.',
+  'help.tut.dashboard.s3.t': 'Check alerts and checklist',
+  'help.tut.dashboard.s3.b':
+    'Low-stock warnings and the getting-started checklist surface what needs attention first.',
+  'help.tut.dashboard.s4.t': 'Pick a next action',
+  'help.tut.dashboard.s4.b':
+    'Use the quick actions or sidebar to jump into POS, stock operations or reports.',
+  'help.tut.dashboard.example':
+    'A grocery owner opens the dashboard at 8am, sees two low-stock alerts for rice and oil, and opens Stock Operations to receive the morning delivery.',
+  'help.tut.dashboard.n1':
+    'Numbers refresh for the active branch only — switch branches to compare.',
+  'help.tut.dashboard.n2':
+    'The dashboard never changes data; it only summarizes what other modules recorded.',
+  'help.tut.dashboard.m1':
+    'Assuming dashboard totals cover all branches — they cover the selected one.',
+  'help.tut.switching.title': 'Switching businesses and branches',
+  'help.tut.switching.summary': 'Move between locations and companies safely.',
+  'help.tut.switching.intro':
+    'If you run more than one shop or belong to several businesses, the context switcher is how you change what you are looking at.',
+  'help.tut.switching.what':
+    'It lets you pick the active business and branch. Stock, sales, employees and reports all follow the selected context.',
+  'help.tut.switching.when':
+    'Use it when closing one branch\u2019s till and opening another\u2019s, or when checking a second business you own.',
+  'help.tut.switching.pre1':
+    'Membership in at least one business; multiple branches for the full experience.',
+  'help.tut.switching.s1.t': 'Open the switcher',
+  'help.tut.switching.s1.b': 'Click the business/branch pill in the top bar to see your options.',
+  'help.tut.switching.s2.t': 'Choose business, then branch',
+  'help.tut.switching.s2.b':
+    'Pick the business first, then the branch inside it. The whole workspace reloads for the new context.',
+  'help.tut.switching.s3.t': 'Verify the new context',
+  'help.tut.switching.s3.b':
+    'Check the top bar shows the intended branch before making changes — sales and stock post to this context.',
+  'help.tut.switching.example':
+    'A manager with two branches switches from "Main Store" to "Airport Branch" to count that branch\u2019s stock, then switches back.',
+  'help.tut.switching.n1': 'Managers only see branches assigned to them; owners see all.',
+  'help.tut.switching.m1': 'Recording a sale in the wrong branch — always check the pill first.',
+  'help.tut.roles.title': 'Roles: Owner, Manager and Cashier',
+  'help.tut.roles.summary': 'What each login role can see and do.',
+  'help.tut.roles.intro':
+    'Modern Manage has three login roles. What a person can do depends on their role plus the branches you assign.',
+  'help.tut.roles.what':
+    'Owner controls everything including money, subscriptions and staff. Manager runs daily operations within assigned branches. Cashier sells at the POS.',
+  'help.tut.roles.when':
+    'Check this before inviting staff — pick the smallest role that lets them do their job.',
+  'help.tut.roles.pre1': 'Owner access to People & Branch Management.',
+  'help.tut.roles.s1.t': 'Owner',
+  'help.tut.roles.s1.b':
+    'Full control: catalog, stock, money, employees, branches, reports and subscription. There is one owner per business.',
+  'help.tut.roles.s2.t': 'Manager',
+  'help.tut.roles.s2.b':
+    'Day-to-day operations: products, stock, POS and branch reports — limited to assigned branches and without money/subscription controls.',
+  'help.tut.roles.s3.t': 'Cashier',
+  'help.tut.roles.s3.b':
+    'POS-only access for assigned branches: sell, take payment, view receipts. No costs, profits or admin pages.',
+  'help.tut.roles.s4.t': 'Sellers are not a login role',
+  'help.tut.roles.s4.b':
+    'Shop-floor sellers are employee records only — they never sign in. Give them a record, not an invite.',
+  'help.tut.roles.example':
+    'A pharmacy hires two cashiers for the counter and one manager for stock. The owner invites all three with Cashier or Manager roles.',
+  'help.tut.roles.n1': 'Permissions combine role + assigned branches + plan features.',
+  'help.tut.roles.m1':
+    'Inviting a cashier as manager "just in case" — they will see costs and reports they should not.',
+
+  // -- Tutorials: Products & inventory ------------------------------------------
+  'help.tut.products.title': 'Managing your product catalog',
+  'help.tut.products.summary': 'Create, organize and maintain sellable products.',
+  'help.tut.products.intro':
+    'The catalog is everything you sell. Products carry prices, stock settings, categories and — where relevant — variants.',
+  'help.tut.products.what':
+    'It stores product details, prices, units, categories, attributes and variant definitions, and feeds the POS, stock and reports.',
+  'help.tut.products.when':
+    'When adding new items, fixing prices, setting up variants, or preparing a bulk import.',
+  'help.tut.products.pre1': 'catalog.manage permission (owner, or manager where granted).',
+  'help.tut.products.pre2': 'Decide categories first — products need one.',
+  'help.tut.products.s1.t': 'Open Products & Inventory',
+  'help.tut.products.s1.b':
+    'From the sidebar, open Products & Inventory and choose the card to add or browse products.',
+  'help.tut.products.s2.t': 'Fill in the basics',
+  'help.tut.products.s2.b':
+    'Name, category, brand, product type and unit. Product type decides which attribute fields appear.',
+  'help.tut.products.s3.t': 'Set prices',
+  'help.tut.products.s3.b':
+    'Cost price feeds profit reports; selling price is what customers pay. Compare-at price shows a was/now price where supported.',
+  'help.tut.products.s4.t': 'Save and verify',
+  'help.tut.products.s4.b':
+    'Save the product, then find it in the catalog viewer and — if relevant — receive stock for it.',
+  'help.tut.products.example':
+    'A fashion shop adds "Cotton T-Shirt" as product type Apparel, category Tops, with variants for size and color.',
+  'help.tut.products.n1':
+    'Creating a product does not add stock — use Receiving or Opening stock afterwards.',
+  'help.tut.products.n2':
+    'SKU is optional; leave blank and the system manages identifiers for you.',
+  'help.tut.products.m1':
+    'Expecting stock to appear after creating a product — it starts at zero until received.',
+  'help.tut.products.m2': 'Wrong product type — it hides or shows the wrong attribute fields.',
+  'help.tut.categories.title': 'Organizing with categories',
+  'help.tut.categories.summary': 'Group products so browsing, filtering and reports stay clean.',
+  'help.tut.categories.intro':
+    'Categories are the shelves of your digital store — they organize products for customers-facing filters and your own reporting.',
+  'help.tut.categories.what':
+    'A flat list of named groups you assign to products. No stock or pricing lives on a category.',
+  'help.tut.categories.when':
+    'Before importing or adding many products, and whenever your range grows enough to need tidier grouping.',
+  'help.tut.categories.pre1': 'catalog.manage permission.',
+  'help.tut.categories.s1.t': 'Open the category manager',
+  'help.tut.categories.s1.b':
+    'Products & Inventory → Categories card opens the manager with the full list.',
+  'help.tut.categories.s2.t': 'Create categories',
+  'help.tut.categories.s2.b':
+    'Press Add, type a clear name (e.g. "Hot Drinks", "Men\u2019s Shoes") and save.',
+  'help.tut.categories.s3.t': 'Assign products',
+  'help.tut.categories.s3.b':
+    'Set the category when creating or editing each product. One product belongs to one category.',
+  'help.tut.categories.example':
+    'A cosmetics shop creates categories: Skincare, Makeup, Haircare, Fragrance — then files each product accordingly.',
+  'help.tut.categories.n1': 'Categories are per business — they apply across all branches.',
+  'help.tut.import.title': 'Importing products from Excel',
+  'help.tut.import.summary': 'Bulk-create your catalog from a spreadsheet safely.',
+  'help.tut.import.intro':
+    'When you have dozens or hundreds of products, the importer turns a spreadsheet into catalog entries with validation before anything saves.',
+  'help.tut.import.what':
+    'A three-step wizard: download the template, fill it in, upload and review. Invalid rows are flagged, never silently saved.',
+  'help.tut.import.when':
+    'Initial catalog setup, supplier price lists, or migrating from another system.',
+  'help.tut.import.pre1': 'Owner role (import is owner-only).',
+  'help.tut.import.pre2': 'A spreadsheet program and your product list ready.',
+  'help.tut.import.s1.t': 'Download the template',
+  'help.tut.import.s1.b':
+    'Step 1 gives you the official file with the exact columns the importer expects.',
+  'help.tut.import.s2.t': 'Fill in your products',
+  'help.tut.import.s2.b':
+    'One row per product: name, category, prices, unit and attributes. Keep values clean — no merged cells.',
+  'help.tut.import.s3.t': 'Upload and review',
+  'help.tut.import.s3.b':
+    'Upload the file; the importer validates every row and shows errors before you confirm.',
+  'help.tut.import.s4.t': 'Confirm the import',
+  'help.tut.import.s4.b':
+    'Fix flagged rows (or import the valid ones) and confirm. Products appear in the catalog immediately.',
+  'help.tut.import.example':
+    'A grocery store exports its 300-item list to the template, fixes three rows with bad prices, and imports the rest in one go.',
+  'help.tut.import.n1':
+    'Import creates products only — it does not set stock. Receive stock afterwards.',
+  'help.tut.import.n2':
+    'Re-importing the same file can create duplicates — check the catalog first.',
+  'help.tut.import.m1': 'Editing the template\u2019s headers — column names must match exactly.',
+  'help.tut.variants.title': 'Product variants explained',
+  'help.tut.variants.summary': 'Sell one product in many sizes, colors or shades.',
+  'help.tut.variants.intro':
+    'A variant is a sellable combination of attributes — "T-Shirt / Blue / Large" is a different stock item from "T-Shirt / Red / Small".',
+  'help.tut.variants.what':
+    'Variants give each combination its own SKU-level stock, price and barcode while sharing one product name and category.',
+  'help.tut.variants.when':
+    'For apparel, cosmetics shades, pharmacy pack sizes — anything sold in multiple options.',
+  'help.tut.variants.pre1':
+    'catalog.manage permission and a product type that supports attributes.',
+  'help.tut.variants.s1.t': 'Pick attributes',
+  'help.tut.variants.s1.b':
+    'On the product form, choose the attributes that define options (size, color, shade, volume…).',
+  'help.tut.variants.s2.t': 'Define the combinations',
+  'help.tut.variants.s2.b':
+    'List each variant\u2019s attribute values. Each combination becomes a separate sellable item.',
+  'help.tut.variants.s3.t': 'Set per-variant details',
+  'help.tut.variants.s3.b':
+    'Prices, SKUs and opening stock can differ per variant — a Large may cost more than a Small.',
+  'help.tut.variants.s4.t': 'Save and stock them',
+  'help.tut.variants.s4.b':
+    'After saving, each variant appears in the POS and takes stock independently.',
+  'help.tut.variants.example':
+    'A cosmetics shop sells "Lipstick" in 6 shades. Each shade is a variant with its own stock — running out of Red does not stop sales of Pink.',
+  'help.tut.variants.n1': 'Variants multiply stock records — keep attribute lists realistic.',
+  'help.tut.variants.m1':
+    'Creating separate products for each size instead of variants — reports and POS get messy.',
+
+  // -- Tutorials: Stock operations ----------------------------------------------
+  'help.tut.stockOps.title': 'Stock Operations overview',
+  'help.tut.stockOps.summary': 'Every way stock enters, moves and leaves your business.',
+  'help.tut.stockOps.intro':
+    'Stock Operations is the audit-safe way to keep quantities truthful: nothing changes stock without a recorded reason.',
+  'help.tut.stockOps.what':
+    'Receiving, transfers, adjustments, stock counts and the movement log — each writes a permanent record.',
+  'help.tut.stockOps.when':
+    'Daily receiving, weekly counts, inter-branch transfers, and whenever numbers look wrong.',
+  'help.tut.stockOps.pre1':
+    'inventory permissions for your role; at least one branch with products.',
+  'help.tut.stockOps.s1.t': 'Open Stock Operations',
+  'help.tut.stockOps.s1.b':
+    'Products & Inventory → Stock Operations shows cards for each operation type.',
+  'help.tut.stockOps.s2.t': 'Pick the right operation',
+  'help.tut.stockOps.s2.b':
+    'Goods arrived → Receiving. Moving between branches → Transfers. Correcting counts → Adjustments or Stock Count.',
+  'help.tut.stockOps.s3.t': 'Check Movements afterwards',
+  'help.tut.stockOps.s3.b':
+    'Every confirmed operation appears in Movements — use it to verify what changed and why.',
+  'help.tut.stockOps.example':
+    'A pharmacy receives a delivery Monday (Receiving), transfers surplus to the branch branch Wednesday (Transfers), and counts shelves Friday (Stock Count).',
+  'help.tut.stockOps.n1': 'Stock is per branch — always confirm which branch a form is posting to.',
+  'help.tut.stockOps.m1':
+    'Using Adjustments to hide shrinkage — counts and reasons keep records honest.',
+  'help.tut.receiving.title': 'Receiving stock',
+  'help.tut.receiving.summary': 'Add delivered goods to inventory correctly.',
+  'help.tut.receiving.intro':
+    'Receiving is how purchased stock enters the system — it adds quantities and writes a movement record in one step.',
+  'help.tut.receiving.what':
+    'A form that posts positive stock quantities for chosen products at a chosen branch, with notes and (for tracked industries) batch/expiry.',
+  'help.tut.receiving.when':
+    'Every supplier delivery, returns from customers, or loading opening stock for the first time.',
+  'help.tut.receiving.pre1': 'inventory.manage or inventory.records permission.',
+  'help.tut.receiving.s1.t': 'Open the Receiving card',
+  'help.tut.receiving.s1.b': 'Stock Operations → Receiving opens the form.',
+  'help.tut.receiving.s2.t': 'Choose branch and lines',
+  'help.tut.receiving.s2.b':
+    'Select the receiving branch, then add each product with the quantity that physically arrived.',
+  'help.tut.receiving.s3.t': 'Add details',
+  'help.tut.receiving.s3.b':
+    'Reference or note (invoice number, delivery date), and batch/expiry where your industry tracks it.',
+  'help.tut.receiving.s4.t': 'Confirm',
+  'help.tut.receiving.s4.b':
+    'Review the lines and confirm. Stock updates immediately and the receipt appears in Movements.',
+  'help.tut.receiving.example':
+    'A grocery store receives 50 crates of cooking oil: branch "Main", product "Cooking Oil 5L", qty 50, note "Invoice INV-204".',
+  'help.tut.receiving.n1':
+    'Receive what arrived, not what was ordered — discrepancies belong in adjustments.',
+  'help.tut.receiving.n2': 'Pharmacy batches need expiry dates — expired stock cannot be sold.',
+  'help.tut.receiving.m1': 'Receiving the ordered quantity instead of the delivered quantity.',
+  'help.tut.openingStock.title': 'Recording opening stock',
+  'help.tut.openingStock.summary': 'Load your existing shelf quantities when starting out.',
+  'help.tut.openingStock.intro':
+    'Day one problem: your shelves are already full but the system shows zero. Opening stock fixes that with a clean, labeled record.',
+  'help.tut.openingStock.what':
+    'It is a Receiving entry marked as opening/beginning stock — same form, clearer reason.',
+  'help.tut.openingStock.when':
+    'Once per branch when onboarding, or after adding a new branch that already has goods.',
+  'help.tut.openingStock.pre1': 'A physical count of what is actually on the shelves.',
+  'help.tut.openingStock.s1.t': 'Count first',
+  'help.tut.openingStock.s1.b': 'Walk the shelves and write down real quantities per product.',
+  'help.tut.openingStock.s2.t': 'Receive as opening stock',
+  'help.tut.openingStock.s2.b':
+    'Use Receiving, enter the counted quantities, and mark the reason as opening stock.',
+  'help.tut.openingStock.s3.t': 'Verify against Movements',
+  'help.tut.openingStock.s3.b':
+    'Check Movements afterwards — the opening entries should be the only unexplained stock jumps.',
+  'help.tut.openingStock.example':
+    'A new fashion store counts 120 items across 40 products and posts them as opening stock for the Main branch.',
+  'help.tut.openingStock.n1':
+    'Do it before your first sale — sales against zero stock will be blocked.',
+  'help.tut.transfers.title': 'Transferring stock between branches',
+  'help.tut.transfers.summary': 'Move goods from one location to another with tracking.',
+  'help.tut.transfers.intro':
+    'Transfers keep multi-branch stock honest: the source branch loses units, the destination gains them, and both movements are logged.',
+  'help.tut.transfers.what':
+    'A two-sided stock movement between branches of the same business — no purchase, no sale, just relocation.',
+  'help.tut.transfers.when':
+    'Rebalancing stock, sending bestsellers to a busy branch, or consolidating slow movers.',
+  'help.tut.transfers.pre1': 'At least two branches and inventory permissions.',
+  'help.tut.transfers.pre2': 'Enough stock at the source branch.',
+  'help.tut.transfers.s1.t': 'Open Transfers',
+  'help.tut.transfers.s1.b':
+    'Stock Operations → Transfers lists past transfers and starts new ones.',
+  'help.tut.transfers.s2.t': 'Pick both branches',
+  'help.tut.transfers.s2.b':
+    'Choose the source (where stock leaves) and destination (where it arrives).',
+  'help.tut.transfers.s3.t': 'Add lines',
+  'help.tut.transfers.s3.b':
+    'For each product, enter the quantity to move — capped by source stock.',
+  'help.tut.transfers.s4.t': 'Confirm',
+  'help.tut.transfers.s4.b':
+    'Confirm to post both sides. Each branch\u2019s Movements shows its half of the transfer.',
+  'help.tut.transfers.example':
+    'Main Store has 80 units of a soft drink; the Airport branch needs 30. A transfer of 30 updates both branches instantly.',
+  'help.tut.transfers.n1':
+    'Transfers do not create purchase costs — they only move existing stock.',
+  'help.tut.transfers.m1':
+    'Transferring more than the source holds — the form blocks it, but check stock first anyway.',
+  'help.tut.adjustments.title': 'Adjusting stock',
+  'help.tut.adjustments.summary': 'Correct quantities with a recorded reason.',
+  'help.tut.adjustments.intro':
+    'Adjustments fix stock that is wrong for reasons other than receiving or selling — damage, loss, counting errors, donations.',
+  'help.tut.adjustments.what':
+    'A signed stock change (up or down) tied to a reason code and note, visible in Movements forever.',
+  'help.tut.adjustments.when':
+    'Broken goods, theft/shrinkage, supplier short-ships found later, or fixing data-entry mistakes.',
+  'help.tut.adjustments.pre1': 'inventory.manage permission and a clear reason for the change.',
+  'help.tut.adjustments.s1.t': 'Open Adjustments',
+  'help.tut.adjustments.s1.b': 'Stock Operations → Adjustments.',
+  'help.tut.adjustments.s2.t': 'Enter the correction',
+  'help.tut.adjustments.s2.b':
+    'Pick branch and product, enter the corrected quantity (or difference), choose a reason and note.',
+  'help.tut.adjustments.s3.t': 'Confirm and verify',
+  'help.tut.adjustments.s3.b':
+    'Confirm, then check Movements to see the before/after and your reason.',
+  'help.tut.adjustments.example':
+    'Three bottles of shampoo break in the stockroom — an adjustment of −3 with reason "Damage" keeps stock and reports accurate.',
+  'help.tut.adjustments.n1':
+    'Every adjustment needs a reason — that is what keeps shrinkage visible.',
+  'help.tut.adjustments.m1': 'Using adjustments to hide losses instead of recording them honestly.',
+  'help.tut.counts.title': 'Running a stock count',
+  'help.tut.counts.summary': 'Reconcile physical shelves with system stock.',
+  'help.tut.counts.intro':
+    'A stock count is the periodic truth-check: count what is really there, compare with the system, post the differences.',
+  'help.tut.counts.what':
+    'A guided count per branch that produces adjustment entries for every difference found.',
+  'help.tut.counts.when':
+    'Weekly for fast-moving goods, monthly for the full catalog — and always after suspicious stock drops.',
+  'help.tut.counts.pre1':
+    'inventory.physical permission and a quiet moment (few sales during the count).',
+  'help.tut.counts.s1.t': 'Start a count',
+  'help.tut.counts.s1.b': 'Stock Operations → Stock Counts → New count; pick the branch and scope.',
+  'help.tut.counts.s2.t': 'Enter counted quantities',
+  'help.tut.counts.s2.b':
+    'For each product enter what you physically counted. The screen shows expected quantities for comparison.',
+  'help.tut.counts.s3.t': 'Review differences',
+  'help.tut.counts.s3.b':
+    'Check every mismatch — recount surprises before posting, since a posted count overwrites system stock.',
+  'help.tut.counts.s4.t': 'Post the count',
+  'help.tut.counts.s4.b':
+    'Confirm to apply differences as adjustments. Movements records the whole count for audit.',
+  'help.tut.counts.example':
+    'A boutique counts all 200 SKUs on Sunday evening; 7 differences post as adjustments, mostly small miscounts.',
+  'help.tut.counts.n1':
+    'Count the whole branch or a category — partial counts are fine, just be consistent.',
+  'help.tut.counts.m1': 'Posting a count while staff keep selling — differences will be noisy.',
+  'help.tut.movements.title': 'Reading stock movements',
+  'help.tut.movements.summary': 'The complete history of every stock change.',
+  'help.tut.movements.intro':
+    'Movements is your stock audit log — every receipt, sale, transfer, adjustment and count, with who, what, when and why.',
+  'help.tut.movements.what': 'A filterable ledger of stock transactions per branch and product.',
+  'help.tut.movements.when':
+    'Investigating discrepancies, answering "who moved this?", or reconciling month-end stock.',
+  'help.tut.movements.pre1': 'Any role with stock visibility.',
+  'help.tut.movements.s1.t': 'Open Movements',
+  'help.tut.movements.s1.b': 'Stock Operations → Movements lists recent activity.',
+  'help.tut.movements.s2.t': 'Filter to the question',
+  'help.tut.movements.s2.b':
+    'Narrow by branch, product, type (sale, receiving, transfer…) or date to find the exact change.',
+  'help.tut.movements.s3.t': 'Read the record',
+  'help.tut.movements.s3.b':
+    'Each entry shows quantity change, resulting balance, reason and the user who recorded it.',
+  'help.tut.movements.example':
+    'Stock of "Rice 25kg" drops unexpectedly — Movements shows a transfer to the branch branch two days ago.',
+  'help.tut.movements.n1':
+    'Sales also appear here — a drop with no manual entry usually means POS sales.',
+
+  // -- Tutorials: Money management ----------------------------------------------
+  'help.tut.money.title': 'Money Management overview',
+  'help.tut.money.summary': 'Expenses, supplier payments, cash book and financial records.',
+  'help.tut.money.intro':
+    'Money Management is where money that is not a sale gets recorded — costs, supplier settlements, cash in/out — so profit reports stay true.',
+  'help.tut.money.what':
+    'Four workspaces: Expenses, Supplier Payments, Cash book and a unified Records view.',
+  'help.tut.money.when':
+    'Recording any business cost or payment — daily for active shops, weekly for smaller ones.',
+  'help.tut.money.pre1': 'Owner role (expenses.manage permission).',
+  'help.tut.money.s1.t': 'Open Money Management',
+  'help.tut.money.s1.b': 'Sidebar → Money Management shows the four cards.',
+  'help.tut.money.s2.t': 'Pick the right book',
+  'help.tut.money.s2.b':
+    'General costs → Expenses. Paying suppliers → Supplier Payments. Cash in/out → Cash book.',
+  'help.tut.money.s3.t': 'Verify in Records',
+  'help.tut.money.s3.b':
+    'The Records view combines everything for review and feeds financial reports.',
+  'help.tut.money.example':
+    'A restaurant records daily expenses (vegetables, gas), pays the fish supplier weekly, and logs owner cash withdrawals.',
+  'help.tut.money.n1':
+    'Unrecorded expenses make profit reports look better than reality — record everything.',
+  'help.tut.money.m1':
+    'Recording supplier payments as expenses — use Supplier Payments so balances stay correct.',
+  'help.tut.suppliers.title': 'Supplier payments and balances',
+  'help.tut.suppliers.summary': 'Pay what you owe suppliers, fully or partially.',
+  'help.tut.suppliers.intro':
+    'Supplier payments settle purchase debt. Each payment reduces the supplier\u2019s outstanding balance automatically.',
+  'help.tut.suppliers.what':
+    'A ledger of what you owe each supplier plus payment entries — full or partial — with method and date.',
+  'help.tut.suppliers.when':
+    'When deliveries arrive on credit terms, or when settling accounts with regular suppliers.',
+  'help.tut.suppliers.pre1': 'Owner role and at least one supplier or credit purchase recorded.',
+  'help.tut.suppliers.s1.t': 'Open Supplier Payments',
+  'help.tut.suppliers.s1.b': 'Money Management → Supplier Payments shows balances per supplier.',
+  'help.tut.suppliers.s2.t': 'Record a payment',
+  'help.tut.suppliers.s2.b':
+    'Choose the supplier, enter amount paid (full or part), date and method (cash, bank, Chapa…).',
+  'help.tut.suppliers.s3.t': 'Watch the balance',
+  'help.tut.suppliers.s3.b':
+    'The outstanding balance updates immediately. Partial payments leave a remainder for next time.',
+  'help.tut.suppliers.s4.t': 'Review history',
+  'help.tut.suppliers.s4.b':
+    'Past payments stay listed per supplier — useful at reconciliation or tax time.',
+  'help.tut.suppliers.example':
+    'A pharmacy owes Birr 12,000 for stock; it pays 5,000 today and 7,000 next week — two partial payments, balance reaches zero.',
+  'help.tut.suppliers.n1':
+    'Balances reflect recorded purchases — if a delivery was never recorded, the debt is invisible.',
+  'help.tut.suppliers.m1':
+    'Paying the full invoice amount when you only paid part — always enter what actually left your pocket.',
+
+  // -- Tutorials: People & branch ----------------------------------------------
+  'help.tut.branches.title': 'Managing branches',
+  'help.tut.branches.summary': 'Add locations and understand per-branch stock and sales.',
+  'help.tut.branches.intro':
+    'Each branch is a real shop location with its own stock, sales, register and reports — under one business.',
+  'help.tut.branches.what':
+    'Branch records hold name, address and contact; every operational module filters by the selected branch.',
+  'help.tut.branches.when':
+    'Opening a new location, updating details, or deciding how stock is shared.',
+  'help.tut.branches.pre1': 'Owner role; your plan limits the number of branches.',
+  'help.tut.branches.s1.t': 'Open People & Branch',
+  'help.tut.branches.s1.b': 'Sidebar → People & Branch Management → Branches card.',
+  'help.tut.branches.s2.t': 'Add or edit a branch',
+  'help.tut.branches.s2.b':
+    'Create with name, address and contacts. Edit anytime — changes apply business-wide.',
+  'help.tut.branches.s3.t': 'Stock each branch',
+  'help.tut.branches.s3.b':
+    'New branches start empty — use Receiving or Transfers to load stock before selling.',
+  'help.tut.branches.example':
+    'A retailer opens "Bole Branch": creates the branch, receives opening stock, invites a cashier assigned only to it.',
+  'help.tut.branches.n1': 'Branch count is plan-limited — check Subscription before adding many.',
+  'help.tut.branches.m1':
+    'Selling at a branch with zero stock — load it first via Receiving or transfer.',
+  'help.tut.employees.title': 'Managing employees',
+  'help.tut.employees.summary': 'Staff records for managers, cashiers and sellers.',
+  'help.tut.employees.intro':
+    'The Employees area keeps your team organized: who works where, in what role, and who can log in.',
+  'help.tut.employees.what':
+    'Records for every worker — login roles (manager/cashier) and shop-floor sellers who never sign in.',
+  'help.tut.employees.when':
+    'Hiring, role changes, branch moves, or keeping contact details current.',
+  'help.tut.employees.pre1': 'Owner role and the employees plan feature.',
+  'help.tut.employees.s1.t': 'Open Employees',
+  'help.tut.employees.s1.b': 'People & Branch Management → Employees card.',
+  'help.tut.employees.s2.t': 'Add a record',
+  'help.tut.employees.s2.b':
+    'Enter name, role, branch and contacts. Choose "seller" for staff who only work on the floor.',
+  'help.tut.employees.s3.t': 'Keep it updated',
+  'help.tut.employees.s3.b':
+    'Update role or branch when someone moves — access follows the record.',
+  'help.tut.employees.example':
+    'A supermarket adds 4 cashiers, 2 sellers (records only) and 1 manager with access to two branches.',
+  'help.tut.employees.n1': 'An employee record is not a login — invites create logins separately.',
+  'help.tut.employees.m1': 'Creating login accounts for sellers — they do not need them.',
+  'help.tut.invitations.title': 'Inviting managers and cashiers',
+  'help.tut.invitations.summary': 'Give staff secure logins with the right access.',
+  'help.tut.invitations.intro':
+    'Invitations are how managers and cashiers get accounts. You choose their role and exactly which branches they can touch.',
+  'help.tut.invitations.what':
+    'An email invitation that lets the person set their own password and signs them into their role\u2019s workspace.',
+  'help.tut.invitations.when':
+    'Onboarding any staff member who needs to log in — never share your own password instead.',
+  'help.tut.invitations.pre1':
+    'Owner role, employees plan feature, and the person\u2019s email address.',
+  'help.tut.invitations.s1.t': 'Open Roles & Access',
+  'help.tut.invitations.s1.b': 'People & Branch Management → Roles & Access card.',
+  'help.tut.invitations.s2.t': 'Start an invite',
+  'help.tut.invitations.s2.b': 'Press Invite and enter their email address.',
+  'help.tut.invitations.s3.t': 'Choose role and branches',
+  'help.tut.invitations.s3.b':
+    'Pick Manager or Cashier, then tick the branches they may access — nothing more, nothing less.',
+  'help.tut.invitations.s4.t': 'Send and follow up',
+  'help.tut.invitations.s4.b':
+    'They receive a link to set a password. Resend if it does not arrive — check spam first.',
+  'help.tut.invitations.example':
+    'A boutique owner invites a cashier for the weekend branch only: role Cashier, one branch checked, invite sent.',
+  'help.tut.invitations.n1': 'Invites expire — resend rather than sharing credentials manually.',
+  'help.tut.invitations.n2': 'Branch access can be changed later without re-inviting.',
+  'help.tut.invitations.m1':
+    'Inviting everyone as manager — cashiers get a smaller, safer workspace.',
+
+  // -- Tutorials: POS & sales ----------------------------------------------------
+  'help.tut.pos.title': 'Using the POS',
+  'help.tut.pos.summary': 'The till: catalog, cart, checkout and receipts.',
+  'help.tut.pos.intro':
+    'The POS is where selling happens — fast product search, a simple cart, and checkout that works even when the internet drops.',
+  'help.tut.pos.what':
+    'A full-screen selling workspace: catalog grid, search, cart with quantities, payment dialog and receipt handling.',
+  'help.tut.pos.when': 'Every customer transaction — walk-ins, counter sales, market days.',
+  'help.tut.pos.pre1': 'pos.access permission and an open register with float.',
+  'help.tut.pos.s1.t': 'Open POS & Sales',
+  'help.tut.pos.s1.b': 'Sidebar → POS & Sales (pinned at the bottom) opens the till.',
+  'help.tut.pos.s2.t': 'Find products',
+  'help.tut.pos.s2.b':
+    'Browse the catalog or search by name/SKU/barcode. Tap products to add them to the cart.',
+  'help.tut.pos.s3.t': 'Build the cart',
+  'help.tut.pos.s3.b': 'Adjust quantities with +/−, remove lines, and watch the total update live.',
+  'help.tut.pos.s4.t': 'Charge and receipt',
+  'help.tut.pos.s4.b':
+    'Press Charge, take payment (cash or card), and offer print or digital receipt.',
+  'help.tut.pos.example':
+    'A customer buys bread, milk and eggs: cashier searches each item, adjusts quantities, charges Birr 120 cash, prints the receipt.',
+  'help.tut.pos.n1': 'Out-of-stock items are disabled automatically — receive stock to sell them.',
+  'help.tut.pos.m1':
+    'Leaving the register closed overnight — open it with the correct float each shift.',
+  'help.tut.pos.m2': 'Forgetting to sync — pending offline sales upload when connectivity returns.',
+  'help.tut.posCheckout.title': 'Completing a POS sale',
+  'help.tut.posCheckout.summary': 'Payment methods, change and receipts at the till.',
+  'help.tut.posCheckout.intro':
+    'Checkout is the moment money changes hands — the dialog shows the total, takes payment and issues the receipt.',
+  'help.tut.posCheckout.what':
+    'A payment dialog with totals, method selection (cash/card), amount tendered and change calculation.',
+  'help.tut.posCheckout.when':
+    'Every sale — and for voids or refunds, through the sales history instead.',
+  'help.tut.posCheckout.pre1': 'Items in the cart and an open register.',
+  'help.tut.posCheckout.s1.t': 'Review the cart',
+  'help.tut.posCheckout.s1.b':
+    'Check items, quantities and the total before charging — mistakes are easier to fix now.',
+  'help.tut.posCheckout.s2.t': 'Take payment',
+  'help.tut.posCheckout.s2.b':
+    'Choose cash or card. For cash, enter the amount tendered — the dialog shows change due.',
+  'help.tut.posCheckout.s3.t': 'Finish and receipt',
+  'help.tut.posCheckout.s3.b':
+    'Confirm to complete the sale, then print or share the receipt. The cart clears for the next customer.',
+  'help.tut.posCheckout.example':
+    'A customer pays Birr 500 for a Birr 437.50 basket — the cashier enters 500, the dialog shows 62.50 change.',
+  'help.tut.posCheckout.n1':
+    'Card payments record the method — reconcile them against your bank statement.',
+  'help.tut.posCheckout.m1':
+    'Rushing checkout — always confirm the tendered amount and change shown.',
+  'help.tut.posOffline.title': 'Selling offline and syncing',
+  'help.tut.posOffline.summary': 'Keep trading when the internet is down.',
+  'help.tut.posOffline.intro':
+    'Internet outages should not stop sales. The POS stores transactions locally and uploads them when connectivity returns.',
+  'help.tut.posOffline.what':
+    'Offline mode queues completed sales on the device; a sync status in the header tracks pending uploads.',
+  'help.tut.posOffline.when':
+    'During connectivity loss — and whenever the header shows pending syncs.',
+  'help.tut.posOffline.pre1': 'A device that has loaded the catalog (open POS while online first).',
+  'help.tut.posOffline.s1.t': 'Recognize offline mode',
+  'help.tut.posOffline.s1.b':
+    'The header indicator shows offline status. Sales continue normally — they just queue locally.',
+  'help.tut.posOffline.s2.t': 'Watch pending syncs',
+  'help.tut.posOffline.s2.b':
+    'Each offline sale shows as pending. They upload automatically in order when the connection returns.',
+  'help.tut.posOffline.s3.t': 'Verify after reconnecting',
+  'help.tut.posOffline.s3.b':
+    'Check pending count returns to zero and the sales appear in Sales history.',
+  'help.tut.posOffline.example':
+    'A market-day stall loses signal for two hours: 40 sales queue offline, then all sync the moment Wi-Fi returns.',
+  'help.tut.posOffline.n1':
+    'Stock levels used offline may be slightly stale — sync first when possible.',
+  'help.tut.posOffline.n2': 'Never clear browser data with pending sales — the queue lives there.',
+  'help.tut.posOffline.m1': 'Assuming offline sales are lost — they are queued, not dropped.',
+
+  // -- Tutorials: Reports & intelligence -----------------------------------------
+  'help.tut.reports.title': 'Reports & Intelligence overview',
+  'help.tut.reports.summary': 'Sales, inventory, financial and AI reporting in one place.',
+  'help.tut.reports.intro':
+    'Reports turn daily transactions into decisions — what sold, what is stuck, what earns, what to reorder.',
+  'help.tut.reports.what':
+    'Four report areas with filters and viewers: sales, inventory, financial and AI insights.',
+  'help.tut.reports.when': 'Daily check-ins for sales, weekly stock review, monthly profit review.',
+  'help.tut.reports.pre1': 'reports permissions for your role and a plan that includes reports.',
+  'help.tut.reports.s1.t': 'Open Reports',
+  'help.tut.reports.s1.b': 'Sidebar → Reports & Intelligence shows the report cards.',
+  'help.tut.reports.s2.t': 'Choose a report area',
+  'help.tut.reports.s2.b':
+    'Sales for performance, Inventory for stock health, Financial for profit, AI for forecasts (plan-gated).',
+  'help.tut.reports.s3.t': 'Filter and read',
+  'help.tut.reports.s3.b':
+    'Set date range and branch, then read totals, charts and tables. Empty results usually mean no data in range.',
+  'help.tut.reports.example':
+    'An owner checks Monday sales, notices a slow-moving category, and uses the inventory report to plan a promotion.',
+  'help.tut.reports.n1':
+    'Reports respect your role — managers see branch data, owners see everything.',
+  'help.tut.reports.m1':
+    'Reading a narrow date range and thinking the business is slow — widen it first.',
+  'help.tut.reportsSales.title': 'Reading the sales report',
+  'help.tut.reportsSales.summary': 'Revenue, transactions and product performance.',
+  'help.tut.reportsSales.intro':
+    'The sales report is the business heartbeat — revenue over time, top products, payment mix and branch comparison.',
+  'help.tut.reportsSales.what':
+    'Charts and tables of sales totals, counts and trends, filterable by date, branch and payment method.',
+  'help.tut.reportsSales.when':
+    'Daily for owners, weekly for managers — and before ordering stock or planning promotions.',
+  'help.tut.reportsSales.pre1': 'reports.view or reports.branch permission.',
+  'help.tut.reportsSales.s1.t': 'Open the sales report',
+  'help.tut.reportsSales.s1.b': 'Reports → Sales card.',
+  'help.tut.reportsSales.s2.t': 'Set the period',
+  'help.tut.reportsSales.s2.b': 'Choose date range — today, this week, this month or custom.',
+  'help.tut.reportsSales.s3.t': 'Compare and drill down',
+  'help.tut.reportsSales.s3.b':
+    'Compare periods to spot growth or drops; open product or branch breakdowns for detail.',
+  'help.tut.reportsSales.s4.t': 'Act on it',
+  'help.tut.reportsSales.s4.b':
+    'Feed findings into stock orders, staffing and promotions — reports inform, they do not act.',
+  'help.tut.reportsSales.example':
+    'Weekend sales jump 30% — the owner extends Saturday staffing and reorders the best-selling bread earlier.',
+  'help.tut.reportsSales.n1': 'Card vs cash splits show payment mix — useful for reconciliation.',
+  'help.tut.reportsSales.m1':
+    'Comparing this week to last without matching weekdays — weekends skew the picture.',
+  'help.tut.reportsFinancial.title': 'Reading the financial report',
+  'help.tut.reportsFinancial.summary': 'Revenue, costs and profit in one view.',
+  'help.tut.reportsFinancial.intro':
+    'The financial report answers the owner\u2019s real question: is the business making money after all costs?',
+  'help.tut.reportsFinancial.what':
+    'Revenue minus recorded costs — stock, expenses, supplier payments — producing gross and net profit figures.',
+  'help.tut.reportsFinancial.when':
+    'Weekly or monthly review, tax preparation, and before big decisions like new branches.',
+  'help.tut.reportsFinancial.pre1': 'Owner role and accurate expense/supplier records.',
+  'help.tut.reportsFinancial.s1.t': 'Open financial reports',
+  'help.tut.reportsFinancial.s1.b': 'Reports → Financial card (owner only).',
+  'help.tut.reportsFinancial.s2.t': 'Read the profit lines',
+  'help.tut.reportsFinancial.s2.b':
+    'Revenue, cost of goods, expenses and net profit — each line traces back to recorded transactions.',
+  'help.tut.reportsFinancial.s3.t': 'Fix gaps at the source',
+  'help.tut.reportsFinancial.s3.b':
+    'If profit looks wrong, the cause is missing expenses or supplier payments — record them in Money Management.',
+  'help.tut.reportsFinancial.example':
+    'A salon sees strong sales but thin profit — the report reveals unrecorded product costs; recording them shows true margin.',
+  'help.tut.reportsFinancial.n1': 'The report is only as good as the records feeding it.',
+  'help.tut.ai.title': 'AI Insights and demand forecasts',
+  'help.tut.ai.summary': 'What the AI features show and how to use them wisely.',
+  'help.tut.ai.intro':
+    'On eligible plans, AI features analyze your sales and stock history to surface patterns: shortages, slow movers, and demand forecasts.',
+  'help.tut.ai.what':
+    'Statistical insights computed from your own recorded data — not guesses, and never auto-applied.',
+  'help.tut.ai.when':
+    'Weekly planning: what to reorder, what is not selling, and what demand looks like next period.',
+  'help.tut.ai.pre1': 'Owner role and a plan that includes AI insights.',
+  'help.tut.ai.pre2': 'Enough sales history for meaningful patterns.',
+  'help.tut.ai.s1.t': 'Open AI insights',
+  'help.tut.ai.s1.b': 'Reports → AI card. If it is missing, your plan does not include it.',
+  'help.tut.ai.s2.t': 'Read the insights',
+  'help.tut.ai.s2.b':
+    'Each insight names the pattern and affected products. Treat them as suggestions to verify.',
+  'help.tut.ai.s3.t': 'Use forecasts for ordering',
+  'help.tut.ai.s3.b':
+    'Demand forecasts estimate units per product — combine with current stock to decide reorder quantities.',
+  'help.tut.ai.example':
+    'A grocery store sees a forecast spike for cooking oil before a holiday — it reorders early and avoids a shortage.',
+  'help.tut.ai.n1':
+    'Forecasts assume recent sales continue — promotions and seasons break the pattern.',
+  'help.tut.ai.n2': 'AI features are plan-gated; the card hides entirely on lower plans.',
+  'help.tut.ai.m1': 'Treating a forecast as a guarantee — it is an estimate from history.',
+
+  // -- Tutorials: Subscription ---------------------------------------------------
+  'help.tut.subscription.title': 'Plans, billing and upgrades',
+  'help.tut.subscription.summary': 'How subscription plans control features and limits.',
+  'help.tut.subscription.intro':
+    'Your plan decides which modules, branches and AI features are available. Upgrades unlock more; downgrades hide what you no longer pay for.',
+  'help.tut.subscription.what':
+    'The Subscription page shows your plan, renewal, payment history and upgrade options via Chapa.',
+  'help.tut.subscription.when':
+    'When a feature is locked, you hit a branch/employee limit, or it is time to renew or change plans.',
+  'help.tut.subscription.pre1': 'Owner role (subscription.manage permission).',
+  'help.tut.subscription.s1.t': 'Open Subscription',
+  'help.tut.subscription.s1.b': 'Sidebar → Subscription, or the plan pill in the top bar.',
+  'help.tut.subscription.s2.t': 'Review your plan',
+  'help.tut.subscription.s2.b':
+    'Current plan, included features, branch limits, renewal date and payment history.',
+  'help.tut.subscription.s3.t': 'Upgrade or pay',
+  'help.tut.subscription.s3.b':
+    'Choose a plan and pay through Chapa. Access updates as soon as payment confirms.',
+  'help.tut.subscription.example':
+    'A shop outgrows its branch limit — the owner upgrades to the next plan and adds the second branch the same day.',
+  'help.tut.subscription.n1': 'Feature locks are plan limits, not bugs — check Subscription first.',
+  'help.tut.subscription.m1':
+    'Downgrading hides features but keeps your data — upgrade again to restore access.',
+
+  // -- FAQs --------------------------------------------------------------------
+  'help.faq.gsChecklist.q': 'What is the getting-started checklist?',
+  'help.faq.gsChecklist.a':
+    'It is a short setup tracker on the dashboard — business, branch, products, stock, team and first sale. Each item links to the right page or walkthrough and checks itself off as you complete real work.',
+  'help.faq.gsSwitching.q': 'How do I switch between branches?',
+  'help.faq.gsSwitching.a':
+    'Click the business/branch pill in the top bar and pick the branch. Everything — stock, sales, reports — then shows that branch only. Managers see only branches assigned to them.',
+  'help.faq.gsRoles.q': 'What is the difference between Owner, Manager and Cashier?',
+  'help.faq.gsRoles.a':
+    'Owner controls everything including money and subscription. Manager runs daily operations in assigned branches. Cashier sells at the POS only — no costs, profits or admin pages. Sellers are staff records, not a login role.',
+  'help.faq.gsLanguage.q': 'How do I change the language?',
+  'help.faq.gsLanguage.a':
+    'Use the language switcher in the top bar or account menu. English and Amharic are fully supported, including all help content.',
+  'help.faq.catStock.q': 'Why doesn\u2019t creating a product increase stock?',
+  'help.faq.catStock.a':
+    'Products and stock are separate on purpose. A product is just the catalog entry — stock arrives through Receiving, Opening stock, transfers or adjustments in Stock Operations.',
+  'help.faq.catVariants.q': 'What is a product variant?',
+  'help.faq.catVariants.a':
+    'A sellable combination of attributes — like "Shirt / Blue / Large". Each variant has its own stock, price and barcode while sharing the product\u2019s name and category.',
+  'help.faq.catImport.q': 'Why was my Excel import rejected?',
+  'help.faq.catImport.a':
+    'The importer validates every row before saving. Common causes: edited template headers, missing required columns, bad price formats, or unknown category names. Fix the flagged rows shown after upload and retry.',
+  'help.faq.catEdit.q': 'How do I edit a product\u2019s price or details?',
+  'help.faq.catEdit.a':
+    'Open Products & Inventory → catalog, find the product, open it and press Edit. Changes apply going forward — past sales keep their recorded prices.',
+  'help.faq.invReceiveAdjust.q': 'What is the difference between receiving and adjusting stock?',
+  'help.faq.invReceiveAdjust.a':
+    'Receiving adds stock that physically arrived (deliveries, returns, opening stock). Adjustments correct stock for other reasons — damage, loss, counting errors — and always require a reason.',
+  'help.faq.invTransfer.q': 'Why can\u2019t I transfer the requested quantity?',
+  'help.faq.invTransfer.a':
+    'You cannot move more than the source branch holds. Check the source branch\u2019s stock in the catalog or Movements — pending sales or earlier transfers may have reduced it.',
+  'help.faq.invCount.q': 'What happens after confirming a stock count?',
+  'help.faq.invCount.a':
+    'Every difference between counted and system quantities posts as an adjustment, so system stock matches the shelf. The whole count stays in Movements for audit.',
+  'help.faq.invStockout.q': 'Why can\u2019t the POS sell a product?',
+  'help.faq.invStockout.a':
+    'Usually stock is zero or reserved at that branch. Check the product\u2019s stock in the catalog for the selected branch, or receive/transfer stock first.',
+  'help.faq.moneyPartial.q': 'Can I record a partial supplier payment?',
+  'help.faq.moneyPartial.a':
+    'Yes. In Supplier Payments enter only the amount you actually paid — the remaining balance stays outstanding and reduces with each payment.',
+  'help.faq.moneyReceipt.q': 'How do I attach an expense receipt?',
+  'help.faq.moneyReceipt.a':
+    'In the expense form, use the receipt field to attach a photo or image file before saving. Receipts are optional but recommended for larger amounts.',
+  'help.faq.moneyBalance.q': 'Where can I view outstanding supplier balances?',
+  'help.faq.moneyBalance.a':
+    'Money Management → Supplier Payments lists each supplier\u2019s balance. It updates automatically as you record payments.',
+  'help.faq.moneyCash.q': 'When should I use the cash book?',
+  'help.faq.moneyCash.a':
+    'For cash moving outside sales: owner drawings, bank deposits, petty cash, refunds paid out. Sales cash is tracked by the POS register instead.',
+  'help.faq.teamSellerAccount.q': 'Does a Seller need an application account?',
+  'help.faq.teamSellerAccount.a':
+    'No. Sellers are employee records for shop-floor staff — they never log in. Only managers and cashiers get invited accounts.',
+  'help.faq.teamRoles.q': 'What is the difference between an Owner and a Manager?',
+  'help.faq.teamRoles.a':
+    'The owner controls money, subscription, staff and all branches. A manager runs daily operations — products, stock, POS, branch reports — only in assigned branches.',
+  'help.faq.teamManagerAccess.q': 'Can a Manager access every branch?',
+  'help.faq.teamManagerAccess.a':
+    'Only the branches you assign. In Roles & Access, tick exactly which branches each manager may use — access can be changed anytime.',
+  'help.faq.teamInvite.q': 'How do I invite a cashier or manager?',
+  'help.faq.teamInvite.a':
+    'People & Branch → Roles & Access → Invite. Enter their email, pick the role, select branches and send. They set their own password from the emailed link.',
+  'help.faq.posOffline.q': 'What happens if the internet disconnects at the POS?',
+  'help.faq.posOffline.a':
+    'Sales keep working — completed sales queue on the device and upload automatically when connectivity returns. The header shows pending syncs.',
+  'help.faq.posHistory.q': 'How do I find a previous sale or reprint a receipt?',
+  'help.faq.posHistory.a':
+    'Open Sales history (from POS & Sales), search by receipt number, date or amount, open the sale and reprint or share the receipt.',
+  'help.faq.posPending.q': 'What does "pending synchronization" mean?',
+  'help.faq.posPending.a':
+    'The sale completed offline and is stored on the device, waiting to upload. It is safe — it will appear in reports once synced. Do not clear browser data while pending.',
+  'help.faq.posRegister.q': 'Why can\u2019t I complete a sale — register closed?',
+  'help.faq.posRegister.a':
+    'Sales need an open register with a cash float for the shift. Open the register from the POS header and enter the float before selling.',
+  'help.faq.repEmpty.q': 'Why are some reports empty?',
+  'help.faq.repEmpty.a':
+    'Usually the selected date range has no activity, or your role limits the data shown. Widen the dates and check the branch filter first.',
+  'help.faq.repForecast.q': 'Why is a demand forecast unavailable?',
+  'help.faq.repForecast.a':
+    'Forecasts need the AI plan feature and enough sales history. New products show "not enough data" until they accumulate sales.',
+  'help.faq.repFilters.q': 'How do I filter reports by branch or date?',
+  'help.faq.repFilters.a':
+    'Every report viewer has filters at the top — set the date range and branch, and totals, charts and tables update immediately.',
+  'help.faq.subBranches.q': 'How many branches can I create?',
+  'help.faq.subBranches.a':
+    'It depends on your plan — the Subscription page shows your branch limit. Upgrading raises it instantly.',
+  'help.faq.subLimit.q': 'What happens when I reach my branch limit?',
+  'help.faq.subLimit.a':
+    'The "Add branch" action is blocked with a plan message. Upgrade your plan or remove an unused branch to continue.',
+  'help.faq.subUpgrade.q': 'How do I upgrade my plan?',
+  'help.faq.subUpgrade.a':
+    'Open Subscription from the sidebar or the plan pill, choose the plan and pay via Chapa. Access updates as soon as payment confirms.',
+  'help.faq.subPlans.q': 'Which plans include AI insights and reports?',
+  'help.faq.subPlans.a':
+    'Higher plans include full reports and AI insights/forecasting; basic plans include core reports only. The Subscription page lists what each plan covers.',
+  'help.faq.setBusiness.q': 'How do I add or switch businesses?',
+  'help.faq.setBusiness.a':
+    'Use the context switcher in the top bar to move between businesses you belong to. Creating a new business starts from the Businesses page.',
+  'help.faq.setProfile.q': 'How do I update my account details or password?',
+  'help.faq.setProfile.a':
+    'Account and profile settings live under Settings. If you cannot sign in at all, use the login page\u2019s password reset flow.',
+
+  // -- Troubleshooting ----------------------------------------------------------
+  'help.ts.login.title': 'Cannot log in',
+  'help.ts.login.problem':
+    'You cannot sign in — wrong password errors, the page rejects your credentials, or the login button does nothing.',
+  'help.ts.login.c1': 'Incorrect email or password.',
+  'help.ts.login.c2': 'Caps lock or keyboard layout changed the characters you typed.',
+  'help.ts.login.c3': 'Your account was invited but you never finished setting a password.',
+  'help.ts.login.r1':
+    'Re-enter credentials carefully — email is not case-sensitive but the password is.',
+  'help.ts.login.r2':
+    'Use "Forgot password" on the login page to set a new one via the emailed link.',
+  'help.ts.login.r3':
+    'If you were invited, open the invitation email again and complete the setup link.',
+  'help.ts.login.esc':
+    'Still locked out? Ask the business owner to resend your invitation, or contact support with the email you registered.',
+  'help.ts.missingContext.title': 'Missing businesses or branches',
+  'help.ts.missingContext.problem':
+    'A business or branch you expect is not in the switcher, or the list looks empty.',
+  'help.ts.missingContext.c1':
+    'You are looking at the wrong business — the switcher shows one context at a time.',
+  'help.ts.missingContext.c2': 'Your membership does not include that business or branch.',
+  'help.ts.missingContext.c3': 'The branch exists but was never created under this business.',
+  'help.ts.missingContext.r1':
+    'Open the context switcher and check the business list — you may need to pick another business first.',
+  'help.ts.missingContext.r2':
+    'Ask the owner to confirm your branch assignments in Roles & Access.',
+  'help.ts.missingContext.r3': 'Owners can add missing branches under People & Branch → Branches.',
+  'help.ts.missingContext.esc':
+    'If the business itself is missing, the owner may need to re-check memberships — contact support with your account email.',
+  'help.ts.productErrors.title': 'Product creation errors',
+  'help.ts.productErrors.problem':
+    'Saving a product fails or shows validation errors you do not understand.',
+  'help.ts.productErrors.c1': 'A required field is empty — name, category, product type or unit.',
+  'help.ts.productErrors.c2':
+    'A price or quantity contains invalid characters or a negative number.',
+  'help.ts.productErrors.c3': 'The product type does not support the attribute values entered.',
+  'help.ts.productErrors.r1':
+    'Scroll the form and fix every field marked with an error — required fields are labeled.',
+  'help.ts.productErrors.r2':
+    'Re-enter prices as plain numbers (e.g. 250.00) without currency symbols.',
+  'help.ts.productErrors.r3':
+    'Check the product type first — it controls which attribute fields appear.',
+  'help.ts.productErrors.esc':
+    'If the error persists with valid data, note the exact message and contact support — do not retry with different fake data.',
+  'help.ts.importErrors.title': 'Import validation errors',
+  'help.ts.importErrors.problem':
+    'Your Excel/CSV import is rejected or many rows are flagged with errors.',
+  'help.ts.importErrors.c1': 'Template headers were edited, renamed or reordered.',
+  'help.ts.importErrors.c2':
+    'Required columns are empty or values have the wrong format (prices, dates).',
+  'help.ts.importErrors.c3': 'Category or attribute names in the file do not exist in the catalog.',
+  'help.ts.importErrors.r1':
+    'Re-download the official template and paste your data into it without changing headers.',
+  'help.ts.importErrors.r2':
+    'Fix the flagged rows shown after upload — the importer lists each problem per row.',
+  'help.ts.importErrors.r3':
+    'Create needed categories first, then re-import using their exact names.',
+  'help.ts.importErrors.esc':
+    'If whole columns keep failing, share a screenshot of the error list with support — do not bypass validation.',
+  'help.ts.insufficientStock.title': 'Insufficient stock errors',
+  'help.ts.insufficientStock.problem':
+    'A sale, transfer or adjustment is blocked because there is not enough stock.',
+  'help.ts.insufficientStock.c1': 'The product genuinely has zero or low stock at that branch.',
+  'help.ts.insufficientStock.c2': 'Stock exists at another branch but not this one.',
+  'help.ts.insufficientStock.c3':
+    'Pending offline sales or an earlier transfer already reserved the units.',
+  'help.ts.insufficientStock.r1':
+    'Check the product\u2019s stock for the selected branch in the catalog or Movements.',
+  'help.ts.insufficientStock.r2': 'Receive a delivery or transfer stock from a branch that has it.',
+  'help.ts.insufficientStock.r3':
+    'Review Movements for unexplained deductions before adjusting stock.',
+  'help.ts.insufficientStock.esc':
+    'If stock shows units that should be there, check Movements for the missing record — never force a sale through.',
+  'help.ts.transferErrors.title': 'Stock transfer errors',
+  'help.ts.transferErrors.problem':
+    'A transfer fails, shows wrong quantities, or one branch does not see the incoming stock.',
+  'help.ts.transferErrors.c1': 'The source branch does not hold the requested quantity.',
+  'help.ts.transferErrors.c2': 'Source and destination branches were swapped by mistake.',
+  'help.ts.transferErrors.c3': 'The transfer was never confirmed — drafts do not move stock.',
+  'help.ts.transferErrors.r1':
+    'Verify source stock first; reduce quantities to what is actually available.',
+  'help.ts.transferErrors.r2':
+    'Double-check which branch is source and which is destination before confirming.',
+  'help.ts.transferErrors.r3':
+    'Open the transfer list and confirm the draft is actually submitted.',
+  'help.ts.transferErrors.esc':
+    'If a confirmed transfer is missing on one side, check Movements on both branches and contact support with the transfer reference.',
+  'help.ts.receiptUpload.title': 'Receipt or photo upload fails',
+  'help.ts.receiptUpload.problem':
+    'Attaching an expense receipt or product image fails or the upload hangs.',
+  'help.ts.receiptUpload.c1': 'The file is too large or in an unsupported format.',
+  'help.ts.receiptUpload.c2': 'Your connection dropped during upload.',
+  'help.ts.receiptUpload.c3':
+    'The expense itself was not saved yet — receipts attach to saved records.',
+  'help.ts.receiptUpload.r1': 'Use JPG or PNG under a few MB; compress phone photos if needed.',
+  'help.ts.receiptUpload.r2':
+    'Check your connection and retry — uploads resume on a stable connection.',
+  'help.ts.receiptUpload.r3':
+    'Save the expense first, then attach the receipt from its detail view.',
+  'help.ts.receiptUpload.esc':
+    'If uploads keep failing on good connections, note the file type/size and contact support.',
+  'help.ts.permissions.title': 'Permission or access problems',
+  'help.ts.permissions.problem':
+    'Menus, buttons or pages are missing for a staff member who should have access.',
+  'help.ts.permissions.c1':
+    'The person\u2019s role is smaller than needed (e.g. cashier needing manager tools).',
+  'help.ts.permissions.c2': 'Their branch access does not include the branch being viewed.',
+  'help.ts.permissions.c3': 'The plan does not include the feature — access is role AND plan.',
+  'help.ts.permissions.r1': 'Check their role in People & Branch → Employees.',
+  'help.ts.permissions.r2': 'Check assigned branches in Roles & Access.',
+  'help.ts.permissions.r3': 'Check Subscription — locked features hide menus entirely.',
+  'help.ts.permissions.esc':
+    'Never share the owner account to work around permissions — fix the role or plan instead.',
+  'help.ts.invitations.title': 'Invitation not working',
+  'help.ts.invitations.problem':
+    'An invited person never receives the email, the link fails, or they cannot finish setup.',
+  'help.ts.invitations.c1': 'The email landed in spam or a different inbox.',
+  'help.ts.invitations.c2': 'The invitation expired before they used it.',
+  'help.ts.invitations.c3': 'They typed a different email than the one invited.',
+  'help.ts.invitations.r1': 'Ask them to search spam/junk for the invitation email.',
+  'help.ts.invitations.r2': 'Resend the invitation from Roles & Access.',
+  'help.ts.invitations.r3': 'Verify the invited email address is exactly right before resending.',
+  'help.ts.invitations.esc':
+    'If emails never arrive for anyone, the business email domain may be blocking them — ask IT or contact support.',
+  'help.ts.subscriptionLimits.title': 'Subscription limit reached',
+  'help.ts.subscriptionLimits.problem':
+    'An action is blocked with a plan message — branches, employees or a feature limit.',
+  'help.ts.subscriptionLimits.c1': 'You hit the branch or employee count allowed by your plan.',
+  'help.ts.subscriptionLimits.c2': 'The feature belongs to a higher plan tier.',
+  'help.ts.subscriptionLimits.c3': 'A trial ended and limits tightened.',
+  'help.ts.subscriptionLimits.r1': 'Open Subscription to see your limits and current usage.',
+  'help.ts.subscriptionLimits.r2':
+    'Upgrade the plan, or free space by archiving/removing unused items.',
+  'help.ts.subscriptionLimits.r3':
+    'If a limit looks wrong, check you are on the intended plan first.',
+  'help.ts.subscriptionLimits.esc':
+    'Limits are enforced consistently — contact support if a paid feature stays locked after payment confirms.',
+  'help.ts.chapaPayment.title': 'Chapa payment problems',
+  'help.ts.chapaPayment.problem':
+    'Checkout fails, payment is pending forever, or the plan did not activate after paying.',
+  'help.ts.chapaPayment.c1': 'The payment was started but not completed on Chapa\u2019s page.',
+  'help.ts.chapaPayment.c2': 'The return from Chapa did not reach the app (closed tab, network).',
+  'help.ts.chapaPayment.c3': 'Payment confirmed but activation is delayed.',
+  'help.ts.chapaPayment.r1':
+    'Complete the payment fully on the Chapa page — closing early cancels it.',
+  'help.ts.chapaPayment.r2':
+    'Return to the app and check Subscription — status updates when payment confirms.',
+  'help.ts.chapaPayment.r3':
+    'Wait a few minutes; if still pending, contact support with the transaction reference.',
+  'help.ts.chapaPayment.esc':
+    'Never pay twice for the same upgrade — check Subscription status first, then contact support with your reference if money left but plan did not change.',
+  'help.ts.posOffline.title': 'POS offline and sync problems',
+  'help.ts.posOffline.problem':
+    'The POS shows offline, sales stay pending, or synced sales are missing afterwards.',
+  'help.ts.posOffline.c1': 'The device genuinely has no internet connection.',
+  'help.ts.posOffline.c2': 'Sales synced but reports show a delay — refresh after sync completes.',
+  'help.ts.posOffline.c3': 'Browser data was cleared while sales were pending.',
+  'help.ts.posOffline.r1':
+    'Check Wi-Fi/cable, then watch the header — pending count drops as sales upload.',
+  'help.ts.posOffline.r2':
+    'Use the sync control in the POS header; refresh Sales history after it finishes.',
+  'help.ts.posOffline.r3':
+    'Pending sales cannot be recovered after data is cleared — warn staff not to clear browser data.',
+  'help.ts.posOffline.esc':
+    'If pending sales never sync on a good connection, note the count and contact support before closing the register.',
+  'help.ts.reportsEmpty.title': 'Reports show missing data',
+  'help.ts.reportsEmpty.problem': 'A report is empty or numbers look lower than expected.',
+  'help.ts.reportsEmpty.c1': 'The date range or branch filter excludes the activity.',
+  'help.ts.reportsEmpty.c2': 'Sales are still pending offline sync and have not reached reports.',
+  'help.ts.reportsEmpty.c3': 'Your role limits which data the report shows.',
+  'help.ts.reportsEmpty.r1': 'Widen the date range and confirm the branch filter.',
+  'help.ts.reportsEmpty.r2':
+    'Check POS pending syncs — synced sales appear in reports after upload.',
+  'help.ts.reportsEmpty.r3':
+    'Compare with what your role should see; owners see the fullest picture.',
+  'help.ts.reportsEmpty.esc':
+    'If data is still missing after sync and correct filters, contact support with the report name and period.',
+  'help.ts.aiForecast.title': 'AI forecast unavailable',
+  'help.ts.aiForecast.problem':
+    'Demand forecasts or AI insights are missing, locked, or show "not enough data".',
+  'help.ts.aiForecast.c1': 'Your plan does not include the AI insights feature.',
+  'help.ts.aiForecast.c2': 'The product is too new — forecasts need sales history to work.',
+  'help.ts.aiForecast.c3': 'Your role is not owner — AI insights are owner-only.',
+  'help.ts.aiForecast.r1': 'Check Subscription for the AI feature and your role.',
+  'help.ts.aiForecast.r2': 'Wait until the product has several weeks of sales, then check again.',
+  'help.ts.aiForecast.r3': 'Owners can view AI insights; ask the owner if you need the data.',
+  'help.ts.aiForecast.esc':
+    'Forecasts are statistical estimates — if a covered product still shows nothing, contact support with the product name.',
+
+  'help.tour.addProduct.s5.tip':
+    'You can always edit the product later — nothing is final until you save.',
+  'help.tour.posOpen.s2.tip':
+    'Each shift opens the register with a float — expected cash is float plus cash sales.',
+  'help.tour.posSearchCart.s4.tip':
+    'Quantities cannot exceed available stock — receive more stock to sell more.',
+  'help.tour.posCheckout.s3.tip':
+    'Walkthroughs never complete real sales — the final button is always yours to press.',
+  'help.tour.posReceipt.s3.tip':
+    'Offline sales show as pending until they sync — their receipts become final after upload.',
+  'help.tut.invitations.pre2': 'A plan that includes the employees feature.',
 } as const;
 
 export type TranslationKey = keyof typeof en;

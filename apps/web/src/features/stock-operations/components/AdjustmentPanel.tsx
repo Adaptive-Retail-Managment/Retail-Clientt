@@ -161,6 +161,7 @@ function AdjustmentForm({
 
   return (
     <Form
+      data-tour="adj-form"
       onSubmit={(e) => {
         e.preventDefault();
         void submit();
@@ -263,7 +264,7 @@ function AdjustmentForm({
         <Button variant="secondary" onClick={onCancel} disabled={busy}>
           {t('inventory.common.cancel')}
         </Button>
-        <Button onClick={() => void submit()} disabled={busy || invalid}>
+        <Button onClick={() => void submit()} disabled={busy || invalid} data-tour="adj-submit">
           {t('inventory.adjust.confirm')}
         </Button>
       </div>

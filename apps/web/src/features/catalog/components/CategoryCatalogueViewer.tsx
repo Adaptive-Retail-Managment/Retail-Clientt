@@ -170,14 +170,18 @@ export function CategoryCatalogueViewer({
                   description={t('catalog.categories.emptyBody')}
                   action={
                     canManage ? (
-                      <Button variant="primary" onClick={() => setView({ type: 'form' })}>
+                      <Button
+                        variant="primary"
+                        data-tour="categories-add"
+                        onClick={() => setView({ type: 'form' })}
+                      >
                         {t('catalog.categories.add')}
                       </Button>
                     ) : undefined
                   }
                 />
               ) : (
-                <Table>
+                <Table data-tour="categories-table">
                   <THead>
                     <TR>
                       <TH>{t('catalog.categories.name')}</TH>

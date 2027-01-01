@@ -201,6 +201,7 @@ function SalesHistoryTab({
           <input
             id="sales-search"
             className="field__input"
+            data-tour="sales-search"
             placeholder={t('sales.searchHint')}
             value={search}
             onChange={(e) => {
@@ -264,7 +265,7 @@ function SalesHistoryTab({
         <EmptyState title={t('sales.empty')} />
       ) : (
         <>
-          <Table>
+          <Table data-tour="sales-table">
             <THead>
               <TR>
                 <TH>{t('sales.receiptNo')}</TH>

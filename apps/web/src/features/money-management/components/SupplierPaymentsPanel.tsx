@@ -486,6 +486,7 @@ export function SupplierPaymentsPanel({
         title={t('money.suppliers.formTitle')}
       >
         <Form
+          data-tour="sup-pay-form"
           onSubmit={(e) => {
             e.preventDefault();
             if (!busy) void submitForm();
@@ -597,6 +598,7 @@ export function SupplierPaymentsPanel({
         size="md"
       >
         <Form
+          data-tour="sup-supplier-form"
           onSubmit={(e) => {
             e.preventDefault();
             if (!busy) void submitSupplier();

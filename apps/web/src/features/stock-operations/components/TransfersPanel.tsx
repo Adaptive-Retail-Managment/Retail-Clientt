@@ -155,6 +155,7 @@ function TransferForm({
 
   return (
     <Form
+      data-tour="xfer-form"
       onSubmit={(e) => {
         e.preventDefault();
         void submit();
@@ -259,7 +260,12 @@ function TransferForm({
         <Button variant="secondary" onClick={onCancel} disabled={busy}>
           {t('inventory.common.cancel')}
         </Button>
-        <Button onClick={() => void submit()} disabled={busy} loading={busy}>
+        <Button
+          onClick={() => void submit()}
+          disabled={busy}
+          loading={busy}
+          data-tour="xfer-submit"
+        >
           {t('inventory.transfer.submit')}
         </Button>
       </div>

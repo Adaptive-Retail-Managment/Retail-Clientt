@@ -112,7 +112,7 @@ export function MoneyManagementPage() {
           const Icon = card.icon;
           const showForm = !!card.writePermission && can(card.writePermission);
           return (
-            <div key={card.id} className="mm-card">
+            <div key={card.id} className="mm-card" data-tour={`mm-card-${card.id}`}>
               <div className="mm-card__head">
                 <span className="mm-card__icon" aria-hidden="true">
                   <Icon size={24} strokeWidth={1.8} />

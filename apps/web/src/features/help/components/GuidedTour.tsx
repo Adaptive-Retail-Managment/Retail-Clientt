@@ -22,6 +22,9 @@ import '../help.css';
 
 const POLL_MS = 120;
 const POLL_TIMEOUT_MS = 2500;
+/** Steps flagged `waitForTarget` wait for the user to act (e.g. open a
+ *  dialog) — poll patiently instead of degrading to a centered card. */
+const WAIT_TIMEOUT_MS = 120000;
 const POPOVER_WIDTH = 340;
 const POPOVER_GAP = 14;
 const VIEWPORT_MARGIN = 12;
@@ -33,6 +36,7 @@ function useStepTarget(step: TourStepDef | undefined, runId: number): TargetStat
   const [state, setState] = useState<TargetState>({ kind: 'pending' });
   const lastRect = useRef<DOMRect | null>(null);
   const target = step?.target;
+  const waitForTarget = step?.waitForTarget === true;
 
   useEffect(() => {
     lastRect.current = null;
@@ -67,8 +71,9 @@ function useStepTarget(step: TourStepDef | undefined, runId: number): TargetStat
     };
 
     let found = measure();
+    const timeout = waitForTarget ? WAIT_TIMEOUT_MS : POLL_TIMEOUT_MS;
     const timer = window.setInterval(() => {
-      if (found || Date.now() - started > POLL_TIMEOUT_MS) {
+      if (found || Date.now() - started > timeout) {
         window.clearInterval(timer);
         if (!cancelled && !found) setState({ kind: 'missing' });
         return;
@@ -87,7 +92,7 @@ function useStepTarget(step: TourStepDef | undefined, runId: number): TargetStat
       window.removeEventListener('resize', onReflow);
       window.removeEventListener('scroll', onReflow, true);
     };
-  }, [target, runId, location.pathname, location.search]);
+  }, [target, waitForTarget, runId, location.pathname, location.search]);
 
   return state;
 }
@@ -167,6 +172,7 @@ export function GuidedTour() {
   const [runId, setRunId] = useState(0);
 
   const step = activeTour?.steps[stepIndex];
+  const waitForTarget = step?.waitForTarget === true;
   const target = useStepTarget(step, runId);
 
   // Navigate to the step's route before measuring its target.
@@ -247,6 +253,9 @@ export function GuidedTour() {
         {tip ? <p className="guided-tour__tip">{tip}</p> : null}
         {target.kind === 'missing' ? (
           <p className="guided-tour__missing">{t('help.tour.elementMissing')}</p>
+        ) : null}
+        {target.kind === 'pending' && waitForTarget ? (
+          <p className="guided-tour__waiting">{t('help.tour.waitingForElement')}</p>
         ) : null}
 
         <footer className="guided-tour__foot">

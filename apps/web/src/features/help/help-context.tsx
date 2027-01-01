@@ -18,13 +18,16 @@ import { apiPlanAllows } from '../../features/subscription/api/plan-entitlements
 import type { IndustryId } from '../onboarding/api/onboarding.service';
 import { loadHelpStorage, saveHelpStorage } from './lib/help-storage';
 import { HELP_TOURS, getTourById } from './content/tours';
-import { HELP_ARTICLES, HELP_FAQS } from './content/articles';
+import { HELP_TUTORIALS } from './content/tutorials';
+import { HELP_TROUBLESHOOTS } from './content/troubleshooting';
+import { HELP_FAQS } from './content/faqs';
 import {
   EMPTY_HELP_STORAGE,
-  type HelpArticleDef,
   type HelpFaqDef,
   type HelpRole,
   type HelpStorageState,
+  type HelpTutorialDef,
+  type HelpTroubleshootDef,
   type TourDef,
   type TourId,
 } from './types';
@@ -55,8 +58,9 @@ interface HelpContextValue {
   storage: HelpStorageState;
   /** Tours this user may see/start right now (role + permission + plan). */
   visibleTours: readonly TourDef[];
-  visibleArticles: readonly HelpArticleDef[];
+  visibleTutorials: readonly HelpTutorialDef[];
   visibleFaqs: readonly HelpFaqDef[];
+  visibleTroubleshoots: readonly HelpTroubleshootDef[];
   activeTour: TourDef | null;
   stepIndex: number;
   canSeeTour: (tour: TourDef) => boolean;
@@ -67,11 +71,11 @@ interface HelpContextValue {
   restartTour: () => void;
   skipTour: () => void;
   helpCenterOpen: boolean;
-  /** Article to focus when the Help Center opens (null = default view). */
-  helpCenterArticleId: string | null;
-  openHelpCenter: (articleId?: string) => void;
+  /** Content id (tutorial / faq / troubleshoot) to focus when the Help Center opens. */
+  helpCenterContentId: string | null;
+  openHelpCenter: (contentId?: string) => void;
   closeHelpCenter: () => void;
-  markArticleViewed: (articleId: string) => void;
+  markContentViewed: (contentId: string) => void;
 }
 
 const HelpContext = createContext<HelpContextValue | null>(null);
@@ -100,7 +104,7 @@ export function HelpProvider({ children }: { children: ReactNode }) {
   const [activeTourId, setActiveTourId] = useState<TourId | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
   const [helpCenterOpen, setHelpCenterOpen] = useState(false);
-  const [helpCenterArticleId, setHelpCenterArticleId] = useState<string | null>(null);
+  const [helpCenterContentId, setHelpCenterContentId] = useState<string | null>(null);
   const industryCache = useRef(new Map<string, IndustryId | null>());
 
   // (Re)load persisted progress whenever the signed-in user changes.
@@ -176,24 +180,26 @@ export function HelpProvider({ children }: { children: ReactNode }) {
 
   const visibleTours = useMemo(() => HELP_TOURS.filter(canSeeTour), [canSeeTour]);
 
-  const visibleArticles = useMemo(
-    () =>
-      HELP_ARTICLES.filter(
-        (a) =>
-          (role !== null && a.roles.includes(role)) ||
-          (isPlatformOwner && a.roles.includes('platform_owner')),
-      ),
+  const contentVisibleToRole = useCallback(
+    (roles: readonly HelpRole[]) =>
+      (role !== null && roles.includes(role)) ||
+      (isPlatformOwner && roles.includes('platform_owner')),
     [role, isPlatformOwner],
   );
 
+  const visibleTutorials = useMemo(
+    () => HELP_TUTORIALS.filter((tutorial) => contentVisibleToRole(tutorial.roles)),
+    [contentVisibleToRole],
+  );
+
   const visibleFaqs = useMemo(
-    () =>
-      HELP_FAQS.filter(
-        (f) =>
-          (role !== null && f.roles.includes(role)) ||
-          (isPlatformOwner && f.roles.includes('platform_owner')),
-      ),
-    [role, isPlatformOwner],
+    () => HELP_FAQS.filter((faq) => contentVisibleToRole(faq.roles)),
+    [contentVisibleToRole],
+  );
+
+  const visibleTroubleshoots = useMemo(
+    () => HELP_TROUBLESHOOTS.filter((entry) => contentVisibleToRole(entry.roles)),
+    [contentVisibleToRole],
   );
 
   const activeTour = activeTourId ? (getTourById(activeTourId) ?? null) : null;
@@ -293,8 +299,8 @@ export function HelpProvider({ children }: { children: ReactNode }) {
     exitTour({ skipped: true });
   }, [exitTour]);
 
-  const openHelpCenter = useCallback((articleId?: string) => {
-    setHelpCenterArticleId(articleId ?? null);
+  const openHelpCenter = useCallback((contentId?: string) => {
+    setHelpCenterContentId(contentId ?? null);
     setHelpCenterOpen(true);
     setActiveTourId(null);
     setStepIndex(0);
@@ -302,12 +308,12 @@ export function HelpProvider({ children }: { children: ReactNode }) {
 
   const closeHelpCenter = useCallback(() => setHelpCenterOpen(false), []);
 
-  const markArticleViewed = useCallback(
-    (articleId: string) => {
-      if (storage.viewedArticles.includes(articleId)) return;
+  const markContentViewed = useCallback(
+    (contentId: string) => {
+      if (storage.viewedArticles.includes(contentId)) return;
       persist({
         ...storage,
-        viewedArticles: [...storage.viewedArticles, articleId],
+        viewedArticles: [...storage.viewedArticles, contentId],
       });
     },
     [persist, storage],
@@ -321,8 +327,9 @@ export function HelpProvider({ children }: { children: ReactNode }) {
       industry,
       storage,
       visibleTours,
-      visibleArticles,
+      visibleTutorials,
       visibleFaqs,
+      visibleTroubleshoots,
       activeTour,
       stepIndex,
       canSeeTour,
@@ -333,10 +340,10 @@ export function HelpProvider({ children }: { children: ReactNode }) {
       restartTour,
       skipTour,
       helpCenterOpen,
-      helpCenterArticleId,
+      helpCenterContentId,
       openHelpCenter,
       closeHelpCenter,
-      markArticleViewed,
+      markContentViewed,
     }),
     [
       ready,
@@ -345,8 +352,9 @@ export function HelpProvider({ children }: { children: ReactNode }) {
       industry,
       storage,
       visibleTours,
-      visibleArticles,
+      visibleTutorials,
       visibleFaqs,
+      visibleTroubleshoots,
       activeTour,
       stepIndex,
       canSeeTour,
@@ -357,10 +365,10 @@ export function HelpProvider({ children }: { children: ReactNode }) {
       restartTour,
       skipTour,
       helpCenterOpen,
-      helpCenterArticleId,
+      helpCenterContentId,
       openHelpCenter,
       closeHelpCenter,
-      markArticleViewed,
+      markContentViewed,
     ],
   );
 
@@ -379,8 +387,9 @@ const NOOP_HELP: HelpContextValue = {
   industry: null,
   storage: EMPTY_HELP_STORAGE,
   visibleTours: [],
-  visibleArticles: [],
+  visibleTutorials: [],
   visibleFaqs: [],
+  visibleTroubleshoots: [],
   activeTour: null,
   stepIndex: 0,
   canSeeTour: () => false,
@@ -391,10 +400,10 @@ const NOOP_HELP: HelpContextValue = {
   restartTour: () => {},
   skipTour: () => {},
   helpCenterOpen: false,
-  helpCenterArticleId: null,
+  helpCenterContentId: null,
   openHelpCenter: () => {},
   closeHelpCenter: () => {},
-  markArticleViewed: () => {},
+  markContentViewed: () => {},
 };
 
 export function useHelp(): HelpContextValue {

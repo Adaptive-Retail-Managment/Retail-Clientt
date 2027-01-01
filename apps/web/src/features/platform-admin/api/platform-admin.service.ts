@@ -217,6 +217,127 @@ export interface PlatformPaymentRow {
   plan: { code: string; name: string };
 }
 
+export interface PlatformPaymentDetail extends Omit<PlatformPaymentRow, 'business' | 'plan'> {
+  pricingBreakdown: unknown;
+  business: { id: string; name: string; slug: string; status: string };
+  plan: {
+    id: string;
+    code: string;
+    name: string;
+    prices: { billingCycle: string; currency: string; amount: string }[];
+  };
+  subscription: {
+    id: string;
+    status: string;
+    billingCycle: string;
+    currentPeriodEnd: string | null;
+  };
+  invoice: {
+    id: string;
+    number: string;
+    status: string;
+    total: string;
+    currency: string;
+    issuedAt: string;
+    paidAt: string | null;
+  } | null;
+  webhooks: {
+    id: string;
+    provider: string;
+    eventType: string;
+    status: string;
+    signatureValid: boolean;
+    outcome: string | null;
+    receivedAt: string;
+    processedAt: string | null;
+  }[];
+  reconciliationTask: {
+    id: string;
+    reason: string;
+    status: string;
+    createdAt: string;
+    resolvedAt: string | null;
+  } | null;
+}
+
+export interface PlatformSubscriptionDetail {
+  id: string;
+  status: string;
+  billingCycle: string;
+  trialStartedAt: string | null;
+  trialEndsAt: string | null;
+  currentPeriodStart: string | null;
+  currentPeriodEnd: string | null;
+  graceEndsAt: string | null;
+  cancelAtPeriodEnd: boolean;
+  cancelledAt: string | null;
+  pendingPlanEffectiveAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  business: {
+    id: string;
+    name: string;
+    slug: string;
+    status: string;
+    type: string;
+    _count: { branches: number; memberships: number };
+  };
+  plan: PlatformPlan;
+  pendingPlan: { id: string; code: string; name: string } | null;
+  history: {
+    id: string;
+    eventType: string;
+    effectiveAt: string;
+    metadata: unknown;
+    fromPlan: { code: string; name: string } | null;
+    toPlan: { code: string; name: string } | null;
+  }[];
+  invoices: {
+    id: string;
+    number: string;
+    status: string;
+    currency: string;
+    total: string;
+    issuedAt: string;
+    dueAt: string;
+    paidAt: string | null;
+  }[];
+}
+
+export interface PlatformEntitlementPlan {
+  planId: string;
+  code: string;
+  name: string;
+  planStatus: string;
+  branchLimit: number | null;
+  branchLimitUnlimited: boolean;
+  subscriberCount: number;
+  activeBranchesUsed: number;
+  businesses: {
+    subscriptionId: string;
+    subscriptionStatus: string;
+    businessId: string;
+    businessName: string;
+    businessStatus: string;
+    activeBranches: number;
+    exceedsLimit: boolean;
+  }[];
+}
+
+export interface PlatformIntegrations {
+  chapa: { configured: boolean; provider: string; baseUrl: string | null };
+  openai: { configured: boolean; model: string | null };
+}
+
+export interface PlatformHealth {
+  status: string;
+  service: string;
+  version: string;
+  uptimeSeconds: number;
+  timestamp: string;
+  checks: { database: { status: string } };
+}
+
 export interface PlatformUserRow {
   id: string;
   email: string;
@@ -275,9 +396,9 @@ export interface Paged<T> {
 // Endpoints
 // ---------------------------------------------------------------------------
 
-export function apiPlatformOverview(): Promise<PlatformOverview> {
+export function apiPlatformOverview(months?: 3 | 6 | 12): Promise<PlatformOverview> {
   if (getServiceMode() === 'demo') return demo.demoPlatformOverview();
-  return get<PlatformOverview>(`${API_V1}/platform/overview`);
+  return get<PlatformOverview>(`${API_V1}/platform/overview${qs({ months })}`);
 }
 
 export function apiPlatformBusinesses(params: {
@@ -285,6 +406,10 @@ export function apiPlatformBusinesses(params: {
   type?: string;
   status?: string;
   subscriptionStatus?: string;
+  plan?: string;
+  setup?: 'INCOMPLETE';
+  from?: string;
+  to?: string;
   page?: number;
   pageSize?: number;
 }): Promise<Paged<PlatformBusinessRow>> {
@@ -313,11 +438,38 @@ export function apiPlatformBusinessStatus(
 export function apiPlatformSubscriptions(params: {
   status?: string;
   billingCycle?: string;
+  plan?: string;
   page?: number;
   pageSize?: number;
 }): Promise<Paged<PlatformSubscriptionRow>> {
   if (getServiceMode() === 'demo') return demo.demoPlatformSubscriptions(params);
   return getPaged<PlatformSubscriptionRow>(`${API_V1}/platform/subscriptions${qs(params)}`);
+}
+
+export function apiPlatformSubscriptionDetail(
+  subscriptionId: string,
+): Promise<PlatformSubscriptionDetail> {
+  if (getServiceMode() === 'demo') return demo.demoPlatformSubscriptionDetail(subscriptionId);
+  return get<PlatformSubscriptionDetail>(
+    `${API_V1}/platform/subscriptions/${encodeURIComponent(subscriptionId)}`,
+  );
+}
+
+export function apiPlatformSetSubscriptionCancel(
+  subscriptionId: string,
+  cancelAtPeriodEnd: boolean,
+): Promise<unknown> {
+  if (getServiceMode() === 'demo')
+    return demo.demoPlatformSetSubscriptionCancel(subscriptionId, cancelAtPeriodEnd);
+  return apiRequestOrThrow<unknown>(
+    `${API_V1}/platform/subscriptions/${encodeURIComponent(subscriptionId)}/cancel-at-period-end`,
+    { method: 'PATCH', body: { cancelAtPeriodEnd } },
+  ).then(unwrap);
+}
+
+export function apiPlatformEntitlements(): Promise<PlatformEntitlementPlan[]> {
+  if (getServiceMode() === 'demo') return demo.demoPlatformEntitlements();
+  return get<PlatformEntitlementPlan[]>(`${API_V1}/platform/entitlements`);
 }
 
 export function apiPlatformPlans(): Promise<PlatformPlan[]> {
@@ -327,6 +479,10 @@ export function apiPlatformPlans(): Promise<PlatformPlan[]> {
 
 export function apiPlatformPayments(params: {
   status?: string;
+  q?: string;
+  plan?: string;
+  from?: string;
+  to?: string;
   page?: number;
   pageSize?: number;
 }): Promise<Paged<PlatformPaymentRow>> {
@@ -334,15 +490,43 @@ export function apiPlatformPayments(params: {
   return getPaged<PlatformPaymentRow>(`${API_V1}/platform/payments${qs(params)}`);
 }
 
+export function apiPlatformPaymentDetail(paymentId: string): Promise<PlatformPaymentDetail> {
+  if (getServiceMode() === 'demo') return demo.demoPlatformPaymentDetail(paymentId);
+  return get<PlatformPaymentDetail>(`${API_V1}/platform/payments/${encodeURIComponent(paymentId)}`);
+}
+
+export function apiPlatformVerifyPayment(
+  paymentId: string,
+): Promise<{ status: string; txRef: string }> {
+  if (getServiceMode() === 'demo') return demo.demoPlatformVerifyPayment(paymentId);
+  return apiRequestOrThrow<unknown>(
+    `${API_V1}/platform/payments/${encodeURIComponent(paymentId)}/verify`,
+    { method: 'POST' },
+  ).then((body) => unwrap<{ status: string; txRef: string }>(body));
+}
+
 export function apiPlatformUsers(params: {
   q?: string;
   status?: string;
   platformOnly?: 'true' | 'false';
+  role?: string;
+  businessId?: string;
   page?: number;
   pageSize?: number;
 }): Promise<Paged<PlatformUserRow>> {
   if (getServiceMode() === 'demo') return demo.demoPlatformUsers(params);
   return getPaged<PlatformUserRow>(`${API_V1}/platform/users${qs(params)}`);
+}
+
+export function apiPlatformSetUserStatus(
+  userId: string,
+  action: 'ACTIVATE' | 'SUSPEND' | 'DEACTIVATE',
+): Promise<unknown> {
+  if (getServiceMode() === 'demo') return demo.demoPlatformSetUserStatus(userId, action);
+  return apiRequestOrThrow<unknown>(
+    `${API_V1}/platform/users/${encodeURIComponent(userId)}/status`,
+    { method: 'PATCH', body: { action } },
+  ).then(unwrap);
 }
 
 export function apiPlatformSetUserRole(
@@ -356,14 +540,38 @@ export function apiPlatformSetUserRole(
   ).then(unwrap);
 }
 
-export function apiPlatformAuditLogs(params: {
+export type PlatformEventQuery = {
   businessId?: string;
   action?: string;
+  actor?: string;
+  actorUserId?: string;
+  targetType?: string;
+  from?: string;
+  to?: string;
   page?: number;
   pageSize?: number;
-}): Promise<Paged<PlatformAuditEvent>> {
+};
+
+export function apiPlatformAuditLogs(
+  params: PlatformEventQuery,
+): Promise<Paged<PlatformAuditEvent>> {
   if (getServiceMode() === 'demo') return demo.demoPlatformAuditLogs(params);
   return getPaged<PlatformAuditEvent>(`${API_V1}/platform/audit-logs${qs(params)}`);
+}
+
+export function apiPlatformEvents(params: PlatformEventQuery): Promise<Paged<PlatformAuditEvent>> {
+  if (getServiceMode() === 'demo') return demo.demoPlatformEvents(params);
+  return getPaged<PlatformAuditEvent>(`${API_V1}/platform/events${qs(params)}`);
+}
+
+export function apiPlatformIntegrations(): Promise<PlatformIntegrations> {
+  if (getServiceMode() === 'demo') return demo.demoPlatformIntegrations();
+  return get<PlatformIntegrations>(`${API_V1}/platform/integrations`);
+}
+
+export function apiPlatformHealth(): Promise<PlatformHealth> {
+  if (getServiceMode() === 'demo') return demo.demoPlatformHealth();
+  return get<PlatformHealth>(`${API_V1}/platform/health`);
 }
 
 export function apiPlatformSettings(): Promise<PlatformSetting[]> {

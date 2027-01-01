@@ -37,6 +37,7 @@ function renderPage() {
             <Route path="/demo" element={<DemoEntryPage />} />
             <Route path="/app" element={<div>management workspace</div>} />
             <Route path="/pos" element={<div>pos workspace</div>} />
+            <Route path="/platform" element={<div>platform console</div>} />
           </Routes>
         </SessionProvider>
       </I18nProvider>
@@ -67,9 +68,9 @@ describe('DemoEntryPage', () => {
     expect(screen.getByText(/no real payment/i)).toBeInTheDocument();
   });
 
-  it('offers all three demo roles', () => {
+  it('offers all four demo roles', () => {
     renderPage();
-    for (const label of ['Owner (Business Owner)', 'Manager', 'Cashier']) {
+    for (const label of ['Owner (Business Owner)', 'Manager', 'Cashier', 'Platform Owner']) {
       expect(screen.getByRole('heading', { name: label })).toBeInTheDocument();
     }
   });
@@ -83,6 +84,13 @@ describe('DemoEntryPage', () => {
     enterAs(label);
     expect(signInDemo).toHaveBeenCalledWith(role as AppRole);
     expect(await screen.findByText(destination)).toBeInTheDocument();
+  });
+
+  it('platform owner signs in with the platform flag and lands on /platform', async () => {
+    renderPage();
+    enterAs('Platform Owner');
+    expect(signInDemo).toHaveBeenCalledWith('owner', { platformOwner: true });
+    expect(await screen.findByText('platform console')).toBeInTheDocument();
   });
 
   it('links to business registration and the sign-in page', () => {
