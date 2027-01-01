@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Plus } from 'lucide-react';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import { Badge, Button, EmptyState, Spinner } from '../../../components/ui';
@@ -184,7 +185,8 @@ export function BusinessesPage() {
         </div>
         <div className="page-header__actions">
           <Link to="/new-business" className="btn btn--primary">
-            {t('portfolio.newBusiness')}
+            <Plus width={16} height={16} strokeWidth={2} aria-hidden="true" />
+            <span>{t('portfolio.newBusiness')}</span>
           </Link>
         </div>
       </header>

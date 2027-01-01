@@ -9,8 +9,8 @@ import {
   Users,
   BarChart3,
   MonitorPlay,
-  PanelLeftClose,
-  PanelLeftOpen,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { BrandMark } from '../../../components/BrandMark';
 import { useTranslation } from '../../../lib/i18n/i18n';
@@ -148,7 +148,7 @@ export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate?: () =
           aria-label={collapsed ? t('shell.nav.expand') : t('shell.nav.collapse')}
           title={collapsed ? t('shell.nav.expand') : t('shell.nav.collapse')}
         >
-          {collapsed ? <PanelLeftOpen {...ICON_PROPS} /> : <PanelLeftClose {...ICON_PROPS} />}
+          {collapsed ? <ChevronRight {...ICON_PROPS} /> : <ChevronLeft {...ICON_PROPS} />}
         </button>
       </div>
 

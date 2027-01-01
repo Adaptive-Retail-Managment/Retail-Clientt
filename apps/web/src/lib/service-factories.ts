@@ -37,6 +37,9 @@ import { ApiNotificationsService } from '../features/notifications/api/api-notif
 import type { EmployeesService } from '../features/employees/api/employees.types';
 import { DemoEmployeesService } from '../features/employees/api/demo-employees.service';
 import { ApiEmployeesService } from '../features/employees/api/api-employees.service';
+import type { BranchesService } from '../features/branches/api/branches.types';
+import { DemoBranchesService } from '../features/branches/api/demo-branches.service';
+import { ApiBranchesService } from '../features/branches/api/api-branches.service';
 import type { FinanceService } from '../features/finance/api/finance.service';
 import { ApiFinanceService } from '../features/finance/api/api-finance.service';
 import { DemoFinanceService } from '../features/finance/api/demo-finance.service';
@@ -201,6 +204,16 @@ export function createEmployeesService(actor: ReportsActor): EmployeesService {
   const mode = getServiceMode();
   if (mode === 'api' || mode === 'demo-api') return new ApiEmployeesService();
   return new DemoEmployeesService(actor);
+}
+
+/**
+ * Branches directory — actor-bound so `branch.manage` / branch read
+ * permissions are enforced in the service, matching the route guard.
+ */
+export function createBranchesService(actor: ReportsActor): BranchesService {
+  const mode = getServiceMode();
+  if (mode === 'api' || mode === 'demo-api') return new ApiBranchesService();
+  return new DemoBranchesService(actor);
 }
 
 /**

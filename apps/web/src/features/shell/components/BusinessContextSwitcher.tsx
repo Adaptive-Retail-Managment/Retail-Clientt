@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import { MoreVertical } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { useWorkspace } from '../../../app/contexts/workspace';
 import { useSession } from '../../../app/contexts/session';
@@ -200,10 +200,11 @@ export function BusinessContextSwitcher() {
         type="button"
         className="context-switcher__menu-btn"
         aria-label={t('shell.context.moreOptions')}
+        title={t('shell.context.newBusiness')}
         aria-expanded={isMenuOpen}
         onClick={() => setIsMenuOpen((v) => !v)}
       >
-        <MoreVertical width={16} height={16} strokeWidth={1.85} aria-hidden="true" />
+        <Plus width={17} height={17} strokeWidth={2} aria-hidden="true" />
       </button>
 
       {isMenuOpen ? (
@@ -213,7 +214,8 @@ export function BusinessContextSwitcher() {
             className="context-switcher__menu-item"
             onClick={() => setIsMenuOpen(false)}
           >
-            {t('shell.context.newBusiness')}
+            <Plus width={16} height={16} strokeWidth={2} aria-hidden="true" />
+            <span>{t('shell.context.newBusiness')}</span>
           </Link>
 
           {overLimit ? (
