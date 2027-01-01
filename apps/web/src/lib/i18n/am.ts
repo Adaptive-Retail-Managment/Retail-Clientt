@@ -2330,15 +2330,19 @@ export const am: Record<TranslationKey, string> = {
   'peopleBranch.add': 'ጨምር',
   'peopleBranch.invite': 'ጋብዣ',
   'peopleBranch.cards.employees.title': 'ሰራተኞች',
-  'peopleBranch.cards.employees.desc': 'የሰራተኞችን መዝገብ ያክሉ፣ ይመልከቱ እና ያርትዑ፣ ቅርንጫፎችን ያስመድቡ እና ሰራተኞችን ያንቁ/ያሰናክሉ።',
+  'peopleBranch.cards.employees.desc':
+    'የሰራተኞችን መዝገብ ያክሉ፣ ይመልከቱ እና ያርትዑ፣ ቅርንጫፎችን ያስመድቡ እና ሰራተኞችን ያንቁ/ያሰናክሉ።',
   'peopleBranch.cards.branches.title': 'ቅርንጫፎች',
   'peopleBranch.cards.branches.desc': 'ቅርንጫፎችን ያክሉ፣ ይመልከቱ እና ያርትዑ፣ የዕቅድ ገደቦችን ያስከብሩ እና ታሪክን ያስቀምጡ።',
   'peopleBranch.cards.roles.title': 'ሚናዎች እና መዳረሻ',
-  'peopleBranch.cards.roles.desc': 'የንግድ ተጠቃሚዎችን ይመልከቱ፣ ስራ አስኪያጆችን እና ካሽዮችን ይጋብዙ እና የቅርንጫፍ መዳረሻን ይቆጣጠሩ።',
-  'peopleBranch.note': 'ለመግባት የሚችሉት የባለቤት፣ ስራ አስኪያጅ እና ካሽየር ብቻ ናቸው። የደሞዝ ክፍያዎች በገንዘብ አስተዳደር ስር ይተዳደራሉ።',
+  'peopleBranch.cards.roles.desc':
+    'የንግድ ተጠቃሚዎችን ይመልከቱ፣ ስራ አስኪያጆችን እና ካሽዮችን ይጋብዙ እና የቅርንጫፍ መዳረሻን ይቆጣጠሩ።',
+  'peopleBranch.note':
+    'ለመግባት የሚችሉት የባለቤት፣ ስራ አስኪያጅ እና ካሽየር ብቻ ናቸው። የደሞዝ ክፍያዎች በገንዘብ አስተዳደር ስር ይተዳደራሉ።',
   'rolesAccess.title': 'ሚናዎች እና መዳረሻ',
   'rolesAccess.subtitle': 'የንግድ ተጠቃሚዎች፣ ሚናዎች እና የቅርንጫፍ መዳረሻ',
-  'rolesAccess.hint': 'የመግቢያ መለያ ያላቸው የባለቤት፣ ስራ አስኪያጅ እና ካሽየር ብቻ ናቸው። ሻለሮች አካላዊ ሰራተኞች ሲሆኑ ከሰራተኞች ስር ይተዳደራሉ።',
+  'rolesAccess.hint':
+    'የመግቢያ መለያ ያላቸው የባለቤት፣ ስራ አስኪያጅ እና ካሽየር ብቻ ናቸው። ሻለሮች አካላዊ ሰራተኞች ሲሆኑ ከሰራተኞች ስር ይተዳደራሉ።',
   'rolesAccess.invite': 'ተጠቃሚ ጋብዣ',
   'rolesAccess.inviteTitle': 'ስራ አስኪያጅ ወይም ካሽየር ጋብዣ',
   'rolesAccess.editAccess': 'መዳረሻ አርትዕ',

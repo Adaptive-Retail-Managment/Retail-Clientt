@@ -2,12 +2,7 @@ import type { ReportsActor } from '../../reports/api/demo-reports.service';
 import { defaultBusinessContextService } from '../../dashboard/api/mock-business-context.service';
 import { findPlan } from '../../subscription/api/subscription-plans';
 import { getDemoPlanId } from '../../subscription/api/demo-plan-store';
-import type {
-  Branch,
-  BranchInput,
-  BranchesService,
-  UpdateBranchRequest,
-} from './branches.types';
+import type { Branch, BranchInput, BranchesService, UpdateBranchRequest } from './branches.types';
 
 export class DemoBranchesError extends Error {
   constructor(
@@ -208,11 +203,7 @@ export class DemoBranchesService implements BranchesService {
     return record;
   }
 
-  async update(
-    businessId: string,
-    branchId: string,
-    patch: UpdateBranchRequest,
-  ): Promise<Branch> {
+  async update(businessId: string, branchId: string, patch: UpdateBranchRequest): Promise<Branch> {
     this.requireManage();
     const store = readStore();
     const list = await this.ensureSeeded(businessId);
@@ -223,9 +214,13 @@ export class DemoBranchesService implements BranchesService {
       ...cur,
       name: patch.name?.trim() || cur.name,
       addressLine1:
-        patch.addressLine1 === undefined ? cur.addressLine1 : patch.addressLine1.trim() || undefined,
+        patch.addressLine1 === undefined
+          ? cur.addressLine1
+          : patch.addressLine1.trim() || undefined,
       addressLine2:
-        patch.addressLine2 === undefined ? cur.addressLine2 : patch.addressLine2.trim() || undefined,
+        patch.addressLine2 === undefined
+          ? cur.addressLine2
+          : patch.addressLine2.trim() || undefined,
       city: patch.city === undefined ? cur.city : patch.city.trim() || undefined,
       region: patch.region === undefined ? cur.region : patch.region.trim() || undefined,
       phone: patch.phone === undefined ? cur.phone : patch.phone.trim() || undefined,

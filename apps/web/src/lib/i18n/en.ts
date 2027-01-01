@@ -2397,8 +2397,7 @@ export const en = {
   'branches.error.conflict': 'This change conflicts with an existing branch.',
   'branches.error.limit': 'Branch limit reached. Upgrade your plan to add more branches.',
   'branches.error.generic': 'Could not save branch. Please try again.',
-  'peopleBranch.subtitle':
-    'Manage employees, branches and business user access in one place.',
+  'peopleBranch.subtitle': 'Manage employees, branches and business user access in one place.',
   'peopleBranch.open': 'Open',
   'peopleBranch.view': 'View',
   'peopleBranch.add': 'Add',

@@ -7,12 +7,7 @@ import {
   reactivateBranch,
   updateBranch,
 } from './branches.api';
-import type {
-  Branch,
-  BranchInput,
-  BranchesService,
-  UpdateBranchRequest,
-} from './branches.types';
+import type { Branch, BranchInput, BranchesService, UpdateBranchRequest } from './branches.types';
 
 /**
  * API branches service — delegates to the /v1/businesses/{id}/branches
@@ -37,9 +32,7 @@ export class ApiBranchesService implements BranchesService {
   }
 
   setActive(businessId: string, branchId: string, active: boolean): Promise<Branch> {
-    return active
-      ? reactivateBranch(businessId, branchId)
-      : deactivateBranch(businessId, branchId);
+    return active ? reactivateBranch(businessId, branchId) : deactivateBranch(businessId, branchId);
   }
 
   remove(businessId: string, branchId: string): Promise<void> {

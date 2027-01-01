@@ -105,12 +105,7 @@ export function UserAvatarMenu() {
       </button>
 
       {open ? (
-        <div
-          ref={menuRef}
-          className="user-menu__dropdown"
-          role="menu"
-          aria-label={displayName}
-        >
+        <div ref={menuRef} className="user-menu__dropdown" role="menu" aria-label={displayName}>
           <div className="user-menu__header">
             <span className="user-menu__avatar user-menu__avatar--lg" aria-hidden="true">
               {initials}

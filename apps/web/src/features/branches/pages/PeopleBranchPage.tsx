@@ -75,9 +75,7 @@ export function PeopleBranchPage() {
   const { can } = useActivePermissions();
   const [searchParams, setSearchParams] = useSearchParams();
   const param = searchParams.get('panel');
-  const initial: PanelId | null = PANELS.includes(param as PanelId)
-    ? (param as PanelId)
-    : null;
+  const initial: PanelId | null = PANELS.includes(param as PanelId) ? (param as PanelId) : null;
   const [active, setActive] = useState<ActivePanel | null>(() =>
     initial ? { panel: initial, action: 'view' } : null,
   );

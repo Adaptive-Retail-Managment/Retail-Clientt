@@ -66,17 +66,8 @@ export function BranchesPanel({
 }) {
   const { t } = useTranslation();
   const { push } = useToast();
-  const {
-    status,
-    items,
-    canManage,
-    branchLimit,
-    refresh,
-    create,
-    update,
-    setActive,
-    remove,
-  } = useBranches();
+  const { status, items, canManage, branchLimit, refresh, create, update, setActive, remove } =
+    useBranches();
 
   // Card "Add" action opens ONLY the dedicated branch form — the
   // workspace list stays closed and submit/cancel returns to the cards.
@@ -222,111 +213,106 @@ export function BranchesPanel({
   const body = (
     <>
       {!formOnly ? (
-      <div className="pb-panel">
-        <div className="pb-panel-toolbar">
-          <div className="pb-panel-toolbar__meta">
-            {branchLimit !== null ? (
-              <Badge tone={atLimit ? 'warning' : 'info'}>
-                {t('branches.panel.limit', { used: activeCount, max: branchLimit })}
-              </Badge>
-            ) : (
-              <Badge tone="neutral">
-                {t('branches.stat.active')}: {activeCount}
-              </Badge>
-            )}
+        <div className="pb-panel">
+          <div className="pb-panel-toolbar">
+            <div className="pb-panel-toolbar__meta">
+              {branchLimit !== null ? (
+                <Badge tone={atLimit ? 'warning' : 'info'}>
+                  {t('branches.panel.limit', { used: activeCount, max: branchLimit })}
+                </Badge>
+              ) : (
+                <Badge tone="neutral">
+                  {t('branches.stat.active')}: {activeCount}
+                </Badge>
+              )}
+            </div>
           </div>
-        </div>
 
-        {atLimit && canManage ? (
-          <Alert tone="warning">{t('branches.quotaReached', { max: branchLimit ?? 0 })}</Alert>
-        ) : null}
+          {atLimit && canManage ? (
+            <Alert tone="warning">{t('branches.quotaReached', { max: branchLimit ?? 0 })}</Alert>
+          ) : null}
 
-        {status === 'idle' || status === 'loading' ? (
-          <div className="employees-state" aria-busy="true">
-            <Spinner label={t('branches.loading')} />
-          </div>
-        ) : status === 'forbidden' ? (
-          <EmptyState
-            title={t('branches.error.forbidden')}
-            description={t('branches.panel.forbiddenSub')}
-          />
-        ) : status === 'error' ? (
-          <EmptyState title={t('branches.error.generic')} />
-        ) : items.length === 0 ? (
-          <EmptyState title={t('branches.empty')} />
-        ) : (
-          <div className="pb-branch-grid">
-            {items.map((b) => {
-              const assigned = assignedByBranch.get(b.id) ?? [];
-              return (
-                <div key={b.id} className="pb-branch-card">
-                  <div className="pb-branch-card__head">
-                    <div>
-                      <div className="pb-branch-card__name">{b.name}</div>
-                      <code className="pb-branch-card__code">{b.code}</code>
+          {status === 'idle' || status === 'loading' ? (
+            <div className="employees-state" aria-busy="true">
+              <Spinner label={t('branches.loading')} />
+            </div>
+          ) : status === 'forbidden' ? (
+            <EmptyState
+              title={t('branches.error.forbidden')}
+              description={t('branches.panel.forbiddenSub')}
+            />
+          ) : status === 'error' ? (
+            <EmptyState title={t('branches.error.generic')} />
+          ) : items.length === 0 ? (
+            <EmptyState title={t('branches.empty')} />
+          ) : (
+            <div className="pb-branch-grid">
+              {items.map((b) => {
+                const assigned = assignedByBranch.get(b.id) ?? [];
+                return (
+                  <div key={b.id} className="pb-branch-card">
+                    <div className="pb-branch-card__head">
+                      <div>
+                        <div className="pb-branch-card__name">{b.name}</div>
+                        <code className="pb-branch-card__code">{b.code}</code>
+                      </div>
+                      <Badge tone={b.isActive ? 'success' : 'neutral'}>
+                        {b.isActive ? t('branches.active') : t('branches.inactive')}
+                      </Badge>
                     </div>
-                    <Badge tone={b.isActive ? 'success' : 'neutral'}>
-                      {b.isActive ? t('branches.active') : t('branches.inactive')}
-                    </Badge>
-                  </div>
-                  <dl className="pb-branch-card__info">
-                    <div>
-                      <dt>{t('branches.address')}</dt>
-                      <dd>
-                        {[b.addressLine1, b.city].filter(Boolean).join(', ') || '—'}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>{t('branches.phone')}</dt>
-                      <dd>{b.phone || '—'}</dd>
-                    </div>
-                    <div>
-                      <dt>{t('branches.panel.assigned')}</dt>
-                      <dd>
-                        {employees.status === 'ready'
-                          ? assigned.length > 0
-                            ? assigned.join(', ')
-                            : t('branches.panel.none')
-                          : '—'}
-                      </dd>
-                    </div>
-                  </dl>
-                  {canManage ? (
-                    <div className="pb-branch-card__actions">
-                      <Button variant="ghost" onClick={() => openEdit(b)}>
-                        {t('employees.actions.edit')}
-                      </Button>
-                      {b.isActive ? (
-                        <Button variant="ghost" onClick={() => setConfirmDeactivate(b)}>
-                          {t('branches.deactivate')}
+                    <dl className="pb-branch-card__info">
+                      <div>
+                        <dt>{t('branches.address')}</dt>
+                        <dd>{[b.addressLine1, b.city].filter(Boolean).join(', ') || '—'}</dd>
+                      </div>
+                      <div>
+                        <dt>{t('branches.phone')}</dt>
+                        <dd>{b.phone || '—'}</dd>
+                      </div>
+                      <div>
+                        <dt>{t('branches.panel.assigned')}</dt>
+                        <dd>
+                          {employees.status === 'ready'
+                            ? assigned.length > 0
+                              ? assigned.join(', ')
+                              : t('branches.panel.none')
+                            : '—'}
+                        </dd>
+                      </div>
+                    </dl>
+                    {canManage ? (
+                      <div className="pb-branch-card__actions">
+                        <Button variant="ghost" onClick={() => openEdit(b)}>
+                          {t('employees.actions.edit')}
                         </Button>
-                      ) : (
-                        <>
-                          <Button
-                            variant="ghost"
-                            disabled={atLimit}
-                            onClick={() =>
-                              void runAction(
-                                () => setActive(b.id, true),
-                                'branches.reactivated',
-                              )
-                            }
-                          >
-                            {t('branches.reactivate')}
+                        {b.isActive ? (
+                          <Button variant="ghost" onClick={() => setConfirmDeactivate(b)}>
+                            {t('branches.deactivate')}
                           </Button>
-                          <Button variant="danger" onClick={() => setConfirmDelete(b)}>
-                            {t('branches.delete')}
-                          </Button>
-                        </>
-                      )}
-                    </div>
-                  ) : null}
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+                        ) : (
+                          <>
+                            <Button
+                              variant="ghost"
+                              disabled={atLimit}
+                              onClick={() =>
+                                void runAction(() => setActive(b.id, true), 'branches.reactivated')
+                              }
+                            >
+                              {t('branches.reactivate')}
+                            </Button>
+                            <Button variant="danger" onClick={() => setConfirmDelete(b)}>
+                              {t('branches.delete')}
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       ) : null}
 
       {/* Add / Edit branch form */}
@@ -413,10 +399,7 @@ export function BranchesPanel({
               disabled={actionBusy}
               onClick={() =>
                 confirmDeactivate &&
-                void runAction(
-                  () => setActive(confirmDeactivate.id, false),
-                  'branches.deactivated',
-                )
+                void runAction(() => setActive(confirmDeactivate.id, false), 'branches.deactivated')
               }
             >
               {t('branches.deactivate')}

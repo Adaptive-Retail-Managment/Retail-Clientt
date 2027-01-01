@@ -478,170 +478,171 @@ export function EmployeesPanel({
   const body = (
     <>
       {!formOnly ? (
-      <div className="employees-panel">
-        {!hasEmployeeFeature ? (
-          <div style={{ maxWidth: '600px', margin: '0 auto', padding: '20px' }}>
-            <Card>
-              <h2 style={{ marginBottom: '16px' }}>{t('employees.title')}</h2>
-              <div style={{ marginBottom: '24px' }}>
-                <Alert tone="danger">{t('employees.forbidden.sub')}</Alert>
-              </div>
-              <p style={{ marginBottom: '24px', color: '#666' }}>
-                {isStarterPlan
-                  ? t('employees.forbidden.starterUpgrade')
-                  : t('employees.forbidden.planRequired')}
-              </p>
-              <Button
-                onClick={() => {
-                  onClose();
-                  navigate('/app/settings/subscription');
-                }}
-              >
-                {t('employees.forbidden.upgrade')}
-              </Button>
-            </Card>
-          </div>
-        ) : (
-          <>
-            {canManage ? (
-              <div className="employees-filters" role="search">
-                <TextField
-                  label={t('employees.filters.search')}
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder={t('employees.filters.searchPlaceholder')}
-                />
-                <label className="field">
-                  <span className="field__label">{t('employees.filters.status')}</span>
-                  <select
-                    className="field__input"
-                    value={statusFilter}
-                    onChange={(e) =>
-                      setStatusFilter(e.target.value as EmployeeStatus | 'all')
-                    }
-                  >
-                    {STATUS_OPTIONS.map((s) => (
-                      <option key={s} value={s}>
-                        {t(`employees.status.${s}` as TranslationKey)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="field">
-                  <span className="field__label">{t('employees.filters.role')}</span>
-                  <select
-                    className="field__input"
-                    value={roleFilter}
-                    onChange={(e) =>
-                      setRoleFilter(e.target.value as EmployeeAccountRole | 'seller' | 'all')
-                    }
-                  >
-                    <option value="all">{t('employees.role.all')}</option>
-                    <option value="seller">{t('employees.role.seller')}</option>
-                    {ROLE_OPTIONS.map((r) => (
-                      <option key={r} value={r}>
-                        {t(`employees.role.${r}` as TranslationKey)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <Button variant="ghost" onClick={refresh}>
-                  {t('reports.filters.refresh')}
+        <div className="employees-panel">
+          {!hasEmployeeFeature ? (
+            <div style={{ maxWidth: '600px', margin: '0 auto', padding: '20px' }}>
+              <Card>
+                <h2 style={{ marginBottom: '16px' }}>{t('employees.title')}</h2>
+                <div style={{ marginBottom: '24px' }}>
+                  <Alert tone="danger">{t('employees.forbidden.sub')}</Alert>
+                </div>
+                <p style={{ marginBottom: '24px', color: '#666' }}>
+                  {isStarterPlan
+                    ? t('employees.forbidden.starterUpgrade')
+                    : t('employees.forbidden.planRequired')}
+                </p>
+                <Button
+                  onClick={() => {
+                    onClose();
+                    navigate('/app/settings/subscription');
+                  }}
+                >
+                  {t('employees.forbidden.upgrade')}
                 </Button>
-              </div>
-            ) : null}
+              </Card>
+            </div>
+          ) : (
+            <>
+              {canManage ? (
+                <div className="employees-filters" role="search">
+                  <TextField
+                    label={t('employees.filters.search')}
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder={t('employees.filters.searchPlaceholder')}
+                  />
+                  <label className="field">
+                    <span className="field__label">{t('employees.filters.status')}</span>
+                    <select
+                      className="field__input"
+                      value={statusFilter}
+                      onChange={(e) => setStatusFilter(e.target.value as EmployeeStatus | 'all')}
+                    >
+                      {STATUS_OPTIONS.map((s) => (
+                        <option key={s} value={s}>
+                          {t(`employees.status.${s}` as TranslationKey)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="field">
+                    <span className="field__label">{t('employees.filters.role')}</span>
+                    <select
+                      className="field__input"
+                      value={roleFilter}
+                      onChange={(e) =>
+                        setRoleFilter(e.target.value as EmployeeAccountRole | 'seller' | 'all')
+                      }
+                    >
+                      <option value="all">{t('employees.role.all')}</option>
+                      <option value="seller">{t('employees.role.seller')}</option>
+                      {ROLE_OPTIONS.map((r) => (
+                        <option key={r} value={r}>
+                          {t(`employees.role.${r}` as TranslationKey)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <Button variant="ghost" onClick={refresh}>
+                    {t('reports.filters.refresh')}
+                  </Button>
+                </div>
+              ) : null}
 
-            {status === 'idle' || status === 'loading' ? (
-              <div className="employees-state" aria-busy="true">
-                <Spinner label={t('employees.loading')} />
-              </div>
-            ) : status === 'forbidden' ? (
-              <EmptyState
-                title={t('employees.forbidden.title')}
-                description={t('employees.forbidden.sub')}
-              />
-            ) : status === 'error' ? (
-              <EmptyState title={t('employees.error.generic')} />
-            ) : items.length === 0 ? (
-              <EmptyState title={t('employees.empty.title')} description={t('employees.empty.sub')} />
-            ) : (
-              <div className="ui-card employees-table-wrap">
-                <Table>
-                  <THead>
-                    <TR>
-                      <TH>{t('employees.col.code')}</TH>
-                      <TH>{t('employees.col.name')}</TH>
-                      <TH>{t('employees.col.role')}</TH>
-                      <TH>{t('employees.col.status')}</TH>
-                      <TH>{t('employees.col.branches')}</TH>
-                      <TH>{t('employees.col.contact')}</TH>
-                      {canManage ? <TH>{t('employees.col.actions')}</TH> : null}
-                    </TR>
-                  </THead>
-                  <TBody>
-                    {items.map((e) => (
-                      <TR key={e.id}>
-                        <TD>
-                          <code>{e.employeeCode}</code>
-                        </TD>
-                        <TD>
-                          <strong>{e.fullName}</strong>
-                          {e.hiredAt ? (
-                            <span className="employees-sub">
-                              {t('employees.hiredSince', { date: e.hiredAt })}
-                            </span>
-                          ) : null}
-                        </TD>
-                        <TD>{t(`employees.role.${e.role ?? 'seller'}` as TranslationKey)}</TD>
-                        <TD>
-                          <Badge tone={STATUS_TONE[e.status]}>
-                            {t(`employees.status.${e.status}` as TranslationKey)}
-                          </Badge>
-                        </TD>
-                        <TD>
-                          {e.branchIds.length === 0
-                            ? t('employees.branches.all')
-                            : e.branchIds.map(branchName).join(', ')}
-                        </TD>
-                        <TD>
-                          <span className="employees-sub">{e.email ?? e.phone ?? '—'}</span>
-                        </TD>
-                        {canManage ? (
-                          <TD>
-                            <div className="employees-row-actions">
-                              <Button variant="ghost" onClick={() => openEdit(e)}>
-                                {t('employees.actions.edit')}
-                              </Button>
-                              {e.status === 'invited' ? (
-                                <>
-                                  <Button variant="ghost" onClick={() => void handleResend(e)}>
-                                    {t('employees.actions.resend')}
-                                  </Button>
-                                  <Button variant="ghost" onClick={() => void handleRevoke(e)}>
-                                    {t('employees.actions.revoke')}
-                                  </Button>
-                                </>
-                              ) : e.status === 'deactivated' ? (
-                                <Button variant="ghost" onClick={() => void reactivate(e)}>
-                                  {t('employees.actions.activate')}
-                                </Button>
-                              ) : e.status === 'active' ? (
-                                <Button variant="ghost" onClick={() => setConfirmOff(e)}>
-                                  {t('employees.actions.deactivate')}
-                                </Button>
-                              ) : null}
-                            </div>
-                          </TD>
-                        ) : null}
+              {status === 'idle' || status === 'loading' ? (
+                <div className="employees-state" aria-busy="true">
+                  <Spinner label={t('employees.loading')} />
+                </div>
+              ) : status === 'forbidden' ? (
+                <EmptyState
+                  title={t('employees.forbidden.title')}
+                  description={t('employees.forbidden.sub')}
+                />
+              ) : status === 'error' ? (
+                <EmptyState title={t('employees.error.generic')} />
+              ) : items.length === 0 ? (
+                <EmptyState
+                  title={t('employees.empty.title')}
+                  description={t('employees.empty.sub')}
+                />
+              ) : (
+                <div className="ui-card employees-table-wrap">
+                  <Table>
+                    <THead>
+                      <TR>
+                        <TH>{t('employees.col.code')}</TH>
+                        <TH>{t('employees.col.name')}</TH>
+                        <TH>{t('employees.col.role')}</TH>
+                        <TH>{t('employees.col.status')}</TH>
+                        <TH>{t('employees.col.branches')}</TH>
+                        <TH>{t('employees.col.contact')}</TH>
+                        {canManage ? <TH>{t('employees.col.actions')}</TH> : null}
                       </TR>
-                    ))}
-                  </TBody>
-                </Table>
-              </div>
-            )}
-          </>
-        )}
-      </div>
+                    </THead>
+                    <TBody>
+                      {items.map((e) => (
+                        <TR key={e.id}>
+                          <TD>
+                            <code>{e.employeeCode}</code>
+                          </TD>
+                          <TD>
+                            <strong>{e.fullName}</strong>
+                            {e.hiredAt ? (
+                              <span className="employees-sub">
+                                {t('employees.hiredSince', { date: e.hiredAt })}
+                              </span>
+                            ) : null}
+                          </TD>
+                          <TD>{t(`employees.role.${e.role ?? 'seller'}` as TranslationKey)}</TD>
+                          <TD>
+                            <Badge tone={STATUS_TONE[e.status]}>
+                              {t(`employees.status.${e.status}` as TranslationKey)}
+                            </Badge>
+                          </TD>
+                          <TD>
+                            {e.branchIds.length === 0
+                              ? t('employees.branches.all')
+                              : e.branchIds.map(branchName).join(', ')}
+                          </TD>
+                          <TD>
+                            <span className="employees-sub">{e.email ?? e.phone ?? '—'}</span>
+                          </TD>
+                          {canManage ? (
+                            <TD>
+                              <div className="employees-row-actions">
+                                <Button variant="ghost" onClick={() => openEdit(e)}>
+                                  {t('employees.actions.edit')}
+                                </Button>
+                                {e.status === 'invited' ? (
+                                  <>
+                                    <Button variant="ghost" onClick={() => void handleResend(e)}>
+                                      {t('employees.actions.resend')}
+                                    </Button>
+                                    <Button variant="ghost" onClick={() => void handleRevoke(e)}>
+                                      {t('employees.actions.revoke')}
+                                    </Button>
+                                  </>
+                                ) : e.status === 'deactivated' ? (
+                                  <Button variant="ghost" onClick={() => void reactivate(e)}>
+                                    {t('employees.actions.activate')}
+                                  </Button>
+                                ) : e.status === 'active' ? (
+                                  <Button variant="ghost" onClick={() => setConfirmOff(e)}>
+                                    {t('employees.actions.deactivate')}
+                                  </Button>
+                                ) : null}
+                              </div>
+                            </TD>
+                          ) : null}
+                        </TR>
+                      ))}
+                    </TBody>
+                  </Table>
+                </div>
+              )}
+            </>
+          )}
+        </div>
       ) : null}
 
       {/* Add Employee Choice Dialog */}

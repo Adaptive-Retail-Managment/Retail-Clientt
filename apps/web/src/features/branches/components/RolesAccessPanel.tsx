@@ -327,107 +327,109 @@ export function RolesAccessPanel({
   const body = (
     <>
       {!formOnly ? (
-      <div className="pb-panel">
-        <div className="pb-panel-toolbar">
-          <p className="pb-panel__hint">{t('rolesAccess.hint')}</p>
-        </div>
+        <div className="pb-panel">
+          <div className="pb-panel-toolbar">
+            <p className="pb-panel__hint">{t('rolesAccess.hint')}</p>
+          </div>
 
-        {status === 'idle' || status === 'loading' || branches.status === 'loading' ? (
-          <div className="employees-state" aria-busy="true">
-            <Spinner label={t('employees.loading')} />
-          </div>
-        ) : status === 'forbidden' ? (
-          <EmptyState
-            title={t('employees.forbidden.title')}
-            description={t('employees.forbidden.sub')}
-          />
-        ) : status === 'error' ? (
-          <EmptyState title={t('employees.error.generic')} />
-        ) : (
-          <div className="ui-card employees-table-wrap">
-            <Table>
-              <THead>
-                <TR>
-                  <TH>{t('rolesAccess.col.user')}</TH>
-                  <TH>{t('rolesAccess.col.email')}</TH>
-                  <TH>{t('rolesAccess.col.role')}</TH>
-                  <TH>{t('rolesAccess.col.status')}</TH>
-                  <TH>{t('rolesAccess.col.branches')}</TH>
-                  {canManage ? <TH>{t('rolesAccess.col.actions')}</TH> : null}
-                </TR>
-              </THead>
-              <TBody>
-                <TR>
-                  <TD>
-                    <strong>{ownerName}</strong>
-                    <span className="employees-sub">{t('rolesAccess.you')}</span>
-                  </TD>
-                  <TD>{ownerEmail}</TD>
-                  <TD>
-                    <Badge tone="info">{t('rolesAccess.owner')}</Badge>
-                  </TD>
-                  <TD>
-                    <Badge tone="success">{t('employees.status.active')}</Badge>
-                  </TD>
-                  <TD>{branchAccessLabel(membership?.branchIds ?? [])}</TD>
-                  {canManage ? <TD /> : null}
-                </TR>
-                {users.map((e) => (
-                  <TR key={e.id}>
-                    <TD>
-                      <strong>{e.fullName}</strong>
-                      <span className="employees-sub">{e.employeeCode}</span>
-                    </TD>
-                    <TD>{e.email ?? e.phone ?? '—'}</TD>
-                    <TD>
-                      {e.role ? (
-                        <Badge tone="neutral">{t(`employees.role.${e.role}` as TranslationKey)}</Badge>
-                      ) : (
-                        '—'
-                      )}
-                    </TD>
-                    <TD>
-                      <Badge tone={STATUS_TONE[e.status]}>
-                        {t(`employees.status.${e.status}` as TranslationKey)}
-                      </Badge>
-                    </TD>
-                    <TD>{branchAccessLabel(e.branchIds)}</TD>
-                    {canManage ? (
-                      <TD>
-                        <div className="employees-row-actions">
-                          {e.role ? (
-                            <Button variant="ghost" onClick={() => openAccess(e)}>
-                              {t('rolesAccess.editAccess')}
-                            </Button>
-                          ) : null}
-                          {e.status === 'invited' ? (
-                            <>
-                              <Button variant="ghost" onClick={() => void handleResend(e)}>
-                                {t('employees.actions.resend')}
-                              </Button>
-                              <Button variant="ghost" onClick={() => void handleRevoke(e)}>
-                                {t('employees.actions.revoke')}
-                              </Button>
-                            </>
-                          ) : e.status === 'deactivated' ? (
-                            <Button variant="ghost" onClick={() => void reactivate(e)}>
-                              {t('employees.actions.activate')}
-                            </Button>
-                          ) : e.status === 'active' ? (
-                            <Button variant="ghost" onClick={() => setConfirmOff(e)}>
-                              {t('employees.actions.deactivate')}
-                            </Button>
-                          ) : null}
-                        </div>
-                      </TD>
-                    ) : null}
+          {status === 'idle' || status === 'loading' || branches.status === 'loading' ? (
+            <div className="employees-state" aria-busy="true">
+              <Spinner label={t('employees.loading')} />
+            </div>
+          ) : status === 'forbidden' ? (
+            <EmptyState
+              title={t('employees.forbidden.title')}
+              description={t('employees.forbidden.sub')}
+            />
+          ) : status === 'error' ? (
+            <EmptyState title={t('employees.error.generic')} />
+          ) : (
+            <div className="ui-card employees-table-wrap">
+              <Table>
+                <THead>
+                  <TR>
+                    <TH>{t('rolesAccess.col.user')}</TH>
+                    <TH>{t('rolesAccess.col.email')}</TH>
+                    <TH>{t('rolesAccess.col.role')}</TH>
+                    <TH>{t('rolesAccess.col.status')}</TH>
+                    <TH>{t('rolesAccess.col.branches')}</TH>
+                    {canManage ? <TH>{t('rolesAccess.col.actions')}</TH> : null}
                   </TR>
-                ))}
-              </TBody>
-            </Table>
-          </div>
-        )}
-      </div>
+                </THead>
+                <TBody>
+                  <TR>
+                    <TD>
+                      <strong>{ownerName}</strong>
+                      <span className="employees-sub">{t('rolesAccess.you')}</span>
+                    </TD>
+                    <TD>{ownerEmail}</TD>
+                    <TD>
+                      <Badge tone="info">{t('rolesAccess.owner')}</Badge>
+                    </TD>
+                    <TD>
+                      <Badge tone="success">{t('employees.status.active')}</Badge>
+                    </TD>
+                    <TD>{branchAccessLabel(membership?.branchIds ?? [])}</TD>
+                    {canManage ? <TD /> : null}
+                  </TR>
+                  {users.map((e) => (
+                    <TR key={e.id}>
+                      <TD>
+                        <strong>{e.fullName}</strong>
+                        <span className="employees-sub">{e.employeeCode}</span>
+                      </TD>
+                      <TD>{e.email ?? e.phone ?? '—'}</TD>
+                      <TD>
+                        {e.role ? (
+                          <Badge tone="neutral">
+                            {t(`employees.role.${e.role}` as TranslationKey)}
+                          </Badge>
+                        ) : (
+                          '—'
+                        )}
+                      </TD>
+                      <TD>
+                        <Badge tone={STATUS_TONE[e.status]}>
+                          {t(`employees.status.${e.status}` as TranslationKey)}
+                        </Badge>
+                      </TD>
+                      <TD>{branchAccessLabel(e.branchIds)}</TD>
+                      {canManage ? (
+                        <TD>
+                          <div className="employees-row-actions">
+                            {e.role ? (
+                              <Button variant="ghost" onClick={() => openAccess(e)}>
+                                {t('rolesAccess.editAccess')}
+                              </Button>
+                            ) : null}
+                            {e.status === 'invited' ? (
+                              <>
+                                <Button variant="ghost" onClick={() => void handleResend(e)}>
+                                  {t('employees.actions.resend')}
+                                </Button>
+                                <Button variant="ghost" onClick={() => void handleRevoke(e)}>
+                                  {t('employees.actions.revoke')}
+                                </Button>
+                              </>
+                            ) : e.status === 'deactivated' ? (
+                              <Button variant="ghost" onClick={() => void reactivate(e)}>
+                                {t('employees.actions.activate')}
+                              </Button>
+                            ) : e.status === 'active' ? (
+                              <Button variant="ghost" onClick={() => setConfirmOff(e)}>
+                                {t('employees.actions.deactivate')}
+                              </Button>
+                            ) : null}
+                          </div>
+                        </TD>
+                      ) : null}
+                    </TR>
+                  ))}
+                </TBody>
+              </Table>
+            </div>
+          )}
+        </div>
       ) : null}
 
       {/* Invite manager / cashier */}
@@ -554,9 +556,7 @@ export function RolesAccessPanel({
             <SelectField
               label={t('rolesAccess.form.role')}
               value={accessForm.role}
-              onChange={(e) =>
-                setAccessForm((f) => ({ ...f, role: e.target.value as AccessRole }))
-              }
+              onChange={(e) => setAccessForm((f) => ({ ...f, role: e.target.value as AccessRole }))}
               hint={
                 accessForm.role === 'seller'
                   ? t('employees.form.roleHintSeller')
@@ -598,11 +598,7 @@ export function RolesAccessPanel({
             <Button variant="secondary" onClick={() => setConfirmOff(null)}>
               {t('ui.dialog.cancel')}
             </Button>
-            <Button
-              variant="danger"
-              onClick={() => void confirmDeactivate()}
-              disabled={accessBusy}
-            >
+            <Button variant="danger" onClick={() => void confirmDeactivate()} disabled={accessBusy}>
               {t('employees.actions.deactivate')}
             </Button>
           </>

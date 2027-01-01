@@ -44,9 +44,9 @@ describe('DemoBranchesService', () => {
     const svc = new DemoBranchesService(VIEWER);
     const list = await svc.list(DEMO_BIZ);
     expect(list.length).toBeGreaterThan(0);
-    await expect(
-      svc.create(DEMO_BIZ, { name: 'X', code: 'X-1' }),
-    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(svc.create(DEMO_BIZ, { name: 'X', code: 'X-1' })).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+    });
   });
 
   it('seeds demo branches scoped to the business (tenant isolation)', async () => {
@@ -72,9 +72,9 @@ describe('DemoBranchesService', () => {
     expect(created.code).toBe('SB-01');
     expect(created.isActive).toBe(true);
 
-    await expect(
-      svc.create(DEMO_BIZ, { name: 'Dup', code: 'sb-01' }),
-    ).rejects.toMatchObject({ code: 'CONFLICT' });
+    await expect(svc.create(DEMO_BIZ, { name: 'Dup', code: 'sb-01' })).rejects.toMatchObject({
+      code: 'CONFLICT',
+    });
     await expect(svc.create(DEMO_BIZ, { name: '   ', code: 'X' })).rejects.toMatchObject({
       code: 'VALIDATION',
     });
@@ -104,9 +104,9 @@ describe('DemoBranchesService', () => {
     // Starter plan allows a single branch; the grocery demo seeds two.
     setDemoPlanId(DEMO_BIZ, 'starter');
     const svc = new DemoBranchesService(OWNER);
-    await expect(
-      svc.create(DEMO_BIZ, { name: 'Extra', code: 'EXT-1' }),
-    ).rejects.toMatchObject({ code: 'CONFLICT' });
+    await expect(svc.create(DEMO_BIZ, { name: 'Extra', code: 'EXT-1' })).rejects.toMatchObject({
+      code: 'CONFLICT',
+    });
 
     // Deactivate one seeded branch, then reactivation is still over limit.
     const list = await svc.list(DEMO_BIZ);
