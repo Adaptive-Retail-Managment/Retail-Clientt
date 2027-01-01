@@ -136,7 +136,7 @@ export interface ApiOnboardBusinessInput {
   ownerFullName: string;
   ownerPassword: string;
   /** Optional owner phone; unique when provided. Omit when absent. */
-  ownerPhone?: string;
+  ownerPhone: string;
   /**
    * Client-generated idempotency key. The backend derives a deterministic
    * business slug and replays the stored response, so network retries never

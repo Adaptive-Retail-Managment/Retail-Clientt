@@ -149,17 +149,22 @@ const EMPTY_ERRORS: FormErrors = {};
  */
 function validateEmail(email: string): string | undefined {
   if (!email.trim()) return 'Email is required';
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(email.trim())) return 'Please enter a valid email address';
+  const trimmed = email.trim();
+  // Must have exactly one @, something before it, a domain with at least one dot,
+  // and a TLD of at least 2 characters — rejects "test@test" or "test@"
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed))
+    return 'Please enter a valid email address (e.g. name@example.com)';
   return undefined;
 }
 
 function validatePhone(phone: string): string | undefined {
   if (!phone.trim()) return 'Phone number is required';
-  const phoneRegex = /^\+?[0-9]{10,15}$/;
   const cleaned = phone.trim().replace(/\s+/g, '');
-  if (!phoneRegex.test(cleaned))
-    return 'Please enter a valid phone number (10-15 digits, optional +)';
+  if (!/^\+?[0-9]+$/.test(cleaned))
+    return 'Phone must contain only digits and optional + prefix';
+  const digits = cleaned.replace(/^\+/, '');
+  if (digits.length < 7) return 'Phone number must be at least 7 digits';
+  if (digits.length > 15) return 'Phone number must be at most 15 digits';
   return undefined;
 }
 
