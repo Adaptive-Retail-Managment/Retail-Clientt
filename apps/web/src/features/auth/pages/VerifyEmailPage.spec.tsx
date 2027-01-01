@@ -7,6 +7,7 @@ import { VerifyEmailPage } from './VerifyEmailPage';
 const mocks = vi.hoisted(() => ({
   apiVerifyEmail: vi.fn(),
   apiInitializePayment: vi.fn(),
+  ensureFreshAccessToken: vi.fn(),
   refreshSession: vi.fn(),
 }));
 
@@ -18,6 +19,11 @@ vi.mock('../../../lib/api-auth', async (importOriginal) => {
 vi.mock('../../../lib/api-payments', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../lib/api-payments')>();
   return { ...actual, apiInitializePayment: mocks.apiInitializePayment };
+});
+
+vi.mock('../../../lib/api-session', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../lib/api-session')>();
+  return { ...actual, ensureFreshAccessToken: mocks.ensureFreshAccessToken };
 });
 
 vi.mock('../../../app/contexts/session', async (importOriginal) => {
@@ -48,6 +54,7 @@ function renderVerifyEmail(entry?: string) {
 beforeEach(() => {
   mocks.apiVerifyEmail.mockReset().mockResolvedValue({ message: 'Verified' });
   mocks.apiInitializePayment.mockReset().mockRejectedValue(new Error('provider down'));
+  mocks.ensureFreshAccessToken.mockReset().mockResolvedValue('token-1');
   mocks.refreshSession.mockReset().mockResolvedValue(undefined);
 });
 
