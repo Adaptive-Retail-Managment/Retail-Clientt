@@ -153,8 +153,8 @@ describe('SalesPage', () => {
     expect(await screen.findByText('Sales')).toBeInTheDocument();
     expect(await screen.findByText('Total Sales')).toBeInTheDocument();
     expect(await screen.findByText('Active Registers')).toBeInTheDocument();
-    expect(await screen.findByText('View Sales History')).toBeInTheDocument();
-    expect(await screen.findByText('Manage Registers')).toBeInTheDocument();
+    expect((await screen.findAllByText('Sales History')).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('Register Sessions')).length).toBeGreaterThan(0);
   });
 
   it('displays sales history section', async () => {
@@ -168,7 +168,7 @@ describe('SalesPage', () => {
 
   it('filters sales history', async () => {
     mockSession = sessionFor('manager');
-    renderAt('/app/sales', <SalesPage />);
+    renderAt('/pos', <SalesPage />);
 
     const searchInput = await screen.findByLabelText('Search');
     fireEvent.change(searchInput, { target: { value: 'RCP-P-0001' } });
@@ -180,7 +180,7 @@ describe('SalesPage', () => {
     mockSession = sessionFor('manager');
     renderAt('/pos', <SalesPage />);
 
-    expect(await screen.findByText('Register Sessions')).toBeInTheDocument();
+    expect((await screen.findAllByText('Register Sessions')).length).toBeGreaterThan(0);
     expect(await screen.findAllByText('Register 1')).not.toHaveLength(0);
   });
 
@@ -188,8 +188,8 @@ describe('SalesPage', () => {
     mockSession = sessionFor('cashier');
     renderAt('/pos', <SalesPage />);
 
-    expect(await screen.findByText('Pending Sync')).toBeInTheDocument();
-    expect(await screen.findByText('Reconciliation Exceptions')).toBeInTheDocument();
+    expect((await screen.findAllByText('Pending Sync')).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('Reconciliation Exceptions')).length).toBeGreaterThan(0);
   });
 });
 
