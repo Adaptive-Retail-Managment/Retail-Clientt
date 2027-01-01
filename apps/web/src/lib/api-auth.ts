@@ -132,10 +132,17 @@ export interface ApiOnboardBusinessInput {
   slug: string;
   type: 'GROCERY' | 'FASHION' | 'PHARMACY' | 'COSMETICS';
   ownerEmail: string;
-  ownerFirstName: string;
-  ownerLastName: string;
+  /** Full owner name — split server-side into firstName/lastName columns. */
+  ownerFullName: string;
   ownerPassword: string;
-  ownerPhone: string;
+  /** Optional owner phone; unique when provided. Omit when absent. */
+  ownerPhone?: string;
+  /**
+   * Client-generated idempotency key. The backend derives a deterministic
+   * business slug and replays the stored response, so network retries never
+   * create a duplicate business.
+   */
+  idempotencyKey?: string;
   defaultBranchName: string;
   defaultBranchCode: string;
   defaultCurrency?: string;
