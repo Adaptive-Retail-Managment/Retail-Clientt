@@ -21,22 +21,13 @@ import { DashboardPage } from '../features/dashboard/pages/DashboardPage';
 import { AppLayout } from '../features/shell/AppLayout';
 import { PosPage } from '../features/pos/PosPage';
 
-import { ProductsPage } from '../features/catalog/pages/ProductsPage';
 import { ProductFormPage } from '../features/catalog/pages/ProductFormPage';
 import { ProductDetailPage } from '../features/catalog/pages/ProductDetailPage';
 import { CategoriesPage } from '../features/catalog/pages/CategoriesPage';
 import { ProductImportPage } from '../features/catalog/pages/ProductImportPage';
 
-import { InventoryLayout } from '../features/inventory/pages/InventoryLayout';
-import { InventoryOverviewPage } from '../features/inventory/pages/InventoryOverviewPage';
-import { StockPage } from '../features/inventory/pages/StockPage';
-import { MovementsPage } from '../features/inventory/pages/MovementsPage';
-import { StocktakesPage } from '../features/inventory/pages/StocktakesPage';
 import { StocktakeDetailPage } from '../features/inventory/pages/StocktakeDetailPage';
-import { TransfersPage } from '../features/inventory/pages/TransfersPage';
 import { TransferDetailPage } from '../features/inventory/pages/TransferDetailPage';
-import { ReceivingPage } from '../features/inventory/pages/ReceivingPage';
-import { ExpiryPage } from '../features/inventory/pages/ExpiryPage';
 
 import { ProductsInventoryLayout } from '../features/products-inventory/pages/ProductsInventoryLayout';
 import { ProductsInventoryOverviewPage } from '../features/products-inventory/pages/ProductsInventoryOverviewPage';
