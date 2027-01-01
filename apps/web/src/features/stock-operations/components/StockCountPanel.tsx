@@ -547,7 +547,6 @@ export function StockCountsPanel({
 
   const [view, setView] = useState<PanelView>(initialView === 'form' ? 'wizard' : 'list');
   const [sessionId, setSessionId] = useState<string | null>(null);
-  const [fresh, setFresh] = useState(false);
 
   const profile = useBusinessProfile(businessId);
   const stocktakes = useStocktakes(service, businessId);
@@ -559,7 +558,6 @@ export function StockCountsPanel({
 
   const openWizard = (id: string | null) => {
     setSessionId(id);
-    setFresh(id === null);
     setView('wizard');
   };
 
@@ -589,11 +587,13 @@ export function StockCountsPanel({
       onClose={close}
       title={
         view === 'wizard'
-          ? t('stockOperations.counts.detailTitle')
+          ? sessionId
+            ? t('stockOperations.counts.detailTitle')
+            : t('stockOperations.counts.newTitle')
           : t('stockOperations.counts.historyTitle')
       }
       description={view === 'list' ? t('inventory.stocktake.subtitle') : undefined}
-      size="xl"
+      size="workspace"
     >
       {view === 'list' ? (
         <>
@@ -653,11 +653,11 @@ export function StockCountsPanel({
       ) : null}
 
       {view === 'wizard' && businessId && profile.data ? (
-        fresh ? (
-          <StockCountWizard {...wizardProps} existing={null} />
-        ) : sessionId ? (
+        sessionId ? (
           <StockCountSession stocktakeId={sessionId} {...wizardProps} />
-        ) : null
+        ) : (
+          <StockCountWizard {...wizardProps} existing={null} />
+        )
       ) : null}
     </Dialog>
   );

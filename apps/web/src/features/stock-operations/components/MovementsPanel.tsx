@@ -177,7 +177,7 @@ export function MovementsPanel({
       onClose={onClose}
       title={t('stockOperations.movements.title')}
       description={t('stockOperations.movements.subtitle')}
-      size="xl"
+      size="workspace"
     >
       <div className="inv-filters">
         <TextField

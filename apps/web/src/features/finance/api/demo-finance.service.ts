@@ -5,17 +5,25 @@ import type { PurchasingService } from '../../purchasing/api/purchasing.service'
 import type { SalesService } from '../../pos/api/sales.service';
 import type {
   BranchProfitabilityReport,
+  CashEntryInput,
+  CashEntryPage,
+  CashEntryQuery,
+  CashEntryRecord,
   EmployeeSalary,
   ExpenseBreakdown,
   ExpenseCategory,
   ExpenseInput,
   ExpensePage,
   ExpenseQuery,
+  ExpenseReceiptFile,
   ExpenseRecord,
   ExpenseStatus,
   ExpenseUpdate,
   FinanceDateRange,
   FinanceOverview,
+  FinancialActivityEntry,
+  FinancialActivityPage,
+  FinancialActivityQuery,
   SalaryPayment,
   SalaryPaymentInput,
   SalaryPeriodType,
@@ -26,6 +34,11 @@ import type {
   SalaryStatus,
   SalaryTerms,
   SupplierBalancesReport,
+  SupplierLedgerEntry,
+  SupplierLedgerInput,
+  SupplierLedgerPage,
+  SupplierLedgerQuery,
+  SupplierLedgerSummary,
   SupplierPayment,
   SupplierPaymentInput,
   SupplierPaymentSummary,
@@ -45,19 +58,39 @@ export class DemoFinanceError extends Error {
 const STORAGE_KEY = 'arp.demo.finance.v1';
 const MAX_PAGE_SIZE = 100;
 
+interface DemoReceipt {
+  fileName: string;
+  mimeType: string;
+  size: number;
+  dataUrl: string;
+}
+
 interface BusinessFinance {
   expenses: ExpenseRecord[];
+  /** expenseId → uploaded receipt (demo stores the file as a data URL). */
+  expenseReceipts?: Record<string, DemoReceipt>;
   /** employeeId → agreed salary terms. */
   salaryTerms: Record<string, SalaryTerms>;
   salaryRecords: SalaryRecord[];
   /** purchaseOrderId → payments recorded against that order. */
   supplierPayments: Record<string, SupplierPayment[]>;
+  /** Non-POS cash in/out entries (money management). */
+  cashEntries: CashEntryRecord[];
+  /** Standalone supplier payables — owed amounts and payments made. */
+  supplierLedger: SupplierLedgerEntry[];
 }
 
 type StoreShape = Record<string, BusinessFinance>;
 
 function emptyBusiness(): BusinessFinance {
-  return { expenses: [], salaryTerms: {}, salaryRecords: [], supplierPayments: {} };
+  return {
+    expenses: [],
+    salaryTerms: {},
+    salaryRecords: [],
+    supplierPayments: {},
+    cashEntries: [],
+    supplierLedger: [],
+  };
 }
 
 function readStore(): StoreShape {
@@ -188,6 +221,35 @@ export class DemoFinanceService implements FinanceService {
     }
   }
 
+  private requireSuppliers(): void {
+    if (!this.actor.permissions.includes('suppliers.manage')) {
+      throw new DemoFinanceError('Supplier ledger management is not permitted', 'FORBIDDEN');
+    }
+  }
+
+  /** Ledger reads: reports viewers plus supplier/purchasing admins. */
+  private canReadLedger(): boolean {
+    return (
+      this.canRead() ||
+      this.actor.permissions.includes('suppliers.manage') ||
+      this.actor.permissions.includes('purchasing.manage')
+    );
+  }
+
+  private nextReference(prefix: string, count: number): string {
+    return `${prefix}-${String(count + 1).padStart(6, '0')}`;
+  }
+
+  /** Best-effort supplier display name for ledger rows (demo only). */
+  private async supplierName(businessId: string, supplierId: string): Promise<string> {
+    try {
+      const s = await this.deps.purchasing.getSupplier(businessId, supplierId);
+      return s?.name ?? supplierId;
+    } catch {
+      return supplierId;
+    }
+  }
+
   // -- Expenses ----------------------------------------------------------------
 
   async listExpenses(businessId: string, query: ExpenseQuery = {}): Promise<ExpensePage> {
@@ -257,6 +319,8 @@ export class DemoFinanceService implements FinanceService {
       id: uid(),
       businessId,
       branchId: input.branchId ?? null,
+      reference: this.nextReference('EXP', data.expenses.length),
+      receiptRef: input.receiptRef?.trim() || undefined,
       title: input.title.trim(),
       category: input.category,
       amount: input.amount,
@@ -293,6 +357,7 @@ export class DemoFinanceService implements FinanceService {
     if (patch.expenseDate !== undefined) rec.expenseDate = patch.expenseDate;
     if (patch.paymentMethod !== undefined) rec.paymentMethod = patch.paymentMethod;
     if (patch.branchId !== undefined) rec.branchId = patch.branchId;
+    if (patch.receiptRef !== undefined) rec.receiptRef = patch.receiptRef?.trim() || undefined;
     if (patch.description !== undefined) rec.description = patch.description?.trim() || undefined;
     rec.updatedAt = now();
     this.save(businessId, data);
@@ -308,6 +373,82 @@ export class DemoFinanceService implements FinanceService {
     rec.updatedAt = now();
     this.save(businessId, data);
     return rec;
+  }
+
+  async uploadExpenseReceipt(
+    businessId: string,
+    expenseId: string,
+    file: File,
+  ): Promise<ExpenseRecord> {
+    this.requireExpenses();
+    const data = this.businessData(businessId);
+    const rec = data.expenses.find((e) => e.id === expenseId);
+    if (!rec) throw new DemoFinanceError('Expense not found', 'NOT_FOUND');
+    if (rec.status === 'VOIDED') {
+      throw new DemoFinanceError('Voided expenses cannot be edited', 'CONFLICT');
+    }
+    const allowed: Record<string, string> = {
+      'image/jpeg': 'jpg',
+      'image/png': 'png',
+      'image/webp': 'webp',
+      'application/pdf': 'pdf',
+    };
+    const ext = allowed[file.type];
+    if (!ext || file.size === 0) {
+      throw new DemoFinanceError(
+        'Receipt must be a JPEG, PNG, WebP image or PDF file',
+        'VALIDATION',
+      );
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      throw new DemoFinanceError('Receipt file is too large (max 5 MB)', 'VALIDATION');
+    }
+    const declaredExt = file.name.split('.').pop()?.toLowerCase();
+    const extMime: Record<string, string> = {
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      png: 'image/png',
+      webp: 'image/webp',
+      pdf: 'application/pdf',
+    };
+    if (declaredExt && extMime[declaredExt] !== file.type) {
+      throw new DemoFinanceError('File extension does not match its content type', 'VALIDATION');
+    }
+
+    const dataUrl = await new Promise<string>((resolvePromise, rejectPromise) => {
+      const reader = new FileReader();
+      reader.onload = () => resolvePromise(String(reader.result));
+      reader.onerror = () =>
+        rejectPromise(new DemoFinanceError('Could not read file', 'VALIDATION'));
+      reader.readAsDataURL(file);
+    });
+
+    data.expenseReceipts = data.expenseReceipts ?? {};
+    data.expenseReceipts[expenseId] = {
+      fileName: file.name.slice(0, 300),
+      mimeType: file.type,
+      size: file.size,
+      dataUrl,
+    };
+    rec.receiptFileName = file.name.slice(0, 300);
+    rec.receiptMimeType = file.type;
+    rec.receiptSize = file.size;
+    rec.updatedAt = now();
+    this.save(businessId, data);
+    return rec;
+  }
+
+  async getExpenseReceipt(businessId: string, expenseId: string): Promise<ExpenseReceiptFile> {
+    this.requireRead();
+    const stored = this.businessData(businessId).expenseReceipts?.[expenseId];
+    if (!stored) throw new DemoFinanceError('No receipt attached to this expense', 'NOT_FOUND');
+    const comma = stored.dataUrl.indexOf(',');
+    return {
+      fileName: stored.fileName,
+      mimeType: stored.mimeType,
+      size: stored.size,
+      dataBase64: comma >= 0 ? stored.dataUrl.slice(comma + 1) : stored.dataUrl,
+    };
   }
 
   // -- Salary tracking ------------------------------------------------------------
@@ -844,5 +985,370 @@ export class DemoFinanceService implements FinanceService {
     );
     items.sort((a, b) => b.revenue - a.revenue);
     return { items };
+  }
+
+  // -- Cash book (non-POS) ---------------------------------------------------------
+
+  async listCashEntries(businessId: string, query: CashEntryQuery = {}): Promise<CashEntryPage> {
+    this.requireExpenses();
+    const scope = this.branchScope(query);
+    const data = this.businessData(businessId);
+    const direction = query.direction && query.direction !== 'all' ? query.direction : null;
+    const q = query.q?.trim().toLowerCase();
+
+    const filtered = data.cashEntries.filter((c) => {
+      if (direction && c.direction !== direction) return false;
+      if (!this.inBranchScope(c.branchId, scope)) return false;
+      if (query.reason && c.reason !== query.reason) return false;
+      if (!inRange(c.occurredAt, query.from, query.to)) return false;
+      if (q && !`${c.reference} ${c.notes ?? ''} ${c.reason}`.toLowerCase().includes(q))
+        return false;
+      return true;
+    });
+    const totalIn = filtered.filter((c) => c.direction === 'IN').reduce((a, c) => a + c.amount, 0);
+    const totalOut = filtered
+      .filter((c) => c.direction === 'OUT')
+      .reduce((a, c) => a + c.amount, 0);
+
+    const page = Math.max(1, query.page ?? 1);
+    const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, query.pageSize ?? 25));
+    return {
+      items: filtered.slice((page - 1) * pageSize, page * pageSize),
+      total: filtered.length,
+      page,
+      pageSize,
+      totalIn,
+      totalOut,
+      net: totalIn - totalOut,
+    };
+  }
+
+  async createCashEntry(businessId: string, input: CashEntryInput): Promise<CashEntryRecord> {
+    this.requireExpenses();
+    if (!input.branchId) throw new DemoFinanceError('Branch is required', 'VALIDATION');
+    if (!this.businessWide() && !(this.actor.branchIds ?? []).includes(input.branchId)) {
+      throw new DemoFinanceError('Branch is not accessible', 'FORBIDDEN');
+    }
+    if (!(input.amount > 0)) throw new DemoFinanceError('Amount must be positive', 'VALIDATION');
+    if (!input.reason?.trim()) throw new DemoFinanceError('Reason is required', 'VALIDATION');
+    if (input.direction !== 'IN' && input.direction !== 'OUT') {
+      throw new DemoFinanceError('Direction must be IN or OUT', 'VALIDATION');
+    }
+    const data = this.businessData(businessId);
+    const rec: CashEntryRecord = {
+      id: uid(),
+      businessId,
+      branchId: input.branchId,
+      branchName: await this.deps.getBranchName?.(input.branchId),
+      direction: input.direction,
+      amount: input.amount,
+      currency: 'ETB',
+      reason: input.reason.trim(),
+      occurredAt: input.occurredAt ?? now(),
+      reference: this.nextReference('CASH', data.cashEntries.length),
+      notes: input.notes?.trim() || undefined,
+      recordedBy: this.actor.displayName,
+      createdAt: now(),
+    };
+    data.cashEntries.push(rec);
+    this.save(businessId, data);
+    return rec;
+  }
+
+  // -- Supplier payable ledger ------------------------------------------------------
+
+  private async withSupplierNames(
+    businessId: string,
+    entries: SupplierLedgerEntry[],
+  ): Promise<SupplierLedgerEntry[]> {
+    const cache = new Map<string, string>();
+    return Promise.all(
+      entries.map(async (e) => ({
+        ...e,
+        supplierName:
+          e.supplierName ?? (await this.supplierNameCached(businessId, e.supplierId, cache)),
+      })),
+    );
+  }
+
+  private async supplierNameCached(
+    businessId: string,
+    supplierId: string,
+    cache: Map<string, string>,
+  ): Promise<string> {
+    if (!cache.has(supplierId))
+      cache.set(supplierId, await this.supplierName(businessId, supplierId));
+    return cache.get(supplierId)!;
+  }
+
+  async listSupplierLedger(
+    businessId: string,
+    query: SupplierLedgerQuery = {},
+  ): Promise<SupplierLedgerPage> {
+    if (!this.canReadLedger()) {
+      throw new DemoFinanceError('Supplier ledger is not permitted', 'FORBIDDEN');
+    }
+    const data = this.businessData(businessId);
+    const kind = query.kind && query.kind !== 'all' ? query.kind : null;
+    const q = query.q?.trim().toLowerCase();
+    const named = await this.withSupplierNames(businessId, data.supplierLedger);
+    const filtered = named.filter((e) => {
+      if (query.supplierId && e.supplierId !== query.supplierId) return false;
+      if (kind && e.kind !== kind) return false;
+      if (!inRange(e.occurredAt, query.from, query.to)) return false;
+      if (q && !`${e.reference} ${e.notes ?? ''} ${e.supplierName ?? ''}`.toLowerCase().includes(q))
+        return false;
+      return true;
+    });
+    const page = Math.max(1, query.page ?? 1);
+    const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, query.pageSize ?? 25));
+    return {
+      items: filtered.slice((page - 1) * pageSize, page * pageSize),
+      total: filtered.length,
+      page,
+      pageSize,
+    };
+  }
+
+  async getSupplierLedgerSummary(businessId: string): Promise<SupplierLedgerSummary> {
+    if (!this.canReadLedger()) {
+      throw new DemoFinanceError('Supplier ledger is not permitted', 'FORBIDDEN');
+    }
+    const data = this.businessData(businessId);
+    const named = await this.withSupplierNames(businessId, data.supplierLedger);
+    const bySupplier = new Map<string, { supplierName: string; owed: number; paid: number }>();
+    for (const e of named) {
+      const cur = bySupplier.get(e.supplierId) ?? {
+        supplierName: e.supplierName ?? e.supplierId,
+        owed: 0,
+        paid: 0,
+      };
+      if (e.kind === 'OWED') cur.owed += e.amount;
+      else cur.paid += e.amount;
+      bySupplier.set(e.supplierId, cur);
+    }
+    const items = [...bySupplier.entries()]
+      .map(([supplierId, v]) => ({
+        supplierId,
+        supplierName: v.supplierName,
+        owed: v.owed,
+        paid: v.paid,
+        outstanding: Math.max(0, v.owed - v.paid),
+      }))
+      .sort((a, b) => b.outstanding - a.outstanding);
+    return {
+      items,
+      totalOutstanding: items.reduce((a, i) => a + i.outstanding, 0),
+    };
+  }
+
+  async createSupplierLedgerEntry(
+    businessId: string,
+    input: SupplierLedgerInput,
+  ): Promise<SupplierLedgerEntry> {
+    this.requireSuppliers();
+    if (!(input.amount > 0)) throw new DemoFinanceError('Amount must be positive', 'VALIDATION');
+    // Verify the supplier belongs to this business.
+    const supplier = await this.deps.purchasing.getSupplier(businessId, input.supplierId);
+    if (!supplier) throw new DemoFinanceError('Supplier not found', 'NOT_FOUND');
+
+    const data = this.businessData(businessId);
+    if (input.kind === 'PAYMENT') {
+      const owed = data.supplierLedger
+        .filter((e) => e.supplierId === input.supplierId && e.kind === 'OWED')
+        .reduce((a, e) => a + e.amount, 0);
+      const paid = data.supplierLedger
+        .filter((e) => e.supplierId === input.supplierId && e.kind === 'PAYMENT')
+        .reduce((a, e) => a + e.amount, 0);
+      const outstanding = owed - paid;
+      if (input.amount > outstanding + 1e-9) {
+        throw new DemoFinanceError(
+          `Payment exceeds the outstanding balance of ${outstanding}`,
+          'VALIDATION',
+        );
+      }
+    } else if (input.kind !== 'OWED') {
+      throw new DemoFinanceError('Kind must be OWED or PAYMENT', 'VALIDATION');
+    }
+    const rec: SupplierLedgerEntry = {
+      id: uid(),
+      businessId,
+      supplierId: input.supplierId,
+      supplierName: supplier.name,
+      kind: input.kind,
+      amount: input.amount,
+      currency: 'ETB',
+      method: input.kind === 'PAYMENT' ? input.method : undefined,
+      occurredAt: input.occurredAt ?? now(),
+      reference: this.nextReference('SPL', data.supplierLedger.length),
+      notes: input.notes?.trim() || undefined,
+      recordedBy: this.actor.displayName,
+      createdAt: now(),
+    };
+    data.supplierLedger.push(rec);
+    this.save(businessId, data);
+    return rec;
+  }
+
+  // -- Financial activity feed -------------------------------------------------------
+
+  async getFinancialActivity(
+    businessId: string,
+    query: FinancialActivityQuery = {},
+  ): Promise<FinancialActivityPage> {
+    this.requireRead();
+    const scope = this.branchScope(query);
+    const data = this.businessData(businessId);
+    const type = query.type && query.type !== 'all' ? query.type : null;
+    const q = query.q?.trim().toLowerCase();
+
+    const entries: FinancialActivityEntry[] = [];
+    const push = (e: FinancialActivityEntry) => {
+      if (type && e.kind !== type) return;
+      if (q && !`${e.label} ${e.reference ?? ''} ${e.branchName ?? ''}`.toLowerCase().includes(q))
+        return;
+      entries.push(e);
+    };
+
+    const [{ sales, returns }, ledgerNamed] = await Promise.all([
+      this.loadSales(businessId),
+      this.withSupplierNames(businessId, data.supplierLedger),
+    ]);
+
+    for (const s of sales) {
+      if (!inRange(s.createdAt, query.from, query.to)) continue;
+      if (scope.in && !scope.in.includes(s.branchId)) continue;
+      push({
+        id: `sale:${s.id}`,
+        kind: 'sale',
+        label: `Sale ${s.receiptNo}`,
+        reference: s.receiptNo,
+        amount: s.total,
+        currency: 'ETB',
+        status: 'COMPLETED',
+        branchId: s.branchId,
+        branchName: await this.deps.getBranchName?.(s.branchId),
+        at: s.createdAt,
+      });
+    }
+    for (const r of returns) {
+      if (!inRange(r.createdAt, query.from, query.to)) continue;
+      if (scope.in && !scope.in.includes(r.branchId)) continue;
+      push({
+        id: `refund:${r.id}`,
+        kind: 'refund',
+        label: `Refund ${r.receiptNo}`,
+        amount: -r.refundAmount,
+        currency: 'ETB',
+        status: 'APPROVED',
+        branchId: r.branchId,
+        branchName: await this.deps.getBranchName?.(r.branchId),
+        at: r.createdAt,
+      });
+    }
+    for (const e of data.expenses) {
+      if (e.status !== 'ACTIVE') continue;
+      if (!inRange(e.expenseDate, query.from, query.to)) continue;
+      if (!this.inBranchScope(e.branchId, scope)) continue;
+      push({
+        id: `expense:${e.id}`,
+        kind: 'expense',
+        label: e.title,
+        reference: e.reference ?? e.receiptRef,
+        amount: -e.amount,
+        currency: 'ETB',
+        status: e.status,
+        branchId: e.branchId,
+        branchName:
+          e.branchName ?? (e.branchId ? await this.deps.getBranchName?.(e.branchId) : undefined),
+        at: `${e.expenseDate}T00:00:00.000Z`,
+      });
+    }
+    for (const r of data.salaryRecords) {
+      for (const p of r.payments) {
+        if (!inRange(p.paidAt, query.from, query.to)) continue;
+        push({
+          id: `salary_payment:${p.id}`,
+          kind: 'salary_payment',
+          label: `Salary — ${r.employeeName}`,
+          reference: p.reference ?? `${r.periodType} ${r.periodKey}`,
+          amount: -p.amount,
+          currency: 'ETB',
+          status: 'PAID',
+          branchId: null,
+          at: p.paidAt,
+        });
+      }
+    }
+    // PO-tied supplier payments.
+    for (const [poId, payments] of Object.entries(data.supplierPayments)) {
+      let order: { supplierName?: string; poNumber?: string; branchId?: string } | null = null;
+      try {
+        order = await this.deps.purchasing.getOrder(businessId, poId);
+      } catch {
+        /* order may be gone in demo */
+      }
+      for (const p of payments) {
+        const at = p.paidAt ?? '';
+        if (!inRange(at, query.from, query.to)) continue;
+        if (order?.branchId && scope.in && !scope.in.includes(order.branchId)) continue;
+        push({
+          id: `supplier_payment:${p.id ?? poId}`,
+          kind: 'supplier_payment',
+          label: `Supplier payment — ${order?.supplierName ?? 'Supplier'}`,
+          reference: p.reference ?? p.number,
+          amount: -p.amount,
+          currency: 'ETB',
+          status: 'PAID',
+          branchId: order?.branchId ?? null,
+          branchName: order?.branchId ? await this.deps.getBranchName?.(order.branchId) : undefined,
+          at,
+        });
+      }
+    }
+    // Standalone supplier-ledger payments (not PO-tied).
+    for (const l of ledgerNamed) {
+      if (l.kind !== 'PAYMENT') continue;
+      if (!inRange(l.occurredAt, query.from, query.to)) continue;
+      if (!this.businessWide()) continue; // business-wide only, like the API
+      push({
+        id: `supplier_ledger:${l.id}`,
+        kind: 'supplier_payment',
+        label: `Supplier payment — ${l.supplierName ?? l.supplierId}`,
+        reference: l.reference,
+        amount: -l.amount,
+        currency: l.currency,
+        status: 'RECORDED',
+        branchId: null,
+        at: l.occurredAt,
+      });
+    }
+    for (const c of data.cashEntries) {
+      if (!inRange(c.occurredAt, query.from, query.to)) continue;
+      if (!this.inBranchScope(c.branchId, scope)) continue;
+      const isIn = c.direction === 'IN';
+      push({
+        id: `cash_entry:${c.id}`,
+        kind: isIn ? 'cash_in' : 'cash_out',
+        label: `Cash ${isIn ? 'in' : 'out'} — ${c.reason}`,
+        reference: c.reference,
+        amount: isIn ? c.amount : -c.amount,
+        currency: c.currency,
+        status: 'RECORDED',
+        branchId: c.branchId,
+        branchName: c.branchName ?? (await this.deps.getBranchName?.(c.branchId)),
+        at: c.occurredAt,
+      });
+    }
+
+    entries.sort((a, b) => b.at.localeCompare(a.at));
+    const page = Math.max(1, query.page ?? 1);
+    const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, query.pageSize ?? 50));
+    return {
+      items: entries.slice((page - 1) * pageSize, page * pageSize),
+      total: entries.length,
+      page,
+      pageSize,
+    };
   }
 }

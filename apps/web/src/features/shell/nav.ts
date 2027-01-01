@@ -52,7 +52,9 @@ export const NAV_ITEMS: readonly NavItem[] = [
     anyOf: ['inventory.manage', 'inventory.records', 'inventory.physical'],
   },
   {
-    // Money Management — expenses and money-out tracking (owner only)
+    // Money Management — expenses, supplier payments, cash book and the
+    // unified financial records viewer. Financial administration is
+    // owner-only; managers keep read access via Reports & Intelligence.
     to: '/app/expenses',
     labelKey: 'nav.moneyManagement',
     permission: 'expenses.manage',

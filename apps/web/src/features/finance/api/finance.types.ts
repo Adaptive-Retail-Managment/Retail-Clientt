@@ -20,9 +20,12 @@ export const EXPENSE_CATEGORIES = [
   'WATER',
   'INTERNET',
   'TRANSPORTATION',
+  'UTILITIES',
+  'MAINTENANCE',
+  'SUPPLIES',
+  'SALARIES',
   'MARKETING',
   'PACKAGING',
-  'MAINTENANCE',
   'OFFICE_SUPPLIES',
   'OTHER',
 ] as const;
@@ -34,6 +37,7 @@ export const EXPENSE_PAYMENT_METHODS = [
   'BANK_TRANSFER',
   'MOBILE_MONEY',
   'STORE_CREDIT',
+  'OTHER',
 ] as const;
 export type ExpensePaymentMethod = (typeof EXPENSE_PAYMENT_METHODS)[number];
 
@@ -45,6 +49,14 @@ export interface ExpenseRecord {
   /** null/undefined = business-wide expense. */
   branchId?: string | null;
   branchName?: string;
+  /** System-generated reference (EXP-…); absent on legacy records. */
+  reference?: string;
+  /** Optional user-supplied receipt/invoice reference. */
+  receiptRef?: string;
+  /** Metadata of the uploaded receipt file, when one is attached. */
+  receiptFileName?: string;
+  receiptMimeType?: string;
+  receiptSize?: number;
   title: string;
   category: ExpenseCategory;
   amount: number;
@@ -65,6 +77,7 @@ export interface ExpenseInput {
   expenseDate: string;
   paymentMethod?: ExpensePaymentMethod;
   branchId?: string | null;
+  receiptRef?: string;
   description?: string;
 }
 
@@ -88,6 +101,14 @@ export interface ExpensePage {
   pageSize: number;
   /** Sum of ACTIVE expenses matching the non-status filters. */
   totalAmount: number;
+}
+
+/** Downloaded receipt payload — the API returns base64 inside the JSON envelope. */
+export interface ExpenseReceiptFile {
+  fileName: string;
+  mimeType: string;
+  size: number;
+  dataBase64: string;
 }
 
 // -- Salary tracking ------------------------------------------------------------
@@ -273,4 +294,169 @@ export interface BranchProfitabilityItem {
 
 export interface BranchProfitabilityReport {
   items: BranchProfitabilityItem[];
+}
+
+// -- Money management: cash book ------------------------------------------------
+//
+// Non-POS cash activity only. POS sales and register sessions stay owned by
+// POS — these records never duplicate till transactions.
+
+export type CashEntryDirection = 'IN' | 'OUT';
+
+export interface CashEntryRecord {
+  id: string;
+  businessId: string;
+  branchId: string;
+  branchName?: string;
+  direction: CashEntryDirection;
+  amount: number;
+  currency: string;
+  /** Client-defined reason code (e.g. owner_deposit, petty_cash). */
+  reason: string;
+  /** ISO datetime. */
+  occurredAt: string;
+  reference: string;
+  notes?: string;
+  recordedBy?: string;
+  createdAt: string;
+}
+
+export interface CashEntryInput {
+  branchId: string;
+  direction: CashEntryDirection;
+  amount: number;
+  reason: string;
+  occurredAt?: string;
+  notes?: string;
+}
+
+export interface CashEntryQuery {
+  branchId?: string;
+  direction?: CashEntryDirection | 'all';
+  reason?: string;
+  from?: string;
+  to?: string;
+  q?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface CashEntryPage {
+  items: CashEntryRecord[];
+  total: number;
+  page: number;
+  pageSize: number;
+  /** Totals over the whole filtered set, not just the current page. */
+  totalIn: number;
+  totalOut: number;
+  net: number;
+}
+
+// -- Money management: supplier payable ledger -----------------------------------
+//
+// Standalone payables NOT tied to purchase orders — records of money owed
+// and payments already made. Never executes payments, never creates POs.
+
+export type SupplierLedgerKind = 'OWED' | 'PAYMENT';
+
+export interface SupplierLedgerEntry {
+  id: string;
+  businessId: string;
+  supplierId: string;
+  supplierName?: string;
+  supplierCode?: string;
+  kind: SupplierLedgerKind;
+  amount: number;
+  currency: string;
+  method?: ExpensePaymentMethod | string;
+  occurredAt: string;
+  reference: string;
+  notes?: string;
+  recordedBy?: string;
+  createdAt: string;
+}
+
+export interface SupplierLedgerInput {
+  supplierId: string;
+  kind: SupplierLedgerKind;
+  amount: number;
+  method?: ExpensePaymentMethod;
+  occurredAt?: string;
+  notes?: string;
+}
+
+export interface SupplierLedgerQuery {
+  supplierId?: string;
+  kind?: SupplierLedgerKind | 'all';
+  from?: string;
+  to?: string;
+  q?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface SupplierLedgerPage {
+  items: SupplierLedgerEntry[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface SupplierLedgerBalance {
+  supplierId: string;
+  supplierName: string;
+  supplierCode?: string;
+  owed: number;
+  paid: number;
+  outstanding: number;
+}
+
+export interface SupplierLedgerSummary {
+  items: SupplierLedgerBalance[];
+  totalOutstanding: number;
+}
+
+// -- Financial records: unified activity feed -------------------------------------
+
+export const FINANCIAL_ACTIVITY_TYPES = [
+  'sale',
+  'refund',
+  'expense',
+  'salary_payment',
+  'supplier_payment',
+  'cash_in',
+  'cash_out',
+] as const;
+export type FinancialActivityType = (typeof FINANCIAL_ACTIVITY_TYPES)[number];
+
+export interface FinancialActivityEntry {
+  id: string;
+  kind: FinancialActivityType | string;
+  label: string;
+  reference?: string;
+  /** Signed amount — income positive, outflows negative. */
+  amount: number;
+  currency: string;
+  status: string;
+  branchId?: string | null;
+  branchName?: string;
+  /** ISO datetime. */
+  at: string;
+}
+
+export interface FinancialActivityQuery {
+  branchId?: string;
+  from?: string;
+  to?: string;
+  type?: FinancialActivityType | 'all';
+  q?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface FinancialActivityPage {
+  items: FinancialActivityEntry[];
+  total: number;
+  page: number;
+  pageSize: number;
 }

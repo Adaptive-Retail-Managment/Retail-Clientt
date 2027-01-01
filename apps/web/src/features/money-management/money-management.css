@@ -1,0 +1,223 @@
+/* Money Management module — four functional cards + panel helpers.
+   Card visuals mirror the Stock Operations / Products & Inventory card
+   language. Uses the shared design tokens (--brand-*, --surface, ...). */
+
+.mm-home {
+  max-width: 80rem;
+}
+
+.mm-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
+}
+
+.mm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.mm-card:hover {
+  border-color: var(--brand-olive);
+  box-shadow: 0 6px 16px rgb(18 59 93 / 10%);
+}
+
+.mm-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.mm-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  background: var(--surface-muted);
+  color: var(--brand-evergreen);
+}
+
+.mm-card__title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.mm-card__desc {
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.mm-card__actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.25rem;
+}
+
+.mm-card__actions .btn {
+  flex: 1;
+}
+
+.mm-home__note {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Stat strip inside cash panel */
+.mm-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.mm-stat {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  background: var(--surface-muted);
+}
+
+.mm-stat__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.mm-stat__value {
+  margin-top: 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.mm-stat__value--in {
+  color: var(--success);
+}
+
+.mm-stat__value--out {
+  color: var(--danger, #b3261e);
+}
+
+.mm-balance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.mm-balance {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  background: var(--surface);
+}
+
+.mm-balance__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.mm-balance__value {
+  margin-top: 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.mm-sub {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.mm-amount--in {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.mm-amount--out {
+  color: var(--danger, #b3261e);
+  font-weight: 700;
+}
+
+/* Sticky action bar inside workspace dialogs. */
+.mm-dialog-actions {
+  position: sticky;
+  bottom: -1.25rem;
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem -1.25rem -1.25rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.mm-panel-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.mm-scroll-table {
+  max-height: min(62vh, 42rem);
+  overflow-y: auto;
+}
+
+.mm-record-detail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+}
+
+.mm-record-detail dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.mm-record-detail dd {
+  margin: 0.125rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--text);
+}
+
+@media (max-width: 56rem) {
+  .mm-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .mm-dialog-actions {
+    position: static;
+    margin: 1rem 0 0;
+    padding: 0.75rem 0 0;
+  }
+}

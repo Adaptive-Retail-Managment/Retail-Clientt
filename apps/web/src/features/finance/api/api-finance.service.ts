@@ -2,15 +2,23 @@ import { apiRequestOrThrow } from '../../../lib/api-client';
 import type { FinanceService } from './finance.service';
 import type {
   BranchProfitabilityReport,
+  CashEntryInput,
+  CashEntryPage,
+  CashEntryQuery,
+  CashEntryRecord,
   EmployeeSalary,
   ExpenseBreakdown,
   ExpenseInput,
   ExpensePage,
   ExpenseQuery,
+  ExpenseReceiptFile,
   ExpenseRecord,
   ExpenseUpdate,
   FinanceDateRange,
   FinanceOverview,
+  FinancialActivityEntry,
+  FinancialActivityPage,
+  FinancialActivityQuery,
   SalaryPayment,
   SalaryPaymentInput,
   SalaryPeriodType,
@@ -20,6 +28,11 @@ import type {
   SalaryReport,
   SalaryTerms,
   SupplierBalancesReport,
+  SupplierLedgerEntry,
+  SupplierLedgerInput,
+  SupplierLedgerPage,
+  SupplierLedgerQuery,
+  SupplierLedgerSummary,
   SupplierPayment,
   SupplierPaymentInput,
   SupplierPaymentSummary,
@@ -49,6 +62,11 @@ interface ApiExpense {
   businessId: string;
   branchId?: string;
   branchName?: string;
+  reference?: string;
+  receiptRef?: string;
+  receiptFileName?: string;
+  receiptMimeType?: string;
+  receiptSize?: number;
   title: string;
   category: string;
   amount: number;
@@ -99,6 +117,61 @@ interface ApiSupplierPayment {
   notes?: string;
 }
 
+interface ApiCashEntry {
+  id: string;
+  businessId: string;
+  branchId: string;
+  branchName?: string;
+  direction: string;
+  amount: number;
+  currency: string;
+  reason: string;
+  occurredAt: string;
+  reference: string;
+  notes?: string;
+  recordedBy?: string;
+  createdAt: string;
+}
+
+interface ApiLedgerEntry {
+  id: string;
+  businessId: string;
+  supplierId: string;
+  supplierName?: string;
+  supplierCode?: string;
+  kind: string;
+  amount: number;
+  currency: string;
+  method?: string;
+  occurredAt: string;
+  reference: string;
+  notes?: string;
+  recordedBy?: string;
+  createdAt: string;
+}
+
+interface ApiLedgerSummaryItem {
+  supplierId: string;
+  supplierName: string;
+  supplierCode?: string;
+  owed: number;
+  paid: number;
+  outstanding: number;
+}
+
+interface ApiActivityEntry {
+  id: string;
+  kind: string;
+  label: string;
+  reference?: string;
+  amount: number;
+  currency: string;
+  status: string;
+  branchId?: string | null;
+  branchName?: string;
+  at: string;
+}
+
 interface ApiPaymentSummary {
   purchaseOrderId?: string;
   poNumber?: string;
@@ -123,6 +196,11 @@ function toExpense(e: ApiExpense): ExpenseRecord {
     businessId: e.businessId,
     branchId: e.branchId ?? null,
     branchName: e.branchName,
+    reference: e.reference,
+    receiptRef: e.receiptRef,
+    receiptFileName: e.receiptFileName,
+    receiptMimeType: e.receiptMimeType,
+    receiptSize: e.receiptSize,
     title: e.title,
     category: upper(e.category, 'OTHER') as ExpenseRecord['category'],
     amount: e.amount,
@@ -198,6 +276,58 @@ function toPaymentSummary(s: ApiPaymentSummary, purchaseOrderId: string): Suppli
 
 const rangeQs = (r?: FinanceDateRange) => qs({ branchId: r?.branchId, from: r?.from, to: r?.to });
 
+function toCashEntry(e: ApiCashEntry): CashEntryRecord {
+  return {
+    id: e.id,
+    businessId: e.businessId,
+    branchId: e.branchId,
+    branchName: e.branchName,
+    direction: e.direction === 'OUT' ? 'OUT' : 'IN',
+    amount: e.amount,
+    currency: e.currency,
+    reason: e.reason,
+    occurredAt: e.occurredAt,
+    reference: e.reference,
+    notes: e.notes,
+    recordedBy: e.recordedBy,
+    createdAt: e.createdAt,
+  };
+}
+
+function toLedgerEntry(e: ApiLedgerEntry): SupplierLedgerEntry {
+  return {
+    id: e.id,
+    businessId: e.businessId,
+    supplierId: e.supplierId,
+    supplierName: e.supplierName,
+    supplierCode: e.supplierCode,
+    kind: e.kind === 'OWED' ? 'OWED' : 'PAYMENT',
+    amount: e.amount,
+    currency: e.currency,
+    method: e.method,
+    occurredAt: e.occurredAt,
+    reference: e.reference,
+    notes: e.notes,
+    recordedBy: e.recordedBy,
+    createdAt: e.createdAt,
+  };
+}
+
+function toActivityEntry(e: ApiActivityEntry): FinancialActivityEntry {
+  return {
+    id: e.id,
+    kind: e.kind,
+    label: e.label,
+    reference: e.reference,
+    amount: e.amount,
+    currency: e.currency,
+    status: e.status,
+    branchId: e.branchId ?? null,
+    branchName: e.branchName,
+    at: e.at,
+  };
+}
+
 /**
  * REST adapter for the finance endpoints. Stateless — the session token is
  * attached by apiRequestOrThrow's registered auth provider.
@@ -215,7 +345,7 @@ export class ApiFinanceService implements FinanceService {
     return unwrap<T>(
       await apiRequestOrThrow<unknown>(path, {
         method,
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body,
       }),
     );
   }
@@ -251,6 +381,7 @@ export class ApiFinanceService implements FinanceService {
         expenseDate: input.expenseDate,
         paymentMethod: input.paymentMethod,
         branchId: input.branchId ?? undefined,
+        receiptRef: input.receiptRef,
         description: input.description,
       }),
     );
@@ -272,6 +403,30 @@ export class ApiFinanceService implements FinanceService {
   async voidExpense(businessId: string, expenseId: string): Promise<ExpenseRecord> {
     return toExpense(
       await this.send<ApiExpense>('POST', `${base(businessId)}/expenses/${expenseId}/void`),
+    );
+  }
+
+  async uploadExpenseReceipt(
+    businessId: string,
+    expenseId: string,
+    file: File,
+  ): Promise<ExpenseRecord> {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    return toExpense(
+      unwrap<ApiExpense>(
+        await apiRequestOrThrow<unknown>(`${base(businessId)}/expenses/${expenseId}/receipt`, {
+          method: 'POST',
+          body: form,
+          timeoutMs: 60000,
+        }),
+      ),
+    );
+  }
+
+  async getExpenseReceipt(businessId: string, expenseId: string): Promise<ExpenseReceiptFile> {
+    return unwrap<ExpenseReceiptFile>(
+      await apiRequestOrThrow<unknown>(`${base(businessId)}/expenses/${expenseId}/receipt`),
     );
   }
 
@@ -441,6 +596,100 @@ export class ApiFinanceService implements FinanceService {
       items: res.items ?? [],
       suppliers: res.suppliers ?? [],
     };
+  }
+
+  // -- Cash book (non-POS) -------------------------------------------------------
+
+  async listCashEntries(businessId: string, query: CashEntryQuery = {}): Promise<CashEntryPage> {
+    const res = await this.get<CashEntryPage & { items: ApiCashEntry[] }>(
+      `${base(businessId)}/cash-entries${qs({
+        branchId: query.branchId,
+        direction: query.direction && query.direction !== 'all' ? query.direction : undefined,
+        reason: query.reason,
+        from: query.from,
+        to: query.to,
+        q: query.q,
+        page: query.page,
+        pageSize: query.pageSize,
+      })}`,
+    );
+    return { ...res, items: res.items.map(toCashEntry) };
+  }
+
+  async createCashEntry(businessId: string, input: CashEntryInput): Promise<CashEntryRecord> {
+    return toCashEntry(
+      await this.send<ApiCashEntry>('POST', `${base(businessId)}/cash-entries`, {
+        branchId: input.branchId,
+        direction: input.direction,
+        amount: input.amount,
+        reason: input.reason,
+        occurredAt: input.occurredAt,
+        notes: input.notes,
+      }),
+    );
+  }
+
+  // -- Supplier payable ledger -----------------------------------------------------
+
+  async listSupplierLedger(
+    businessId: string,
+    query: SupplierLedgerQuery = {},
+  ): Promise<SupplierLedgerPage> {
+    const res = await this.get<SupplierLedgerPage & { items: ApiLedgerEntry[] }>(
+      `${base(businessId)}/supplier-ledger${qs({
+        supplierId: query.supplierId,
+        kind: query.kind && query.kind !== 'all' ? query.kind : undefined,
+        from: query.from,
+        to: query.to,
+        q: query.q,
+        page: query.page,
+        pageSize: query.pageSize,
+      })}`,
+    );
+    return { ...res, items: res.items.map(toLedgerEntry) };
+  }
+
+  async getSupplierLedgerSummary(businessId: string): Promise<SupplierLedgerSummary> {
+    const res = await this.get<{ items: ApiLedgerSummaryItem[]; totalOutstanding: number }>(
+      `${base(businessId)}/supplier-ledger/summary`,
+    );
+    return { items: res.items ?? [], totalOutstanding: res.totalOutstanding ?? 0 };
+  }
+
+  async createSupplierLedgerEntry(
+    businessId: string,
+    input: SupplierLedgerInput,
+  ): Promise<SupplierLedgerEntry> {
+    return toLedgerEntry(
+      await this.send<ApiLedgerEntry>('POST', `${base(businessId)}/supplier-ledger`, {
+        supplierId: input.supplierId,
+        kind: input.kind,
+        amount: input.amount,
+        method: input.method,
+        occurredAt: input.occurredAt,
+        notes: input.notes,
+      }),
+    );
+  }
+
+  // -- Financial activity feed -------------------------------------------------------
+
+  async getFinancialActivity(
+    businessId: string,
+    query: FinancialActivityQuery = {},
+  ): Promise<FinancialActivityPage> {
+    const res = await this.get<FinancialActivityPage & { items: ApiActivityEntry[] }>(
+      `${base(businessId)}/reports/finance/activity${qs({
+        branchId: query.branchId,
+        from: query.from,
+        to: query.to,
+        type: query.type && query.type !== 'all' ? query.type : undefined,
+        q: query.q,
+        page: query.page,
+        pageSize: query.pageSize,
+      })}`,
+    );
+    return { ...res, items: res.items.map(toActivityEntry) };
   }
 
   // -- Financial overview & reports ----------------------------------------------

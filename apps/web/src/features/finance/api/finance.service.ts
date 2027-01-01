@@ -1,14 +1,21 @@
 import type {
   BranchProfitabilityReport,
+  CashEntryInput,
+  CashEntryPage,
+  CashEntryQuery,
+  CashEntryRecord,
   EmployeeSalary,
   ExpenseBreakdown,
   ExpenseInput,
   ExpensePage,
   ExpenseQuery,
+  ExpenseReceiptFile,
   ExpenseRecord,
   ExpenseUpdate,
   FinanceDateRange,
   FinanceOverview,
+  FinancialActivityPage,
+  FinancialActivityQuery,
   SalaryPaymentInput,
   SalaryPeriodType,
   SalaryRecord,
@@ -17,6 +24,11 @@ import type {
   SalaryReport,
   SalaryTerms,
   SupplierBalancesReport,
+  SupplierLedgerEntry,
+  SupplierLedgerInput,
+  SupplierLedgerPage,
+  SupplierLedgerQuery,
+  SupplierLedgerSummary,
   SupplierPayment,
   SupplierPaymentInput,
   SupplierPaymentSummary,
@@ -50,6 +62,10 @@ export interface FinanceService {
   ): Promise<ExpenseRecord>;
   /** Void keeps the record for audit but excludes it from totals. */
   voidExpense(businessId: string, expenseId: string): Promise<ExpenseRecord>;
+  /** Upload or replace the receipt file (JPEG/PNG/WebP/PDF, max 5 MB). */
+  uploadExpenseReceipt(businessId: string, expenseId: string, file: File): Promise<ExpenseRecord>;
+  /** Download the attached receipt — authorized users only. */
+  getExpenseReceipt(businessId: string, expenseId: string): Promise<ExpenseReceiptFile>;
 
   // -- Salary tracking ---------------------------------------------------------
   listSalaryRecords(businessId: string, query?: SalaryRecordQuery): Promise<SalaryRecordPage>;
@@ -94,6 +110,29 @@ export interface FinanceService {
     businessId: string,
     range?: FinanceDateRange,
   ): Promise<SupplierBalancesReport>;
+
+  // -- Cash book (non-POS cash in/out) ------------------------------------------
+  /** expenses.manage — owner-only financial administration. */
+  listCashEntries(businessId: string, query?: CashEntryQuery): Promise<CashEntryPage>;
+  createCashEntry(businessId: string, input: CashEntryInput): Promise<CashEntryRecord>;
+
+  // -- Supplier payable ledger ----------------------------------------------------
+  /** Records of amounts owed and payments already made — not tied to POs. */
+  listSupplierLedger(businessId: string, query?: SupplierLedgerQuery): Promise<SupplierLedgerPage>;
+  getSupplierLedgerSummary(businessId: string): Promise<SupplierLedgerSummary>;
+  /** suppliers.manage — owner-only; payments never exceed recorded owed. */
+  createSupplierLedgerEntry(
+    businessId: string,
+    input: SupplierLedgerInput,
+  ): Promise<SupplierLedgerEntry>;
+
+  // -- Financial activity feed -----------------------------------------------------
+  /** Read-only unified feed: sales, refunds, expenses, salaries, supplier
+   *  payments, cash in/out. Requires reports.view/reports.branch. */
+  getFinancialActivity(
+    businessId: string,
+    query?: FinancialActivityQuery,
+  ): Promise<FinancialActivityPage>;
 
   // -- Financial overview & reports ----------------------------------------------
   getFinancialOverview(businessId: string, range?: FinanceDateRange): Promise<FinanceOverview>;

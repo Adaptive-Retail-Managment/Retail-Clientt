@@ -508,7 +508,7 @@ export function TransfersPanel({
       onClose={close}
       title={title}
       description={view === 'list' ? t('inventory.transfer.subtitle') : undefined}
-      size="lg"
+      size="workspace"
     >
       {view === 'list' ? (
         <>

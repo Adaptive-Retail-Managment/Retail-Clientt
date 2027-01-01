@@ -410,7 +410,7 @@ export function AdjustmentsPanel({
       onClose={close}
       title={title}
       description={view === 'list' ? t('productsInventory.adjustments.subtitle') : undefined}
-      size="lg"
+      size="workspace"
     >
       {view === 'list' ? (
         <>

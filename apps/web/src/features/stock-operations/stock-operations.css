@@ -1,5 +1,6 @@
 /* Stock Operations module — five functional cards + panel helpers.
-   Card visuals mirror the Products & Inventory pi-card language. */
+   Card visuals mirror the Products & Inventory pi-card language.
+   Uses the shared design tokens (--brand-*, --surface, --border, ...). */
 
 .so-home {
   max-width: 80rem;
@@ -16,16 +17,16 @@
   flex-direction: column;
   gap: 0.75rem;
   padding: 1.25rem;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
-  background: var(--color-surface);
+  background: var(--surface);
   transition:
     border-color 0.15s ease,
     box-shadow 0.15s ease;
 }
 
 .so-card:hover {
-  border-color: var(--color-primary);
+  border-color: var(--brand-olive);
   box-shadow: 0 6px 16px rgb(18 59 93 / 10%);
 }
 
@@ -43,21 +44,21 @@
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 0.75rem;
-  background: var(--color-surface-muted, #eef3f7);
-  color: var(--color-primary);
+  background: var(--surface-muted);
+  color: var(--brand-evergreen);
 }
 
 .so-card__title {
   font-size: 1rem;
   font-weight: 700;
-  color: var(--color-text);
+  color: var(--text);
 }
 
 .so-card__desc {
   margin-top: 0.25rem;
   font-size: 0.8125rem;
   line-height: 1.45;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
 }
 
 .so-card__actions {
@@ -74,7 +75,7 @@
 .so-home__note {
   margin: 0;
   font-size: 0.8125rem;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   text-align: center;
 }
 
@@ -89,22 +90,22 @@
 .so-step {
   padding: 0.25rem 0.625rem;
   border-radius: 999px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--border);
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--color-text-muted);
-  background: var(--color-surface);
+  color: var(--text-muted);
+  background: var(--surface);
 }
 
 .so-step--active {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-  background: var(--color-primary-soft, #eef3f7);
+  border-color: var(--brand-olive);
+  color: var(--brand-olive);
+  background: var(--accent-soft);
 }
 
 .so-step--done {
-  border-color: var(--color-success, #1a7f4b);
-  color: var(--color-success, #1a7f4b);
+  border-color: var(--success);
+  color: var(--success);
 }
 
 .so-count-input {
@@ -116,11 +117,19 @@
   flex: 1;
 }
 
+/* Sticky action bar inside workspace dialogs — primary actions stay
+   visible while long forms/tables scroll in .dialog__body. */
 .so-dialog-actions {
+  position: sticky;
+  bottom: -1.25rem;
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  margin-top: 1rem;
+  margin: 1rem -1.25rem -1.25rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
 }
 
 .so-panel-toolbar {
@@ -133,12 +142,18 @@
 }
 
 .so-scroll-table {
-  max-height: 24rem;
+  max-height: min(62vh, 42rem);
   overflow-y: auto;
 }
 
 @media (max-width: 56rem) {
   .so-cards {
     grid-template-columns: 1fr;
+  }
+
+  .so-dialog-actions {
+    position: static;
+    margin: 1rem 0 0;
+    padding: 0.75rem 0 0;
   }
 }
