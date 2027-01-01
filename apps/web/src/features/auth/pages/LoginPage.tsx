@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { useSession } from '../../../app/contexts/session';
 import { getServiceMode } from '../../../lib/service-mode';
@@ -202,9 +203,14 @@ export function LoginPage() {
                   className="mm-password-toggle"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  title={showPassword ? 'Hide password' : 'Show password'}
                   aria-pressed={showPassword}
                 >
-                  {showPassword ? 'Hide' : 'Show'}
+                  {showPassword ? (
+                    <Eye width={18} height={18} strokeWidth={1.8} aria-hidden="true" />
+                  ) : (
+                    <EyeOff width={18} height={18} strokeWidth={1.8} aria-hidden="true" />
+                  )}
                 </button>
               }
             />
@@ -216,11 +222,10 @@ export function LoginPage() {
             <Button type="submit" loading={submitting} disabled={submitting}>
               {submitting ? t('auth.api.submitting') : t('auth.api.submit')}
             </Button>
-            <p className="auth__hint">
+            <div className="auth__links">
               <Link to="/forgot-password">{t('auth.forgot.link')}</Link>
-              {' · '}
               <Link to="/register">{t('auth.register.link')}</Link>
-            </p>
+            </div>
           </form>
 
           <footer className="auth__panel-foot">

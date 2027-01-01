@@ -298,6 +298,21 @@ export async function apiVerifyEmail(code: string): Promise<{ message: string }>
   return result;
 }
 
+/** GET /v1/auth/availability — public check whether an email or phone is taken. */
+export async function apiCheckAvailability(params: {
+  email?: string;
+  phone?: string;
+}): Promise<{ emailTaken: boolean; phoneTaken: boolean }> {
+  const query = new URLSearchParams();
+  if (params.email?.trim()) query.set('email', params.email.trim().toLowerCase());
+  if (params.phone?.trim()) query.set('phone', params.phone.trim().replace(/\s+/g, ''));
+  const body = await apiRequestOrThrow<{ emailTaken: boolean; phoneTaken: boolean }>(
+    `${API_V1}/auth/availability?${query.toString()}`,
+    { method: 'GET' },
+  );
+  return unwrap<{ emailTaken: boolean; phoneTaken: boolean }>(body);
+}
+
 /** POST /v1/auth/resend-verification — resends verification code. */
 export async function apiResendVerification(email: string): Promise<{ message: string }> {
   const body = await apiRequestOrThrow<{ message: string }>(`${API_V1}/auth/resend-verification`, {
