@@ -4,7 +4,7 @@
  * differences → confirm. Stock is only corrected after confirmation, through
  * the stocktake lifecycle (counts → submit → approve) and the stock ledger.
  */
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import {

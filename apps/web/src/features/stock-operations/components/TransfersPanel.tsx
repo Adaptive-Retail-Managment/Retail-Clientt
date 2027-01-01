@@ -40,7 +40,7 @@ import {
 } from '../../inventory/hooks/use-inventory';
 import type { InventoryService } from '../../inventory/api/inventory.service';
 import { availableOf } from '../../inventory/api/inventory.types';
-import type { StockTransfer, TransferStatus } from '../../inventory/api/inventory.types';
+import type { StockTransfer } from '../../inventory/api/inventory.types';
 import { transferTone } from '../../inventory/pages/TransfersPage';
 import type { Product } from '../../catalog/api/catalog.types';
 import '../../inventory/inventory.css';
