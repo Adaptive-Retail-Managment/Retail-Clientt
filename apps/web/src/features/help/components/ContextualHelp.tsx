@@ -3,6 +3,7 @@ import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import { useHelp } from '../help-context';
 import { CONTEXTUAL_HELP } from '../content/contextual';
+import '../help.css';
 
 /**
  * Contextual help trigger: a small "?" affordance placed next to page titles,

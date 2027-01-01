@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Outlet } from 'react-router-dom';
-import { Menu } from 'lucide-react';
+import { Bell, Menu } from 'lucide-react';
 import { DemoEnvironmentBanner } from '../../components/DemoEnvironmentBanner';
 import { useTranslation } from '../../lib/i18n/i18n';
 import { useSession } from '../../app/contexts/session';
@@ -62,21 +62,9 @@ export function AppLayout() {
               to="/app/notifications"
               className="app-topbar__icon-btn"
               aria-label={t('nav.notifications')}
+              title={t('nav.notifications')}
             >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-              </svg>
+              <Bell width={18} height={18} strokeWidth={1.75} aria-hidden="true" />
             </Link>
             <TopbarToolsDropdown />
             {session.status === 'authenticated' ? (

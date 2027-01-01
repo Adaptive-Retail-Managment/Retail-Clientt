@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { X } from 'lucide-react';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import { useHelp } from '../help-context';
 import { getTourById } from '../content/tours';
 import type { HelpArticleDef, HelpCategory, TourId } from '../types';
+import '../help.css';
 
 /**
  * Help Center — searchable, role-aware help panel.
@@ -64,6 +66,23 @@ export function HelpCenter() {
   useEffect(() => {
     if (openArticleId) markArticleViewed(openArticleId);
   }, [openArticleId, markArticleViewed]);
+
+  // Lock background scroll and allow Escape to close the Help Center drawer.
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        closeHelpCenter();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [closeHelpCenter]);
 
   const q = query.trim().toLowerCase();
 
@@ -135,9 +154,14 @@ export function HelpCenter() {
   );
 
   return (
-    <div className="help-center" role="dialog" aria-label={t('help.center.title')}>
+    <div
+      className="help-center"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('help.center.title')}
+    >
       <header className="help-center__head">
-        <div>
+        <div className="help-center__heading">
           <h2>{t('help.center.title')}</h2>
           <p className="help-center__sub">{t('help.center.subtitle')}</p>
         </div>
@@ -147,7 +171,7 @@ export function HelpCenter() {
           aria-label={t('help.center.close')}
           onClick={closeHelpCenter}
         >
-          ×
+          <X width={20} height={20} strokeWidth={1.85} aria-hidden="true" />
         </button>
       </header>
 

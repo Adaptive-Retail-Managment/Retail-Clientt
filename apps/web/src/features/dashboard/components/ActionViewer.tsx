@@ -34,7 +34,7 @@ export function ActionViewer({
       onClose={onClose}
       title={t(titleKey)}
       description={descriptionKey ? t(descriptionKey, descriptionParams) : undefined}
-      size="lg"
+      size="workspace"
     >
       {children}
     </Dialog>

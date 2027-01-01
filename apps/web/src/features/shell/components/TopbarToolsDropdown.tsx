@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { HelpCircle, Settings } from 'lucide-react';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { ThemeToggle } from '../../../components/ThemeToggle';
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
@@ -21,12 +22,18 @@ export function TopbarToolsDropdown() {
       }
     };
 
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsOpen(false);
+    };
+
     if (isOpen) {
       document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('keydown', handleKeyDown);
     }
 
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen]);
 
@@ -36,33 +43,24 @@ export function TopbarToolsDropdown() {
         type="button"
         className="app-topbar__icon-btn"
         aria-label={t('shell.tools.settings')}
+        title={t('shell.tools.settings')}
         aria-expanded={isOpen}
         onClick={() => setIsOpen((v) => !v)}
       >
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
-        </svg>
+        <Settings width={18} height={18} strokeWidth={1.75} aria-hidden="true" />
       </button>
 
       {isOpen ? (
         <div className="topbar-tools-dropdown__menu">
-          <div className="topbar-tools-dropdown__item">
+          <div className="topbar-tools-dropdown__row">
+            <span className="topbar-tools-dropdown__label">Theme</span>
             <ThemeToggle />
           </div>
-          <div className="topbar-tools-dropdown__item">
+          <div className="topbar-tools-dropdown__row">
+            <span className="topbar-tools-dropdown__label">{t('language.label')}</span>
             <LanguageSwitcher useFixedMenu />
           </div>
+          <div className="topbar-tools-dropdown__divider" />
           <button
             type="button"
             className="topbar-tools-dropdown__item topbar-tools-dropdown__button"
@@ -71,7 +69,8 @@ export function TopbarToolsDropdown() {
               setIsOpen(false);
             }}
           >
-            {t('help.center.open')}
+            <HelpCircle width={16} height={16} strokeWidth={1.8} aria-hidden="true" />
+            <span>{t('help.center.open')}</span>
           </button>
         </div>
       ) : null}

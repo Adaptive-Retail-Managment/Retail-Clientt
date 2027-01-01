@@ -1,12 +1,12 @@
 /* Business dashboard feature styles — built on shared tokens in ui.css. */
 
 .dashboard-page {
-  max-width: 72rem;
+  max-width: var(--content-max-width, 1360px);
   margin: 0 auto;
-  padding: var(--space-4) var(--space-4) var(--space-8);
+  padding: 0 0 var(--space-7);
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 .dashboard-header {
@@ -135,21 +135,23 @@
 
 .summary-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-4);
 }
 
 .summary-card {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-4);
+  padding: var(--space-4) var(--space-5);
   transition:
+    border-color var(--motion-fast),
     box-shadow var(--motion-base),
-    transform var(--motion-base);
+    transform var(--motion-fast);
 }
 
 .summary-card:hover {
+  border-color: var(--brand-teal);
   box-shadow: var(--shadow-md);
   transform: translateY(-2px);
 }
@@ -275,13 +277,13 @@ a.summary-card {
 
 .summary-card__icon {
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: 2.75rem;
+  height: 2.75rem;
   display: grid;
   place-items: center;
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 
 .summary-card__icon svg {
@@ -386,31 +388,32 @@ a.summary-card {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: var(--space-3);
 }
 
 .module-card {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
-  padding: var(--space-3);
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--surface);
   color: var(--text);
   text-decoration: none;
-  min-height: 100%;
+  min-height: 4.5rem;
+  box-shadow: var(--shadow-sm);
   transition:
     box-shadow var(--motion-base),
-    border-color var(--motion-base),
-    transform var(--motion-base);
+    border-color var(--motion-fast),
+    transform var(--motion-fast);
 }
 
 .module-card--link:hover {
-  border-color: var(--accent);
-  box-shadow: var(--shadow-sm);
+  border-color: var(--brand-teal);
+  box-shadow: var(--shadow-md);
   transform: translateY(-2px);
 }
 
@@ -420,14 +423,15 @@ a.summary-card {
 }
 
 .module-card__icon-wrap {
+  flex: none;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--surface-muted);
-  color: var(--accent);
-  margin-bottom: var(--space-1);
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  margin-bottom: 0;
 }
 
 .module-card__icon-wrap svg {
@@ -471,7 +475,7 @@ a.summary-card {
   }
 
   .module-grid {
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

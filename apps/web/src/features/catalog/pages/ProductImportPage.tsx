@@ -984,6 +984,7 @@ function RowEditDialog({
   return (
     <Dialog
       open
+      size="lg"
       onClose={onClose}
       title={t('import.edit.title', { row: row.rowNumber })}
       footer={
