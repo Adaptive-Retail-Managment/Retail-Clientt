@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { BrandMark } from '../../../components/BrandMark';
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
 import { Button, TextField } from '../../../components/ui';
 import { apiResetPassword } from '../../../lib/api-auth';
 import { ApiHttpError, ApiRequestError } from '../../../lib/api-client';
+import { PasswordStrength, evaluatePassword } from '../components/PasswordStrength';
 import '../auth.css';
-
-const MIN_PASSWORD_LENGTH = 8;
 
 /**
  * POST /v1/auth/reset-password — the emailed link lands here as
@@ -32,8 +32,8 @@ export function ResetPasswordPage() {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (submitting || tokenMissing) return;
-    if (password.length < MIN_PASSWORD_LENGTH) {
-      setError(t('auth.reset.error.tooShort'));
+    if (!evaluatePassword(password).valid) {
+      setError('Please choose a stronger password that meets all requirements below.');
       return;
     }
     if (password !== confirm) {
@@ -115,12 +115,18 @@ export function ResetPasswordPage() {
                     className="mm-password-toggle"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    title={showPassword ? 'Hide password' : 'Show password'}
                     aria-pressed={showPassword}
                   >
-                    {showPassword ? 'Hide' : 'Show'}
+                    {showPassword ? (
+                      <Eye width={18} height={18} strokeWidth={1.8} aria-hidden="true" />
+                    ) : (
+                      <EyeOff width={18} height={18} strokeWidth={1.8} aria-hidden="true" />
+                    )}
                   </button>
                 }
               />
+              <PasswordStrength password={password} />
               <TextField
                 label={t('auth.reset.confirmPassword')}
                 type={showPassword ? 'text' : 'password'}

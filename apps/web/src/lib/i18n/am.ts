@@ -1592,7 +1592,7 @@ export const am: Record<TranslationKey, string> = {
   'auth.register.password': 'የይለፍ ቃል',
   'auth.register.passwordHint': 'ቢያንስ 8 ቁምፊዎች።',
   'auth.register.confirmPassword': 'የይለፍ ቃል አረጋግጥ',
-  'auth.register.phone': 'ስልክ (አማራጭ)',
+  'auth.register.phone': 'ስልክ',
   'auth.register.businessName': 'የንግድ ስም',
   'auth.register.industry': 'የንግድ አይነት',
   'auth.register.industryPlaceholder': 'የንግድ አይነት ይምረጡ',

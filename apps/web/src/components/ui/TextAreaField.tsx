@@ -1,4 +1,8 @@
-import { forwardRef, useId, type TextareaHTMLAttributes } from 'react';
+import { forwardRef, useId, type ChangeEvent, type TextareaHTMLAttributes } from 'react';
+
+function capitalizeFirst(value: string): string {
+  return value.replace(/^(\s*)(\p{L})/u, (_, ws: string, ch: string) => ws + ch.toUpperCase());
+}
 
 export interface TextAreaFieldProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label: string;
@@ -9,17 +13,46 @@ export interface TextAreaFieldProps extends TextareaHTMLAttributes<HTMLTextAreaE
 
 export const TextAreaField = forwardRef<HTMLTextAreaElement, TextAreaFieldProps>(
   function TextAreaField(
-    { label, hint, error, optionalLabel, id, className, required, rows = 3, ...rest },
+    {
+      label,
+      hint,
+      error,
+      optionalLabel,
+      id,
+      className,
+      required,
+      rows = 3,
+      autoCapitalize,
+      onChange,
+      ...rest
+    },
     ref,
   ) {
     const autoId = useId();
     const fieldId = id ?? autoId;
+    const capitalize = autoCapitalize !== 'none' && autoCapitalize !== 'off';
     const describedBy = [
       hint && !error ? `${fieldId}-hint` : null,
       error ? `${fieldId}-error` : null,
     ]
       .filter(Boolean)
       .join(' ');
+
+    const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
+      if (capitalize) {
+        const target = event.target;
+        const next = capitalizeFirst(target.value);
+        if (next !== target.value) {
+          const start = target.selectionStart;
+          const end = target.selectionEnd;
+          target.value = next;
+          if (start !== null && end !== null) {
+            target.setSelectionRange(start, end);
+          }
+        }
+      }
+      onChange?.(event);
+    };
 
     return (
       <div className={`field${className ? ` ${className}` : ''}`}>
@@ -36,10 +69,12 @@ export const TextAreaField = forwardRef<HTMLTextAreaElement, TextAreaFieldProps>
           ref={ref}
           id={fieldId}
           rows={rows}
+          autoCapitalize={autoCapitalize ?? 'sentences'}
           className="field__input field__textarea"
           required={required}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}
+          onChange={handleChange}
           {...rest}
         />
         {hint && !error ? (

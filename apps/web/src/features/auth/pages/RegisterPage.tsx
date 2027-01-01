@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { getServiceMode } from '../../../lib/service-mode';
-import { apiOnboardBusiness } from '../../../lib/api-auth';
+import { apiCheckAvailability, apiOnboardBusiness } from '../../../lib/api-auth';
 import { adoptApiSession } from '../../../lib/api-session';
 import { ApiHttpError, ApiRequestError } from '../../../lib/api-client';
 import {
@@ -13,6 +14,7 @@ import {
 import { BrandMark } from '../../../components/BrandMark';
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
 import { ThemeToggle } from '../../../components/ThemeToggle';
+import { PasswordStrength, evaluatePassword } from '../components/PasswordStrength';
 import { Button, FormGrid, TextField } from '../../../components/ui';
 import {
   branchCodeFor,
@@ -150,6 +152,9 @@ export function RegisterPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [conflictKind, setConflictKind] = useState<'email' | 'phone' | 'generic' | null>(null);
+  const [emailTaken, setEmailTaken] = useState(false);
+  const [phoneTaken, setPhoneTaken] = useState(false);
   // Plan & billing selection lives on step 3 — component state survives
   // back/forward navigation between the three steps.
   const [planId, setPlanId] = useState<string>('growth');
@@ -178,8 +183,26 @@ export function RegisterPage() {
     return <Navigate to="/demo" replace />;
   }
 
-  const patch = (key: keyof FormState) => (value: string) =>
+  const patch = (key: keyof FormState) => (value: string) => {
+    if (key === 'email' && emailTaken) setEmailTaken(false);
+    if (key === 'phone' && phoneTaken) setPhoneTaken(false);
     setForm((f) => ({ ...f, [key]: value }));
+  };
+
+  const checkFieldAvailability = async (field: 'email' | 'phone') => {
+    const raw = form[field].trim();
+    if (!raw) return;
+    if (field === 'email' && !raw.includes('@')) return;
+    if (field === 'phone' && raw.replace(/\D/g, '').length < 7) return;
+    try {
+      const res = await apiCheckAvailability(field === 'email' ? { email: raw } : { phone: raw });
+      if (field === 'email') setEmailTaken(res.emailTaken);
+      if (field === 'phone') setPhoneTaken(res.phoneTaken);
+    } catch {
+      // Silently ignore if the availability endpoint is unreachable/undeployed;
+      // final submit still enforces the server-side uniqueness check.
+    }
+  };
 
   const goToStep2 = () => {
     if (
@@ -187,9 +210,18 @@ export function RegisterPage() {
       !form.lastName.trim() ||
       !form.email.trim() ||
       !form.phone.trim() ||
-      form.password.length < 8
+      !form.password
     ) {
       setError(t('auth.register.error.required'));
+      return;
+    }
+    if (!evaluatePassword(form.password).valid) {
+      setError('Please choose a stronger password that meets all requirements below.');
+      return;
+    }
+    if (emailTaken || phoneTaken) {
+      setConflictKind(emailTaken ? 'email' : 'phone');
+      setError(t('auth.register.error.conflict'));
       return;
     }
     if (form.password !== form.confirmPassword) {
@@ -222,12 +254,21 @@ export function RegisterPage() {
       !form.lastName.trim() ||
       !form.email.trim() ||
       !form.phone.trim() ||
-      form.password.length < 8 ||
+      !evaluatePassword(form.password).valid ||
       !form.businessName.trim() ||
       !form.industry ||
       !form.branchName.trim()
     ) {
-      setError(t('auth.register.error.required'));
+      setError(
+        !evaluatePassword(form.password).valid
+          ? 'Please choose a stronger password that meets all requirements below.'
+          : t('auth.register.error.required'),
+      );
+      return;
+    }
+    if (emailTaken || phoneTaken) {
+      setConflictKind(emailTaken ? 'email' : 'phone');
+      setError(t('auth.register.error.conflict'));
       return;
     }
     if (form.password !== form.confirmPassword) {
@@ -237,6 +278,7 @@ export function RegisterPage() {
 
     setSubmitting(true);
     setError(null);
+    setConflictKind(null);
     try {
       const result = await apiOnboardBusiness({
         name: form.businessName.trim(),
@@ -273,13 +315,18 @@ export function RegisterPage() {
         { replace: true },
       );
     } catch (err) {
-      setError(
-        err instanceof ApiHttpError && (err.kind === 'conflict' || err.kind === 'not_found')
-          ? t('auth.register.error.conflict')
-          : err instanceof ApiRequestError
+      if (err instanceof ApiHttpError && (err.kind === 'conflict' || err.kind === 'not_found')) {
+        const msg = (err.message ?? '').toLowerCase();
+        setConflictKind(msg.includes('phone') ? 'phone' : msg.includes('email') ? 'email' : 'generic');
+        setError(t('auth.register.error.conflict'));
+      } else {
+        setConflictKind(null);
+        setError(
+          err instanceof ApiRequestError
             ? t('auth.api.error.unreachable')
             : t('auth.register.error.generic'),
-      );
+        );
+      }
     } finally {
       setSubmitting(false);
     }
@@ -438,6 +485,7 @@ export function RegisterPage() {
                     label="First Name"
                     name="firstName"
                     autoComplete="given-name"
+                    autoCapitalize="words"
                     placeholder="Abebe"
                     required
                     value={form.firstName}
@@ -447,6 +495,7 @@ export function RegisterPage() {
                     label="Last Name"
                     name="lastName"
                     autoComplete="family-name"
+                    autoCapitalize="words"
                     placeholder="Bikila"
                     required
                     value={form.lastName}
@@ -461,7 +510,13 @@ export function RegisterPage() {
                   placeholder="+251911000000"
                   required
                   value={form.phone}
+                  error={
+                    phoneTaken
+                      ? 'This phone number is already registered. Please sign in or use another number.'
+                      : undefined
+                  }
                   onChange={(e) => patch('phone')(e.target.value)}
+                  onBlur={() => void checkFieldAvailability('phone')}
                 />
                 <TextField
                   label={t('auth.register.email')}
@@ -471,7 +526,13 @@ export function RegisterPage() {
                   placeholder="owner@business.et"
                   required
                   value={form.email}
+                  error={
+                    emailTaken
+                      ? 'This email address is already registered. Please sign in or reset your password.'
+                      : undefined
+                  }
                   onChange={(e) => patch('email')(e.target.value)}
+                  onBlur={() => void checkFieldAvailability('email')}
                 />
                 <FormGrid columns={2}>
                   <TextField
@@ -480,7 +541,6 @@ export function RegisterPage() {
                     name="password"
                     autoComplete="new-password"
                     required
-                    hint={t('auth.register.passwordHint')}
                     value={form.password}
                     onChange={(e) => patch('password')(e.target.value)}
                     endAdornment={
@@ -489,9 +549,14 @@ export function RegisterPage() {
                         className="mm-password-toggle"
                         onClick={() => setShowPassword((v) => !v)}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        title={showPassword ? 'Hide password' : 'Show password'}
                         aria-pressed={showPassword}
                       >
-                        {showPassword ? 'Hide' : 'Show'}
+                        {showPassword ? (
+                          <Eye width={18} height={18} strokeWidth={1.8} aria-hidden="true" />
+                        ) : (
+                          <EyeOff width={18} height={18} strokeWidth={1.8} aria-hidden="true" />
+                        )}
                       </button>
                     }
                   />
@@ -509,13 +574,19 @@ export function RegisterPage() {
                         className="mm-password-toggle"
                         onClick={() => setShowConfirmPassword((v) => !v)}
                         aria-label={showConfirmPassword ? 'Hide confirmation' : 'Show confirmation'}
+                        title={showConfirmPassword ? 'Hide confirmation' : 'Show confirmation'}
                         aria-pressed={showConfirmPassword}
                       >
-                        {showConfirmPassword ? 'Hide' : 'Show'}
+                        {showConfirmPassword ? (
+                          <Eye width={18} height={18} strokeWidth={1.8} aria-hidden="true" />
+                        ) : (
+                          <EyeOff width={18} height={18} strokeWidth={1.8} aria-hidden="true" />
+                        )}
                       </button>
                     }
                   />
                 </FormGrid>
+                <PasswordStrength password={form.password} />
               </section>
             ) : null}
 
@@ -525,6 +596,7 @@ export function RegisterPage() {
                 <TextField
                   label={t('auth.register.businessName')}
                   name="businessName"
+                  autoCapitalize="words"
                   placeholder="Selam Mart"
                   required
                   value={form.businessName}
@@ -566,6 +638,7 @@ export function RegisterPage() {
                 <TextField
                   label={t('auth.register.branchName')}
                   name="branchName"
+                  autoCapitalize="words"
                   placeholder="Main"
                   required
                   hint="Defaults to 'Main' for your first branch"
@@ -678,9 +751,35 @@ export function RegisterPage() {
             ) : null}
 
             {error ? (
-              <p className="auth__api-error" role="alert">
-                {error}
-              </p>
+              <div className="auth__api-error" role="alert">
+                <p style={{ margin: 0 }}>{error}</p>
+                {conflictKind ? (
+                  <>
+                    <p className="auth__conflict-hint">
+                      {conflictKind === 'phone'
+                        ? 'This phone number is already registered to an account.'
+                        : conflictKind === 'email'
+                          ? 'This email address is already registered to an account.'
+                          : 'Your email address or phone number may already be registered.'}
+                    </p>
+                    <div className="auth__conflict-actions">
+                      <button
+                        type="button"
+                        className="auth__conflict-btn"
+                        onClick={() => {
+                          setStep(1);
+                          setError(null);
+                          setConflictKind(null);
+                        }}
+                      >
+                        Edit account details
+                      </button>
+                      <Link to="/login">Sign in</Link>
+                      <Link to="/forgot-password">Forgot password?</Link>
+                    </div>
+                  </>
+                ) : null}
+              </div>
             ) : null}
 
             <div className="mm-step-actions" data-tour="register-actions">

@@ -1,31 +1,30 @@
 /* ==========================================================================
-   MODERN-MANge — Editorial Luxury × Motion Design
-   Palette: Midnight Plum #24152F | Electric Coral #FF684A | Warm Ivory #F4EBDD
-            Acid Lime #C6D85B | Soft Lavender #B8A4CF | Pure White #FFFFFF
+   Modern Manage — Public Landing Page
+   Uses the centralized blue-teal design tokens from tokens.css.
    ========================================================================== */
 
 .ed-landing {
-  --ed-plum: #0b1325;
-  --ed-plum-raised: #1d374e;
-  --ed-coral: #4a6e89;
-  --ed-coral-hover: #3b5a72;
-  --ed-ivory: #f5f8fb;
-  --ed-lime: #c1d1e0;
-  --ed-lavender: #8aa9be;
-  --ed-white: #ffffff;
-  --ed-ink: #172536;
-  --ed-muted: #66788a;
-  --ed-border: #dce5ed;
+  --ed-plum: var(--brand-evergreen, #123b5d);
+  --ed-plum-raised: var(--brand-olive, #1d5f91);
+  --ed-coral: var(--brand-teal, #138a8a);
+  --ed-coral-hover: #0f7474;
+  --ed-ivory: var(--bg, #f5f8fa);
+  --ed-lime: var(--brand-lime, #eaf6f5);
+  --ed-lavender: #b8d4e0;
+  --ed-white: var(--surface, #ffffff);
+  --ed-ink: var(--text, #172b3a);
+  --ed-muted: var(--text-secondary, #657786);
+  --ed-border: var(--border, #d1d9e0);
 
   min-height: 100vh;
-  background: var(--ed-ivory);
-  color: var(--ed-ink);
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--font-family);
 }
 
 .ed-container {
   width: 100%;
-  max-width: 1220px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 0 1.5rem;
 }
@@ -115,18 +114,18 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--ed-plum, #0b1325);
+  background: var(--brand-evergreen, #123b5d);
   transition:
     background-color 220ms ease,
     border-color 220ms ease,
     backdrop-filter 220ms ease;
-  border-bottom: 1px solid rgb(193 209 224 / 14%);
+  border-bottom: 1px solid rgb(234 246 245 / 14%);
 }
 
 .ed-nav-wrap.is-scrolled {
-  background: rgb(11 19 37 / 94%);
+  background: rgb(18 59 93 / 95%);
   backdrop-filter: blur(14px);
-  border-bottom-color: rgb(193 209 224 / 22%);
+  border-bottom-color: rgb(234 246 245 / 22%);
 }
 
 .ed-nav {
@@ -1111,9 +1110,9 @@
 .ed-desktop-wrap {
   margin-top: 3rem;
   padding: 1.75rem 2rem;
-  border-radius: 18px;
-  background: var(--ed-plum-raised, #1d374e);
-  border: 1px solid rgb(193 209 224 / 16%);
+  border-radius: var(--radius-lg);
+  background: var(--brand-olive, #1d5f91);
+  border: 1px solid rgb(234 246 245 / 16%);
   text-align: center;
 }
 

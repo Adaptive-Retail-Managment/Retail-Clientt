@@ -42,9 +42,9 @@ function fillValidForm() {
   fireEvent.change(screen.getByLabelText(/first name/i), { target: { value: 'Owner' } });
   fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'One' } });
   fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'o@x.example' } });
-  fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'secret123' } });
+  fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'Secret123!' } });
   fireEvent.change(screen.getByLabelText(/confirm password/i), {
-    target: { value: 'secret123' },
+    target: { value: 'Secret123!' },
   });
   fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: '+251911000000' } });
   fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
@@ -99,7 +99,7 @@ describe('RegisterPage', () => {
       ownerEmail: 'o@x.example',
       ownerFirstName: 'Owner',
       ownerLastName: 'One',
-      ownerPassword: 'secret123',
+      ownerPassword: 'Secret123!',
       defaultBranchName: 'Main Branch',
       defaultBranchCode: 'MAIN-BRANCH',
       defaultCurrency: 'ETB',
@@ -117,7 +117,7 @@ describe('RegisterPage', () => {
     fireEvent.change(screen.getByLabelText(/first name/i), { target: { value: 'Owner' } });
     fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'One' } });
     fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'o@x.example' } });
-    fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'secret123' } });
+    fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'Secret123!' } });
     fireEvent.change(screen.getByLabelText(/confirm password/i), {
       target: { value: 'different' },
     });

@@ -1880,7 +1880,7 @@ export const en = {
   'auth.register.password': 'Password',
   'auth.register.passwordHint': 'At least 8 characters.',
   'auth.register.confirmPassword': 'Confirm password',
-  'auth.register.phone': 'Phone (optional)',
+  'auth.register.phone': 'Phone',
   'auth.register.businessName': 'Business name',
   'auth.register.industry': 'Business type',
   'auth.register.industryPlaceholder': 'Select a business type',
