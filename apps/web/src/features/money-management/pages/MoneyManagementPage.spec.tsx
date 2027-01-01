@@ -100,7 +100,7 @@ describe('MoneyManagementPage', () => {
     await waitFor(() => {
       expect(screen.queryByRole('dialog', { name: 'New expense' })).not.toBeInTheDocument();
     });
-    expect(await screen.findByText('Shop rent')).toBeInTheDocument();
+    expect(await screen.findByText('Shop Rent')).toBeInTheDocument();
   });
 
   it('records an expense with the OTHER payment method', async () => {
@@ -120,7 +120,7 @@ describe('MoneyManagementPage', () => {
     await waitFor(() => {
       expect(screen.queryByRole('dialog', { name: 'New expense' })).not.toBeInTheDocument();
     });
-    expect(await screen.findByText('Misc supplies')).toBeInTheDocument();
+    expect(await screen.findByText('Misc Supplies')).toBeInTheDocument();
     expect(screen.getAllByText('Other').length).toBeGreaterThan(0);
   });
 
