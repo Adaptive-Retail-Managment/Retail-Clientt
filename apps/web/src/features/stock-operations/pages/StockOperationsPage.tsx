@@ -164,6 +164,7 @@ export function StockOperationsPage({
                   <button
                     type="button"
                     className="btn btn--secondary btn--sm"
+                    aria-label={`${t(card.titleKey)} — ${t('stockOperations.new')}`}
                     onClick={() => setActive({ panel: card.id, action: 'form' })}
                   >
                     {t('stockOperations.new')}
@@ -172,11 +173,10 @@ export function StockOperationsPage({
                 <button
                   type="button"
                   className={showForm ? 'btn btn--sm' : 'btn btn--secondary btn--sm'}
+                  aria-label={`${t(card.titleKey)} — ${t('stockOperations.viewHistory')}`}
                   onClick={() => setActive({ panel: card.id, action: 'history' })}
                 >
-                  {card.readOnly
-                    ? t('stockOperations.viewHistory')
-                    : t('stockOperations.viewHistory')}
+                  {t('stockOperations.viewHistory')}
                 </button>
               </div>
             </div>

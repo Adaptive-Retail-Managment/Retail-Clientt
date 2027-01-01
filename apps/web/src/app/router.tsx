@@ -58,7 +58,7 @@ import { BranchSettings } from '../features/settings/components/BranchSettings';
 import { POSSettings } from '../features/settings/components/POSSettings';
 import { SubscriptionSettings } from '../features/settings/components/SubscriptionSettings';
 import { BranchAccessUnifiedPage } from '../features/branches/pages/BranchAccessUnifiedPage';
-import { ExpensesPage } from '../features/finance/pages/ExpensesPage';
+import { MoneyManagementPage } from '../features/money-management/pages/MoneyManagementPage';
 import { BusinessesPage } from '../features/businesses/pages/BusinessesPage';
 import { OnboardingPage } from '../features/onboarding/pages/OnboardingPage';
 import { PaymentInitializePage } from '../features/subscription/pages/PaymentInitializePage';
@@ -267,8 +267,10 @@ const routes = [
             ],
           },
           {
+            // Money Management — expenses, supplier payments, cash book and
+            // the unified financial records viewer (four-card workspace)
             path: 'expenses',
-            element: <ExpensesPage />,
+            element: <MoneyManagementPage />,
           },
           {
             path: 'reports',

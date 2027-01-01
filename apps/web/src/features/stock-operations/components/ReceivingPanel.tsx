@@ -540,7 +540,7 @@ export function ReceivingPanel({
       onClose={close}
       title={title}
       description={view === 'list' ? t('inventory.receiving.subtitle') : undefined}
-      size="lg"
+      size="workspace"
     >
       {view === 'list' ? (
         <>
