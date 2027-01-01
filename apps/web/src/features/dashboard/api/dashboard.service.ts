@@ -34,6 +34,26 @@ export interface DashboardSummary {
    * the purchasing service failed) — never render it as zero.
    */
   pendingPurchaseOrders: number | null;
+  /**
+   * Products with expiry dates falling due soon (or already overdue) in the
+   * active scope. `null` when the industry does not track expiry or the
+   * actor cannot read it — never render it as zero.
+   */
+  expiringSoonItems: number | null;
+}
+
+/** Compact sale row for the Overview "Recent sales" section. */
+export interface RecentSale {
+  id: string;
+  /** Human receipt number, e.g. RCP-000123. */
+  receiptNo: string;
+  /** Sale total in ETB. */
+  total: number;
+  /** ISO timestamp. */
+  createdAt: string;
+  /** 'completed' | 'voided' — pending offline sales surface via syncStatus. */
+  status: string;
+  syncStatus?: 'synced' | 'pending_sync' | 'rejected';
 }
 
 export interface SalesPoint {
@@ -73,6 +93,8 @@ export interface ModuleDescriptor {
 
 export interface DashboardService {
   getSummary(profile: BusinessProfile): Promise<DashboardSummary>;
+  /** Latest sales across the active scope, newest first. */
+  getRecentSales(profile: BusinessProfile): Promise<RecentSale[]>;
   getSalesSeries(profile: BusinessProfile, days: number): Promise<SalesPoint[]>;
   getRecentActivity(profile: BusinessProfile): Promise<ActivityItem[]>;
   getModules(): Promise<ModuleDescriptor[]>;

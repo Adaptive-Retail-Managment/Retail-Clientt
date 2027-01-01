@@ -14,36 +14,32 @@ describe('demo experience matrix (plan × role)', () => {
     '%s plan / %s role',
     (plan, role) => {
       // POS is in every plan; every role with pos.access may open it.
-      // (pathAllowed treats /pos as outside the /app nav map → allowed.)
+      // (/pos resolves to the pinned POS & Sales nav item → pos.access.)
       expect(pathAllowed('/pos', role, plan)).toBe(true);
 
       // Reports: every plan includes at least reportsBasic.
       const reportsOk = role !== 'cashier';
       expect(pathAllowed('/app/reports', role, plan)).toBe(reportsOk);
 
-      // Purchasing: role needs purchasing.* (owner+manager); plan needs
-      // the purchasing feature (growth+business, not starter).
-      const purchasingExpected = role !== 'cashier' && plan !== 'starter';
-      expect(pathAllowed('/app/purchasing', role, plan)).toBe(purchasingExpected);
-
-      // Purchasing REPORT is a sub-route gate: same plan requirement even
-      // though /app/reports itself is available on every plan.
-      expect(pathAllowed('/app/reports/purchasing', role, plan)).toBe(
-        reportsOk && plan !== 'starter',
-      );
-
-      // Employees: owner-only permission AND growth+business plan.
-      expect(pathAllowed('/app/employees', role, plan)).toBe(
-        role === 'owner' && plan !== 'starter',
-      );
-
-      // AI insights: owner-only permission AND business plan only.
-      expect(pathAllowed('/app/ai-insights', role, plan)).toBe(
-        role === 'owner' && plan === 'business',
-      );
-
       // Dashboard is always allowed.
       expect(pathAllowed('/app', role, plan)).toBe(true);
+
+      // Products & Stock: requires catalog.view or inventory.* permissions
+      const inventoryOk = role !== 'cashier';
+      expect(pathAllowed('/app/products-inventory', role, plan)).toBe(inventoryOk);
+
+      // Stock Receiving: hidden-route gate requires inventory.manage/records
+      // (owner only) — preserved after it left the sidebar.
+      const receivingOk = role === 'owner';
+      expect(pathAllowed('/app/products-inventory/receiving', role, plan)).toBe(receivingOk);
+
+      // Stock Operations: requires inventory.manage or inventory.physical
+      const operationsOk = role === 'owner' || role === 'manager';
+      expect(pathAllowed('/app/products-inventory/stock', role, plan)).toBe(operationsOk);
+
+      // Branch & Access: requires employees.manage or business.manage plus plan
+      const branchAccessOk = role === 'owner' && plan !== 'starter';
+      expect(pathAllowed('/app/branches', role, plan)).toBe(branchAccessOk);
     },
   );
 });

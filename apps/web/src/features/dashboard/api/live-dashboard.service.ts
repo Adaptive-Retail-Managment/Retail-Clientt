@@ -9,6 +9,7 @@ import type {
   DashboardService,
   DashboardSummary,
   ModuleDescriptor,
+  RecentSale,
   SalesPoint,
 } from './dashboard.service';
 import type { BusinessProfile } from './business-context.service';
@@ -57,7 +58,17 @@ export class LiveDashboardService implements DashboardService {
     const to = new Date(today);
     to.setHours(23, 59, 59, 999);
 
-    const [sales, catSummary, lowBalances, products, pendingPos] = await Promise.all([
+    // Expiry tracking applies to pharmacy only — one extra summary read,
+    // skipped entirely for other industries.
+    const expiringSoon =
+      profile.industry === 'pharmacy'
+        ? this.deps.inventory
+            .getSummary(businessId, profile.branchId)
+            .then((s) => s.expiringSoonItems)
+            .catch(() => null)
+        : Promise.resolve(null);
+
+    const [sales, catSummary, lowBalances, products, pendingPos, expiryCount] = await Promise.all([
       fetchAll<Sale>((page) =>
         this.deps.sales.listSales(businessId, {
           branchId: profile.branchId,
@@ -85,6 +96,7 @@ export class LiveDashboardService implements DashboardService {
         })
         .then((p) => p.total)
         .catch(() => null),
+      expiringSoon,
     ]);
 
     const revenue = sales.filter((s) => s.status === 'completed' && s.syncStatus === 'synced');
@@ -108,7 +120,24 @@ export class LiveDashboardService implements DashboardService {
         unit: unitOf.get(b.productId) ?? 'pcs',
       })),
       pendingPurchaseOrders: pendingPos,
+      expiringSoonItems: expiryCount,
     };
+  }
+
+  async getRecentSales(profile: BusinessProfile): Promise<RecentSale[]> {
+    const page = await this.deps.sales.listSales(profile.businessId, {
+      branchId: profile.branchId,
+      sort: '-date',
+      pageSize: 6,
+    });
+    return page.items.slice(0, 5).map((s) => ({
+      id: s.id,
+      receiptNo: s.receiptNo,
+      total: s.total,
+      createdAt: s.createdAt,
+      status: s.status,
+      syncStatus: s.syncStatus,
+    }));
   }
 
   async getSalesSeries(profile: BusinessProfile, days: number): Promise<SalesPoint[]> {

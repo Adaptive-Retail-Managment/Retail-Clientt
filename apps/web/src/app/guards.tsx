@@ -4,7 +4,7 @@ import { useTranslation } from '../lib/i18n/i18n';
 import { useSession } from './contexts/session';
 import { useActivePermissions } from './hooks/use-permissions';
 import { useWorkspace } from './contexts/workspace';
-import { NAV_ITEMS } from '../features/shell/nav';
+import { navItemForPath } from '../features/shell/nav';
 import { getServiceMode } from '../lib/service-mode';
 import {
   demoPlanAllows,
@@ -185,8 +185,9 @@ export function PlanLocked({
 }
 
 /**
- * Route guard for /app/* module pages. Resolves the required permission from
- * NAV_ITEMS — the same map the sidebar uses — by longest path-prefix match,
+ * Route guard for /app/* module pages. Resolves the required permission via
+ * navItemForPath — the same nav map (plus hidden-route gates) the sidebar
+ * uses — by longest path-prefix match,
  * so route protection and navigation visibility can never drift apart.
  * Routes with no matching nav item (or an item without a permission, like
  * the dashboard and notifications) are open to any authenticated member.
@@ -202,9 +203,7 @@ export function RequireModuleAccess({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
 
-  const match = NAV_ITEMS.filter(
-    (item) => pathname === item.to || pathname.startsWith(`${item.to}/`),
-  ).sort((a, b) => b.to.length - a.to.length)[0];
+  const match = navItemForPath(pathname);
 
   const allowed = !match
     ? true

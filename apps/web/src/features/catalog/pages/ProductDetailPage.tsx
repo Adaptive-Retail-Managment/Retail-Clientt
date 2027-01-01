@@ -30,6 +30,14 @@ import '../catalog.css';
 
 interface ProductDetailPageProps {
   service?: CatalogService;
+  /** Detail target when rendered outside a route (e.g. inside a dialog). */
+  productId?: string;
+  /** Dialog-embedded mode: compact toolbar instead of the page header. */
+  embedded?: boolean;
+  onBack?: () => void;
+  onEdit?: (productId: string) => void;
+  /** Called after archive/restore so an embedding list can refresh. */
+  onChanged?: () => void;
 }
 
 /**
@@ -37,11 +45,19 @@ interface ProductDetailPageProps {
  * industry attributes. Read for catalog.view; edit/archive actions require
  * catalog.manage.
  */
-export function ProductDetailPage({ service = getCatalogService() }: ProductDetailPageProps) {
+export function ProductDetailPage({
+  service = getCatalogService(),
+  productId: productIdProp,
+  embedded = false,
+  onBack,
+  onEdit,
+  onChanged,
+}: ProductDetailPageProps) {
   const { t } = useTranslation();
   const catT = useCatalogT();
   const navigate = useNavigate();
-  const { productId } = useParams<{ productId: string }>();
+  const params = useParams<{ productId: string }>();
+  const productId = productIdProp ?? params.productId;
   const { workspace } = useWorkspace();
   const { can } = useActivePermissions();
   const { push } = useToast();
@@ -74,12 +90,20 @@ export function ProductDetailPage({ service = getCatalogService() }: ProductDeta
     ? (categories.find((c) => c.id === product.categoryId)?.name ?? '—')
     : '—';
 
+  const handleBack = onBack ?? (() => navigate('/app/products-inventory/catalogue'));
+  const handleEdit = (id: string) => {
+    if (onEdit) onEdit(id);
+    else navigate(`/app/products-inventory/catalogue/${id}/edit`);
+  };
+
   const archive = async () => {
     if (!product) return;
     try {
       await service.setProductStatus(product.businessId, product.id, 'archived');
       push(t('catalog.toast.archived', { name: product.name }), 'success');
-      navigate('/app/products');
+      onChanged?.();
+      if (!embedded) navigate('/app/products-inventory/catalogue');
+      else onBack?.();
     } catch {
       push(t('catalog.toast.error'), 'error');
     }
@@ -90,6 +114,7 @@ export function ProductDetailPage({ service = getCatalogService() }: ProductDeta
     try {
       await service.setProductStatus(product.businessId, product.id, 'active');
       push(t('catalog.toast.restored', { name: product.name }), 'success');
+      onChanged?.();
       refresh();
     } catch {
       push(t('catalog.toast.error'), 'error');
@@ -110,7 +135,7 @@ export function ProductDetailPage({ service = getCatalogService() }: ProductDeta
       <EmptyState
         title={t('catalog.detail.notFound')}
         action={
-          <Button variant="secondary" onClick={() => navigate('/app/products')}>
+          <Button variant="secondary" onClick={handleBack}>
             {t('catalog.form.backToList')}
           </Button>
         }
@@ -136,36 +161,50 @@ export function ProductDetailPage({ service = getCatalogService() }: ProductDeta
       product.industry !== 'grocery') ||
     product.variants.some((v) => variantExtraAttributes(v));
 
+  const actions = (
+    <>
+      <Button variant="secondary" onClick={handleBack}>
+        {t('catalog.form.backToList')}
+      </Button>
+      {canManage && product.status !== 'archived' ? (
+        <Button variant="primary" onClick={() => handleEdit(product.id)}>
+          {t('catalog.actions.edit')}
+        </Button>
+      ) : null}
+      {canManage && product.status === 'active' ? (
+        <Button variant="danger" onClick={archive}>
+          {t('catalog.actions.archive')}
+        </Button>
+      ) : null}
+      {canManage && product.status === 'archived' ? (
+        <Button variant="primary" onClick={restore}>
+          {t('catalog.actions.restore')}
+        </Button>
+      ) : null}
+    </>
+  );
+
   return (
     <div className="catalog-detail">
-      <header className="page-header">
-        <div>
-          <h1>{product.name}</h1>
-          <p className="page-header__sub">
+      {embedded ? (
+        <div className="catalog-detail__toolbar">
+          <div className="catalog-detail__embedded-title">
+            <strong>{product.name}</strong>
             <code className="sku">{product.sku}</code>
-          </p>
+          </div>
+          <div className="catalog-detail__embedded-actions">{actions}</div>
         </div>
-        <div className="page-header__actions">
-          <Button variant="secondary" onClick={() => navigate('/app/products')}>
-            {t('catalog.form.backToList')}
-          </Button>
-          {canManage && product.status !== 'archived' ? (
-            <Button variant="primary" onClick={() => navigate(`/app/products/${product.id}/edit`)}>
-              {t('catalog.actions.edit')}
-            </Button>
-          ) : null}
-          {canManage && product.status === 'active' ? (
-            <Button variant="danger" onClick={archive}>
-              {t('catalog.actions.archive')}
-            </Button>
-          ) : null}
-          {canManage && product.status === 'archived' ? (
-            <Button variant="primary" onClick={restore}>
-              {t('catalog.actions.restore')}
-            </Button>
-          ) : null}
-        </div>
-      </header>
+      ) : (
+        <header className="page-header">
+          <div>
+            <h1>{product.name}</h1>
+            <p className="page-header__sub">
+              <code className="sku">{product.sku}</code>
+            </p>
+          </div>
+          <div className="page-header__actions">{actions}</div>
+        </header>
+      )}
 
       <div className="catalog-detail__grid">
         <Card>

@@ -54,6 +54,15 @@ interface DraftLine {
   expiryDate: string;
 }
 
+const RECEIVING_REASONS = [
+  { value: 'new_stock', label: 'New Stock' },
+  { value: 'restocking', label: 'Restocking' },
+  { value: 'returned_stock', label: 'Returned Stock' },
+  { value: 'opening_stock', label: 'Opening Stock' },
+  { value: 'stock_correction', label: 'Stock Correction' },
+  { value: 'other', label: 'Other' },
+];
+
 const EMPTY_LINE: DraftLine = {
   productId: '',
   expectedQty: '',
@@ -94,6 +103,9 @@ function NewReceivingDialog({
   const [branchId, setBranchId] = useState(defaultBranchId ?? branches[0]?.branchId ?? '');
   const [reference, setReference] = useState('');
   const [notes, setNotes] = useState('');
+  const [receivingReason, setReceivingReason] = useState('new_stock');
+  const [supplierReference, setSupplierReference] = useState('');
+  const [otherExplanation, setOtherExplanation] = useState('');
   const [lines, setLines] = useState<DraftLine[]>(() => {
     if (!preset) return [{ ...EMPTY_LINE }];
     // Resolve the variant: explicit preset wins, otherwise the product's
@@ -164,6 +176,10 @@ function NewReceivingDialog({
         branchId,
         reference: reference.trim() || undefined,
         notes: notes.trim() || undefined,
+        reason: receivingReason,
+        supplierReference: supplierReference.trim() || undefined,
+        otherExplanation:
+          receivingReason === 'other' ? otherExplanation.trim() || undefined : undefined,
         lines: payload,
       });
       push(
@@ -213,13 +229,39 @@ function NewReceivingDialog({
               required
               options={branches.map((b) => ({ value: b.branchId, label: b.branchName }))}
             />
+            <SelectField
+              label="Receiving Reason"
+              value={receivingReason}
+              onChange={(e) => setReceivingReason(e.target.value)}
+              required
+              options={RECEIVING_REASONS}
+            />
+          </FormGrid>
+          <FormGrid columns={2}>
+            <TextField
+              label="Supplier Reference (Optional)"
+              value={supplierReference}
+              onChange={(e) => setSupplierReference(e.target.value)}
+              placeholder="Supplier name or invoice reference"
+            />
             <TextField
               label={t('inventory.receiving.reference')}
               value={reference}
               onChange={(e) => setReference(e.target.value)}
-              placeholder="e.g. DEL-1004 / PO-2025-01"
+              placeholder="Auto-generated if blank"
+              disabled
             />
           </FormGrid>
+          {receivingReason === 'other' ? (
+            <TextAreaField
+              label="Explanation"
+              value={otherExplanation}
+              onChange={(e) => setOtherExplanation(e.target.value)}
+              placeholder="Please explain the reason for this receiving"
+              required
+              rows={2}
+            />
+          ) : null}
         </FormSection>
 
         <FormSection>

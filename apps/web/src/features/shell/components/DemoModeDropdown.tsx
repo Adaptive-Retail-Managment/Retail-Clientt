@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { useSession, roleHasPermission, type AppRole } from '../../../app/contexts/session';
 import { useWorkspace } from '../../../app/contexts/workspace';
-import { NAV_ITEMS, POS_ROUTE } from '../nav';
+import { navItemForPath, POS_ROUTE } from '../nav';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import { SUBSCRIPTION_PLANS } from '../../subscription/api/subscription-plans';
 import {
@@ -16,9 +16,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 const DEMO_ROLES: readonly AppRole[] = ['owner', 'manager', 'cashier'];
 
 export function pathAllowed(pathname: string, role: AppRole, planId: string): boolean {
-  const match = NAV_ITEMS.filter(
-    (item) => pathname === item.to || pathname.startsWith(`${item.to}/`),
-  ).sort((a, b) => b.to.length - a.to.length)[0];
+  const match = navItemForPath(pathname);
   if (!match) return true;
   const roleOk = match.anyOf
     ? match.anyOf.some((p) => roleHasPermission(role, p))

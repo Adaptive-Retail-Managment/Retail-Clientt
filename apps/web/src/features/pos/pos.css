@@ -548,6 +548,98 @@
   margin-top: var(--space-2);
 }
 
+/* Unified Sales Page Styles */
+.sales-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.sales-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.25rem;
+}
+
+.sales-stat-card__value {
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.sales-stat-card__value[data-tone='warning'] {
+  color: var(--color-warning);
+}
+
+.sales-stat-card__value[data-tone='danger'] {
+  color: var(--color-danger);
+}
+
+.sales-stat-card__label {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.sales-actions-section {
+  margin-bottom: 2rem;
+}
+
+.sales-actions-section__title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: var(--color-text);
+}
+
+.sales-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.sales-action-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 1.25rem;
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  text-decoration: none;
+  color: var(--color-text);
+  transition: all 0.15s ease;
+  border: 1px solid var(--color-border);
+}
+
+.sales-action-card:hover {
+  border-color: var(--color-primary);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.sales-action-card__content {
+  flex: 1;
+}
+
+.sales-action-card__title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.375rem;
+  color: var(--color-text);
+}
+
+.sales-action-card__description {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  line-height: 1.4;
+}
+
+.sales-action-card__badge {
+  flex-shrink: 0;
+  margin-left: 0.75rem;
+}
+
 /* ---------- Totals & charge ---------- */
 
 .pos-totals {
@@ -627,6 +719,107 @@
 }
 
 /* ---------- Misc ---------- */
+
+.pos-section {
+  margin-top: 2rem;
+}
+
+.pos-section__title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: var(--text);
+}
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.dialog {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  max-width: 500px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+.dialog__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.dialog__header h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.dialog__close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: var(--text-muted);
+  padding: 0;
+  width: 2rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dialog__close:hover {
+  color: var(--text);
+}
+
+.dialog__body {
+  padding: 1.25rem;
+}
+
+.dialog__actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+}
+
+.pos-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.button-group {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.pos-error {
+  color: var(--color-danger);
+  font-size: 0.875rem;
+}
+
+.pos-payload {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  padding: 0.75rem;
+  font-size: 0.75rem;
+  max-height: 200px;
+  overflow: auto;
+}
 
 .pos-status {
   margin: 0;

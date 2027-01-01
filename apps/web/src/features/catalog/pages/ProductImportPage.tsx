@@ -48,12 +48,18 @@ interface BranchRef {
   code: string;
 }
 
+interface ProductImportPageProps {
+  /** Dialog-embedded mode: no page header; close/back go through onClose. */
+  embedded?: boolean;
+  onClose?: () => void;
+}
+
 /**
  * Guided product-import wizard — upload → map → validate/preview → import →
  * optional opening stock. API mode only: the importer is a server pipeline,
  * so demo mode never reaches this page (route + button are gated).
  */
-export function ProductImportPage() {
+export function ProductImportPage({ embedded = false, onClose }: ProductImportPageProps = {}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { workspace } = useWorkspace();
@@ -93,6 +99,7 @@ export function ProductImportPage() {
 
   const canManage = can('catalog.manage');
   const isApi = getServiceMode() === 'api';
+  const handleClose = onClose ?? (() => navigate('/app/products-inventory/catalogue'));
 
   const buildPayload = useCallback(
     (excluded: Set<number>, rowsOverride?: string[][]): ImportValidatePayload | null => {
@@ -401,21 +408,23 @@ export function ProductImportPage() {
   const hasBlockingErrors = (summary?.errors ?? 0) > 0;
 
   return (
-    <div className="catalog-page import-page">
-      <header className="page-header" data-tour="import-header">
-        <div>
-          <h1>
-            {t('import.title')}
-            <ContextualHelp termId="productImport" />
-          </h1>
-          <p className="page-header__sub">{t('import.subtitle')}</p>
-        </div>
-        <div className="page-header__actions">
-          <Button variant="secondary" onClick={() => navigate('/app/products')}>
-            {t('import.backToProducts')}
-          </Button>
-        </div>
-      </header>
+    <div className={`catalog-page import-page${embedded ? ' import-page--embedded' : ''}`}>
+      {!embedded ? (
+        <header className="page-header" data-tour="import-header">
+          <div>
+            <h1>
+              {t('import.title')}
+              <ContextualHelp termId="productImport" />
+            </h1>
+            <p className="page-header__sub">{t('import.subtitle')}</p>
+          </div>
+          <div className="page-header__actions">
+            <Button variant="secondary" onClick={handleClose}>
+              {t('import.backToProducts')}
+            </Button>
+          </div>
+        </header>
+      ) : null}
 
       <ol className="import-steps" aria-label={t('import.steps.label')}>
         {(['upload', 'mapping', 'validation', 'preview', 'importing'] as const).map((s, i) => (
@@ -880,7 +889,7 @@ export function ProductImportPage() {
                 {t('import.report.download')}
               </Button>
             ) : null}
-            <Button variant="secondary" onClick={() => navigate('/app/products')}>
+            <Button variant="secondary" onClick={handleClose}>
               {t('import.done.goProducts')}
             </Button>
             <Button

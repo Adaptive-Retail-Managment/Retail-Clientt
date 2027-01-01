@@ -215,11 +215,20 @@ export interface AttributeDefRef {
 export type ProductSort =
   'name' | '-name' | 'sku' | '-sku' | 'price' | '-price' | 'created' | '-created';
 
+/** Stock-position filter for the product catalogue (catalog-level, branch-scoped). */
+export type CatalogStockStatus = 'in_stock' | 'low_stock' | 'out_of_stock';
+
 export interface CatalogQuery {
   /** Free-text search over name and SKU. */
   q?: string;
   categoryId?: string;
+  /** Industry product-type key (shared reference data). */
+  productTypeKey?: string;
   status?: ProductStatus | 'all';
+  /** Available-stock bucket evaluated against reorderLevel at `branchId`. */
+  stockStatus?: CatalogStockStatus | 'all';
+  /** Branch scope for stockStatus evaluation and stock display. */
+  branchId?: string;
   sort?: ProductSort;
   page?: number;
   pageSize?: number;

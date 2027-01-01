@@ -71,6 +71,69 @@
   justify-content: flex-end;
 }
 
+/* Catalogue action viewer (module dialog) */
+.catalog-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.catalog-viewer__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.catalog-viewer__toolbar .catalog-count {
+  padding: 0;
+  border-top: none;
+}
+
+.catalog-viewer__stock {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.product-cell__link--button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Embedded detail toolbar (inside the catalogue dialog) */
+.catalog-detail__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.catalog-detail__embedded-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.catalog-detail__embedded-actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.catalog-form--embedded {
+  gap: var(--space-3);
+}
+
 /* Product cell */
 .product-cell {
   display: flex;

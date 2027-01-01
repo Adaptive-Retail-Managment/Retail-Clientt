@@ -149,7 +149,11 @@ export function createReportsService(actor: ReportsActor): ReportsService {
  */
 export function createDashboardService(actor: ReportsActor): DashboardService {
   const mode = getServiceMode();
-  if (mode === 'api' || mode === 'demo-api') return new ApiDashboardService(actor);
+  if (mode === 'api' || mode === 'demo-api')
+    return new ApiDashboardService(actor, {
+      sales: new ApiSalesService(),
+      inventory: new ApiInventoryService(),
+    });
   const db = getDemoDatabase();
   const inv = new DemoInventoryService(db, actor);
   return new LiveDashboardService({

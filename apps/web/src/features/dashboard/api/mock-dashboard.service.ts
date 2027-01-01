@@ -4,6 +4,7 @@ import type {
   DashboardService,
   DashboardSummary,
   ModuleDescriptor,
+  RecentSale,
   SalesPoint,
 } from './dashboard.service';
 import { INDUSTRY_DEMO_DATA } from './dashboard.service';
@@ -148,7 +149,23 @@ function buildSummary(profile: BusinessProfile): DashboardSummary {
     },
     lowStockItems,
     pendingPurchaseOrders: Math.floor(rand() * 4),
+    // Expiry tracking is a pharmacy concern — other industries report null.
+    expiringSoonItems: profile.industry === 'pharmacy' ? 1 + Math.floor(rand() * 3) : null,
   };
+}
+
+/** Deterministic demo receipts — stable across renders/tests. */
+function buildRecentSales(profile: BusinessProfile): RecentSale[] {
+  const rand = seededRandom(profile.businessId.length * 31 + profile.industry.length * 17);
+  const statuses: RecentSale['status'][] = ['completed', 'completed', 'completed', 'voided'];
+  return Array.from({ length: 5 }, (_, i) => ({
+    id: `demo-sale-${profile.businessId}-${i}`,
+    receiptNo: `RCP-${String(4100 + i).padStart(6, '0')}`,
+    total: Math.round((1800 + rand() * 5200) * 100) / 100,
+    createdAt: isoHoursAgo(i * 3 + 1),
+    status: statuses[i % statuses.length]!,
+    syncStatus: 'synced' as const,
+  }));
 }
 
 function buildSeries(profile: BusinessProfile, days: number): SalesPoint[] {
@@ -220,6 +237,11 @@ export class MockDashboardService implements DashboardService {
       inventory.inStock = inventory.totalSkus - inventory.lowStock - inventory.outOfStock;
     }
     return summary;
+  }
+
+  async getRecentSales(profile: BusinessProfile): Promise<RecentSale[]> {
+    await this.gate();
+    return buildRecentSales(profile);
   }
 
   async getSalesSeries(profile: BusinessProfile, days: number): Promise<SalesPoint[]> {

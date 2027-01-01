@@ -310,7 +310,7 @@ describe('ProductFormPage — selection-first UX', () => {
     expect(screen.getByLabelText('Packaging')).toBeInTheDocument();
   });
 
-  it('creates a product without stock and offers a receive-stock action', async () => {
+  it('creates a product without stock and lands on its catalogue detail page', async () => {
     const service = renderForm();
     await enterCustomProduct();
     const nameInput = screen.getByLabelText('Product name');
@@ -327,9 +327,9 @@ describe('ProductFormPage — selection-first UX', () => {
     // Create product
     fireEvent.click(screen.getByRole('button', { name: 'Create product' }));
 
-    // After creation, navigates to receiving page
+    // After creation, navigates to the new product's catalogue detail page
     await waitFor(() => {
-      expect(window.location.pathname).toContain('/products-inventory/receiving');
+      expect(window.location.pathname).toMatch(/\/app\/products-inventory\/catalogue\/[^/]+$/);
     });
 
     // The product exists but holds zero stock — creation never adds inventory.
@@ -557,9 +557,9 @@ describe('ProductFormPage — structured industry attributes', () => {
     await goToStep3();
     fireEvent.click(screen.getByRole('button', { name: 'Create product' }));
 
-    // After creation, navigates to receiving page
+    // After creation, navigates to the new product's catalogue detail page
     await waitFor(() => {
-      expect(window.location.pathname).toContain('/products-inventory/receiving');
+      expect(window.location.pathname).toMatch(/\/app\/products-inventory\/catalogue\/[^/]+$/);
     });
 
     const page = await service.listProducts('biz-demo-cosmetics', { q: 'Multi Use Balm' });
@@ -627,9 +627,9 @@ describe('ProductFormPage — variants', () => {
     await goToStep3();
     fireEvent.click(screen.getByRole('button', { name: 'Create product' }));
 
-    // After creation, navigates to receiving page
+    // After creation, navigates to the new product's catalogue detail page
     await waitFor(() => {
-      expect(window.location.pathname).toContain('/products-inventory/receiving');
+      expect(window.location.pathname).toMatch(/\/app\/products-inventory\/catalogue\/[^/]+$/);
     });
 
     const page = await service.listProducts('biz-demo-grocery', { q: 'Plain Rice' });

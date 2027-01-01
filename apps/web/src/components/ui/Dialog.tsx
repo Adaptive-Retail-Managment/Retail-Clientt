@@ -18,6 +18,8 @@ const FOCUSABLE_SELECTOR =
 
 let openDialogCount = 0;
 let prevBodyOverflow = '';
+/** Stack of open dialogs — only the topmost one responds to Escape/Tab. */
+const dialogStack: symbol[] = [];
 
 /**
  * Accessible modal dialog:
@@ -60,8 +62,13 @@ export function Dialog({
       document.body.style.overflow = 'hidden';
     }
     openDialogCount += 1;
+    const dialogId = Symbol('dialog');
+    dialogStack.push(dialogId);
 
     const onKey = (e: KeyboardEvent) => {
+      // Nested dialogs (e.g. a row editor inside an import wizard) must not
+      // steal keys from the topmost surface.
+      if (dialogStack[dialogStack.length - 1] !== dialogId) return;
       if (e.key === 'Escape') {
         e.stopPropagation();
         onCloseRef.current();
@@ -99,6 +106,8 @@ export function Dialog({
 
     return () => {
       document.removeEventListener('keydown', onKey);
+      const idx = dialogStack.indexOf(dialogId);
+      if (idx >= 0) dialogStack.splice(idx, 1);
       openDialogCount = Math.max(0, openDialogCount - 1);
       if (openDialogCount === 0) {
         document.body.style.overflow = prevBodyOverflow;

@@ -1,154 +1,134 @@
+import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import {
+  LayoutDashboard,
+  Package,
+  ArrowLeftRight,
+  Wallet,
+  Users,
+  BarChart3,
+  MonitorPlay,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from 'lucide-react';
 import { BrandMark } from '../../../components/BrandMark';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { ROLE_PERMISSIONS, useSession } from '../../../app/contexts/session';
 import { useWorkspace } from '../../../app/contexts/workspace';
-import { NAV_ITEMS, POS_PERMISSION, POS_ROUTE } from '../nav';
-import { useHelp } from '../../help/help-context';
+import { NAV_ITEMS, type NavItem } from '../nav';
 
-function canSee(item: (typeof NAV_ITEMS)[number], permissions: readonly string[]): boolean {
+const COLLAPSED_STORAGE_KEY = 'arp.sidebar.collapsed';
+
+function canSee(item: NavItem, permissions: readonly string[]): boolean {
   if (item.anyOf) return item.anyOf.some((p) => permissions.includes(p));
   if (item.permission) return permissions.includes(item.permission);
   return true;
 }
 
+/**
+ * Sidebar active-state matching: the module with the longest route prefix
+ * wins, so /app/products-inventory/stock highlights Stock Operations while
+ * /app/products-inventory/catalogue highlights Products & Inventory. The
+ * dashboard (/app) only matches its exact path.
+ */
+function pathMatches(pathname: string, to: string): boolean {
+  if (to === '/app') return pathname === '/app' || pathname === '/app/';
+  return pathname === to || pathname.startsWith(`${to}/`);
+}
+
 const ICON_PROPS = {
-  width: 18,
-  height: 18,
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.8,
-  strokeLinecap: 'round',
-  strokeLinejoin: 'round',
+  width: 20,
+  height: 20,
+  strokeWidth: 1.5,
   'aria-hidden': true,
 } as const;
 
-/** Decorative line icons keyed by nav route — purely presentational. */
+/** Lucide icons for the six modules plus the pinned POS & Sales entry. */
 const NAV_ICONS: Record<string, ReactNode> = {
-  '/app': (
-    <svg {...ICON_PROPS}>
-      <rect x="3" y="3" width="7" height="9" rx="1.5" />
-      <rect x="14" y="3" width="7" height="5" rx="1.5" />
-      <rect x="14" y="12" width="7" height="9" rx="1.5" />
-      <rect x="3" y="16" width="7" height="5" rx="1.5" />
-    </svg>
-  ),
-  '/app/products': (
-    <svg {...ICON_PROPS}>
-      <path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z" />
-      <circle cx="7.5" cy="7.5" r="1.2" />
-    </svg>
-  ),
-  '/app/inventory': (
-    <svg {...ICON_PROPS}>
-      <path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" />
-      <path d="M3 8l9 5 9-5" />
-      <path d="M12 13v8" />
-    </svg>
-  ),
-  '/app/products-inventory': (
-    <svg {...ICON_PROPS}>
-      <path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" />
-      <path d="M3 8l9 5 9-5" />
-      <path d="M12 13v8" />
-      <path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z" />
-      <circle cx="7.5" cy="7.5" r="1.2" />
-    </svg>
-  ),
-  '/app/sales': (
-    <svg {...ICON_PROPS}>
-      <path d="M3 3v18h18" />
-      <path d="m7 14 4-4 3 3 5-6" />
-    </svg>
-  ),
-  '/app/purchasing': (
-    <svg {...ICON_PROPS}>
-      <circle cx="9" cy="20" r="1.6" />
-      <circle cx="18" cy="20" r="1.6" />
-      <path d="M2 3h3l2.6 12.4a1.5 1.5 0 0 0 1.5 1.2h8.9a1.5 1.5 0 0 0 1.5-1.2L21 7H6" />
-    </svg>
-  ),
-  '/app/employees': (
-    <svg {...ICON_PROPS}>
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <path d="M22 21v-2a4 4 0 0 0-3-3.9" />
-      <path d="M16 3.1a4 4 0 0 1 0 7.8" />
-    </svg>
-  ),
-  '/app/reports': (
-    <svg {...ICON_PROPS}>
-      <path d="M3 3v18h18" />
-      <path d="M7 15v3M12 10v8M17 6v12" />
-    </svg>
-  ),
-  '/app/ai-insights': (
-    <svg {...ICON_PROPS}>
-      <path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3Z" />
-      <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" />
-    </svg>
-  ),
-  '/app/settings': (
-    <svg {...ICON_PROPS}>
-      <circle cx="12" cy="12" r="3" />
-      <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.93a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.26.6.85 1.03 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z" />
-    </svg>
-  ),
-  '/app/subscription': (
-    <svg {...ICON_PROPS}>
-      <rect x="2" y="5" width="20" height="14" rx="2" />
-      <path d="M2 10h20" />
-    </svg>
-  ),
-  '/app/notifications': (
-    <svg {...ICON_PROPS}>
-      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-      <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-    </svg>
-  ),
+  '/app': <LayoutDashboard {...ICON_PROPS} />,
+  '/app/products-inventory': <Package {...ICON_PROPS} />,
+  '/app/products-inventory/stock': <ArrowLeftRight {...ICON_PROPS} />,
+  '/app/expenses': <Wallet {...ICON_PROPS} />,
+  '/app/branches': <Users {...ICON_PROPS} />,
+  '/app/reports': <BarChart3 {...ICON_PROPS} />,
+  '/pos': <MonitorPlay {...ICON_PROPS} />,
 };
 
-const POS_ICON = (
-  <svg {...ICON_PROPS}>
-    <rect x="3" y="4" width="18" height="14" rx="2" />
-    <path d="M8 21h8M12 18v3" />
-  </svg>
-);
+function readCollapsedPreference(): boolean {
+  try {
+    return window.localStorage.getItem(COLLAPSED_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
-const PRIMARY_ROUTES = new Set([
-  '/app',
-  '/app/products-inventory',
-  '/app/sales',
-  '/app/purchasing',
-  '/app/expenses',
-  '/app/reports',
-]);
-
-/** Dark evergreen sidebar with permission-filtered management navigation. */
+/**
+ * Modern Manage sidebar: six management modules, POS & Sales pinned at the
+ * bottom, collapsible to an icon rail on desktop and a slide-out drawer on
+ * mobile. Visibility is filtered by the active membership's role
+ * permissions; server-side authorization remains authoritative.
+ */
 export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate?: () => void }) {
   const { t } = useTranslation();
   const { session } = useSession();
   const { workspace } = useWorkspace();
-  const { openHelpCenter } = useHelp();
   const { pathname } = useLocation();
-  // Resolve the caller's role for the active business. Before a business is
-  // selected (or while the context switcher loads), fall back to the first
-  // membership so navigation isn't empty — real multi-business membership
-  // resolution lands with the auth contract.
+  const [collapsed, setCollapsed] = useState(readCollapsedPreference);
+
+  const toggleCollapsed = () => {
+    setCollapsed((v) => {
+      const next = !v;
+      try {
+        window.localStorage.setItem(COLLAPSED_STORAGE_KEY, next ? '1' : '0');
+      } catch {
+        // Storage unavailable — collapse still works for this session.
+      }
+      return next;
+    });
+  };
+
+  // Resolve the caller's role for the active business
   const membership = workspace.activeBusinessId
     ? session.memberships.find((m) => m.businessId === workspace.activeBusinessId)
     : session.memberships[0];
   const permissions = membership ? getPermissions(membership.role) : [];
-  const canPos = permissions.includes(POS_PERMISSION);
   const visibleItems = NAV_ITEMS.filter((item) => canSee(item, permissions));
-  const primaryItems = visibleItems.filter((item) => PRIMARY_ROUTES.has(item.to));
-  const secondaryItems = visibleItems.filter((item) => !PRIMARY_ROUTES.has(item.to));
+  // Cashiers are till operators: they get the dedicated POS interface, so the
+  // management shell shows no module navigation — only the pinned POS entry.
+  const mainItems =
+    membership?.role === 'cashier' ? [] : visibleItems.filter((item) => !item.pinnedBottom);
+  const pinnedItems = visibleItems.filter((item) => item.pinnedBottom);
+
+  // Single active module: longest matching route prefix among visible items.
+  const activeTo = visibleItems
+    .filter((item) => pathMatches(pathname, item.to))
+    .sort((a, b) => b.to.length - a.to.length)[0]?.to;
+
+  const renderItem = (item: NavItem) => {
+    const label = t(item.labelKey);
+    const active = item.to === activeTo;
+    return (
+      <li key={item.to}>
+        <Link
+          to={item.to}
+          className={`app-sidebar__link${active ? ' app-sidebar__link--active' : ''}`}
+          aria-current={active ? 'page' : undefined}
+          onClick={onNavigate}
+          title={collapsed ? label : undefined}
+        >
+          <span className="app-sidebar__icon">
+            {NAV_ICONS[item.to] ?? <LayoutDashboard {...ICON_PROPS} />}
+          </span>
+          <span className="app-sidebar__label">{label}</span>
+        </Link>
+      </li>
+    );
+  };
 
   return (
     <aside
-      className={`app-sidebar${open ? ' app-sidebar--open' : ''}`}
+      className={`app-sidebar${open ? ' app-sidebar--open' : ''}${collapsed ? ' app-sidebar--collapsed' : ''}`}
       aria-label={t('shell.navLabel')}
       data-tour="sidebar-nav"
     >
@@ -156,88 +136,29 @@ export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate?: () =
         <span className="app-sidebar__logo" aria-hidden="true">
           <BrandMark />
         </span>
-        <div>
+        <div className="app-sidebar__brand-text">
           <strong>{t('app.name')}</strong>
           <small>{t('app.tagline')}</small>
         </div>
+        <button
+          type="button"
+          className="app-sidebar__collapse"
+          onClick={toggleCollapsed}
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? t('shell.nav.expand') : t('shell.nav.collapse')}
+          title={collapsed ? t('shell.nav.expand') : t('shell.nav.collapse')}
+        >
+          {collapsed ? <PanelLeftOpen {...ICON_PROPS} /> : <PanelLeftClose {...ICON_PROPS} />}
+        </button>
       </div>
 
       <nav className="app-sidebar__nav">
-        <ul>
-          {primaryItems.map((item) => (
-            <li key={item.to}>
-              <NavLink
-                to={item.to}
-                end={item.to === '/app'}
-                className={({ isActive }) =>
-                  `app-sidebar__link${isActive ? ' app-sidebar__link--active' : ''}`
-                }
-                onClick={onNavigate}
-              >
-                <span className="app-sidebar__icon">{NAV_ICONS[item.to]}</span>
-                {t(item.labelKey)}
-              </NavLink>
-            </li>
-          ))}
-          {secondaryItems.length > 0 ? (
-            <li>
-              <details
-                key={pathname}
-                className="app-sidebar__more"
-                open={secondaryItems.some(
-                  (item) => pathname === item.to || pathname.startsWith(`${item.to}/`),
-                )}
-              >
-                <summary>{t('nav.more')}</summary>
-                <ul>
-                  {secondaryItems.map((item) => (
-                    <li key={item.to}>
-                      <NavLink
-                        to={item.to}
-                        className={({ isActive }) =>
-                          `app-sidebar__link${isActive ? ' app-sidebar__link--active' : ''}`
-                        }
-                        onClick={onNavigate}
-                      >
-                        <span className="app-sidebar__icon">{NAV_ICONS[item.to]}</span>
-                        {t(item.labelKey)}
-                      </NavLink>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            </li>
-          ) : null}
-          <li>
-            <button
-              type="button"
-              className="app-sidebar__link app-sidebar__link--help"
-              onClick={() => {
-                onNavigate?.();
-                openHelpCenter();
-              }}
-            >
-              <span className="app-sidebar__icon">
-                <svg {...ICON_PROPS}>
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" />
-                  <path d="M12 17h.01" />
-                </svg>
-              </span>
-              {t('help.nav.helpCenter')}
-            </button>
-          </li>
-        </ul>
+        <ul>{mainItems.map(renderItem)}</ul>
       </nav>
 
-      {canPos ? (
-        <div className="app-sidebar__footer">
-          <NavLink to={POS_ROUTE} className="app-sidebar__pos" onClick={onNavigate}>
-            <span className="app-sidebar__icon">{POS_ICON}</span>
-            {t('nav.pos')}
-          </NavLink>
-        </div>
-      ) : null}
+      <div className="app-sidebar__footer">
+        <ul>{pinnedItems.map(renderItem)}</ul>
+      </div>
     </aside>
   );
 }
