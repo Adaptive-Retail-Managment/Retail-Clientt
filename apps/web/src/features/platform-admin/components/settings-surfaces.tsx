@@ -160,9 +160,7 @@ export function SettingsPanel({ open, onClose }: { open: boolean; onClose: () =>
           <Form onSubmit={submit}>
             <FormSection title={t('platform.set.editSection')}>
               <PaFormGrid>
-                <PaDetailItem label={t('platform.settings.col.key')}>
-                  {editing.key}
-                </PaDetailItem>
+                <PaDetailItem label={t('platform.settings.col.key')}>{editing.key}</PaDetailItem>
                 <PaDetailItem label={t('platform.settings.col.updated')}>
                   {formatDateTime(editing.updatedAt)}
                 </PaDetailItem>
@@ -235,7 +233,9 @@ export function IntegrationsViewer({ open, onClose }: { open: boolean; onClose: 
             <h3>
               Chapa{' '}
               <Badge tone={data.chapa.configured ? 'success' : 'warning'}>
-                {data.chapa.configured ? t('platform.set.configured') : t('platform.set.notConfigured')}
+                {data.chapa.configured
+                  ? t('platform.set.configured')
+                  : t('platform.set.notConfigured')}
               </Badge>
             </h3>
             <PaDetailGrid>
@@ -249,7 +249,9 @@ export function IntegrationsViewer({ open, onClose }: { open: boolean; onClose: 
             <h3>
               OpenAI{' '}
               <Badge tone={data.openai.configured ? 'success' : 'warning'}>
-                {data.openai.configured ? t('platform.set.configured') : t('platform.set.notConfigured')}
+                {data.openai.configured
+                  ? t('platform.set.configured')
+                  : t('platform.set.notConfigured')}
               </Badge>
             </h3>
             <PaDetailGrid>
@@ -312,7 +314,9 @@ export function AdministrationViewer({ open, onClose }: { open: boolean; onClose
             <PaDetailGrid>
               <PaDetailItem label={t('platform.set.service')}>{health.service}</PaDetailItem>
               <PaDetailItem label={t('platform.set.version')}>{health.version}</PaDetailItem>
-              <PaDetailItem label={t('platform.set.uptime')}>{t('platform.set.hours', { count: uptime })}</PaDetailItem>
+              <PaDetailItem label={t('platform.set.uptime')}>
+                {t('platform.set.hours', { count: uptime })}
+              </PaDetailItem>
               <PaDetailItem label={t('platform.set.checkedAt')}>
                 {formatDateTime(health.timestamp)}
               </PaDetailItem>

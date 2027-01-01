@@ -379,7 +379,11 @@ export const HELP_TUTORIALS: readonly HelpTutorialDef[] = [
     tourId: 'record-expense',
     route: '/app/expenses',
     routeLabelKey: 'nav.moneyManagement',
-    images: ['/help/tutorials/money-management.png', '/help/tutorials/expense-form.png', '/help/tutorials/cash-book.png'],
+    images: [
+      '/help/tutorials/money-management.png',
+      '/help/tutorials/expense-form.png',
+      '/help/tutorials/cash-book.png',
+    ],
     roles: ['owner'],
     featured: true,
   },

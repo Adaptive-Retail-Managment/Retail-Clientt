@@ -1,11 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  Building2,
-  CreditCard,
-  Store,
-  Users,
-  type LucideIcon,
-} from 'lucide-react';
+import { Building2, CreditCard, Store, Users, type LucideIcon } from 'lucide-react';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import { Alert, Badge, Button, EmptyState, SelectField, Spinner } from '../../../components/ui';
@@ -66,63 +60,59 @@ export function PlatformOverviewPage() {
     };
   }, [months]);
 
-  const cards: { id: CardId; icon: LucideIcon; title: string; desc: string; value: string }[] = overview
-    ? [
-        {
-          id: 'total',
-          icon: Store,
-          title: t('platform.overview.card.totalBusinesses'),
-          desc: t('platform.overview.card.totalBusinessesDesc'),
-          value: String(overview.businesses.total),
-        },
-        {
-          id: 'active',
-          icon: Building2,
-          title: t('platform.overview.card.activeBusinesses'),
-          desc: t('platform.overview.card.activeBusinessesDesc'),
-          value: String(overview.businesses.active),
-        },
-        {
-          id: 'suspended',
-          icon: Store,
-          title: t('platform.overview.card.suspendedBusinesses'),
-          desc: t('platform.overview.card.suspendedBusinessesDesc'),
-          value: String(overview.businesses.suspended),
-        },
-        {
-          id: 'users',
-          icon: Users,
-          title: t('platform.overview.card.totalUsers'),
-          desc: t('platform.overview.card.totalUsersDesc'),
-          value: String(overview.users.total),
-        },
-        {
-          id: 'subs',
-          icon: CreditCard,
-          title: t('platform.overview.card.activeSubscriptions'),
-          desc: t('platform.overview.card.activeSubscriptionsDesc'),
-          value: String(overview.subscriptions.byStatus.ACTIVE ?? 0),
-        },
-        {
-          id: 'revenue',
-          icon: CreditCard,
-          title: t('platform.overview.card.verifiedRevenue'),
-          desc: t('platform.overview.card.verifiedRevenueDesc'),
-          value: `${overview.revenue.currency} ${formatETB(overview.revenue.year).replace('ETB ', '')}`,
-        },
-      ]
-    : [];
+  const cards: { id: CardId; icon: LucideIcon; title: string; desc: string; value: string }[] =
+    overview
+      ? [
+          {
+            id: 'total',
+            icon: Store,
+            title: t('platform.overview.card.totalBusinesses'),
+            desc: t('platform.overview.card.totalBusinessesDesc'),
+            value: String(overview.businesses.total),
+          },
+          {
+            id: 'active',
+            icon: Building2,
+            title: t('platform.overview.card.activeBusinesses'),
+            desc: t('platform.overview.card.activeBusinessesDesc'),
+            value: String(overview.businesses.active),
+          },
+          {
+            id: 'suspended',
+            icon: Store,
+            title: t('platform.overview.card.suspendedBusinesses'),
+            desc: t('platform.overview.card.suspendedBusinessesDesc'),
+            value: String(overview.businesses.suspended),
+          },
+          {
+            id: 'users',
+            icon: Users,
+            title: t('platform.overview.card.totalUsers'),
+            desc: t('platform.overview.card.totalUsersDesc'),
+            value: String(overview.users.total),
+          },
+          {
+            id: 'subs',
+            icon: CreditCard,
+            title: t('platform.overview.card.activeSubscriptions'),
+            desc: t('platform.overview.card.activeSubscriptionsDesc'),
+            value: String(overview.subscriptions.byStatus.ACTIVE ?? 0),
+          },
+          {
+            id: 'revenue',
+            icon: CreditCard,
+            title: t('platform.overview.card.verifiedRevenue'),
+            desc: t('platform.overview.card.verifiedRevenueDesc'),
+            value: `${overview.revenue.currency} ${formatETB(overview.revenue.year).replace('ETB ', '')}`,
+          },
+        ]
+      : [];
 
   const maxGrowth = overview
     ? Math.max(1, ...overview.registrationsByMonth.map((r) => r.count))
     : 1;
-  const industryCounts = new Map(
-    (overview?.industries ?? []).map((i) => [i.type, i.count]),
-  );
-  const maxIndustry = Math.max(
-    1,
-    ...INDUSTRY_ORDER.map((type) => industryCounts.get(type) ?? 0),
-  );
+  const industryCounts = new Map((overview?.industries ?? []).map((i) => [i.type, i.count]));
+  const maxIndustry = Math.max(1, ...INDUSTRY_ORDER.map((type) => industryCounts.get(type) ?? 0));
 
   return (
     <div className="page-stack platform-content">
@@ -225,8 +215,7 @@ export function PlatformOverviewPage() {
               <ul className="platform-list">
                 {overview.recentEvents.map((e) => (
                   <li key={e.id}>
-                    <Badge tone="info">{e.action}</Badge>{' '}
-                    {e.businessName ?? e.targetType}
+                    <Badge tone="info">{e.action}</Badge> {e.businessName ?? e.targetType}
                     <span className="platform-muted">
                       {' '}
                       — {new Date(e.occurredAt).toLocaleString()}
@@ -239,32 +228,12 @@ export function PlatformOverviewPage() {
         </>
       )}
 
-      <BusinessesViewer
-        open={active === 'total'}
-        onClose={close}
-        initialStatus={undefined}
-      />
-      <BusinessesViewer
-        open={active === 'active'}
-        onClose={close}
-        initialStatus="ACTIVE"
-      />
-      <BusinessesViewer
-        open={active === 'suspended'}
-        onClose={close}
-        initialStatus="SUSPENDED"
-      />
+      <BusinessesViewer open={active === 'total'} onClose={close} initialStatus={undefined} />
+      <BusinessesViewer open={active === 'active'} onClose={close} initialStatus="ACTIVE" />
+      <BusinessesViewer open={active === 'suspended'} onClose={close} initialStatus="SUSPENDED" />
       <UsersViewer open={active === 'users'} onClose={close} />
-      <SubscriptionsViewer
-        open={active === 'subs'}
-        onClose={close}
-        initialStatus="ACTIVE"
-      />
-      <PaymentsViewer
-        open={active === 'revenue'}
-        onClose={close}
-        initialStatus="SUCCESS"
-      />
+      <SubscriptionsViewer open={active === 'subs'} onClose={close} initialStatus="ACTIVE" />
+      <PaymentsViewer open={active === 'revenue'} onClose={close} initialStatus="SUCCESS" />
       <PlatformEventsViewer open={active === 'activity'} onClose={close} />
     </div>
   );

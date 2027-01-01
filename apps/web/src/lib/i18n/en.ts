@@ -2986,12 +2986,9 @@ export const en = {
   'platform.users.action.ACTIVATE': 'Activate',
   'platform.users.action.SUSPEND': 'Suspend',
   'platform.users.action.DEACTIVATE': 'Deactivate',
-  'platform.users.actionBody.ACTIVATE':
-    'The account will be reactivated and able to sign in.',
-  'platform.users.actionBody.SUSPEND':
-    'The account will be suspended and blocked from signing in.',
-  'platform.users.actionBody.DEACTIVATE':
-    'The account will be permanently deactivated.',
+  'platform.users.actionBody.ACTIVATE': 'The account will be reactivated and able to sign in.',
+  'platform.users.actionBody.SUSPEND': 'The account will be suspended and blocked from signing in.',
+  'platform.users.actionBody.DEACTIVATE': 'The account will be permanently deactivated.',
   'platform.users.confirmTitle': 'Confirm account change',
   'platform.users.confirmBody': 'This administrative action is recorded in the audit log.',
   'platform.users.accessSection': 'Platform access',
@@ -4364,7 +4361,8 @@ export const en = {
   'help.tour.gettingStarted.s4.title': 'Getting-started checklist',
   'help.tour.gettingStarted.s4.body':
     'A short checklist tracks setup: business, branch, products, stock, team and first sale. It updates automatically as you work.',
-  'help.tour.gettingStarted.s4.tip': 'You can dismiss the checklist anytime — it never blocks your work.',
+  'help.tour.gettingStarted.s4.tip':
+    'You can dismiss the checklist anytime — it never blocks your work.',
   'help.tour.gettingStarted.s5.title': 'Help is always here',
   'help.tour.gettingStarted.s5.body':
     'The ? button opens this Help Center — walkthroughs, tutorials, FAQs and troubleshooting in one place.',
@@ -4401,7 +4399,8 @@ export const en = {
   'help.tour.addProduct.s5.body':
     'Review the form and press Save. This walkthrough never submits the form for you — you confirm every save.',
   'help.tour.addCategory.title': 'Add a category',
-  'help.tour.addCategory.desc': 'Create catalog categories that organize products for browsing and reports.',
+  'help.tour.addCategory.desc':
+    'Create catalog categories that organize products for browsing and reports.',
   'help.tour.addCategory.s1.title': 'Categories card',
   'help.tour.addCategory.s1.body':
     'Categories group your products — think "Beverages" or "Shampoos". Open this card to manage them.',
@@ -4413,7 +4412,8 @@ export const en = {
   'help.tour.addCategory.s4.title': 'Add a new one',
   'help.tour.addCategory.s4.body':
     'Press "Add category", type a name and save. Products can then be assigned to it.',
-  'help.tour.addCategory.s4.tip': 'Keep names short and consistent — they show up in filters and reports.',
+  'help.tour.addCategory.s4.tip':
+    'Keep names short and consistent — they show up in filters and reports.',
   'help.tour.importProducts.title': 'Import products from Excel',
   'help.tour.importProducts.desc': 'Bulk-create products from a spreadsheet in three guided steps.',
   'help.tour.importProducts.s1.title': 'Import card',
@@ -4437,7 +4437,8 @@ export const en = {
   'help.tour.productVariants.s2.title': 'Variant section',
   'help.tour.productVariants.s2.body':
     'Here you define attribute values and per-variant prices or stock. A T-shirt in S/M/L is three sellable items.',
-  'help.tour.productVariants.s2.tip': 'Simple products without variants are fine — variants are optional.',
+  'help.tour.productVariants.s2.tip':
+    'Simple products without variants are fine — variants are optional.',
   'help.tour.viewEditProducts.title': 'View & edit products',
   'help.tour.viewEditProducts.desc': 'Find, filter and update products already in your catalog.',
   'help.tour.viewEditProducts.s1.title': 'Product catalog card',
@@ -4467,7 +4468,8 @@ export const en = {
   'help.tour.receiveStock.s4.title': 'Confirm the receipt',
   'help.tour.receiveStock.s4.body':
     'Review the lines and press confirm. Stock updates immediately and the movement is recorded for audit.',
-  'help.tour.receiveStock.s4.tip': 'Receiving is for goods that physically arrived — use Adjustments for corrections.',
+  'help.tour.receiveStock.s4.tip':
+    'Receiving is for goods that physically arrived — use Adjustments for corrections.',
   'help.tour.openingStock.title': 'Record opening stock',
   'help.tour.openingStock.desc': 'Set the starting quantities when you begin using Modern Manage.',
   'help.tour.openingStock.s1.title': 'Start with receiving',
@@ -4479,23 +4481,27 @@ export const en = {
   'help.tour.openingStock.s3.title': 'Opening reason',
   'help.tour.openingStock.s3.body':
     'Mark the movement reason as opening/beginning stock so reports can tell it apart from later deliveries.',
-  'help.tour.openingStock.s2.tip': 'Do a physical count first — opening stock should match what is really on shelves.',
+  'help.tour.openingStock.s2.tip':
+    'Do a physical count first — opening stock should match what is really on shelves.',
   'help.tour.transferStock.title': 'Transfer stock between branches',
   'help.tour.transferStock.desc': 'Move quantities from one branch to another with full tracking.',
   'help.tour.transferStock.s1.title': 'Transfers card',
   'help.tour.transferStock.s1.body':
     'Transfers move stock between your branches — the source loses stock and the destination gains it on confirmation.',
   'help.tour.transferStock.s2.title': 'Open transfers',
-  'help.tour.transferStock.s2.body': 'Click the card to see existing transfers and create a new one.',
+  'help.tour.transferStock.s2.body':
+    'Click the card to see existing transfers and create a new one.',
   'help.tour.transferStock.s3.title': 'The transfer form',
   'help.tour.transferStock.s3.body':
     'Pick source and destination branches, add products and quantities. You cannot send more than the source branch holds.',
   'help.tour.transferStock.s4.title': 'Confirm the transfer',
   'help.tour.transferStock.s4.body':
     'Review and confirm. Both branches\u2019 stock levels update and the movement appears in each branch\u2019s history.',
-  'help.tour.transferStock.s4.tip': 'Transfers need at least two branches — add one under People & Branch first.',
+  'help.tour.transferStock.s4.tip':
+    'Transfers need at least two branches — add one under People & Branch first.',
   'help.tour.adjustStock.title': 'Adjust stock',
-  'help.tour.adjustStock.desc': 'Correct quantities after damage, loss, count errors or other adjustments.',
+  'help.tour.adjustStock.desc':
+    'Correct quantities after damage, loss, count errors or other adjustments.',
   'help.tour.adjustStock.s1.title': 'Adjustments card',
   'help.tour.adjustStock.s1.body':
     'Adjustments change stock without a delivery or sale — always with a recorded reason.',
@@ -4507,7 +4513,8 @@ export const en = {
   'help.tour.adjustStock.s4.title': 'Confirm the adjustment',
   'help.tour.adjustStock.s4.body':
     'Check the before/after quantities and confirm. The change is logged in Movements for audit.',
-  'help.tour.adjustStock.s3.tip': 'Prefer Stock Count for regular shelf checks — adjustments are for exceptions.',
+  'help.tour.adjustStock.s3.tip':
+    'Prefer Stock Count for regular shelf checks — adjustments are for exceptions.',
   'help.tour.stockCount.title': 'Perform a stock count',
   'help.tour.stockCount.desc': 'Count physical shelves and reconcile them against recorded stock.',
   'help.tour.stockCount.s1.title': 'Stock counts card',
@@ -4521,7 +4528,8 @@ export const en = {
   'help.tour.stockCount.s4.title': 'Review & post',
   'help.tour.stockCount.s4.body':
     'Review the differences and confirm. Confirming posts adjustments so system stock matches the shelf.',
-  'help.tour.stockCount.s4.tip': 'Count when the shop is quiet — sales during a count can cause small differences.',
+  'help.tour.stockCount.s4.tip':
+    'Count when the shop is quiet — sales during a count can cause small differences.',
   'help.tour.stockMovements.title': 'View stock movements',
   'help.tour.stockMovements.desc': 'The audit trail of every stock change in your business.',
   'help.tour.stockMovements.s1.title': 'Movements card',
@@ -4535,7 +4543,8 @@ export const en = {
   'help.tour.stockMovements.s4.title': 'Reading a movement',
   'help.tour.stockMovements.s4.body':
     'Each row shows what changed, by how much, why, and who recorded it. Use it to answer "where did this stock go?"',
-  'help.tour.stockMovements.s4.tip': 'If stock looks wrong, check Movements first — the cause is almost always there.',
+  'help.tour.stockMovements.s4.tip':
+    'If stock looks wrong, check Movements first — the cause is almost always there.',
 
   // -- Walkthroughs: Money management -------------------------------------------
   'help.tour.recordExpense.title': 'Record an expense',
@@ -4544,39 +4553,46 @@ export const en = {
   'help.tour.recordExpense.s1.body':
     'Money Management tracks expenses, supplier payments, cash movements and financial records.',
   'help.tour.recordExpense.s2.title': 'Expenses card',
-  'help.tour.recordExpense.s2.body': 'Use this for everyday business costs that are not stock purchases.',
+  'help.tour.recordExpense.s2.body':
+    'Use this for everyday business costs that are not stock purchases.',
   'help.tour.recordExpense.s3.title': 'The expense form',
   'help.tour.recordExpense.s3.body':
     'Enter the amount, category, date, branch and a description. Attach a receipt photo if you have one, then save.',
   'help.tour.uploadReceipt.title': 'Upload an expense receipt',
   'help.tour.uploadReceipt.desc': 'Attach photo proof to an expense for clean records.',
   'help.tour.uploadReceipt.s1.title': 'Open expenses',
-  'help.tour.uploadReceipt.s1.body': 'Receipts attach to expense records — open the Expenses workspace first.',
+  'help.tour.uploadReceipt.s1.body':
+    'Receipts attach to expense records — open the Expenses workspace first.',
   'help.tour.uploadReceipt.s2.title': 'The expense form',
   'help.tour.uploadReceipt.s2.body':
     'Fill in the expense details, then use the receipt field to attach a photo or file.',
   'help.tour.uploadReceipt.s3.title': 'Attach the receipt',
   'help.tour.uploadReceipt.s3.body':
     'Take a photo or pick an image file (JPG/PNG). A clear photo of the receipt helps at audit time.',
-  'help.tour.uploadReceipt.s3.tip': 'Receipts are optional but strongly recommended for anything over a small amount.',
+  'help.tour.uploadReceipt.s3.tip':
+    'Receipts are optional but strongly recommended for anything over a small amount.',
   'help.tour.supplierPayment.title': 'Record a supplier payment',
-  'help.tour.supplierPayment.desc': 'Pay money you owe a supplier and reduce their outstanding balance.',
+  'help.tour.supplierPayment.desc':
+    'Pay money you owe a supplier and reduce their outstanding balance.',
   'help.tour.supplierPayment.s1.title': 'Supplier payments',
   'help.tour.supplierPayment.s1.body':
     'Supplier payments settle what you owe for stock purchases. Each payment reduces the supplier\u2019s balance.',
   'help.tour.supplierPayment.s2.title': 'Open payments',
-  'help.tour.supplierPayment.s2.body': 'Click the card to see supplier balances and record payments.',
+  'help.tour.supplierPayment.s2.body':
+    'Click the card to see supplier balances and record payments.',
   'help.tour.supplierPayment.s3.title': 'The payment form',
   'help.tour.supplierPayment.s3.body':
     'Pick the supplier, enter the amount paid, the date and payment method, then save.',
   'help.tour.partialPayment.title': 'Record a partial payment',
   'help.tour.partialPayment.desc': 'Pay part of what you owe — the rest stays as balance.',
   'help.tour.partialPayment.s1.title': 'Supplier payments',
-  'help.tour.partialPayment.s1.body': 'Partial payments are normal — suppliers often accept installments.',
+  'help.tour.partialPayment.s1.body':
+    'Partial payments are normal — suppliers often accept installments.',
   'help.tour.partialPayment.s2.title': 'Enter the part-payment',
   'help.tour.partialPayment.s2.body':
     'Enter only the amount you are paying now — not the full balance. The remaining amount stays outstanding.',
-  'help.tour.partialPayment.s2.tip': 'You can make several partial payments — each one reduces the balance.',
+  'help.tour.partialPayment.s2.tip':
+    'You can make several partial payments — each one reduces the balance.',
   'help.tour.partialPayment.s3.title': 'Remaining balance',
   'help.tour.partialPayment.s3.body':
     'After saving, the supplier\u2019s outstanding balance updates automatically. Check it any time in Supplier Payments.',
@@ -4602,17 +4618,20 @@ export const en = {
   'help.tour.addEmployee.s3.title': 'Employee details',
   'help.tour.addEmployee.s3.body':
     'Enter name, role (manager, cashier or seller), branch and contact details. Sellers are records only — they never log in.',
-  'help.tour.addEmployee.s3.tip': 'For staff who need to log in, use Roles & Access to send an invite instead.',
+  'help.tour.addEmployee.s3.tip':
+    'For staff who need to log in, use Roles & Access to send an invite instead.',
   'help.tour.addBranch.title': 'Add a branch',
   'help.tour.addBranch.desc': 'Create another shop location under the same business.',
   'help.tour.addBranch.s1.title': 'People & Branch',
-  'help.tour.addBranch.s1.body': 'Branches are your physical locations — each keeps its own stock and sales.',
+  'help.tour.addBranch.s1.body':
+    'Branches are your physical locations — each keeps its own stock and sales.',
   'help.tour.addBranch.s2.title': 'Open the form',
   'help.tour.addBranch.s2.body': 'Click the card button to open the branch form.',
   'help.tour.addBranch.s3.title': 'Branch details',
   'help.tour.addBranch.s3.body':
     'Enter the branch name, address and contact details. Your plan limits how many branches you can create.',
-  'help.tour.addBranch.s3.tip': 'Stock starts empty — use Receiving or a stock transfer to load it.',
+  'help.tour.addBranch.s3.tip':
+    'Stock starts empty — use Receiving or a stock transfer to load it.',
   'help.tour.inviteManager.title': 'Invite a Manager',
   'help.tour.inviteManager.desc': 'Give a manager their own login with branch-scoped access.',
   'help.tour.inviteManager.s1.title': 'Roles & Access',
@@ -4623,15 +4642,18 @@ export const en = {
   'help.tour.inviteManager.s3.title': 'Send the invite',
   'help.tour.inviteManager.s3.body':
     'Enter their email, choose Manager, select the branches they can access and send. They get a link to set their password.',
-  'help.tour.inviteManager.s3.tip': 'Managers see only the branches you assign — not necessarily all of them.',
+  'help.tour.inviteManager.s3.tip':
+    'Managers see only the branches you assign — not necessarily all of them.',
   'help.tour.inviteCashier.title': 'Invite a Cashier',
   'help.tour.inviteCashier.desc': 'Give a cashier POS access limited to their branch.',
   'help.tour.inviteCashier.s1.title': 'Roles & Access',
-  'help.tour.inviteCashier.s1.body': 'Cashiers get a focused login: the POS workspace for their assigned branches.',
+  'help.tour.inviteCashier.s1.body':
+    'Cashiers get a focused login: the POS workspace for their assigned branches.',
   'help.tour.inviteCashier.s2.title': 'Send the invite',
   'help.tour.inviteCashier.s2.body':
     'Enter their email, choose Cashier, pick the branch(es) and send the invitation.',
-  'help.tour.inviteCashier.s2.tip': 'Cashiers cannot see costs, profits or admin settings — only selling tools.',
+  'help.tour.inviteCashier.s2.tip':
+    'Cashiers cannot see costs, profits or admin settings — only selling tools.',
   'help.tour.assignAccess.title': 'Assign branch access',
   'help.tour.assignAccess.desc': 'Control which branches each manager or cashier can work in.',
   'help.tour.assignAccess.s1.title': 'Roles & Access',
@@ -4640,7 +4662,8 @@ export const en = {
   'help.tour.assignAccess.s2.title': 'Edit access',
   'help.tour.assignAccess.s2.body':
     'Open a person\u2019s access settings and tick the branches they may use. Untick to revoke.',
-  'help.tour.assignAccess.s2.tip': 'A manager with no branches assigned sees nothing — always assign at least one.',
+  'help.tour.assignAccess.s2.tip':
+    'A manager with no branches assigned sees nothing — always assign at least one.',
 
   // -- Walkthroughs: POS & sales -------------------------------------------------
   'help.tour.posOpen.title': 'Open the POS',
@@ -4669,7 +4692,8 @@ export const en = {
   'help.tour.posSearchCart.s4.body':
     'Use +/− on each line to change quantities. Stock limits are enforced — you cannot sell what you do not have.',
   'help.tour.posCheckout.title': 'Complete a sale',
-  'help.tour.posCheckout.desc': 'Charge the cart and take payment — you always confirm the final step.',
+  'help.tour.posCheckout.desc':
+    'Charge the cart and take payment — you always confirm the final step.',
   'help.tour.posCheckout.s1.title': 'Charge button',
   'help.tour.posCheckout.s1.body':
     'When the cart looks right, press Charge to open the payment dialog.',
@@ -4698,7 +4722,8 @@ export const en = {
   'help.tour.posOffline.s2.title': 'Pending syncs',
   'help.tour.posOffline.s2.body':
     'Sales made offline are stored on the device and shown as pending. They upload automatically when the connection returns.',
-  'help.tour.posOffline.s2.tip': 'Do not clear the browser data while sales are pending — they would be lost.',
+  'help.tour.posOffline.s2.tip':
+    'Do not clear the browser data while sales are pending — they would be lost.',
   'help.tour.posOffline.s3.title': 'Sync control',
   'help.tour.posOffline.s3.body':
     'Use this to check or trigger synchronization. If pending sales stay stuck, check your connection and try again.',
@@ -4718,7 +4743,8 @@ export const en = {
   'help.tour.reportsOverview.s4.title': 'Financial & AI',
   'help.tour.reportsOverview.s4.body':
     'Financial reports combine sales, expenses and supplier payments into profit pictures. AI cards (plan-gated) add forecasts and insights.',
-  'help.tour.reportsOverview.s4.tip': 'Cards you cannot use are hidden — missing cards usually mean plan limits, not bugs.',
+  'help.tour.reportsOverview.s4.tip':
+    'Cards you cannot use are hidden — missing cards usually mean plan limits, not bugs.',
   'help.tour.reportsSales.title': 'Read the sales report',
   'help.tour.reportsSales.desc': 'Filter and interpret your sales performance.',
   'help.tour.reportsSales.s1.title': 'Open sales reports',
@@ -4729,15 +4755,18 @@ export const en = {
   'help.tour.reportsSales.s3.title': 'Reading the results',
   'help.tour.reportsSales.s3.body':
     'Totals, charts and tables update as you filter. Export or compare periods to spot what changed.',
-  'help.tour.reportsSales.s3.tip': 'Empty results usually mean no sales in the selected range — widen the dates.',
+  'help.tour.reportsSales.s3.tip':
+    'Empty results usually mean no sales in the selected range — widen the dates.',
   'help.tour.reportsInventory.title': 'Read the inventory report',
   'help.tour.reportsInventory.desc': 'Stock valuation, levels and movement across branches.',
   'help.tour.reportsInventory.s1.title': 'Open inventory reports',
-  'help.tour.reportsInventory.s1.body': 'Click the inventory card to see stock health across the business.',
+  'help.tour.reportsInventory.s1.body':
+    'Click the inventory card to see stock health across the business.',
   'help.tour.reportsInventory.s2.title': 'Stock insights',
   'help.tour.reportsInventory.s2.body':
     'Valuation, slow movers, low-stock items and movement summaries help you decide what to reorder.',
-  'help.tour.reportsInventory.s2.tip': 'Pair this with Stock Operations to act on what the report shows.',
+  'help.tour.reportsInventory.s2.tip':
+    'Pair this with Stock Operations to act on what the report shows.',
   'help.tour.reportsFinancial.title': 'Read the financial report',
   'help.tour.reportsFinancial.desc': 'Profit, expenses and cash position in one view.',
   'help.tour.reportsFinancial.s1.title': 'Open financial reports',
@@ -4745,18 +4774,21 @@ export const en = {
   'help.tour.reportsFinancial.s2.title': 'Profit picture',
   'help.tour.reportsFinancial.s2.body':
     'Revenue minus costs (stock, expenses, salaries where tracked) shows whether the business is actually earning.',
-  'help.tour.reportsFinancial.s2.tip': 'Accurate expenses and supplier payments make this report trustworthy.',
+  'help.tour.reportsFinancial.s2.tip':
+    'Accurate expenses and supplier payments make this report trustworthy.',
   'help.tour.aiInsights.s2.title': 'The insights viewer',
   'help.tour.aiInsights.s2.body':
     'Insights are suggestions computed from your real data. Review them, then decide — nothing changes automatically.',
   'help.tour.aiForecast.title': 'Read demand forecasts',
   'help.tour.aiForecast.desc': 'Predicted product demand to guide restocking.',
   'help.tour.aiForecast.s1.title': 'Open AI insights',
-  'help.tour.aiForecast.s1.body': 'Demand forecasts live inside the AI insights area — open the AI card.',
+  'help.tour.aiForecast.s1.body':
+    'Demand forecasts live inside the AI insights area — open the AI card.',
   'help.tour.aiForecast.s2.title': 'The forecast view',
   'help.tour.aiForecast.s2.body':
     'Forecasts estimate near-future unit demand per product from your sales history. Use them to decide reorder quantities — they are estimates, not guarantees.',
-  'help.tour.aiForecast.s2.tip': 'Forecasts need sales history — new products show "not enough data" until they sell.',
+  'help.tour.aiForecast.s2.tip':
+    'Forecasts need sales history — new products show "not enough data" until they sell.',
 
   // -- Tutorials: Getting started ----------------------------------------------
   'help.tut.dashboard.title': 'Understanding the dashboard',
@@ -4783,9 +4815,12 @@ export const en = {
     'Use the quick actions or sidebar to jump into POS, stock operations or reports.',
   'help.tut.dashboard.example':
     'A grocery owner opens the dashboard at 8am, sees two low-stock alerts for rice and oil, and opens Stock Operations to receive the morning delivery.',
-  'help.tut.dashboard.n1': 'Numbers refresh for the active branch only — switch branches to compare.',
-  'help.tut.dashboard.n2': 'The dashboard never changes data; it only summarizes what other modules recorded.',
-  'help.tut.dashboard.m1': 'Assuming dashboard totals cover all branches — they cover the selected one.',
+  'help.tut.dashboard.n1':
+    'Numbers refresh for the active branch only — switch branches to compare.',
+  'help.tut.dashboard.n2':
+    'The dashboard never changes data; it only summarizes what other modules recorded.',
+  'help.tut.dashboard.m1':
+    'Assuming dashboard totals cover all branches — they cover the selected one.',
   'help.tut.switching.title': 'Switching businesses and branches',
   'help.tut.switching.summary': 'Move between locations and companies safely.',
   'help.tut.switching.intro':
@@ -4794,10 +4829,10 @@ export const en = {
     'It lets you pick the active business and branch. Stock, sales, employees and reports all follow the selected context.',
   'help.tut.switching.when':
     'Use it when closing one branch\u2019s till and opening another\u2019s, or when checking a second business you own.',
-  'help.tut.switching.pre1': 'Membership in at least one business; multiple branches for the full experience.',
+  'help.tut.switching.pre1':
+    'Membership in at least one business; multiple branches for the full experience.',
   'help.tut.switching.s1.t': 'Open the switcher',
-  'help.tut.switching.s1.b':
-    'Click the business/branch pill in the top bar to see your options.',
+  'help.tut.switching.s1.b': 'Click the business/branch pill in the top bar to see your options.',
   'help.tut.switching.s2.t': 'Choose business, then branch',
   'help.tut.switching.s2.b':
     'Pick the business first, then the branch inside it. The whole workspace reloads for the new context.',
@@ -4832,7 +4867,8 @@ export const en = {
   'help.tut.roles.example':
     'A pharmacy hires two cashiers for the counter and one manager for stock. The owner invites all three with Cashier or Manager roles.',
   'help.tut.roles.n1': 'Permissions combine role + assigned branches + plan features.',
-  'help.tut.roles.m1': 'Inviting a cashier as manager "just in case" — they will see costs and reports they should not.',
+  'help.tut.roles.m1':
+    'Inviting a cashier as manager "just in case" — they will see costs and reports they should not.',
 
   // -- Tutorials: Products & inventory ------------------------------------------
   'help.tut.products.title': 'Managing your product catalog',
@@ -4859,9 +4895,12 @@ export const en = {
     'Save the product, then find it in the catalog viewer and — if relevant — receive stock for it.',
   'help.tut.products.example':
     'A fashion shop adds "Cotton T-Shirt" as product type Apparel, category Tops, with variants for size and color.',
-  'help.tut.products.n1': 'Creating a product does not add stock — use Receiving or Opening stock afterwards.',
-  'help.tut.products.n2': 'SKU is optional; leave blank and the system manages identifiers for you.',
-  'help.tut.products.m1': 'Expecting stock to appear after creating a product — it starts at zero until received.',
+  'help.tut.products.n1':
+    'Creating a product does not add stock — use Receiving or Opening stock afterwards.',
+  'help.tut.products.n2':
+    'SKU is optional; leave blank and the system manages identifiers for you.',
+  'help.tut.products.m1':
+    'Expecting stock to appear after creating a product — it starts at zero until received.',
   'help.tut.products.m2': 'Wrong product type — it hides or shows the wrong attribute fields.',
   'help.tut.categories.title': 'Organizing with categories',
   'help.tut.categories.summary': 'Group products so browsing, filtering and reports stay clean.',
@@ -4876,7 +4915,8 @@ export const en = {
   'help.tut.categories.s1.b':
     'Products & Inventory → Categories card opens the manager with the full list.',
   'help.tut.categories.s2.t': 'Create categories',
-  'help.tut.categories.s2.b': 'Press Add, type a clear name (e.g. "Hot Drinks", "Men\u2019s Shoes") and save.',
+  'help.tut.categories.s2.b':
+    'Press Add, type a clear name (e.g. "Hot Drinks", "Men\u2019s Shoes") and save.',
   'help.tut.categories.s3.t': 'Assign products',
   'help.tut.categories.s3.b':
     'Set the category when creating or editing each product. One product belongs to one category.',
@@ -4907,8 +4947,10 @@ export const en = {
     'Fix flagged rows (or import the valid ones) and confirm. Products appear in the catalog immediately.',
   'help.tut.import.example':
     'A grocery store exports its 300-item list to the template, fixes three rows with bad prices, and imports the rest in one go.',
-  'help.tut.import.n1': 'Import creates products only — it does not set stock. Receive stock afterwards.',
-  'help.tut.import.n2': 'Re-importing the same file can create duplicates — check the catalog first.',
+  'help.tut.import.n1':
+    'Import creates products only — it does not set stock. Receive stock afterwards.',
+  'help.tut.import.n2':
+    'Re-importing the same file can create duplicates — check the catalog first.',
   'help.tut.import.m1': 'Editing the template\u2019s headers — column names must match exactly.',
   'help.tut.variants.title': 'Product variants explained',
   'help.tut.variants.summary': 'Sell one product in many sizes, colors or shades.',
@@ -4918,7 +4960,8 @@ export const en = {
     'Variants give each combination its own SKU-level stock, price and barcode while sharing one product name and category.',
   'help.tut.variants.when':
     'For apparel, cosmetics shades, pharmacy pack sizes — anything sold in multiple options.',
-  'help.tut.variants.pre1': 'catalog.manage permission and a product type that supports attributes.',
+  'help.tut.variants.pre1':
+    'catalog.manage permission and a product type that supports attributes.',
   'help.tut.variants.s1.t': 'Pick attributes',
   'help.tut.variants.s1.b':
     'On the product form, choose the attributes that define options (size, color, shade, volume…).',
@@ -4934,7 +4977,8 @@ export const en = {
   'help.tut.variants.example':
     'A cosmetics shop sells "Lipstick" in 6 shades. Each shade is a variant with its own stock — running out of Red does not stop sales of Pink.',
   'help.tut.variants.n1': 'Variants multiply stock records — keep attribute lists realistic.',
-  'help.tut.variants.m1': 'Creating separate products for each size instead of variants — reports and POS get messy.',
+  'help.tut.variants.m1':
+    'Creating separate products for each size instead of variants — reports and POS get messy.',
 
   // -- Tutorials: Stock operations ----------------------------------------------
   'help.tut.stockOps.title': 'Stock Operations overview',
@@ -4945,7 +4989,8 @@ export const en = {
     'Receiving, transfers, adjustments, stock counts and the movement log — each writes a permanent record.',
   'help.tut.stockOps.when':
     'Daily receiving, weekly counts, inter-branch transfers, and whenever numbers look wrong.',
-  'help.tut.stockOps.pre1': 'inventory permissions for your role; at least one branch with products.',
+  'help.tut.stockOps.pre1':
+    'inventory permissions for your role; at least one branch with products.',
   'help.tut.stockOps.s1.t': 'Open Stock Operations',
   'help.tut.stockOps.s1.b':
     'Products & Inventory → Stock Operations shows cards for each operation type.',
@@ -4958,7 +5003,8 @@ export const en = {
   'help.tut.stockOps.example':
     'A pharmacy receives a delivery Monday (Receiving), transfers surplus to the branch branch Wednesday (Transfers), and counts shelves Friday (Stock Count).',
   'help.tut.stockOps.n1': 'Stock is per branch — always confirm which branch a form is posting to.',
-  'help.tut.stockOps.m1': 'Using Adjustments to hide shrinkage — counts and reasons keep records honest.',
+  'help.tut.stockOps.m1':
+    'Using Adjustments to hide shrinkage — counts and reasons keep records honest.',
   'help.tut.receiving.title': 'Receiving stock',
   'help.tut.receiving.summary': 'Add delivered goods to inventory correctly.',
   'help.tut.receiving.intro':
@@ -4981,7 +5027,8 @@ export const en = {
     'Review the lines and confirm. Stock updates immediately and the receipt appears in Movements.',
   'help.tut.receiving.example':
     'A grocery store receives 50 crates of cooking oil: branch "Main", product "Cooking Oil 5L", qty 50, note "Invoice INV-204".',
-  'help.tut.receiving.n1': 'Receive what arrived, not what was ordered — discrepancies belong in adjustments.',
+  'help.tut.receiving.n1':
+    'Receive what arrived, not what was ordered — discrepancies belong in adjustments.',
   'help.tut.receiving.n2': 'Pharmacy batches need expiry dates — expired stock cannot be sold.',
   'help.tut.receiving.m1': 'Receiving the ordered quantity instead of the delivered quantity.',
   'help.tut.openingStock.title': 'Recording opening stock',
@@ -5003,7 +5050,8 @@ export const en = {
     'Check Movements afterwards — the opening entries should be the only unexplained stock jumps.',
   'help.tut.openingStock.example':
     'A new fashion store counts 120 items across 40 products and posts them as opening stock for the Main branch.',
-  'help.tut.openingStock.n1': 'Do it before your first sale — sales against zero stock will be blocked.',
+  'help.tut.openingStock.n1':
+    'Do it before your first sale — sales against zero stock will be blocked.',
   'help.tut.transfers.title': 'Transferring stock between branches',
   'help.tut.transfers.summary': 'Move goods from one location to another with tracking.',
   'help.tut.transfers.intro':
@@ -5015,18 +5063,23 @@ export const en = {
   'help.tut.transfers.pre1': 'At least two branches and inventory permissions.',
   'help.tut.transfers.pre2': 'Enough stock at the source branch.',
   'help.tut.transfers.s1.t': 'Open Transfers',
-  'help.tut.transfers.s1.b': 'Stock Operations → Transfers lists past transfers and starts new ones.',
+  'help.tut.transfers.s1.b':
+    'Stock Operations → Transfers lists past transfers and starts new ones.',
   'help.tut.transfers.s2.t': 'Pick both branches',
-  'help.tut.transfers.s2.b': 'Choose the source (where stock leaves) and destination (where it arrives).',
+  'help.tut.transfers.s2.b':
+    'Choose the source (where stock leaves) and destination (where it arrives).',
   'help.tut.transfers.s3.t': 'Add lines',
-  'help.tut.transfers.s3.b': 'For each product, enter the quantity to move — capped by source stock.',
+  'help.tut.transfers.s3.b':
+    'For each product, enter the quantity to move — capped by source stock.',
   'help.tut.transfers.s4.t': 'Confirm',
   'help.tut.transfers.s4.b':
     'Confirm to post both sides. Each branch\u2019s Movements shows its half of the transfer.',
   'help.tut.transfers.example':
     'Main Store has 80 units of a soft drink; the Airport branch needs 30. A transfer of 30 updates both branches instantly.',
-  'help.tut.transfers.n1': 'Transfers do not create purchase costs — they only move existing stock.',
-  'help.tut.transfers.m1': 'Transferring more than the source holds — the form blocks it, but check stock first anyway.',
+  'help.tut.transfers.n1':
+    'Transfers do not create purchase costs — they only move existing stock.',
+  'help.tut.transfers.m1':
+    'Transferring more than the source holds — the form blocks it, but check stock first anyway.',
   'help.tut.adjustments.title': 'Adjusting stock',
   'help.tut.adjustments.summary': 'Correct quantities with a recorded reason.',
   'help.tut.adjustments.intro':
@@ -5046,7 +5099,8 @@ export const en = {
     'Confirm, then check Movements to see the before/after and your reason.',
   'help.tut.adjustments.example':
     'Three bottles of shampoo break in the stockroom — an adjustment of −3 with reason "Damage" keeps stock and reports accurate.',
-  'help.tut.adjustments.n1': 'Every adjustment needs a reason — that is what keeps shrinkage visible.',
+  'help.tut.adjustments.n1':
+    'Every adjustment needs a reason — that is what keeps shrinkage visible.',
   'help.tut.adjustments.m1': 'Using adjustments to hide losses instead of recording them honestly.',
   'help.tut.counts.title': 'Running a stock count',
   'help.tut.counts.summary': 'Reconcile physical shelves with system stock.',
@@ -5056,7 +5110,8 @@ export const en = {
     'A guided count per branch that produces adjustment entries for every difference found.',
   'help.tut.counts.when':
     'Weekly for fast-moving goods, monthly for the full catalog — and always after suspicious stock drops.',
-  'help.tut.counts.pre1': 'inventory.physical permission and a quiet moment (few sales during the count).',
+  'help.tut.counts.pre1':
+    'inventory.physical permission and a quiet moment (few sales during the count).',
   'help.tut.counts.s1.t': 'Start a count',
   'help.tut.counts.s1.b': 'Stock Operations → Stock Counts → New count; pick the branch and scope.',
   'help.tut.counts.s2.t': 'Enter counted quantities',
@@ -5070,14 +5125,14 @@ export const en = {
     'Confirm to apply differences as adjustments. Movements records the whole count for audit.',
   'help.tut.counts.example':
     'A boutique counts all 200 SKUs on Sunday evening; 7 differences post as adjustments, mostly small miscounts.',
-  'help.tut.counts.n1': 'Count the whole branch or a category — partial counts are fine, just be consistent.',
+  'help.tut.counts.n1':
+    'Count the whole branch or a category — partial counts are fine, just be consistent.',
   'help.tut.counts.m1': 'Posting a count while staff keep selling — differences will be noisy.',
   'help.tut.movements.title': 'Reading stock movements',
   'help.tut.movements.summary': 'The complete history of every stock change.',
   'help.tut.movements.intro':
     'Movements is your stock audit log — every receipt, sale, transfer, adjustment and count, with who, what, when and why.',
-  'help.tut.movements.what':
-    'A filterable ledger of stock transactions per branch and product.',
+  'help.tut.movements.what': 'A filterable ledger of stock transactions per branch and product.',
   'help.tut.movements.when':
     'Investigating discrepancies, answering "who moved this?", or reconciling month-end stock.',
   'help.tut.movements.pre1': 'Any role with stock visibility.',
@@ -5091,7 +5146,8 @@ export const en = {
     'Each entry shows quantity change, resulting balance, reason and the user who recorded it.',
   'help.tut.movements.example':
     'Stock of "Rice 25kg" drops unexpectedly — Movements shows a transfer to the branch branch two days ago.',
-  'help.tut.movements.n1': 'Sales also appear here — a drop with no manual entry usually means POS sales.',
+  'help.tut.movements.n1':
+    'Sales also appear here — a drop with no manual entry usually means POS sales.',
 
   // -- Tutorials: Money management ----------------------------------------------
   'help.tut.money.title': 'Money Management overview',
@@ -5113,8 +5169,10 @@ export const en = {
     'The Records view combines everything for review and feeds financial reports.',
   'help.tut.money.example':
     'A restaurant records daily expenses (vegetables, gas), pays the fish supplier weekly, and logs owner cash withdrawals.',
-  'help.tut.money.n1': 'Unrecorded expenses make profit reports look better than reality — record everything.',
-  'help.tut.money.m1': 'Recording supplier payments as expenses — use Supplier Payments so balances stay correct.',
+  'help.tut.money.n1':
+    'Unrecorded expenses make profit reports look better than reality — record everything.',
+  'help.tut.money.m1':
+    'Recording supplier payments as expenses — use Supplier Payments so balances stay correct.',
   'help.tut.suppliers.title': 'Supplier payments and balances',
   'help.tut.suppliers.summary': 'Pay what you owe suppliers, fully or partially.',
   'help.tut.suppliers.intro':
@@ -5137,8 +5195,10 @@ export const en = {
     'Past payments stay listed per supplier — useful at reconciliation or tax time.',
   'help.tut.suppliers.example':
     'A pharmacy owes Birr 12,000 for stock; it pays 5,000 today and 7,000 next week — two partial payments, balance reaches zero.',
-  'help.tut.suppliers.n1': 'Balances reflect recorded purchases — if a delivery was never recorded, the debt is invisible.',
-  'help.tut.suppliers.m1': 'Paying the full invoice amount when you only paid part — always enter what actually left your pocket.',
+  'help.tut.suppliers.n1':
+    'Balances reflect recorded purchases — if a delivery was never recorded, the debt is invisible.',
+  'help.tut.suppliers.m1':
+    'Paying the full invoice amount when you only paid part — always enter what actually left your pocket.',
 
   // -- Tutorials: People & branch ----------------------------------------------
   'help.tut.branches.title': 'Managing branches',
@@ -5161,7 +5221,8 @@ export const en = {
   'help.tut.branches.example':
     'A retailer opens "Bole Branch": creates the branch, receives opening stock, invites a cashier assigned only to it.',
   'help.tut.branches.n1': 'Branch count is plan-limited — check Subscription before adding many.',
-  'help.tut.branches.m1': 'Selling at a branch with zero stock — load it first via Receiving or transfer.',
+  'help.tut.branches.m1':
+    'Selling at a branch with zero stock — load it first via Receiving or transfer.',
   'help.tut.employees.title': 'Managing employees',
   'help.tut.employees.summary': 'Staff records for managers, cashiers and sellers.',
   'help.tut.employees.intro':
@@ -5191,7 +5252,8 @@ export const en = {
     'An email invitation that lets the person set their own password and signs them into their role\u2019s workspace.',
   'help.tut.invitations.when':
     'Onboarding any staff member who needs to log in — never share your own password instead.',
-  'help.tut.invitations.pre1': 'Owner role, employees plan feature, and the person\u2019s email address.',
+  'help.tut.invitations.pre1':
+    'Owner role, employees plan feature, and the person\u2019s email address.',
   'help.tut.invitations.s1.t': 'Open Roles & Access',
   'help.tut.invitations.s1.b': 'People & Branch Management → Roles & Access card.',
   'help.tut.invitations.s2.t': 'Start an invite',
@@ -5206,7 +5268,8 @@ export const en = {
     'A boutique owner invites a cashier for the weekend branch only: role Cashier, one branch checked, invite sent.',
   'help.tut.invitations.n1': 'Invites expire — resend rather than sharing credentials manually.',
   'help.tut.invitations.n2': 'Branch access can be changed later without re-inviting.',
-  'help.tut.invitations.m1': 'Inviting everyone as manager — cashiers get a smaller, safer workspace.',
+  'help.tut.invitations.m1':
+    'Inviting everyone as manager — cashiers get a smaller, safer workspace.',
 
   // -- Tutorials: POS & sales ----------------------------------------------------
   'help.tut.pos.title': 'Using the POS',
@@ -5215,8 +5278,7 @@ export const en = {
     'The POS is where selling happens — fast product search, a simple cart, and checkout that works even when the internet drops.',
   'help.tut.pos.what':
     'A full-screen selling workspace: catalog grid, search, cart with quantities, payment dialog and receipt handling.',
-  'help.tut.pos.when':
-    'Every customer transaction — walk-ins, counter sales, market days.',
+  'help.tut.pos.when': 'Every customer transaction — walk-ins, counter sales, market days.',
   'help.tut.pos.pre1': 'pos.access permission and an open register with float.',
   'help.tut.pos.s1.t': 'Open POS & Sales',
   'help.tut.pos.s1.b': 'Sidebar → POS & Sales (pinned at the bottom) opens the till.',
@@ -5224,15 +5286,15 @@ export const en = {
   'help.tut.pos.s2.b':
     'Browse the catalog or search by name/SKU/barcode. Tap products to add them to the cart.',
   'help.tut.pos.s3.t': 'Build the cart',
-  'help.tut.pos.s3.b':
-    'Adjust quantities with +/−, remove lines, and watch the total update live.',
+  'help.tut.pos.s3.b': 'Adjust quantities with +/−, remove lines, and watch the total update live.',
   'help.tut.pos.s4.t': 'Charge and receipt',
   'help.tut.pos.s4.b':
     'Press Charge, take payment (cash or card), and offer print or digital receipt.',
   'help.tut.pos.example':
     'A customer buys bread, milk and eggs: cashier searches each item, adjusts quantities, charges Birr 120 cash, prints the receipt.',
   'help.tut.pos.n1': 'Out-of-stock items are disabled automatically — receive stock to sell them.',
-  'help.tut.pos.m1': 'Leaving the register closed overnight — open it with the correct float each shift.',
+  'help.tut.pos.m1':
+    'Leaving the register closed overnight — open it with the correct float each shift.',
   'help.tut.pos.m2': 'Forgetting to sync — pending offline sales upload when connectivity returns.',
   'help.tut.posCheckout.title': 'Completing a POS sale',
   'help.tut.posCheckout.summary': 'Payment methods, change and receipts at the till.',
@@ -5254,8 +5316,10 @@ export const en = {
     'Confirm to complete the sale, then print or share the receipt. The cart clears for the next customer.',
   'help.tut.posCheckout.example':
     'A customer pays Birr 500 for a Birr 437.50 basket — the cashier enters 500, the dialog shows 62.50 change.',
-  'help.tut.posCheckout.n1': 'Card payments record the method — reconcile them against your bank statement.',
-  'help.tut.posCheckout.m1': 'Rushing checkout — always confirm the tendered amount and change shown.',
+  'help.tut.posCheckout.n1':
+    'Card payments record the method — reconcile them against your bank statement.',
+  'help.tut.posCheckout.m1':
+    'Rushing checkout — always confirm the tendered amount and change shown.',
   'help.tut.posOffline.title': 'Selling offline and syncing',
   'help.tut.posOffline.summary': 'Keep trading when the internet is down.',
   'help.tut.posOffline.intro':
@@ -5276,7 +5340,8 @@ export const en = {
     'Check pending count returns to zero and the sales appear in Sales history.',
   'help.tut.posOffline.example':
     'A market-day stall loses signal for two hours: 40 sales queue offline, then all sync the moment Wi-Fi returns.',
-  'help.tut.posOffline.n1': 'Stock levels used offline may be slightly stale — sync first when possible.',
+  'help.tut.posOffline.n1':
+    'Stock levels used offline may be slightly stale — sync first when possible.',
   'help.tut.posOffline.n2': 'Never clear browser data with pending sales — the queue lives there.',
   'help.tut.posOffline.m1': 'Assuming offline sales are lost — they are queued, not dropped.',
 
@@ -5287,8 +5352,7 @@ export const en = {
     'Reports turn daily transactions into decisions — what sold, what is stuck, what earns, what to reorder.',
   'help.tut.reports.what':
     'Four report areas with filters and viewers: sales, inventory, financial and AI insights.',
-  'help.tut.reports.when':
-    'Daily check-ins for sales, weekly stock review, monthly profit review.',
+  'help.tut.reports.when': 'Daily check-ins for sales, weekly stock review, monthly profit review.',
   'help.tut.reports.pre1': 'reports permissions for your role and a plan that includes reports.',
   'help.tut.reports.s1.t': 'Open Reports',
   'help.tut.reports.s1.b': 'Sidebar → Reports & Intelligence shows the report cards.',
@@ -5300,8 +5364,10 @@ export const en = {
     'Set date range and branch, then read totals, charts and tables. Empty results usually mean no data in range.',
   'help.tut.reports.example':
     'An owner checks Monday sales, notices a slow-moving category, and uses the inventory report to plan a promotion.',
-  'help.tut.reports.n1': 'Reports respect your role — managers see branch data, owners see everything.',
-  'help.tut.reports.m1': 'Reading a narrow date range and thinking the business is slow — widen it first.',
+  'help.tut.reports.n1':
+    'Reports respect your role — managers see branch data, owners see everything.',
+  'help.tut.reports.m1':
+    'Reading a narrow date range and thinking the business is slow — widen it first.',
   'help.tut.reportsSales.title': 'Reading the sales report',
   'help.tut.reportsSales.summary': 'Revenue, transactions and product performance.',
   'help.tut.reportsSales.intro':
@@ -5324,7 +5390,8 @@ export const en = {
   'help.tut.reportsSales.example':
     'Weekend sales jump 30% — the owner extends Saturday staffing and reorders the best-selling bread earlier.',
   'help.tut.reportsSales.n1': 'Card vs cash splits show payment mix — useful for reconciliation.',
-  'help.tut.reportsSales.m1': 'Comparing this week to last without matching weekdays — weekends skew the picture.',
+  'help.tut.reportsSales.m1':
+    'Comparing this week to last without matching weekdays — weekends skew the picture.',
   'help.tut.reportsFinancial.title': 'Reading the financial report',
   'help.tut.reportsFinancial.summary': 'Revenue, costs and profit in one view.',
   'help.tut.reportsFinancial.intro':
@@ -5365,7 +5432,8 @@ export const en = {
     'Demand forecasts estimate units per product — combine with current stock to decide reorder quantities.',
   'help.tut.ai.example':
     'A grocery store sees a forecast spike for cooking oil before a holiday — it reorders early and avoids a shortage.',
-  'help.tut.ai.n1': 'Forecasts assume recent sales continue — promotions and seasons break the pattern.',
+  'help.tut.ai.n1':
+    'Forecasts assume recent sales continue — promotions and seasons break the pattern.',
   'help.tut.ai.n2': 'AI features are plan-gated; the card hides entirely on lower plans.',
   'help.tut.ai.m1': 'Treating a forecast as a guarantee — it is an estimate from history.',
 
@@ -5390,7 +5458,8 @@ export const en = {
   'help.tut.subscription.example':
     'A shop outgrows its branch limit — the owner upgrades to the next plan and adds the second branch the same day.',
   'help.tut.subscription.n1': 'Feature locks are plan limits, not bugs — check Subscription first.',
-  'help.tut.subscription.m1': 'Downgrading hides features but keeps your data — upgrade again to restore access.',
+  'help.tut.subscription.m1':
+    'Downgrading hides features but keeps your data — upgrade again to restore access.',
 
   // -- FAQs --------------------------------------------------------------------
   'help.faq.gsChecklist.q': 'What is the getting-started checklist?',
@@ -5500,19 +5569,25 @@ export const en = {
   'help.ts.login.c1': 'Incorrect email or password.',
   'help.ts.login.c2': 'Caps lock or keyboard layout changed the characters you typed.',
   'help.ts.login.c3': 'Your account was invited but you never finished setting a password.',
-  'help.ts.login.r1': 'Re-enter credentials carefully — email is not case-sensitive but the password is.',
-  'help.ts.login.r2': 'Use "Forgot password" on the login page to set a new one via the emailed link.',
-  'help.ts.login.r3': 'If you were invited, open the invitation email again and complete the setup link.',
+  'help.ts.login.r1':
+    'Re-enter credentials carefully — email is not case-sensitive but the password is.',
+  'help.ts.login.r2':
+    'Use "Forgot password" on the login page to set a new one via the emailed link.',
+  'help.ts.login.r3':
+    'If you were invited, open the invitation email again and complete the setup link.',
   'help.ts.login.esc':
     'Still locked out? Ask the business owner to resend your invitation, or contact support with the email you registered.',
   'help.ts.missingContext.title': 'Missing businesses or branches',
   'help.ts.missingContext.problem':
     'A business or branch you expect is not in the switcher, or the list looks empty.',
-  'help.ts.missingContext.c1': 'You are looking at the wrong business — the switcher shows one context at a time.',
+  'help.ts.missingContext.c1':
+    'You are looking at the wrong business — the switcher shows one context at a time.',
   'help.ts.missingContext.c2': 'Your membership does not include that business or branch.',
   'help.ts.missingContext.c3': 'The branch exists but was never created under this business.',
-  'help.ts.missingContext.r1': 'Open the context switcher and check the business list — you may need to pick another business first.',
-  'help.ts.missingContext.r2': 'Ask the owner to confirm your branch assignments in Roles & Access.',
+  'help.ts.missingContext.r1':
+    'Open the context switcher and check the business list — you may need to pick another business first.',
+  'help.ts.missingContext.r2':
+    'Ask the owner to confirm your branch assignments in Roles & Access.',
   'help.ts.missingContext.r3': 'Owners can add missing branches under People & Branch → Branches.',
   'help.ts.missingContext.esc':
     'If the business itself is missing, the owner may need to re-check memberships — contact support with your account email.',
@@ -5520,22 +5595,30 @@ export const en = {
   'help.ts.productErrors.problem':
     'Saving a product fails or shows validation errors you do not understand.',
   'help.ts.productErrors.c1': 'A required field is empty — name, category, product type or unit.',
-  'help.ts.productErrors.c2': 'A price or quantity contains invalid characters or a negative number.',
+  'help.ts.productErrors.c2':
+    'A price or quantity contains invalid characters or a negative number.',
   'help.ts.productErrors.c3': 'The product type does not support the attribute values entered.',
-  'help.ts.productErrors.r1': 'Scroll the form and fix every field marked with an error — required fields are labeled.',
-  'help.ts.productErrors.r2': 'Re-enter prices as plain numbers (e.g. 250.00) without currency symbols.',
-  'help.ts.productErrors.r3': 'Check the product type first — it controls which attribute fields appear.',
+  'help.ts.productErrors.r1':
+    'Scroll the form and fix every field marked with an error — required fields are labeled.',
+  'help.ts.productErrors.r2':
+    'Re-enter prices as plain numbers (e.g. 250.00) without currency symbols.',
+  'help.ts.productErrors.r3':
+    'Check the product type first — it controls which attribute fields appear.',
   'help.ts.productErrors.esc':
     'If the error persists with valid data, note the exact message and contact support — do not retry with different fake data.',
   'help.ts.importErrors.title': 'Import validation errors',
   'help.ts.importErrors.problem':
     'Your Excel/CSV import is rejected or many rows are flagged with errors.',
   'help.ts.importErrors.c1': 'Template headers were edited, renamed or reordered.',
-  'help.ts.importErrors.c2': 'Required columns are empty or values have the wrong format (prices, dates).',
+  'help.ts.importErrors.c2':
+    'Required columns are empty or values have the wrong format (prices, dates).',
   'help.ts.importErrors.c3': 'Category or attribute names in the file do not exist in the catalog.',
-  'help.ts.importErrors.r1': 'Re-download the official template and paste your data into it without changing headers.',
-  'help.ts.importErrors.r2': 'Fix the flagged rows shown after upload — the importer lists each problem per row.',
-  'help.ts.importErrors.r3': 'Create needed categories first, then re-import using their exact names.',
+  'help.ts.importErrors.r1':
+    'Re-download the official template and paste your data into it without changing headers.',
+  'help.ts.importErrors.r2':
+    'Fix the flagged rows shown after upload — the importer lists each problem per row.',
+  'help.ts.importErrors.r3':
+    'Create needed categories first, then re-import using their exact names.',
   'help.ts.importErrors.esc':
     'If whole columns keep failing, share a screenshot of the error list with support — do not bypass validation.',
   'help.ts.insufficientStock.title': 'Insufficient stock errors',
@@ -5543,10 +5626,13 @@ export const en = {
     'A sale, transfer or adjustment is blocked because there is not enough stock.',
   'help.ts.insufficientStock.c1': 'The product genuinely has zero or low stock at that branch.',
   'help.ts.insufficientStock.c2': 'Stock exists at another branch but not this one.',
-  'help.ts.insufficientStock.c3': 'Pending offline sales or an earlier transfer already reserved the units.',
-  'help.ts.insufficientStock.r1': 'Check the product\u2019s stock for the selected branch in the catalog or Movements.',
+  'help.ts.insufficientStock.c3':
+    'Pending offline sales or an earlier transfer already reserved the units.',
+  'help.ts.insufficientStock.r1':
+    'Check the product\u2019s stock for the selected branch in the catalog or Movements.',
   'help.ts.insufficientStock.r2': 'Receive a delivery or transfer stock from a branch that has it.',
-  'help.ts.insufficientStock.r3': 'Review Movements for unexplained deductions before adjusting stock.',
+  'help.ts.insufficientStock.r3':
+    'Review Movements for unexplained deductions before adjusting stock.',
   'help.ts.insufficientStock.esc':
     'If stock shows units that should be there, check Movements for the missing record — never force a sale through.',
   'help.ts.transferErrors.title': 'Stock transfer errors',
@@ -5555,9 +5641,12 @@ export const en = {
   'help.ts.transferErrors.c1': 'The source branch does not hold the requested quantity.',
   'help.ts.transferErrors.c2': 'Source and destination branches were swapped by mistake.',
   'help.ts.transferErrors.c3': 'The transfer was never confirmed — drafts do not move stock.',
-  'help.ts.transferErrors.r1': 'Verify source stock first; reduce quantities to what is actually available.',
-  'help.ts.transferErrors.r2': 'Double-check which branch is source and which is destination before confirming.',
-  'help.ts.transferErrors.r3': 'Open the transfer list and confirm the draft is actually submitted.',
+  'help.ts.transferErrors.r1':
+    'Verify source stock first; reduce quantities to what is actually available.',
+  'help.ts.transferErrors.r2':
+    'Double-check which branch is source and which is destination before confirming.',
+  'help.ts.transferErrors.r3':
+    'Open the transfer list and confirm the draft is actually submitted.',
   'help.ts.transferErrors.esc':
     'If a confirmed transfer is missing on one side, check Movements on both branches and contact support with the transfer reference.',
   'help.ts.receiptUpload.title': 'Receipt or photo upload fails',
@@ -5565,16 +5654,20 @@ export const en = {
     'Attaching an expense receipt or product image fails or the upload hangs.',
   'help.ts.receiptUpload.c1': 'The file is too large or in an unsupported format.',
   'help.ts.receiptUpload.c2': 'Your connection dropped during upload.',
-  'help.ts.receiptUpload.c3': 'The expense itself was not saved yet — receipts attach to saved records.',
+  'help.ts.receiptUpload.c3':
+    'The expense itself was not saved yet — receipts attach to saved records.',
   'help.ts.receiptUpload.r1': 'Use JPG or PNG under a few MB; compress phone photos if needed.',
-  'help.ts.receiptUpload.r2': 'Check your connection and retry — uploads resume on a stable connection.',
-  'help.ts.receiptUpload.r3': 'Save the expense first, then attach the receipt from its detail view.',
+  'help.ts.receiptUpload.r2':
+    'Check your connection and retry — uploads resume on a stable connection.',
+  'help.ts.receiptUpload.r3':
+    'Save the expense first, then attach the receipt from its detail view.',
   'help.ts.receiptUpload.esc':
     'If uploads keep failing on good connections, note the file type/size and contact support.',
   'help.ts.permissions.title': 'Permission or access problems',
   'help.ts.permissions.problem':
     'Menus, buttons or pages are missing for a staff member who should have access.',
-  'help.ts.permissions.c1': 'The person\u2019s role is smaller than needed (e.g. cashier needing manager tools).',
+  'help.ts.permissions.c1':
+    'The person\u2019s role is smaller than needed (e.g. cashier needing manager tools).',
   'help.ts.permissions.c2': 'Their branch access does not include the branch being viewed.',
   'help.ts.permissions.c3': 'The plan does not include the feature — access is role AND plan.',
   'help.ts.permissions.r1': 'Check their role in People & Branch → Employees.',
@@ -5600,8 +5693,10 @@ export const en = {
   'help.ts.subscriptionLimits.c2': 'The feature belongs to a higher plan tier.',
   'help.ts.subscriptionLimits.c3': 'A trial ended and limits tightened.',
   'help.ts.subscriptionLimits.r1': 'Open Subscription to see your limits and current usage.',
-  'help.ts.subscriptionLimits.r2': 'Upgrade the plan, or free space by archiving/removing unused items.',
-  'help.ts.subscriptionLimits.r3': 'If a limit looks wrong, check you are on the intended plan first.',
+  'help.ts.subscriptionLimits.r2':
+    'Upgrade the plan, or free space by archiving/removing unused items.',
+  'help.ts.subscriptionLimits.r3':
+    'If a limit looks wrong, check you are on the intended plan first.',
   'help.ts.subscriptionLimits.esc':
     'Limits are enforced consistently — contact support if a paid feature stays locked after payment confirms.',
   'help.ts.chapaPayment.title': 'Chapa payment problems',
@@ -5610,9 +5705,12 @@ export const en = {
   'help.ts.chapaPayment.c1': 'The payment was started but not completed on Chapa\u2019s page.',
   'help.ts.chapaPayment.c2': 'The return from Chapa did not reach the app (closed tab, network).',
   'help.ts.chapaPayment.c3': 'Payment confirmed but activation is delayed.',
-  'help.ts.chapaPayment.r1': 'Complete the payment fully on the Chapa page — closing early cancels it.',
-  'help.ts.chapaPayment.r2': 'Return to the app and check Subscription — status updates when payment confirms.',
-  'help.ts.chapaPayment.r3': 'Wait a few minutes; if still pending, contact support with the transaction reference.',
+  'help.ts.chapaPayment.r1':
+    'Complete the payment fully on the Chapa page — closing early cancels it.',
+  'help.ts.chapaPayment.r2':
+    'Return to the app and check Subscription — status updates when payment confirms.',
+  'help.ts.chapaPayment.r3':
+    'Wait a few minutes; if still pending, contact support with the transaction reference.',
   'help.ts.chapaPayment.esc':
     'Never pay twice for the same upgrade — check Subscription status first, then contact support with your reference if money left but plan did not change.',
   'help.ts.posOffline.title': 'POS offline and sync problems',
@@ -5621,20 +5719,24 @@ export const en = {
   'help.ts.posOffline.c1': 'The device genuinely has no internet connection.',
   'help.ts.posOffline.c2': 'Sales synced but reports show a delay — refresh after sync completes.',
   'help.ts.posOffline.c3': 'Browser data was cleared while sales were pending.',
-  'help.ts.posOffline.r1': 'Check Wi-Fi/cable, then watch the header — pending count drops as sales upload.',
-  'help.ts.posOffline.r2': 'Use the sync control in the POS header; refresh Sales history after it finishes.',
-  'help.ts.posOffline.r3': 'Pending sales cannot be recovered after data is cleared — warn staff not to clear browser data.',
+  'help.ts.posOffline.r1':
+    'Check Wi-Fi/cable, then watch the header — pending count drops as sales upload.',
+  'help.ts.posOffline.r2':
+    'Use the sync control in the POS header; refresh Sales history after it finishes.',
+  'help.ts.posOffline.r3':
+    'Pending sales cannot be recovered after data is cleared — warn staff not to clear browser data.',
   'help.ts.posOffline.esc':
     'If pending sales never sync on a good connection, note the count and contact support before closing the register.',
   'help.ts.reportsEmpty.title': 'Reports show missing data',
-  'help.ts.reportsEmpty.problem':
-    'A report is empty or numbers look lower than expected.',
+  'help.ts.reportsEmpty.problem': 'A report is empty or numbers look lower than expected.',
   'help.ts.reportsEmpty.c1': 'The date range or branch filter excludes the activity.',
   'help.ts.reportsEmpty.c2': 'Sales are still pending offline sync and have not reached reports.',
   'help.ts.reportsEmpty.c3': 'Your role limits which data the report shows.',
   'help.ts.reportsEmpty.r1': 'Widen the date range and confirm the branch filter.',
-  'help.ts.reportsEmpty.r2': 'Check POS pending syncs — synced sales appear in reports after upload.',
-  'help.ts.reportsEmpty.r3': 'Compare with what your role should see; owners see the fullest picture.',
+  'help.ts.reportsEmpty.r2':
+    'Check POS pending syncs — synced sales appear in reports after upload.',
+  'help.ts.reportsEmpty.r3':
+    'Compare with what your role should see; owners see the fullest picture.',
   'help.ts.reportsEmpty.esc':
     'If data is still missing after sync and correct filters, contact support with the report name and period.',
   'help.ts.aiForecast.title': 'AI forecast unavailable',
@@ -5649,14 +5751,17 @@ export const en = {
   'help.ts.aiForecast.esc':
     'Forecasts are statistical estimates — if a covered product still shows nothing, contact support with the product name.',
 
-
-  'help.tour.addProduct.s5.tip': 'You can always edit the product later — nothing is final until you save.',
-  'help.tour.posOpen.s2.tip': 'Each shift opens the register with a float — expected cash is float plus cash sales.',
-  'help.tour.posSearchCart.s4.tip': 'Quantities cannot exceed available stock — receive more stock to sell more.',
-  'help.tour.posCheckout.s3.tip': 'Walkthroughs never complete real sales — the final button is always yours to press.',
-  'help.tour.posReceipt.s3.tip': 'Offline sales show as pending until they sync — their receipts become final after upload.',
+  'help.tour.addProduct.s5.tip':
+    'You can always edit the product later — nothing is final until you save.',
+  'help.tour.posOpen.s2.tip':
+    'Each shift opens the register with a float — expected cash is float plus cash sales.',
+  'help.tour.posSearchCart.s4.tip':
+    'Quantities cannot exceed available stock — receive more stock to sell more.',
+  'help.tour.posCheckout.s3.tip':
+    'Walkthroughs never complete real sales — the final button is always yours to press.',
+  'help.tour.posReceipt.s3.tip':
+    'Offline sales show as pending until they sync — their receipts become final after upload.',
   'help.tut.invitations.pre2': 'A plan that includes the employees feature.',
-
 } as const;
 
 export type TranslationKey = keyof typeof en;

@@ -426,11 +426,7 @@ export function ProductImportPage({ embedded = false, onClose }: ProductImportPa
         </header>
       ) : null}
 
-      <ol
-        className="import-steps"
-        aria-label={t('import.steps.label')}
-        data-tour="import-steps"
-      >
+      <ol className="import-steps" aria-label={t('import.steps.label')} data-tour="import-steps">
         {(['upload', 'mapping', 'validation', 'preview', 'importing'] as const).map((s, i) => (
           <li
             key={s}

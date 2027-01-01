@@ -26,13 +26,7 @@ import {
   type PlatformSubscriptionDetail,
   type PlatformSubscriptionRow,
 } from '../api/platform-admin.service';
-import {
-  PaDetailGrid,
-  PaDetailItem,
-  PaPager,
-  ViewerDialog,
-  statusTone,
-} from './platform-ui';
+import { PaDetailGrid, PaDetailItem, PaPager, ViewerDialog, statusTone } from './platform-ui';
 import '../platform-admin.css';
 
 const PAGE_SIZE = 15;
@@ -260,10 +254,7 @@ export function SubscriptionDetailDialog({
               {detail.pendingPlan ? (
                 <PaDetailItem label={t('platform.subs.pendingPlan')}>
                   {detail.pendingPlan.name} (
-                  {detail.pendingPlanEffectiveAt
-                    ? formatDate(detail.pendingPlanEffectiveAt)
-                    : '—'}
-                  )
+                  {detail.pendingPlanEffectiveAt ? formatDate(detail.pendingPlanEffectiveAt) : '—'})
                 </PaDetailItem>
               ) : null}
               <PaDetailItem label={t('platform.subscriptions.col.periodStart')}>
@@ -308,7 +299,9 @@ export function SubscriptionDetailDialog({
                   {detail.plan.features.map((f) => (
                     <TR key={f.featureKey}>
                       <TD>{f.featureKey}</TD>
-                      <TD>{f.isUnlimited ? t('platform.plans.unlimited') : (f.limitValue ?? '—')}</TD>
+                      <TD>
+                        {f.isUnlimited ? t('platform.plans.unlimited') : (f.limitValue ?? '—')}
+                      </TD>
                       <TD>{f.unit ?? '—'}</TD>
                     </TR>
                   ))}
@@ -318,7 +311,9 @@ export function SubscriptionDetailDialog({
           </section>
 
           <section className="ui-card pa-detail-section">
-            <h3>{t('platform.subs.history')} ({detail.history.length})</h3>
+            <h3>
+              {t('platform.subs.history')} ({detail.history.length})
+            </h3>
             {detail.history.length === 0 ? (
               <p className="platform-muted">{t('platform.subs.noHistory')}</p>
             ) : (
@@ -347,7 +342,9 @@ export function SubscriptionDetailDialog({
           </section>
 
           <section className="ui-card pa-detail-section">
-            <h3>{t('platform.business.invoices')} ({detail.invoices.length})</h3>
+            <h3>
+              {t('platform.business.invoices')} ({detail.invoices.length})
+            </h3>
             {detail.invoices.length === 0 ? (
               <p className="platform-muted">{t('platform.business.noInvoices')}</p>
             ) : (
@@ -460,7 +457,7 @@ export function SubscriptionsViewer({
                 setPage(1);
               }}
               options={[
-                { value: '', label: t('platform.common.all')},
+                { value: '', label: t('platform.common.all') },
                 ...BILLING_CYCLES.map((v) => ({ value: v, label: v })),
               ]}
             />
@@ -569,7 +566,9 @@ export function PlansViewer({ open, onClose }: { open: boolean; onClose: () => v
                   {p.features.map((f) => (
                     <TR key={f.featureKey}>
                       <TD>{f.featureKey}</TD>
-                      <TD>{f.isUnlimited ? t('platform.plans.unlimited') : (f.limitValue ?? '—')}</TD>
+                      <TD>
+                        {f.isUnlimited ? t('platform.plans.unlimited') : (f.limitValue ?? '—')}
+                      </TD>
                       <TD>{f.unit ?? '—'}</TD>
                     </TR>
                   ))}
@@ -717,9 +716,7 @@ export function EntitlementsViewer({ open, onClose }: { open: boolean; onClose: 
                 {p.subscriberCount}
               </PaDetailItem>
               <PaDetailItem label={t('platform.entitlements.branchLimit')}>
-                {p.branchLimitUnlimited
-                  ? t('platform.plans.unlimited')
-                  : (p.branchLimit ?? '—')}
+                {p.branchLimitUnlimited ? t('platform.plans.unlimited') : (p.branchLimit ?? '—')}
               </PaDetailItem>
               <PaDetailItem label={t('platform.entitlements.branchesUsed')}>
                 {p.activeBranchesUsed}

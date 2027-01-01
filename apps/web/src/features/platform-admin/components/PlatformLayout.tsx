@@ -106,8 +106,7 @@ export function PlatformLayout() {
   const [navOpen, setNavOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
-  const toggleModule = (id: string) =>
-    setCollapsed((prev) => ({ ...prev, [id]: !prev[id] }));
+  const toggleModule = (id: string) => setCollapsed((prev) => ({ ...prev, [id]: !prev[id] }));
 
   return (
     <div className="app-shell platform-shell">

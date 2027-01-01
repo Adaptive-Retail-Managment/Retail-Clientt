@@ -714,8 +714,7 @@ export function demoPlatformPayments(params: {
   if (params.q) {
     const q = params.q.toLowerCase();
     rows = rows.filter(
-      (p) =>
-        p.txRef.toLowerCase().includes(q) || p.business.name.toLowerCase().includes(q),
+      (p) => p.txRef.toLowerCase().includes(q) || p.business.name.toLowerCase().includes(q),
     );
   }
   if (params.from) rows = rows.filter((p) => p.createdAt >= params.from!);
@@ -789,7 +788,9 @@ function filterAuditRows(
   return rows;
 }
 
-export function demoPlatformAuditLogs(params: PlatformEventQuery): Promise<Paged<PlatformAuditEvent>> {
+export function demoPlatformAuditLogs(
+  params: PlatformEventQuery,
+): Promise<Paged<PlatformAuditEvent>> {
   return Promise.resolve(paged(filterAuditRows(params, 'platform'), params.page, params.pageSize));
 }
 
@@ -1021,7 +1022,9 @@ export function demoPlatformSetUserStatus(
         ? current === 'ACTIVE'
         : ['ACTIVE', 'SUSPENDED'].includes(current);
   if (!allowed) {
-    return Promise.reject(new Error(`Cannot ${action.toLowerCase()} an account in status ${current}`));
+    return Promise.reject(
+      new Error(`Cannot ${action.toLowerCase()} an account in status ${current}`),
+    );
   }
   userStatusOverrides.set(userId, next);
   DEMO_AUDIT.unshift({

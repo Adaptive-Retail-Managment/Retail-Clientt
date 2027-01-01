@@ -60,7 +60,18 @@ function useEventLogs(source: 'audit' | 'events', params: PlatformEventQuery, en
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [source, enabled, params.action, params.actor, params.targetType, params.businessId, params.from, params.to, params.page, nonce]);
+  }, [
+    source,
+    enabled,
+    params.action,
+    params.actor,
+    params.targetType,
+    params.businessId,
+    params.from,
+    params.to,
+    params.page,
+    nonce,
+  ]);
 
   return { state, result, reload: () => setNonce((n) => n + 1) };
 }
@@ -209,7 +220,9 @@ export function EventLogsViewer({
                 </TD>
                 <TD>
                   {e.targetType}
-                  {e.targetId ? <div className="platform-muted">{e.targetId.slice(0, 8)}…</div> : null}
+                  {e.targetId ? (
+                    <div className="platform-muted">{e.targetId.slice(0, 8)}…</div>
+                  ) : null}
                 </TD>
                 <TD>{e.businessName ?? '—'}</TD>
                 <TD>

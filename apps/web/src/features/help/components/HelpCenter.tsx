@@ -265,8 +265,7 @@ export function HelpCenter() {
     (entry) => tsCategory === 'all' || entry.category === tsCategory,
   );
 
-  const activeTutorial =
-    detail?.kind === 'tutorial' ? getTutorialById(detail.id) : undefined;
+  const activeTutorial = detail?.kind === 'tutorial' ? getTutorialById(detail.id) : undefined;
   const activeTroubleshoot =
     detail?.kind === 'troubleshoot' ? getTroubleshootById(detail.id) : undefined;
   const activeFaq =
@@ -405,12 +404,7 @@ export function HelpCenter() {
       {tutorial.images && tutorial.images.length > 0 ? (
         <div className="help-detail__images">
           {tutorial.images.map((src) => (
-            <img
-              key={src}
-              src={src}
-              alt={t(tutorial.titleKey as TranslationKey)}
-              loading="lazy"
-            />
+            <img key={src} src={src} alt={t(tutorial.titleKey as TranslationKey)} loading="lazy" />
           ))}
         </div>
       ) : null}
@@ -728,7 +722,9 @@ export function HelpCenter() {
                   >
                     <span className="help-search-result__meta">
                       <span className="help-search-result__type">
-                        {t(`help.section.${result.kind === 'walkthrough' ? 'walkthroughs' : result.kind === 'troubleshoot' ? 'troubleshooting' : result.kind === 'tutorial' ? 'tutorials' : 'faqs'}` as TranslationKey)}
+                        {t(
+                          `help.section.${result.kind === 'walkthrough' ? 'walkthroughs' : result.kind === 'troubleshoot' ? 'troubleshooting' : result.kind === 'tutorial' ? 'tutorials' : 'faqs'}` as TranslationKey,
+                        )}
                       </span>
                       <span className="help-search-result__cat">
                         {t(
@@ -816,8 +812,7 @@ export function HelpCenter() {
                 {visibleTutorials
                   .filter(
                     (tutorial) =>
-                      tutorialCategory === 'all' ||
-                      tutorial.module === tutorialCategory,
+                      tutorialCategory === 'all' || tutorial.module === tutorialCategory,
                   )
                   .map((tutorial) => (
                     <li key={tutorial.id}>

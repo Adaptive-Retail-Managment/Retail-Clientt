@@ -25,13 +25,7 @@ import {
   type PlatformPaymentRow,
   type PlatformPlan,
 } from '../api/platform-admin.service';
-import {
-  PaDetailGrid,
-  PaDetailItem,
-  PaPager,
-  ViewerDialog,
-  statusTone,
-} from './platform-ui';
+import { PaDetailGrid, PaDetailItem, PaPager, ViewerDialog, statusTone } from './platform-ui';
 import '../platform-admin.css';
 
 const PAGE_SIZE = 15;
@@ -276,7 +270,9 @@ export function PaymentDetailDialog({
                       <TD>
                         <Badge tone={statusTone(w.status)}>{w.status}</Badge>
                       </TD>
-                      <TD>{w.signatureValid ? t('platform.common.yes') : t('platform.common.no')}</TD>
+                      <TD>
+                        {w.signatureValid ? t('platform.common.yes') : t('platform.common.no')}
+                      </TD>
                       <TD>{formatDateTime(w.receivedAt)}</TD>
                       <TD>{w.processedAt ? formatDateTime(w.processedAt) : '—'}</TD>
                     </TR>
@@ -526,7 +522,9 @@ export function ReconciliationPanel({ open, onClose }: { open: boolean; onClose:
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [verifying, setVerifying] = useState<string | null>(null);
-  const [verifyMsg, setVerifyMsg] = useState<{ id: string; ok: boolean; text: string } | null>(null);
+  const [verifyMsg, setVerifyMsg] = useState<{ id: string; ok: boolean; text: string } | null>(
+    null,
+  );
 
   const query = usePayments({
     status: status || undefined,

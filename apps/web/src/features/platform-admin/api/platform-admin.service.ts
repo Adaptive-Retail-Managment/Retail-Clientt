@@ -492,9 +492,7 @@ export function apiPlatformPayments(params: {
 
 export function apiPlatformPaymentDetail(paymentId: string): Promise<PlatformPaymentDetail> {
   if (getServiceMode() === 'demo') return demo.demoPlatformPaymentDetail(paymentId);
-  return get<PlatformPaymentDetail>(
-    `${API_V1}/platform/payments/${encodeURIComponent(paymentId)}`,
-  );
+  return get<PlatformPaymentDetail>(`${API_V1}/platform/payments/${encodeURIComponent(paymentId)}`);
 }
 
 export function apiPlatformVerifyPayment(
@@ -554,7 +552,9 @@ export type PlatformEventQuery = {
   pageSize?: number;
 };
 
-export function apiPlatformAuditLogs(params: PlatformEventQuery): Promise<Paged<PlatformAuditEvent>> {
+export function apiPlatformAuditLogs(
+  params: PlatformEventQuery,
+): Promise<Paged<PlatformAuditEvent>> {
   if (getServiceMode() === 'demo') return demo.demoPlatformAuditLogs(params);
   return getPaged<PlatformAuditEvent>(`${API_V1}/platform/audit-logs${qs(params)}`);
 }

@@ -67,12 +67,7 @@ export function PlatformCardGrid({
       {cards.map((card) => {
         const Icon = card.icon;
         return (
-          <button
-            key={card.id}
-            type="button"
-            className="pa-card"
-            onClick={() => onOpen(card.id)}
-          >
+          <button key={card.id} type="button" className="pa-card" onClick={() => onOpen(card.id)}>
             <span className="pa-card__icon" aria-hidden="true">
               <Icon size={24} strokeWidth={1.8} />
             </span>

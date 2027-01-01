@@ -106,7 +106,9 @@ async function main() {
   // Add first catalog item to cart for the checkout shot.
   await page.goto(`${BASE}/pos`, { waitUntil: 'domcontentloaded' });
   await sleep(1500);
-  const addBtn = page.locator('[data-tour="pos-catalog"] button, [data-tour="pos-catalog"] [role="button"]').first();
+  const addBtn = page
+    .locator('[data-tour="pos-catalog"] button, [data-tour="pos-catalog"] [role="button"]')
+    .first();
   if (await addBtn.count()) await addBtn.click().catch(() => {});
   await sleep(800);
   await page.screenshot({ path: join(outDir, 'pos-cart.png') });

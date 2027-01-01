@@ -23,8 +23,16 @@ export const HELP_TROUBLESHOOTS: readonly HelpTroubleshootDef[] = [
     category: 'getting-started',
     titleKey: 'help.ts.missingContext.title',
     problemKey: 'help.ts.missingContext.problem',
-    causeKeys: ['help.ts.missingContext.c1', 'help.ts.missingContext.c2', 'help.ts.missingContext.c3'],
-    resolutionKeys: ['help.ts.missingContext.r1', 'help.ts.missingContext.r2', 'help.ts.missingContext.r3'],
+    causeKeys: [
+      'help.ts.missingContext.c1',
+      'help.ts.missingContext.c2',
+      'help.ts.missingContext.c3',
+    ],
+    resolutionKeys: [
+      'help.ts.missingContext.r1',
+      'help.ts.missingContext.r2',
+      'help.ts.missingContext.r3',
+    ],
     escalateKey: 'help.ts.missingContext.esc',
     roles: ['owner', 'manager', 'cashier'],
     related: { tourId: 'switch-business-branch' },
@@ -35,7 +43,11 @@ export const HELP_TROUBLESHOOTS: readonly HelpTroubleshootDef[] = [
     titleKey: 'help.ts.productErrors.title',
     problemKey: 'help.ts.productErrors.problem',
     causeKeys: ['help.ts.productErrors.c1', 'help.ts.productErrors.c2', 'help.ts.productErrors.c3'],
-    resolutionKeys: ['help.ts.productErrors.r1', 'help.ts.productErrors.r2', 'help.ts.productErrors.r3'],
+    resolutionKeys: [
+      'help.ts.productErrors.r1',
+      'help.ts.productErrors.r2',
+      'help.ts.productErrors.r3',
+    ],
     escalateKey: 'help.ts.productErrors.esc',
     roles: ['owner', 'manager'],
     related: { tutorialId: 'tut-products' },
@@ -46,7 +58,11 @@ export const HELP_TROUBLESHOOTS: readonly HelpTroubleshootDef[] = [
     titleKey: 'help.ts.importErrors.title',
     problemKey: 'help.ts.importErrors.problem',
     causeKeys: ['help.ts.importErrors.c1', 'help.ts.importErrors.c2', 'help.ts.importErrors.c3'],
-    resolutionKeys: ['help.ts.importErrors.r1', 'help.ts.importErrors.r2', 'help.ts.importErrors.r3'],
+    resolutionKeys: [
+      'help.ts.importErrors.r1',
+      'help.ts.importErrors.r2',
+      'help.ts.importErrors.r3',
+    ],
     escalateKey: 'help.ts.importErrors.esc',
     roles: ['owner'],
     related: { tutorialId: 'tut-import', tourId: 'import-products' },
@@ -56,8 +72,16 @@ export const HELP_TROUBLESHOOTS: readonly HelpTroubleshootDef[] = [
     category: 'inventory',
     titleKey: 'help.ts.insufficientStock.title',
     problemKey: 'help.ts.insufficientStock.problem',
-    causeKeys: ['help.ts.insufficientStock.c1', 'help.ts.insufficientStock.c2', 'help.ts.insufficientStock.c3'],
-    resolutionKeys: ['help.ts.insufficientStock.r1', 'help.ts.insufficientStock.r2', 'help.ts.insufficientStock.r3'],
+    causeKeys: [
+      'help.ts.insufficientStock.c1',
+      'help.ts.insufficientStock.c2',
+      'help.ts.insufficientStock.c3',
+    ],
+    resolutionKeys: [
+      'help.ts.insufficientStock.r1',
+      'help.ts.insufficientStock.r2',
+      'help.ts.insufficientStock.r3',
+    ],
     escalateKey: 'help.ts.insufficientStock.esc',
     roles: ['owner', 'manager', 'cashier'],
     related: { tutorialId: 'tut-stock-ops' },
@@ -67,8 +91,16 @@ export const HELP_TROUBLESHOOTS: readonly HelpTroubleshootDef[] = [
     category: 'inventory',
     titleKey: 'help.ts.transferErrors.title',
     problemKey: 'help.ts.transferErrors.problem',
-    causeKeys: ['help.ts.transferErrors.c1', 'help.ts.transferErrors.c2', 'help.ts.transferErrors.c3'],
-    resolutionKeys: ['help.ts.transferErrors.r1', 'help.ts.transferErrors.r2', 'help.ts.transferErrors.r3'],
+    causeKeys: [
+      'help.ts.transferErrors.c1',
+      'help.ts.transferErrors.c2',
+      'help.ts.transferErrors.c3',
+    ],
+    resolutionKeys: [
+      'help.ts.transferErrors.r1',
+      'help.ts.transferErrors.r2',
+      'help.ts.transferErrors.r3',
+    ],
     escalateKey: 'help.ts.transferErrors.esc',
     roles: ['owner', 'manager'],
     related: { tutorialId: 'tut-transfers', tourId: 'transfer-stock' },
@@ -79,7 +111,11 @@ export const HELP_TROUBLESHOOTS: readonly HelpTroubleshootDef[] = [
     titleKey: 'help.ts.receiptUpload.title',
     problemKey: 'help.ts.receiptUpload.problem',
     causeKeys: ['help.ts.receiptUpload.c1', 'help.ts.receiptUpload.c2', 'help.ts.receiptUpload.c3'],
-    resolutionKeys: ['help.ts.receiptUpload.r1', 'help.ts.receiptUpload.r2', 'help.ts.receiptUpload.r3'],
+    resolutionKeys: [
+      'help.ts.receiptUpload.r1',
+      'help.ts.receiptUpload.r2',
+      'help.ts.receiptUpload.r3',
+    ],
     escalateKey: 'help.ts.receiptUpload.esc',
     roles: ['owner'],
     related: { tourId: 'upload-expense-receipt' },
@@ -111,8 +147,16 @@ export const HELP_TROUBLESHOOTS: readonly HelpTroubleshootDef[] = [
     category: 'subscription',
     titleKey: 'help.ts.subscriptionLimits.title',
     problemKey: 'help.ts.subscriptionLimits.problem',
-    causeKeys: ['help.ts.subscriptionLimits.c1', 'help.ts.subscriptionLimits.c2', 'help.ts.subscriptionLimits.c3'],
-    resolutionKeys: ['help.ts.subscriptionLimits.r1', 'help.ts.subscriptionLimits.r2', 'help.ts.subscriptionLimits.r3'],
+    causeKeys: [
+      'help.ts.subscriptionLimits.c1',
+      'help.ts.subscriptionLimits.c2',
+      'help.ts.subscriptionLimits.c3',
+    ],
+    resolutionKeys: [
+      'help.ts.subscriptionLimits.r1',
+      'help.ts.subscriptionLimits.r2',
+      'help.ts.subscriptionLimits.r3',
+    ],
     escalateKey: 'help.ts.subscriptionLimits.esc',
     roles: ['owner'],
     related: { tutorialId: 'tut-subscription' },
@@ -123,7 +167,11 @@ export const HELP_TROUBLESHOOTS: readonly HelpTroubleshootDef[] = [
     titleKey: 'help.ts.chapaPayment.title',
     problemKey: 'help.ts.chapaPayment.problem',
     causeKeys: ['help.ts.chapaPayment.c1', 'help.ts.chapaPayment.c2', 'help.ts.chapaPayment.c3'],
-    resolutionKeys: ['help.ts.chapaPayment.r1', 'help.ts.chapaPayment.r2', 'help.ts.chapaPayment.r3'],
+    resolutionKeys: [
+      'help.ts.chapaPayment.r1',
+      'help.ts.chapaPayment.r2',
+      'help.ts.chapaPayment.r3',
+    ],
     escalateKey: 'help.ts.chapaPayment.esc',
     roles: ['owner'],
     related: { tutorialId: 'tut-subscription', faqId: 'faq.sub.upgrade' },
@@ -145,7 +193,11 @@ export const HELP_TROUBLESHOOTS: readonly HelpTroubleshootDef[] = [
     titleKey: 'help.ts.reportsEmpty.title',
     problemKey: 'help.ts.reportsEmpty.problem',
     causeKeys: ['help.ts.reportsEmpty.c1', 'help.ts.reportsEmpty.c2', 'help.ts.reportsEmpty.c3'],
-    resolutionKeys: ['help.ts.reportsEmpty.r1', 'help.ts.reportsEmpty.r2', 'help.ts.reportsEmpty.r3'],
+    resolutionKeys: [
+      'help.ts.reportsEmpty.r1',
+      'help.ts.reportsEmpty.r2',
+      'help.ts.reportsEmpty.r3',
+    ],
     escalateKey: 'help.ts.reportsEmpty.esc',
     roles: ['owner', 'manager'],
     related: { tutorialId: 'tut-reports', faqId: 'faq.rep.empty' },
@@ -163,7 +215,9 @@ export const HELP_TROUBLESHOOTS: readonly HelpTroubleshootDef[] = [
   },
 ];
 
-export function getTroubleshootById(id: string | null | undefined): HelpTroubleshootDef | undefined {
+export function getTroubleshootById(
+  id: string | null | undefined,
+): HelpTroubleshootDef | undefined {
   if (!id) return undefined;
   return HELP_TROUBLESHOOTS.find((entry) => entry.id === id);
 }

@@ -62,7 +62,11 @@ export const HELP_FAQS: readonly HelpFaqDef[] = [
     questionKey: 'help.faq.catImport.q',
     answerKey: 'help.faq.catImport.a',
     roles: ['owner'],
-    related: { tutorialId: 'tut-import', tourId: 'import-products', troubleshootId: 'ts.import-errors' },
+    related: {
+      tutorialId: 'tut-import',
+      tourId: 'import-products',
+      troubleshootId: 'ts.import-errors',
+    },
   },
   {
     id: 'faq.cat.edit',
@@ -88,7 +92,11 @@ export const HELP_FAQS: readonly HelpFaqDef[] = [
     questionKey: 'help.faq.invTransfer.q',
     answerKey: 'help.faq.invTransfer.a',
     roles: ['owner', 'manager'],
-    related: { tutorialId: 'tut-transfers', tourId: 'transfer-stock', troubleshootId: 'ts.transfer-errors' },
+    related: {
+      tutorialId: 'tut-transfers',
+      tourId: 'transfer-stock',
+      troubleshootId: 'ts.transfer-errors',
+    },
   },
   {
     id: 'faq.inv.count',
@@ -182,7 +190,11 @@ export const HELP_FAQS: readonly HelpFaqDef[] = [
     questionKey: 'help.faq.posOffline.q',
     answerKey: 'help.faq.posOffline.a',
     roles: ['owner', 'manager', 'cashier'],
-    related: { tutorialId: 'tut-pos-offline', tourId: 'pos-offline-sync', troubleshootId: 'ts.pos-offline' },
+    related: {
+      tutorialId: 'tut-pos-offline',
+      tourId: 'pos-offline-sync',
+      troubleshootId: 'ts.pos-offline',
+    },
   },
   {
     id: 'faq.pos.history',

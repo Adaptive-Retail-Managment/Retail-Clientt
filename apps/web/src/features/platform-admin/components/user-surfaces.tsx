@@ -127,9 +127,7 @@ export function UsersTable({
               <TD>
                 {u.memberships.length === 0
                   ? '—'
-                  : u.memberships
-                      .map((m) => `${m.businessName} (${m.role})`)
-                      .join(', ')}
+                  : u.memberships.map((m) => `${m.businessName} (${m.role})`).join(', ')}
               </TD>
               <TD>{formatDate(u.createdAt)}</TD>
               <TD>
@@ -601,11 +599,7 @@ export function PlatformAccessPanel({ open, onClose }: { open: boolean; onClose:
         onRefresh={query.reload}
         footer={<PaPager result={query.result} page={page} onPageChange={setPage} />}
       >
-        <UsersTable
-          rows={rows}
-          actionLabel={t('platform.common.manage')}
-          onOpen={setTarget}
-        />
+        <UsersTable rows={rows} actionLabel={t('platform.common.manage')} onOpen={setTarget} />
       </ViewerDialog>
 
       <FormDialog

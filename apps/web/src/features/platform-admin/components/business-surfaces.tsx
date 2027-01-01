@@ -89,7 +89,19 @@ function useBusinesses(params: {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params.enabled, params.q, params.type, params.status, params.subscriptionStatus, params.plan, params.setup, params.from, params.to, params.page, nonce]);
+  }, [
+    params.enabled,
+    params.q,
+    params.type,
+    params.status,
+    params.subscriptionStatus,
+    params.plan,
+    params.setup,
+    params.from,
+    params.to,
+    params.page,
+    nonce,
+  ]);
 
   return { state, result, reload: () => setNonce((n) => n + 1) };
 }
@@ -146,9 +158,7 @@ export function BusinessesTable({
                 {b.subscription ? (
                   <>
                     {b.subscription.plan.name}{' '}
-                    <Badge tone={statusTone(b.subscription.status)}>
-                      {b.subscription.status}
-                    </Badge>
+                    <Badge tone={statusTone(b.subscription.status)}>{b.subscription.status}</Badge>
                   </>
                 ) : (
                   '—'
@@ -196,7 +206,9 @@ export function BusinessDetailBody({ detail }: { detail: PlatformBusinessDetail 
           <PaDetailItem label={t('platform.businesses.col.status')}>
             <Badge tone={statusTone(detail.status)}>{detail.status}</Badge>
           </PaDetailItem>
-          <PaDetailItem label={t('platform.business.currency')}>{detail.defaultCurrency}</PaDetailItem>
+          <PaDetailItem label={t('platform.business.currency')}>
+            {detail.defaultCurrency}
+          </PaDetailItem>
           <PaDetailItem label={t('platform.business.timezone')}>{detail.timezone}</PaDetailItem>
           <PaDetailItem label={t('platform.businesses.col.registered')}>
             {formatDateTime(detail.createdAt)}
@@ -449,7 +461,9 @@ export function BusinessDetailDialog({
       open={business !== null}
       onClose={onClose}
       title={business ? business.name : ''}
-      description={business ? `${business.slug} — ${businessTypeLabel(t, business.type)}` : undefined}
+      description={
+        business ? `${business.slug} — ${businessTypeLabel(t, business.type)}` : undefined
+      }
       state={state}
     >
       {detail ? <BusinessDetailBody detail={detail} /> : null}
@@ -536,9 +550,7 @@ export function BusinessesViewer({
         open={open}
         onClose={onClose}
         title={t(isRegistrations ? 'platform.biz.card.registrations' : 'platform.biz.card.all')}
-        description={t(
-          isRegistrations ? 'platform.biz.registrationsDesc' : 'platform.biz.allDesc',
-        )}
+        description={t(isRegistrations ? 'platform.biz.registrationsDesc' : 'platform.biz.allDesc')}
         state={query.state}
         empty={query.state === 'ready' && rows.length === 0}
         emptyTitle={t('platform.businesses.empty')}
@@ -652,11 +664,7 @@ export function BusinessesViewer({
         }
         footer={<PaPager result={query.result} page={page} onPageChange={setPage} />}
       >
-        <BusinessesTable
-          rows={rows}
-          showSetup={isRegistrations}
-          onOpen={setSelected}
-        />
+        <BusinessesTable rows={rows} showSetup={isRegistrations} onOpen={setSelected} />
       </ViewerDialog>
       <BusinessDetailDialog business={selected} onClose={() => setSelected(null)} />
     </>
@@ -701,7 +709,8 @@ export function BusinessStatusPanel({ open, onClose }: { open: boolean; onClose:
   const openForm = (b: PlatformBusinessRow) => {
     setForm({
       businessId: b.id,
-      action: b.status === 'SUSPENDED' ? 'REACTIVATE' : b.status === 'ACTIVE' ? 'SUSPEND' : 'ACTIVATE',
+      action:
+        b.status === 'SUSPENDED' ? 'REACTIVATE' : b.status === 'ACTIVE' ? 'SUSPEND' : 'ACTIVATE',
       reason: '',
     });
     setReason('');
@@ -731,9 +740,7 @@ export function BusinessStatusPanel({ open, onClose }: { open: boolean; onClose:
       setConfirming(false);
       query.reload();
     } catch (err) {
-      setError(
-        err instanceof ApiHttpError ? err.message : t('platform.error.generic'),
-      );
+      setError(err instanceof ApiHttpError ? err.message : t('platform.error.generic'));
     } finally {
       setBusy(false);
     }
@@ -819,9 +826,7 @@ export function BusinessStatusPanel({ open, onClose }: { open: boolean; onClose:
                 <PaDetailItem label={t('platform.businesses.col.status')}>
                   <Badge tone={statusTone(target?.status ?? '')}>{target?.status}</Badge>
                 </PaDetailItem>
-                <PaDetailItem label={t('platform.biz.action')}>
-                  {form.action}
-                </PaDetailItem>
+                <PaDetailItem label={t('platform.biz.action')}>{form.action}</PaDetailItem>
               </PaFormGrid>
               <p className="platform-muted">
                 {form.action === 'SUSPEND'
