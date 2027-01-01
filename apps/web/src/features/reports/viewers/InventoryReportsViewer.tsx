@@ -101,13 +101,7 @@ function daysUntil(iso: string | undefined): number | null {
  * detail, stocktake/transfer/receiving rollups, fast & slow movers, and
  * industry-aware batch/expiry + variant detail. Read-only.
  */
-export function InventoryReportsViewer({
-  open,
-  onClose,
-}: {
-  open: boolean;
-  onClose: () => void;
-}) {
+export function InventoryReportsViewer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t, locale } = useTranslation();
   const ctx = useReportsService();
   const inv = useInventoryService();
@@ -232,14 +226,20 @@ export function InventoryReportsViewer({
           {d ? (
             <>
               <div className="report-kpi-grid">
-                <KpiCard labelKey="reports.inventory.trackedItems" value={num(d.trackedItems, locale)} />
+                <KpiCard
+                  labelKey="reports.inventory.trackedItems"
+                  value={num(d.trackedItems, locale)}
+                />
                 <KpiCard labelKey="reports.inventory.onHand" value={num(d.onHandUnits, locale)} />
                 <KpiCard
                   labelKey="reports.inventory.available"
                   value={num(d.availableUnits, locale)}
                   hintKey="reports.inventory.availableHint"
                 />
-                <KpiCard labelKey="reports.inventory.reserved" value={num(d.reservedUnits, locale)} />
+                <KpiCard
+                  labelKey="reports.inventory.reserved"
+                  value={num(d.reservedUnits, locale)}
+                />
                 <KpiCard
                   labelKey="reports.inventory.lowStock"
                   value={num(d.lowStockItems, locale)}
@@ -251,14 +251,27 @@ export function InventoryReportsViewer({
                   tone={d.outOfStockItems > 0 ? 'bad' : 'good'}
                 />
                 {d.quarantinedItems > 0 ? (
-                  <KpiCard labelKey="reports.inventory.quarantined" value={num(d.quarantinedItems, locale)} />
+                  <KpiCard
+                    labelKey="reports.inventory.quarantined"
+                    value={num(d.quarantinedItems, locale)}
+                  />
                 ) : null}
                 {d.valuation !== null ? (
-                  <KpiCard labelKey="reports.inventory.valuation" value={etb(d.valuation, locale)} />
+                  <KpiCard
+                    labelKey="reports.inventory.valuation"
+                    value={etb(d.valuation, locale)}
+                  />
                 ) : (
-                  <KpiCard labelKey="reports.inventory.valuation" value="—" hintKey="reports.inventory.valuationHidden" />
+                  <KpiCard
+                    labelKey="reports.inventory.valuation"
+                    value="—"
+                    hintKey="reports.inventory.valuationHidden"
+                  />
                 )}
-                <KpiCard labelKey="reports.inventory.movements" value={num(movementTotal, locale)} />
+                <KpiCard
+                  labelKey="reports.inventory.movements"
+                  value={num(movementTotal, locale)}
+                />
               </div>
 
               {cd && cd.rows.length > 0 ? (
@@ -292,7 +305,9 @@ export function InventoryReportsViewer({
 
               {balanceRows.length > 0 ? (
                 <ReportSection
-                  titleKey={hasVariants ? 'reports.invviewer.variantStock' : 'reports.inventory.stockLevels'}
+                  titleKey={
+                    hasVariants ? 'reports.invviewer.variantStock' : 'reports.inventory.stockLevels'
+                  }
                 >
                   <div className="mm-scroll-table">
                     <Table>
@@ -409,7 +424,9 @@ export function InventoryReportsViewer({
                           <TR key={m.type}>
                             <TD>{movementLabel(t, m.type)}</TD>
                             <TD>{num(m.count, locale)}</TD>
-                            <TD>{m.qtyDelta > 0 ? `+${numFmt(m.qtyDelta)}` : numFmt(m.qtyDelta)}</TD>
+                            <TD>
+                              {m.qtyDelta > 0 ? `+${numFmt(m.qtyDelta)}` : numFmt(m.qtyDelta)}
+                            </TD>
                           </TR>
                         ))}
                       </TBody>
@@ -474,7 +491,9 @@ export function InventoryReportsViewer({
                       <TBody>
                         {d.stocktakes.map((s) => (
                           <TR key={s.status}>
-                            <TD><StatusPill status={s.status} /></TD>
+                            <TD>
+                              <StatusPill status={s.status} />
+                            </TD>
                             <TD>{num(s.count, locale)}</TD>
                           </TR>
                         ))}
@@ -499,7 +518,9 @@ export function InventoryReportsViewer({
                       <TBody>
                         {d.transfers.map((s) => (
                           <TR key={s.status}>
-                            <TD><StatusPill status={s.status} /></TD>
+                            <TD>
+                              <StatusPill status={s.status} />
+                            </TD>
                             <TD>{num(s.count, locale)}</TD>
                           </TR>
                         ))}
@@ -527,7 +548,9 @@ export function InventoryReportsViewer({
                       <TBody>
                         {d.receiving.map((s) => (
                           <TR key={s.status}>
-                            <TD><StatusPill status={s.status} /></TD>
+                            <TD>
+                              <StatusPill status={s.status} />
+                            </TD>
                             <TD>{num(s.count, locale)}</TD>
                             <TD>{num(s.deliveredQty, locale)}</TD>
                             <TD>{num(s.acceptedQty, locale)}</TD>
@@ -608,7 +631,11 @@ function usePagedAll<T>(
   service: ReturnType<typeof useInventoryService>['service'] | null,
   businessId: string | null,
   queryKey: string,
-  fetchPage: (svc: NonNullable<typeof service>, biz: string, page: number) => Promise<{ items: T[]; total: number }>,
+  fetchPage: (
+    svc: NonNullable<typeof service>,
+    biz: string,
+    page: number,
+  ) => Promise<{ items: T[]; total: number }>,
 ): PagedState<T> {
   const [state, setState] = useState<PagedState<T>>({ status: 'idle', items: [], total: 0 });
 

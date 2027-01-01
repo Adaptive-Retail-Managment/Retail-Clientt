@@ -90,8 +90,7 @@ export function ReportsUnifiedPage() {
     if (params.get('viewer')) setParams({}, { replace: true });
   };
 
-  const canView =
-    can('reports.view') || can('reports.branch') || can('ai.insights');
+  const canView = can('reports.view') || can('reports.branch') || can('ai.insights');
 
   if (!canView) {
     return (

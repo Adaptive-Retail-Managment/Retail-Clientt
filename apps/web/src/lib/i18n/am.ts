@@ -3807,7 +3807,8 @@ export const am: Record<TranslationKey, string> = {
   'reports.viewer.inventory.title': 'የእቃ ሪፖርቶች',
   'reports.viewer.inventory.desc': 'ለንግድዎ የእቃ ደረጃዎች፣ እንቅስቃሴዎች እና የእቃ ማዘዝ ትንታኔ።',
   'reports.viewer.financial.title': 'የፋይናንስ ሪፖርቶች',
-  'reports.viewer.financial.desc': 'የተመዘገቡ ወጪዎች፣ የአቅራቢ ክፍያዎች እና የጥሬ ገንዘብ እንቅስቃሴ — የአስተዳደር ሪፖርቶች እና ኦዲት የሆኑ የፋይናንስ መግለጫዎች አይደሉም።',
+  'reports.viewer.financial.desc':
+    'የተመዘገቡ ወጪዎች፣ የአቅራቢ ክፍያዎች እና የጥሬ ገንዘብ እንቅስቃሴ — የአስተዳደር ሪፖርቶች እና ኦዲት የሆኑ የፋይናንስ መግለጫዎች አይደሉም።',
   'reports.viewer.ai.title': 'የAI ግንዛቤዎች እና ትንበያዎች',
   'reports.viewer.ai.desc': 'ከእውነተኛ የንግድ መረጃዎ የተሰላ ትንበያዎች እና ምክሮች — ምክር ብቻ።',
 
@@ -3847,7 +3848,8 @@ export const am: Record<TranslationKey, string> = {
   'reports.invviewer.stockQuarantined': 'የተቀለበሰ ክምችት',
   'reports.invviewer.movementDetail': 'የእንቅስቃሴ ዝርዝር',
   'reports.invviewer.movementDetailSub': 'በተመረጠው ጊዜ ውስጥ የሁሉም እንቅስቃሴዎች',
-  'reports.invviewer.showingFirst': 'የመጀመሪያዎቹ {shown} ከጠቅላላው {total} መዝገቦችን ብቻ እያሳየ ነው። ተጨማሪ ለማየት ማጣሪያዎችን ያጥብቁ።',
+  'reports.invviewer.showingFirst':
+    'የመጀመሪያዎቹ {shown} ከጠቅላላው {total} መዝገቦችን ብቻ እያሳየ ነው። ተጨማሪ ለማየት ማጣሪያዎችን ያጥብቁ።',
   'reports.inventory.stockLevels': 'የክምችት ደረጃዎች',
   'reports.inventory.expiryHint': 'ለዚህ ንግድ የተመዘገቡ የባጅ እና የጊዜ ገደብ መዝገቦች።',
 
@@ -3886,8 +3888,7 @@ export const am: Record<TranslationKey, string> = {
   'reports.fin.balance': 'ቀሪ',
   'reports.fin.po': 'PO',
   'reports.fin.owed': 'የተገባ',
-  'reports.fin.note':
-    'ከተመዘገቡ ክፍያዎች እና ሂሳቦች የተሰሩ የአስተዳደር ሪፖርቶች — ኦዲት የሆኑ የፋይናንስ መግለጫዎች አይደሉም።',
+  'reports.fin.note': 'ከተመዘገቡ ክፍያዎች እና ሂሳቦች የተሰሩ የአስተዳደር ሪፖርቶች — ኦዲት የሆኑ የፋይናንስ መግለጫዎች አይደሉም።',
 
   'reports.ai.meta.title': 'የትንበያ ዘዴ እና መረጃ',
   'reports.ai.meta.period': 'የትንበያ ጊዜ',
@@ -3908,8 +3909,10 @@ export const am: Record<TranslationKey, string> = {
   'reports.ai.insufficientNote':
     'ትንበያዎች ለእያንዳንዱ ምርት ቢያንስ 14 ቀናት የሽያጭ ታሪክ ያስፈልጋቸዋል። ከዚህ በታች ያሉ ምርቶች በቂ መረጃ የለም ተብለው ይመደባሉ።',
   'reports.ai.insufficientCount': '{count} ምርቶች ለአስተማማኝ ትንበያ በቂ የሽያጭ ታሪክ የላቸውም።',
-  'reports.ai.intel.rising': 'የትንበያ ፍላጎት ({forecast}/ቀን) ከቅርብ ጊዜ የሽያጭ ፍጥነት ({sold}/ቀን) በላይ ነው — ፍላጎት ሊጨምር ይችላል።',
-  'reports.ai.intel.shortage': 'የትንበያ ፍላጎት ({forecast} ክፍሎች) ከአሁኑ አቅርቦት ({available}) በላይ ነው — የእጥረት አደጋ።',
+  'reports.ai.intel.rising':
+    'የትንበያ ፍላጎት ({forecast}/ቀን) ከቅርብ ጊዜ የሽያጭ ፍጥነት ({sold}/ቀን) በላይ ነው — ፍላጎት ሊጨምር ይችላል።',
+  'reports.ai.intel.shortage':
+    'የትንበያ ፍላጎት ({forecast} ክፍሎች) ከአሁኑ አቅርቦት ({available}) በላይ ነው — የእጥረት አደጋ።',
   'reports.ai.noSignals': 'ለዚህ ጊዜ በተረጋገጠው መረጃ ውስጥ ምንም ያልተለመደ ንድፎች አልተገኙም።',
   'reports.ai.assumptionsBody':
     'ትንበያዎች የቅርብ ጊዜ ዕለታዊ ሽያጭዎ ተመሳሳይ ፍጥነት እንደሚቀጥል ያስባሉ። እነዚህ ከተመዘገበው የPOS ሽያጭዎ የተሰላ የስታቲስቲክስ ግምቶች ናቸው — ዋስትናዎች አይደሉም።',

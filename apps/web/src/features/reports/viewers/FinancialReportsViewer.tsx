@@ -62,13 +62,7 @@ function recordKindKey(k: string): TranslationKey {
  * from Money Management records. Read-only management reporting — no GL,
  * tax, reconciliation or payment processing.
  */
-export function FinancialReportsViewer({
-  open,
-  onClose,
-}: {
-  open: boolean;
-  onClose: () => void;
-}) {
+export function FinancialReportsViewer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t, locale } = useTranslation();
   const ctx = useReportsService();
   const fin = useFinanceAccess();
@@ -189,7 +183,11 @@ export function FinancialReportsViewer({
         <div className="report-filters" role="search" aria-label={t('reports.filters.label')}>
           {field(
             t('reports.fin.categoryFilter'),
-            <select className={selectCls} value={category} onChange={(e) => setCategory(e.target.value)}>
+            <select
+              className={selectCls}
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            >
               <option value="all">{t('expenses.category.all')}</option>
               {EXPENSE_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -200,7 +198,11 @@ export function FinancialReportsViewer({
           )}
           {field(
             t('reports.fin.method'),
-            <select className={selectCls} value={method} onChange={(e) => setMethod(e.target.value)}>
+            <select
+              className={selectCls}
+              value={method}
+              onChange={(e) => setMethod(e.target.value)}
+            >
               <option value="all">{t('reports.filters.allStatuses')}</option>
               {EXPENSE_PAYMENT_METHODS.map((m) => (
                 <option key={m} value={m}>
@@ -211,7 +213,11 @@ export function FinancialReportsViewer({
           )}
           {field(
             t('reports.fin.type'),
-            <select className={selectCls} value={recordType} onChange={(e) => setRecordType(e.target.value)}>
+            <select
+              className={selectCls}
+              value={recordType}
+              onChange={(e) => setRecordType(e.target.value)}
+            >
               {RECORD_TYPES.map((r) => (
                 <option key={r} value={r}>
                   {r === 'all' ? t('reports.filters.allStatuses') : t(recordKindKey(r))}
@@ -226,16 +232,36 @@ export function FinancialReportsViewer({
               <p className="report-note">{t('reports.fin.note')}</p>
               <ReportSection titleKey="reports.fin.overview">
                 <div className="report-kpi-grid">
-                  <KpiCard labelKey="reports.fin.totalExpenses" value={etb(data.breakdown.total, locale)} />
-                  <KpiCard labelKey="reports.fin.expenseRecords" value={num(data.expenses.total, locale)} />
-                  <KpiCard labelKey="reports.fin.totalPaid" value={etb(data.suppliers.items.reduce((a, s) => a + s.paid, 0), locale)} />
+                  <KpiCard
+                    labelKey="reports.fin.totalExpenses"
+                    value={etb(data.breakdown.total, locale)}
+                  />
+                  <KpiCard
+                    labelKey="reports.fin.expenseRecords"
+                    value={num(data.expenses.total, locale)}
+                  />
+                  <KpiCard
+                    labelKey="reports.fin.totalPaid"
+                    value={etb(
+                      data.suppliers.items.reduce((a, s) => a + s.paid, 0),
+                      locale,
+                    )}
+                  />
                   <KpiCard
                     labelKey="reports.fin.outstanding"
                     value={etb(data.suppliers.totalOutstanding, locale)}
                     tone={data.suppliers.totalOutstanding > 0 ? 'warn' : 'default'}
                   />
-                  <KpiCard labelKey="reports.fin.cashIn" value={etb(data.cash.totalIn, locale)} tone="good" />
-                  <KpiCard labelKey="reports.fin.cashOut" value={etb(data.cash.totalOut, locale)} tone="bad" />
+                  <KpiCard
+                    labelKey="reports.fin.cashIn"
+                    value={etb(data.cash.totalIn, locale)}
+                    tone="good"
+                  />
+                  <KpiCard
+                    labelKey="reports.fin.cashOut"
+                    value={etb(data.cash.totalOut, locale)}
+                    tone="bad"
+                  />
                   <KpiCard
                     labelKey="reports.fin.netCash"
                     value={etb(data.cash.net, locale)}
@@ -245,7 +271,10 @@ export function FinancialReportsViewer({
               </ReportSection>
 
               <div className="reports-grid-2">
-                <ReportSection titleKey="reports.fin.expenses" subtitleKey="reports.fin.expensesSub">
+                <ReportSection
+                  titleKey="reports.fin.expenses"
+                  subtitleKey="reports.fin.expensesSub"
+                >
                   {data.breakdown.items.length === 0 ? (
                     <p className="report-note">{t('reports.fin.noExpenses')}</p>
                   ) : (
@@ -313,7 +342,9 @@ export function FinancialReportsViewer({
                             <TD>{e.paymentMethod ? t(methodKey(e.paymentMethod)) : '—'}</TD>
                             <TD>{branchName(e.branchId)}</TD>
                             <TD>{etb(e.amount, locale)}</TD>
-                            <TD><StatusPill status={e.status === 'ACTIVE' ? 'completed' : 'voided'} /></TD>
+                            <TD>
+                              <StatusPill status={e.status === 'ACTIVE' ? 'completed' : 'voided'} />
+                            </TD>
                           </TR>
                         ))}
                       </TBody>
@@ -322,7 +353,10 @@ export function FinancialReportsViewer({
                 </ReportSection>
               ) : null}
 
-              <ReportSection titleKey="reports.fin.suppliers" subtitleKey="reports.fin.suppliersSub">
+              <ReportSection
+                titleKey="reports.fin.suppliers"
+                subtitleKey="reports.fin.suppliersSub"
+              >
                 {data.suppliers.items.length === 0 ? (
                   <p className="report-note">{t('reports.fin.noPayments')}</p>
                 ) : (
@@ -366,7 +400,11 @@ export function FinancialReportsViewer({
                     {(() => {
                       const payments = data.suppliers.items
                         .flatMap((s) =>
-                          s.payments.map((p) => ({ ...p, supplierName: s.supplierName, poNumber: s.poNumber })),
+                          s.payments.map((p) => ({
+                            ...p,
+                            supplierName: s.supplierName,
+                            poNumber: s.poNumber,
+                          })),
                         )
                         .sort((a, b) => (b.paidAt ?? '').localeCompare(a.paidAt ?? ''))
                         .slice(0, 25);
@@ -425,7 +463,11 @@ export function FinancialReportsViewer({
                           <TR key={c.id}>
                             <TD>{formatDateTime(c.occurredAt, locale)}</TD>
                             <TD>{branchName(c.branchId)}</TD>
-                            <TD>{c.direction === 'IN' ? t('money.records.kind.cash_in') : t('money.records.kind.cash_out')}</TD>
+                            <TD>
+                              {c.direction === 'IN'
+                                ? t('money.records.kind.cash_in')
+                                : t('money.records.kind.cash_out')}
+                            </TD>
                             <TD>{etb(c.amount, locale)}</TD>
                             <TD>{c.reason}</TD>
                             <TD>{c.reference}</TD>
@@ -465,7 +507,9 @@ export function FinancialReportsViewer({
                             <TD>{a.label}</TD>
                             <TD>{etb(a.amount, locale)}</TD>
                             <TD>{branchName(a.branchId)}</TD>
-                            <TD><StatusPill status={a.status} /></TD>
+                            <TD>
+                              <StatusPill status={a.status} />
+                            </TD>
                           </TR>
                         ))}
                       </TBody>

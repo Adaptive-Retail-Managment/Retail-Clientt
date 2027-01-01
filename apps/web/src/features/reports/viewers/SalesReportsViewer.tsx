@@ -108,13 +108,7 @@ function DeltaBadge({ current, previous }: { current: number; previous: number }
  * daily/weekly/monthly summaries, product/category/branch analysis and
  * transaction-status transparency. Read-only: POS owns all sale operations.
  */
-export function SalesReportsViewer({
-  open,
-  onClose,
-}: {
-  open: boolean;
-  onClose: () => void;
-}) {
+export function SalesReportsViewer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t, locale } = useTranslation();
   const ctx = useReportsService();
   const options = useReportFilterOptions(ctx.businessId, ctx.actor);
@@ -178,7 +172,11 @@ export function SalesReportsViewer({
         <Table>
           <THead>
             <TR>
-              <TH>{grain === 'week' ? t('reports.sales.periods.weekly') : t('reports.sales.periods.monthly')}</TH>
+              <TH>
+                {grain === 'week'
+                  ? t('reports.sales.periods.weekly')
+                  : t('reports.sales.periods.monthly')}
+              </TH>
               <TH>{t('reports.sales.transactions')}</TH>
               <TH>{t('reports.sales.net')}</TH>
             </TR>
@@ -242,21 +240,14 @@ export function SalesReportsViewer({
                 <ReportSection titleKey="reports.sales.compare.title">
                   <div className="ri-compare-grid">
                     <div className="ri-compare">
-                      <span className="ri-compare__label">
-                        {t('reports.sales.compare.net')}
-                      </span>
+                      <span className="ri-compare__label">{t('reports.sales.compare.net')}</span>
                       <strong>{etb(d.netSales, locale)}</strong>
                       <DeltaBadge current={d.netSales} previous={prev?.netSales ?? 0} />
                     </div>
                     <div className="ri-compare">
-                      <span className="ri-compare__label">
-                        {t('reports.sales.compare.txn')}
-                      </span>
+                      <span className="ri-compare__label">{t('reports.sales.compare.txn')}</span>
                       <strong>{num(d.transactions, locale)}</strong>
-                      <DeltaBadge
-                        current={d.transactions}
-                        previous={prev?.transactions ?? 0}
-                      />
+                      <DeltaBadge current={d.transactions} previous={prev?.transactions ?? 0} />
                     </div>
                   </div>
                 </ReportSection>

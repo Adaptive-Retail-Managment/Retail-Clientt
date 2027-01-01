@@ -275,15 +275,27 @@ const routes = [
               // Viewer on the module page (?viewer=… deep-links the dialog).
               { path: 'overview', element: <Navigate to="/app/reports?viewer=sales" replace /> },
               { path: 'sales', element: <Navigate to="/app/reports?viewer=sales" replace /> },
-              { path: 'inventory', element: <Navigate to="/app/reports?viewer=inventory" replace /> },
+              {
+                path: 'inventory',
+                element: <Navigate to="/app/reports?viewer=inventory" replace />,
+              },
               { path: 'products', element: <Navigate to="/app/reports?viewer=sales" replace /> },
               // Hide purchasing and profit-loss reports from inventory-focused scope
               { path: 'purchasing', element: <Navigate to="/app/reports" replace /> },
-              { path: 'profit-loss', element: <Navigate to="/app/reports?viewer=financial" replace /> },
+              {
+                path: 'profit-loss',
+                element: <Navigate to="/app/reports?viewer=financial" replace />,
+              },
               { path: 'branches', element: <Navigate to="/app/reports?viewer=sales" replace /> },
-              { path: 'activity', element: <Navigate to="/app/reports?viewer=inventory" replace /> },
+              {
+                path: 'activity',
+                element: <Navigate to="/app/reports?viewer=inventory" replace />,
+              },
               { path: 'forecasts', element: <Navigate to="/app/reports?viewer=ai" replace /> },
-              { path: 'recommendations', element: <Navigate to="/app/reports?viewer=ai" replace /> },
+              {
+                path: 'recommendations',
+                element: <Navigate to="/app/reports?viewer=ai" replace />,
+              },
             ],
           },
           { path: 'notifications', element: <NotificationsPage /> },

@@ -88,8 +88,6 @@ describe('planRank / gained / lost', () => {
       'subscription.feature.aiInsights',
     ]);
     expect(lostFeatureKeys(growth, starter)).toEqual(gainedFeatureKeys(starter, growth));
-    expect(gainedFeatureKeys(growth, business)).toEqual([
-      'subscription.feature.prioritySupport',
-    ]);
+    expect(gainedFeatureKeys(growth, business)).toEqual(['subscription.feature.prioritySupport']);
   });
 });

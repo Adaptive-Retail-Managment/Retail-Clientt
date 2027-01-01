@@ -2,10 +2,7 @@ import { useSession } from '../../../app/contexts/session';
 import { useWorkspace } from '../../../app/contexts/workspace';
 import { getServiceMode } from '../../../lib/service-mode';
 import { apiPlanAllows } from '../../subscription/api/plan-entitlements';
-import {
-  planFeaturesInclude,
-  useDemoPlanId,
-} from '../../subscription/api/demo-plan-store';
+import { planFeaturesInclude, useDemoPlanId } from '../../subscription/api/demo-plan-store';
 
 /**
  * Plan-entitlement check for in-module gating (e.g. the AI card lock state).

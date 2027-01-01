@@ -4033,7 +4033,8 @@ export const en = {
   'reports.invviewer.stockQuarantined': 'Quarantined',
   'reports.invviewer.movementDetail': 'Movement detail',
   'reports.invviewer.movementDetailSub': 'All stock movements in the selected period',
-  'reports.invviewer.showingFirst': 'Showing first {shown} of {total} rows — narrow the filters to see more.',
+  'reports.invviewer.showingFirst':
+    'Showing first {shown} of {total} rows — narrow the filters to see more.',
   'reports.inventory.stockLevels': 'Stock levels',
   'reports.inventory.expiryHint': 'Batch and expiry records reported for this business.',
 
@@ -4079,7 +4080,8 @@ export const en = {
   'reports.ai.meta.period': 'Forecast period',
   'reports.ai.meta.history': 'Historical data window',
   'reports.ai.meta.method': 'Method',
-  'reports.ai.meta.actualNote': 'Live stock on hand and recorded 30-day sales — actual business data',
+  'reports.ai.meta.actualNote':
+    'Live stock on hand and recorded 30-day sales — actual business data',
   'reports.ai.meta.assumptions': 'Assumptions',
   'reports.ai.meta.limitations': 'Reliability & limitations',
   'reports.ai.kind.actual': 'Actual',
@@ -4093,20 +4095,21 @@ export const en = {
   'reports.ai.historyDays': '{days} days of daily sales',
   'reports.ai.insufficientNote':
     'Forecasts require at least 14 days of sales history per product. Products below that threshold are marked as insufficient data.',
-  'reports.ai.insufficientCount': '{count} product(s) have insufficient sales history for a reliable forecast.',
-  'reports.ai.intel.rising': 'Forecast demand ({forecast}/day) is above recent sales pace ({sold}/day) — demand may be rising.',
-  'reports.ai.intel.shortage': 'Forecast demand ({forecast} units) exceeds current availability ({available}) — shortage risk.',
+  'reports.ai.insufficientCount':
+    '{count} product(s) have insufficient sales history for a reliable forecast.',
+  'reports.ai.intel.rising':
+    'Forecast demand ({forecast}/day) is above recent sales pace ({sold}/day) — demand may be rising.',
+  'reports.ai.intel.shortage':
+    'Forecast demand ({forecast} units) exceeds current availability ({available}) — shortage risk.',
   'reports.ai.noSignals': 'No unusual patterns detected in the verified data for this period.',
   'reports.ai.assumptionsBody':
     'Forecasts assume recent daily sales continue at a similar pace. They are statistical estimates computed from your recorded POS sales — not guarantees.',
   'reports.ai.limitationsBody':
     'Forecasts cannot anticipate promotions, seasonal events, stockouts or one-off bulk purchases. Treat them as directional guidance and verify before ordering.',
   'reports.ai.businessIntel': 'Business intelligence',
-  'reports.ai.businessIntelSub':
-    'Notable changes detected in your verified sales and stock data.',
+  'reports.ai.businessIntelSub': 'Notable changes detected in your verified sales and stock data.',
   'reports.ai.inventoryIntel': 'Inventory intelligence',
-  'reports.ai.inventoryIntelSub':
-    'Potential shortages, replenishment needs and slow movers.',
+  'reports.ai.inventoryIntelSub': 'Potential shortages, replenishment needs and slow movers.',
   'reports.ai.demandIntel': 'Demand forecasting',
   'reports.ai.demandIntelSub': 'Expected unit demand per product over the forecast horizon.',
   'reports.ai.planLocked.title': 'AI Insights & Forecasting',

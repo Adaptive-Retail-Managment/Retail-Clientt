@@ -3,7 +3,17 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import { useActivePermissions } from '../../../app/hooks/use-permissions';
-import { Badge, EmptyState, Spinner, Table, THead, TBody, TR, TH, TD } from '../../../components/ui';
+import {
+  Badge,
+  EmptyState,
+  Spinner,
+  Table,
+  THead,
+  TBody,
+  TR,
+  TH,
+  TD,
+} from '../../../components/ui';
 import { useAiInsights } from '../../ai-insights/hooks/use-ai-insights';
 import { LiveAiSummary } from '../../ai-insights/components/LiveAiSummary';
 import type { ProductInsight, RecommendationKind } from '../../ai-insights/api/ai-insights.types';
@@ -161,9 +171,18 @@ function AiInsightsBody() {
       {isApi ? <LiveAiSummary /> : null}
 
       <div className="report-kpi-grid">
-        <KpiCard labelKey="ai.stat.products" value={num(state.overview?.productsAnalyzed ?? 0, locale)} />
-        <KpiCard labelKey="ai.stat.forecastable" value={num(state.overview?.productsForecastable ?? 0, locale)} />
-        <KpiCard labelKey="ai.stat.pending" value={num(state.overview?.pendingRecommendations ?? 0, locale)} />
+        <KpiCard
+          labelKey="ai.stat.products"
+          value={num(state.overview?.productsAnalyzed ?? 0, locale)}
+        />
+        <KpiCard
+          labelKey="ai.stat.forecastable"
+          value={num(state.overview?.productsForecastable ?? 0, locale)}
+        />
+        <KpiCard
+          labelKey="ai.stat.pending"
+          value={num(state.overview?.pendingRecommendations ?? 0, locale)}
+        />
       </div>
 
       {state.overview?.limitedHistory ? (
@@ -190,8 +209,8 @@ function AiInsightsBody() {
           <div>
             <dt>{t('reports.ai.meta.method')}</dt>
             <dd>
-              <Badge tone="info">{t('reports.ai.kind.calculated')}</Badge>{' '}
-              least-squares daily regression
+              <Badge tone="info">{t('reports.ai.kind.calculated')}</Badge> least-squares daily
+              regression
             </dd>
           </div>
           <div>
@@ -199,23 +218,36 @@ function AiInsightsBody() {
             <dd>{t('reports.ai.meta.actualNote')}</dd>
           </div>
         </dl>
-        <p className="report-note"><strong>{t('reports.ai.meta.assumptions')}:</strong> {t('reports.ai.assumptionsBody')}</p>
-        <p className="report-note"><strong>{t('reports.ai.meta.limitations')}:</strong> {t('reports.ai.limitationsBody')}</p>
+        <p className="report-note">
+          <strong>{t('reports.ai.meta.assumptions')}:</strong> {t('reports.ai.assumptionsBody')}
+        </p>
+        <p className="report-note">
+          <strong>{t('reports.ai.meta.limitations')}:</strong> {t('reports.ai.limitationsBody')}
+        </p>
         <p className="report-note">{t('reports.ai.insufficientNote')}</p>
       </ReportSection>
 
       <ReportSection titleKey="reports.ai.demandIntel" subtitleKey="reports.ai.demandIntelSub">
         {forecastable.length === 0 ? (
-          <EmptyState title={t('reports.ai.unavailable')} description={t('reports.ai.unavailableBody')} />
+          <EmptyState
+            title={t('reports.ai.unavailable')}
+            description={t('reports.ai.unavailableBody')}
+          />
         ) : (
           <div className="mm-scroll-table">
             <Table>
               <THead>
                 <TR>
                   <TH>{t('ai.col.product')}</TH>
-                  <TH><Badge tone="success">{t('reports.ai.kind.actual')}</Badge></TH>
-                  <TH><Badge tone="success">{t('reports.ai.kind.actual')}</Badge></TH>
-                  <TH><Badge tone="info">{t('reports.ai.kind.predicted')}</Badge></TH>
+                  <TH>
+                    <Badge tone="success">{t('reports.ai.kind.actual')}</Badge>
+                  </TH>
+                  <TH>
+                    <Badge tone="success">{t('reports.ai.kind.actual')}</Badge>
+                  </TH>
+                  <TH>
+                    <Badge tone="info">{t('reports.ai.kind.predicted')}</Badge>
+                  </TH>
                   <TH>{t('ai.col.interval')}</TH>
                   <TH>{t('ai.col.confidence')}</TH>
                 </TR>
@@ -229,7 +261,10 @@ function AiInsightsBody() {
                     <TR key={`${i.productId}|${i.variantId ?? ''}|${i.branchId}`}>
                       <TD>
                         <strong>{i.productName}</strong>
-                        <span className="ai-rec__meta"> {i.productSku} · {i.branchId}</span>
+                        <span className="ai-rec__meta">
+                          {' '}
+                          {i.productSku} · {i.branchId}
+                        </span>
                       </TD>
                       <TD>{num(i.available, locale)}</TD>
                       <TD>{num(i.soldLast30d, locale)}</TD>
@@ -259,7 +294,10 @@ function AiInsightsBody() {
         ) : null}
       </ReportSection>
 
-      <ReportSection titleKey="reports.ai.inventoryIntel" subtitleKey="reports.ai.inventoryIntelSub">
+      <ReportSection
+        titleKey="reports.ai.inventoryIntel"
+        subtitleKey="reports.ai.inventoryIntelSub"
+      >
         {state.recommendations.length === 0 ? (
           <p className="report-note">{t('ai.recs.empty')}</p>
         ) : (
@@ -323,7 +361,6 @@ function AiInsightsBody() {
           </ul>
         )}
       </ReportSection>
-
     </div>
   );
 }
