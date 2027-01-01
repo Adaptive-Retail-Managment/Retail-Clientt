@@ -4,6 +4,7 @@ import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import { useHelp } from '../help-context';
 import type { TourStepDef } from '../types';
+import '../help.css';
 
 /**
  * Guided-tour overlay: spotlights the real UI element named by each step's

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Globe } from 'lucide-react';
 import { useTranslation } from '../lib/i18n/i18n';
 import { LOCALES, LOCALE_META, type Locale } from '../lib/i18n/locales';
 
@@ -59,20 +60,7 @@ export function LanguageSwitcher({ onDark = false, useFixedMenu = false }: Langu
         title={t('language.label')}
         onClick={() => setOpen((o) => !o)}
       >
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <circle cx="12" cy="12" r="10" />
-          <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-        </svg>
+        <Globe width={18} height={18} strokeWidth={1.75} aria-hidden="true" />
       </button>
       {open ? (
         <ul

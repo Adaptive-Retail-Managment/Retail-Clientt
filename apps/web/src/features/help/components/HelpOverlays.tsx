@@ -1,6 +1,7 @@
 import { useHelp } from '../help-context';
 import { GuidedTour } from './GuidedTour';
 import { HelpCenter } from './HelpCenter';
+import '../help.css';
 
 /**
  * Mounts the help system's floating UI inside an app shell: the guided-tour

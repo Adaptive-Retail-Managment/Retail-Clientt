@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
+import { MoreVertical } from 'lucide-react';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { useWorkspace } from '../../../app/contexts/workspace';
 import { useSession } from '../../../app/contexts/session';
@@ -202,21 +203,7 @@ export function BusinessContextSwitcher() {
         aria-expanded={isMenuOpen}
         onClick={() => setIsMenuOpen((v) => !v)}
       >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <circle cx="12" cy="12" r="1" />
-          <circle cx="12" cy="5" r="1" />
-          <circle cx="12" cy="19" r="1" />
-        </svg>
+        <MoreVertical width={16} height={16} strokeWidth={1.85} aria-hidden="true" />
       </button>
 
       {isMenuOpen ? (

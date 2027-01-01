@@ -26,7 +26,9 @@
   --text: var(--brand-charcoal);
   --text-secondary: var(--brand-slate);
   --text-muted: #8b9aa6;
-  --accent-text: #32a6a0;
+  --accent-text: #138a8a;
+  --border-subtle: #e4eaef;
+  --border-strong: #b8c6d1;
 
   /* --- Semantic colors --------------------------------------------------- */
   --success: #059669; /* Emerald green */
@@ -55,16 +57,28 @@
   --sidebar-active-indicator: #32a6a0;
 
   /* --- Topbar ------------------------------------------------------------ */
-  --topbar-height: 64px;
-  --sidebar-width: 250px;
+  --topbar-height: 60px;
+  --sidebar-width: 256px;
   --sidebar-width-collapsed: 76px;
+  --content-max-width: 1360px;
 
   /* --- Legacy aliases (kept so existing components keep working) --------- */
   --accent: var(--brand-teal);
   --accent-soft: var(--brand-lime);
   --danger: var(--error);
   --danger-soft: var(--error-soft);
-  --brand-teal: var(--brand-teal); /* Self-reference for clarity */
+
+  /* --- Semantic token aliases (for modules referencing --color-*) -------- */
+  --color-primary: var(--brand-teal);
+  --color-primary-dark: var(--brand-evergreen);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-secondary);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--error);
 
   /* --- Spacing scale ------------------------------------------------------ */
   --space-1: 0.25rem;
@@ -100,10 +114,10 @@
   --radius: var(--radius-lg);
 
   /* --- Elevation ------------------------------------------------------------ */
-  --shadow-sm: 0 1px 2px rgb(11 19 37 / 5%);
-  --shadow-md: 0 4px 12px rgb(11 19 37 / 7%);
-  --shadow-lg: 0 12px 32px rgb(11 19 37 / 10%);
-  --shadow-xl: 0 24px 64px rgb(11 19 37 / 14%);
+  --shadow-sm: 0 1px 2px rgb(18 59 93 / 5%);
+  --shadow-md: 0 4px 12px rgb(18 59 93 / 8%);
+  --shadow-lg: 0 12px 28px rgb(18 59 93 / 12%);
+  --shadow-xl: 0 24px 56px rgb(18 59 93 / 18%);
   --shadow: var(--shadow-md);
 
   /* --- Motion --------------------------------------------------------------- */
@@ -130,6 +144,8 @@
     --surface-muted: #1d3f56;
     --surface-elevated: #1d3f56;
     --border: #2a4a62;
+    --border-subtle: #1d3f56;
+    --border-strong: #3c627e;
     --text: #eaf6f5;
     --text-secondary: #b8d4e0;
     --text-muted: #8b9aa6;
@@ -143,7 +159,11 @@
     --sidebar-bg-raised: #1d3f56;
     --sidebar-border: #1d3f56;
     --sidebar-active-bg: rgb(19 138 138 / 22%);
-    --shadow: none;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 28%);
+    --shadow-md: 0 4px 12px rgb(0 0 0 / 34%);
+    --shadow-lg: 0 12px 28px rgb(0 0 0 / 42%);
+    --shadow-xl: 0 24px 56px rgb(0 0 0 / 52%);
+    --shadow: var(--shadow-md);
   }
 }
 
@@ -155,6 +175,8 @@
   --surface-muted: #1d3f56;
   --surface-elevated: #1d3f56;
   --border: #2a4a62;
+  --border-subtle: #1d3f56;
+  --border-strong: #3c627e;
   --text: #eaf6f5;
   --text-secondary: #b8d4e0;
   --text-muted: #8b9aa6;
@@ -168,7 +190,11 @@
   --sidebar-bg-raised: #1d3f56;
   --sidebar-border: #1d3f56;
   --sidebar-active-bg: rgb(19 138 138 / 22%);
-  --shadow: none;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 28%);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 34%);
+  --shadow-lg: 0 12px 28px rgb(0 0 0 / 42%);
+  --shadow-xl: 0 24px 56px rgb(0 0 0 / 52%);
+  --shadow: var(--shadow-md);
 }
 
 :root[data-theme='light'] {
