@@ -49,13 +49,13 @@ describe('planComparisonCell', () => {
     expect(cell('starter', 'purchasing')).toBe(false);
     expect(cell('growth', 'purchasing')).toBe(true);
     expect(cell('business', 'purchasing')).toBe(true);
-    // AI insights: business only
+    // AI insights: growth and business (corrected entitlement)
     expect(cell('starter', 'aiInsights')).toBe(false);
-    expect(cell('growth', 'aiInsights')).toBe(false);
+    expect(cell('growth', 'aiInsights')).toBe(true);
     expect(cell('business', 'aiInsights')).toBe(true);
-    // Reports split: basic everywhere, full on growth+
+    // Reports: full detailed reports on every plan
     expect(cell('starter', 'reportsBasic')).toBe(true);
-    expect(cell('starter', 'reports')).toBe(false);
+    expect(cell('starter', 'reports')).toBe(true);
     expect(cell('growth', 'reports')).toBe(true);
     // Core modules everywhere
     for (const key of ['pos', 'catalog', 'inventory']) {
@@ -82,14 +82,13 @@ describe('planRank / gained / lost', () => {
   it('gained/lost feature keys reflect real catalog differences', () => {
     expect(gainedFeatureKeys(starter, growth)).toEqual([
       'subscription.feature.purchasing',
-      'subscription.feature.reports',
       'subscription.feature.multiBranch',
       'subscription.feature.employees',
       'subscription.feature.expenses',
+      'subscription.feature.aiInsights',
     ]);
     expect(lostFeatureKeys(growth, starter)).toEqual(gainedFeatureKeys(starter, growth));
     expect(gainedFeatureKeys(growth, business)).toEqual([
-      'subscription.feature.aiInsights',
       'subscription.feature.prioritySupport',
     ]);
   });

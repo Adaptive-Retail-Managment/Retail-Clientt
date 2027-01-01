@@ -1,104 +1,113 @@
-import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { BarChart3, Brain, Lock, Package, Wallet } from 'lucide-react';
 import { useTranslation } from '../../../lib/i18n/i18n';
-import { useReportsService, useInventoryReport, useSalesReport } from '../hooks/use-reports';
-import { useWorkspace } from '../../../app/contexts/workspace';
-import {
-  Package,
-  AlertTriangle,
-  XCircle,
-  ShoppingCart,
-  DollarSign,
-  TrendingUp,
-  BarChart3,
-  Brain,
-  ClipboardList,
-  Activity,
-  Lightbulb,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import type { TranslationKey } from '../../../lib/i18n/en';
+import { EmptyState } from '../../../components/ui';
+import { useActivePermissions } from '../../../app/hooks/use-permissions';
+import { usePlanAllows } from '../hooks/use-plan-allows';
+import { SalesReportsViewer } from '../viewers/SalesReportsViewer';
+import { InventoryReportsViewer } from '../viewers/InventoryReportsViewer';
+import { FinancialReportsViewer } from '../viewers/FinancialReportsViewer';
+import { AiInsightsViewer } from '../viewers/AiInsightsViewer';
 import '../reports.css';
+import '../../money-management/money-management.css';
 
-function SummaryCard({
-  label,
-  value,
-  icon: Icon,
-  tone = 'default',
-  to,
-}: {
-  label: string;
-  value: number | string;
-  icon: LucideIcon;
-  tone?: 'default' | 'warning' | 'danger' | 'success';
-  to?: string;
-}) {
-  const content = (
-    <div className={`reports-summary-card reports-summary-card--${tone}`}>
-      <div className="reports-summary-card__icon">
-        <Icon />
-      </div>
-      <div className="reports-summary-card__content">
-        <div className="reports-summary-card__value">{value}</div>
-        <div className="reports-summary-card__label">{label}</div>
-      </div>
-    </div>
-  );
+type ViewerId = 'sales' | 'inventory' | 'financial' | 'ai';
 
-  return to ? <Link to={to}>{content}</Link> : content;
-}
+/** Legacy sub-route names → the viewer that now hosts that report. */
+const VIEWER_PARAM: Record<string, ViewerId> = {
+  sales: 'sales',
+  overview: 'sales',
+  products: 'sales',
+  branches: 'sales',
+  inventory: 'inventory',
+  activity: 'inventory',
+  financial: 'financial',
+  'profit-loss': 'financial',
+  ai: 'ai',
+  forecasts: 'ai',
+  recommendations: 'ai',
+};
 
-function ActionCard({
-  title,
-  description,
-  to,
-  icon: Icon,
-}: {
-  title: string;
-  description: string;
-  to: string;
-  icon: LucideIcon;
-}) {
-  return (
-    <Link to={to} className="reports-action-card">
-      <div className="reports-action-card__icon">
-        <Icon />
-      </div>
-      <div className="reports-action-card__content">
-        <h3 className="reports-action-card__title">{title}</h3>
-        <p className="reports-action-card__description">{description}</p>
-      </div>
-    </Link>
-  );
-}
+const AI_FEATURE = 'subscription.feature.aiInsights';
 
+const CARDS: {
+  id: ViewerId;
+  icon: typeof BarChart3;
+  titleKey: TranslationKey;
+  descKey: TranslationKey;
+}[] = [
+  {
+    id: 'sales',
+    icon: BarChart3,
+    titleKey: 'reports.cards.sales.title',
+    descKey: 'reports.cards.sales.desc',
+  },
+  {
+    id: 'inventory',
+    icon: Package,
+    titleKey: 'reports.cards.inventory.title',
+    descKey: 'reports.cards.inventory.desc',
+  },
+  {
+    id: 'financial',
+    icon: Wallet,
+    titleKey: 'reports.cards.financial.title',
+    descKey: 'reports.cards.financial.desc',
+  },
+  {
+    id: 'ai',
+    icon: Brain,
+    titleKey: 'reports.cards.ai.title',
+    descKey: 'reports.cards.ai.desc',
+  },
+];
+
+/**
+ * Reports & Intelligence module — exactly four wide horizontal cards, each
+ * opening a contextual Action Viewer in the shared workspace dialog.
+ * Analysis only: every viewer reads existing services and never mutates
+ * operational data.
+ */
 export function ReportsUnifiedPage() {
   const { t } = useTranslation();
-  const { workspace } = useWorkspace();
-  const { service, businessId } = useReportsService();
+  const { can } = useActivePermissions();
+  const aiAllowed = usePlanAllows([AI_FEATURE]);
+  const [params, setParams] = useSearchParams();
 
-  const inventoryReport = useInventoryReport(service, businessId, {
-    branchId: workspace.activeBranchId ?? undefined,
-  });
-  const salesReport = useSalesReport(service, businessId, {
-    branchId: workspace.activeBranchId ?? undefined,
-  });
+  const requested = VIEWER_PARAM[params.get('viewer') ?? ''] ?? null;
+  const [active, setActive] = useState<ViewerId | null>(requested);
 
-  const summary = useMemo(() => {
-    const invData = inventoryReport.data;
-    const salesData = salesReport.data;
+  // Deep links (/app/reports?viewer=sales, legacy sub-route redirects) open
+  // the matching viewer; closing clears the param so refresh stays closed.
+  useEffect(() => {
+    if (requested) setActive(requested);
+  }, [requested]);
 
-    return {
-      totalProducts: invData?.trackedItems ?? 0,
-      totalStockValue: invData?.valuation ?? 0,
-      lowStockItems: invData?.lowStockItems ?? 0,
-      outOfStockItems: invData?.outOfStockItems ?? 0,
-      totalSales: salesData?.transactions ?? 0,
-      totalRevenue: salesData?.netSales ?? 0,
-    };
-  }, [inventoryReport.data, salesReport.data]);
+  const close = () => {
+    setActive(null);
+    if (params.get('viewer')) setParams({}, { replace: true });
+  };
+
+  const canView =
+    can('reports.view') || can('reports.branch') || can('ai.insights');
+
+  if (!canView) {
+    return (
+      <div className="page-stack">
+        <header className="page-header">
+          <div>
+            <h1>{t('reports.title')}</h1>
+          </div>
+        </header>
+        <EmptyState title={t('reports.noPermission')} />
+      </div>
+    );
+  }
 
   return (
-    <div className="page-stack">
+    <div className="page-stack mm-home ri-home">
       <header className="page-header">
         <div>
           <h1>{t('reports.title')}</h1>
@@ -106,117 +115,45 @@ export function ReportsUnifiedPage() {
         </div>
       </header>
 
-      {/* Reports Summary KPIs */}
-      <section className="reports-summary-grid">
-        <SummaryCard
-          label="Total Products"
-          value={summary.totalProducts}
-          icon={Package}
-          to="/app/reports/overview"
-        />
-        <SummaryCard
-          label="Stock Value"
-          value={summary.totalStockValue.toLocaleString()}
-          icon={DollarSign}
-          to="/app/reports/inventory"
-        />
-        <SummaryCard
-          label="Low Stock Items"
-          value={summary.lowStockItems}
-          icon={AlertTriangle}
-          tone={summary.lowStockItems > 0 ? 'warning' : 'default'}
-          to="/app/reports/inventory"
-        />
-        <SummaryCard
-          label="Out of Stock"
-          value={summary.outOfStockItems}
-          icon={XCircle}
-          tone={summary.outOfStockItems > 0 ? 'danger' : 'default'}
-          to="/app/reports/products"
-        />
-        <SummaryCard
-          label="Total Sales"
-          value={summary.totalSales}
-          icon={ShoppingCart}
-          to="/app/reports/sales"
-        />
-        <SummaryCard
-          label="Total Revenue"
-          value={summary.totalRevenue.toLocaleString()}
-          icon={TrendingUp}
-          tone="success"
-          to="/app/reports/sales"
-        />
+      <section className="mm-cards ri-cards" aria-label={t('reports.title')}>
+        {CARDS.map((card) => {
+          const Icon = card.icon;
+          const locked = card.id === 'ai' && !aiAllowed;
+          return (
+            <button
+              key={card.id}
+              type="button"
+              className={`mm-card ri-card${locked ? ' ri-card--locked' : ''}`}
+              onClick={() => setActive(card.id)}
+              aria-label={`${t(card.titleKey)} — ${t('reports.module.open')}`}
+            >
+              <div className="mm-card__head">
+                <span className="mm-card__icon" aria-hidden="true">
+                  <Icon size={24} strokeWidth={1.8} />
+                </span>
+                <div>
+                  <div className="mm-card__title">{t(card.titleKey)}</div>
+                  <div className="mm-card__desc">{t(card.descKey)}</div>
+                </div>
+                {locked ? (
+                  <span className="ri-card__lock" title={t('reports.cards.lockedBody')}>
+                    <Lock size={14} aria-hidden="true" />
+                    <span>{t('reports.cards.locked')}</span>
+                  </span>
+                ) : null}
+              </div>
+              <div className="mm-card__actions">
+                <span className="btn btn--secondary btn--sm">{t('reports.module.open')}</span>
+              </div>
+            </button>
+          );
+        })}
       </section>
 
-      {/* Inventory Reports */}
-      <section className="reports-actions-section">
-        <h2 className="reports-actions-section__title">Inventory Reports</h2>
-        <div className="reports-actions-grid">
-          <ActionCard
-            title="Overview"
-            description="Key inventory metrics and summaries"
-            to="/app/reports/overview"
-            icon={BarChart3}
-          />
-          <ActionCard
-            title="Stock Reports"
-            description="Stock valuation, movements, and counts"
-            to="/app/reports/inventory"
-            icon={Package}
-          />
-          <ActionCard
-            title="Product Performance"
-            description="Top products, slow movers, and out-of-stock"
-            to="/app/reports/products"
-            icon={TrendingUp}
-          />
-          <ActionCard
-            title="Branch Comparison"
-            description="Compare performance across branches"
-            to="/app/reports/branches"
-            icon={Activity}
-          />
-        </div>
-      </section>
-
-      {/* Sales Reports */}
-      <section className="reports-actions-section">
-        <h2 className="reports-actions-section__title">Sales Reports</h2>
-        <div className="reports-actions-grid">
-          <ActionCard
-            title="Sales Overview"
-            description="Sales trends and transaction history"
-            to="/app/reports/sales"
-            icon={DollarSign}
-          />
-          <ActionCard
-            title="Activity Log"
-            description="Recent inventory and sales activity"
-            to="/app/reports/activity"
-            icon={ClipboardList}
-          />
-        </div>
-      </section>
-
-      {/* AI Intelligence */}
-      <section className="reports-actions-section">
-        <h2 className="reports-actions-section__title">AI Intelligence</h2>
-        <div className="reports-actions-grid">
-          <ActionCard
-            title="Forecasts"
-            description="Demand forecasting and predictions"
-            to="/app/reports/forecasts"
-            icon={Lightbulb}
-          />
-          <ActionCard
-            title="Recommendations"
-            description="Stock replenishment and optimization tips"
-            to="/app/reports/recommendations"
-            icon={Brain}
-          />
-        </div>
-      </section>
+      {active === 'sales' ? <SalesReportsViewer open onClose={close} /> : null}
+      {active === 'inventory' ? <InventoryReportsViewer open onClose={close} /> : null}
+      {active === 'financial' ? <FinancialReportsViewer open onClose={close} /> : null}
+      {active === 'ai' ? <AiInsightsViewer open onClose={close} /> : null}
     </div>
   );
 }
