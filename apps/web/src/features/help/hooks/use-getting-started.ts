@@ -160,7 +160,7 @@ const ITEM_SPECS: readonly ItemSpec[] = [
   },
   {
     id: 'employees',
-    href: '/app/employees',
+    href: '/app/branches',
     tourId: 'employees',
     labelKey: 'help.checklist.item.employees',
     hintKey: 'help.checklist.item.employeesHint',

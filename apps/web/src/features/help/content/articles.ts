@@ -113,8 +113,8 @@ export const HELP_ARTICLES: readonly HelpArticleDef[] = [
     bodyKey: 'help.article.roles.body',
     tags: ['roles', 'owner', 'manager', 'cashier', 'seller', 'platform owner', 'employees'],
     roles: ['owner', 'platform_owner'],
-    route: '/app/employees',
-    routeLabelKey: 'nav.employees',
+    route: '/app/branches',
+    routeLabelKey: 'nav.peopleBranch',
     tourId: 'employees',
   },
   {

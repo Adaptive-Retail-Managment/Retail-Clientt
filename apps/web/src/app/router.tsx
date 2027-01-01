@@ -57,7 +57,7 @@ import { BusinessInfoSettings } from '../features/settings/components/BusinessIn
 import { BranchSettings } from '../features/settings/components/BranchSettings';
 import { POSSettings } from '../features/settings/components/POSSettings';
 import { SubscriptionSettings } from '../features/settings/components/SubscriptionSettings';
-import { BranchAccessUnifiedPage } from '../features/branches/pages/BranchAccessUnifiedPage';
+import { PeopleBranchPage } from '../features/branches/pages/PeopleBranchPage';
 import { MoneyManagementPage } from '../features/money-management/pages/MoneyManagementPage';
 import { BusinessesPage } from '../features/businesses/pages/BusinessesPage';
 import { OnboardingPage } from '../features/onboarding/pages/OnboardingPage';
@@ -243,14 +243,15 @@ const routes = [
           { path: 'sales', element: <SalesPage /> },
           { path: 'sales/:saleId', element: <SaleDetailPage /> },
           // Retired modules - preserved for API access but hidden from UI
-          // Employees now redirects to Branch & Access Management
+          // Legacy redirects — employees live under People & Branch
+          // Management; salary payments belong to Money Management.
           {
             path: 'employees',
-            element: <Navigate to="/app/branches" replace />,
+            element: <Navigate to="/app/branches?panel=employees" replace />,
           },
           {
             path: 'employees/salary',
-            element: <Navigate to="/app/branches" replace />,
+            element: <Navigate to="/app/expenses" replace />,
           },
           // Purchasing and Expenses hidden from navigation but routes preserved for API access
           {
@@ -291,7 +292,11 @@ const routes = [
             ],
           },
           { path: 'notifications', element: <NotificationsPage /> },
-          { path: 'branches', element: <BranchAccessUnifiedPage /> },
+          // People & Branch Management — Employees / Branches / Roles & Access
+          {
+            path: 'branches',
+            element: <PeopleBranchPage />,
+          },
           {
             path: 'settings',
             element: <BusinessSettingsLayout />,

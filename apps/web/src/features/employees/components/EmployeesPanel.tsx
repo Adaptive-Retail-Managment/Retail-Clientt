@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
@@ -82,6 +82,27 @@ const EMPTY_PHYSICAL_FORM: PhysicalWorkerFormState = {
   branchIds: [],
 };
 
+/** Edit form role — 'seller' maps to a null digital role (no account). */
+type EditRole = EmployeeAccountRole | 'seller';
+
+interface EditFormState {
+  fullName: string;
+  email: string;
+  phone: string;
+  role: EditRole;
+  hiredAt: string;
+  branchIds: string[];
+}
+
+const EMPTY_EDIT_FORM: EditFormState = {
+  fullName: '',
+  email: '',
+  phone: '',
+  role: 'cashier',
+  hiredAt: '',
+  branchIds: [],
+};
+
 function toInput(f: FormState): EmployeeInput & { email: string } {
   return {
     fullName: f.fullName,
@@ -104,17 +125,31 @@ function errorMessage(err: unknown, t: (k: TranslationKey) => string): string {
 }
 
 /**
- * Employees module — staff directory with search/filters, add/edit,
- * branch assignment, role management and invite/deactivate flows.
- * Requires `employees.manage` (owner / business admin).
+ * Employees workspace — staff directory with search/filters, add/edit,
+ * branch assignment, role management and invite/deactivate flows, rendered
+ * inside the People & Branch Management card dialog.
+ * Requires `employees.manage` (owner).
  */
-export function EmployeesPage() {
+export function EmployeesPanel({
+  open,
+  onClose,
+  autoAction = 'view',
+}: {
+  open: boolean;
+  onClose: () => void;
+  /** 'add' opens the add-employee choice dialog as soon as the panel opens. */
+  autoAction?: 'view' | 'add' | 'invite';
+}) {
   const { t } = useTranslation();
   const { workspace } = useWorkspace();
   const { session } = useSession();
   const navigate = useNavigate();
   const businessId = workspace.activeBusinessId;
   const { push } = useToast();
+
+  // Card "Add"/"Invite" actions open ONLY the dedicated form dialogs —
+  // the workspace list stays closed and submit/cancel returns to the cards.
+  const formOnly = autoAction !== 'view';
 
   // Subscription enforcement for Starter plan
   const membership = session.memberships.find((m) => m.businessId === businessId);
@@ -150,7 +185,7 @@ export function EmployeesPage() {
 
   const [branches, setBranches] = useState<BusinessBranch[]>([]);
   useEffect(() => {
-    if (!businessId) return;
+    if (!businessId || !open) return;
     let alive = true;
     void getBusinessContextService()
       .getContext(businessId)
@@ -160,7 +195,7 @@ export function EmployeesPage() {
     return () => {
       alive = false;
     };
-  }, [businessId]);
+  }, [businessId, open]);
 
   // Add Employee choice dialog
   const [choiceDialogOpen, setChoiceDialogOpen] = useState(false);
@@ -180,7 +215,7 @@ export function EmployeesPage() {
   // Edit dialog (existing employee)
   const [editFormOpen, setEditFormOpen] = useState(false);
   const [editing, setEditing] = useState<EmployeeRecord | null>(null);
-  const [editForm, setEditForm] = useState<FormState>(EMPTY_FORM);
+  const [editForm, setEditForm] = useState<EditFormState>(EMPTY_EDIT_FORM);
   const [editFormError, setEditFormError] = useState<string | null>(null);
   const [editBusy, setEditBusy] = useState(false);
 
@@ -190,6 +225,19 @@ export function EmployeesPage() {
   const openChoiceDialog = useCallback(() => {
     setChoiceDialogOpen(true);
   }, []);
+
+  // Card "Add" action — open the add-employee choice dialog once per panel
+  // open. The ref guard prevents reloads from reopening a dismissed dialog.
+  const addAutoFired = useRef(false);
+  useEffect(() => {
+    if (!open) {
+      addAutoFired.current = false;
+      return;
+    }
+    if (addAutoFired.current || autoAction === 'view' || !canManage) return;
+    addAutoFired.current = true;
+    openChoiceDialog();
+  }, [open, autoAction, canManage, openChoiceDialog]);
 
   const openInviteForm = useCallback(() => {
     setChoiceDialogOpen(false);
@@ -211,7 +259,7 @@ export function EmployeesPage() {
       fullName: e.fullName,
       email: e.email ?? '',
       phone: e.phone ?? '',
-      role: e.role ?? 'cashier',
+      role: e.role ?? 'seller',
       hiredAt: e.hiredAt ?? '',
       branchIds: [...e.branchIds],
     });
@@ -267,16 +315,15 @@ export function EmployeesPage() {
     setInviteFormError(null);
     setInviteBusy(true);
     try {
-      if (!inviteForm.branchIds || inviteForm.branchIds.length === 0) {
-        setInviteFormError('Please select at least one branch');
-        setInviteBusy(false);
-        return;
-      }
       const input = toInput(inviteForm);
       await invite(input);
       push(t('employees.toast.invited'), 'success');
-      setInviteFormOpen(false);
       refresh();
+      if (formOnly) {
+        onClose();
+      } else {
+        setInviteFormOpen(false);
+      }
     } catch (err) {
       setInviteFormError(errorMessage(err, t));
     } finally {
@@ -313,8 +360,12 @@ export function EmployeesPage() {
       };
       await create(input);
       push(t('employees.toast.created'), 'success');
-      setPhysicalFormOpen(false);
       refresh();
+      if (formOnly) {
+        onClose();
+      } else {
+        setPhysicalFormOpen(false);
+      }
     } catch (err) {
       setPhysicalFormError(errorMessage(err, t));
     } finally {
@@ -349,7 +400,9 @@ export function EmployeesPage() {
         fullName: editForm.fullName,
         email: editForm.email || undefined,
         phone: editForm.phone || undefined,
-        role: editForm.role,
+        // 'seller' removes the digital account — the record becomes a
+        // physical worker with no login.
+        role: editForm.role === 'seller' ? null : editForm.role,
         branchIds: editForm.branchIds,
         hiredAt: editForm.hiredAt || undefined,
       };
@@ -411,191 +464,197 @@ export function EmployeesPage() {
 
   const branchName = (id: string) => branches.find((b) => b.branchId === id)?.branchName ?? id;
 
-  return (
-    <main className="employees-page">
-      <header className="page-header" data-tour="employees-header">
-        <div>
-          <h1>{t('employees.title')}</h1>
-          <p className="page-header__sub">{t('employees.subtitle')}</p>
-        </div>
-        {canManage ? (
-          <div className="page-header__actions" data-tour="employees-actions">
-            <Button variant="secondary" onClick={() => navigate('/app/employees/salary')}>
-              {t('employees.actions.salary')}
-            </Button>
-            <Button onClick={openChoiceDialog}>{t('employees.actions.add')}</Button>
+  // Reset every nested dialog when the panel closes so stale forms never
+  // reappear on the next open.
+  useEffect(() => {
+    if (open) return;
+    setChoiceDialogOpen(false);
+    setInviteFormOpen(false);
+    setPhysicalFormOpen(false);
+    setEditFormOpen(false);
+    setConfirmOff(null);
+  }, [open]);
+
+  const body = (
+    <>
+      {!formOnly ? (
+      <div className="employees-panel">
+        {!hasEmployeeFeature ? (
+          <div style={{ maxWidth: '600px', margin: '0 auto', padding: '20px' }}>
+            <Card>
+              <h2 style={{ marginBottom: '16px' }}>{t('employees.title')}</h2>
+              <div style={{ marginBottom: '24px' }}>
+                <Alert tone="danger">{t('employees.forbidden.sub')}</Alert>
+              </div>
+              <p style={{ marginBottom: '24px', color: '#666' }}>
+                {isStarterPlan
+                  ? t('employees.forbidden.starterUpgrade')
+                  : t('employees.forbidden.planRequired')}
+              </p>
+              <Button
+                onClick={() => {
+                  onClose();
+                  navigate('/app/settings/subscription');
+                }}
+              >
+                {t('employees.forbidden.upgrade')}
+              </Button>
+            </Card>
           </div>
-        ) : null}
-      </header>
+        ) : (
+          <>
+            {canManage ? (
+              <div className="employees-filters" role="search">
+                <TextField
+                  label={t('employees.filters.search')}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder={t('employees.filters.searchPlaceholder')}
+                />
+                <label className="field">
+                  <span className="field__label">{t('employees.filters.status')}</span>
+                  <select
+                    className="field__input"
+                    value={statusFilter}
+                    onChange={(e) =>
+                      setStatusFilter(e.target.value as EmployeeStatus | 'all')
+                    }
+                  >
+                    {STATUS_OPTIONS.map((s) => (
+                      <option key={s} value={s}>
+                        {t(`employees.status.${s}` as TranslationKey)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field">
+                  <span className="field__label">{t('employees.filters.role')}</span>
+                  <select
+                    className="field__input"
+                    value={roleFilter}
+                    onChange={(e) =>
+                      setRoleFilter(e.target.value as EmployeeAccountRole | 'seller' | 'all')
+                    }
+                  >
+                    <option value="all">{t('employees.role.all')}</option>
+                    <option value="seller">{t('employees.role.seller')}</option>
+                    {ROLE_OPTIONS.map((r) => (
+                      <option key={r} value={r}>
+                        {t(`employees.role.${r}` as TranslationKey)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <Button variant="ghost" onClick={refresh}>
+                  {t('reports.filters.refresh')}
+                </Button>
+              </div>
+            ) : null}
 
-      {canManage ? (
-        <div className="employees-filters" role="search">
-          <TextField
-            label={t('employees.filters.search')}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t('employees.filters.searchPlaceholder')}
-          />
-          <label className="field">
-            <span className="field__label">{t('employees.filters.status')}</span>
-            <select
-              className="field__input"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as EmployeeStatus | 'all')}
-            >
-              {STATUS_OPTIONS.map((s) => (
-                <option key={s} value={s}>
-                  {t(`employees.status.${s}` as TranslationKey)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field">
-            <span className="field__label">{t('employees.filters.role')}</span>
-            <select
-              className="field__input"
-              value={roleFilter}
-              onChange={(e) =>
-                setRoleFilter(e.target.value as EmployeeAccountRole | 'seller' | 'all')
-              }
-            >
-              <option value="all">{t('employees.role.all')}</option>
-              <option value="seller">{t('employees.role.seller')}</option>
-              {ROLE_OPTIONS.map((r) => (
-                <option key={r} value={r}>
-                  {t(`employees.role.${r}` as TranslationKey)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <Button variant="ghost" onClick={refresh}>
-            {t('reports.filters.refresh')}
-          </Button>
-        </div>
-      ) : null}
-
-      {!hasEmployeeFeature ? (
-        <div style={{ maxWidth: '600px', margin: '100px auto', padding: '20px' }}>
-          <Card>
-            <h1 style={{ marginBottom: '16px' }}>{t('employees.title')}</h1>
-            <div style={{ marginBottom: '24px' }}>
-              <Alert tone="danger">{t('employees.forbidden.sub')}</Alert>
-            </div>
-            <p style={{ marginBottom: '24px', color: '#666' }}>
-              {isStarterPlan
-                ? t('employees.forbidden.starterUpgrade')
-                : t('employees.forbidden.planRequired')}
-            </p>
-            <Button onClick={() => navigate('/app/subscription')}>
-              {t('employees.forbidden.upgrade')}
-            </Button>
-          </Card>
-        </div>
-      ) : status === 'idle' || status === 'loading' ? (
-        <div className="employees-state" aria-busy="true">
-          <Spinner label={t('employees.loading')} />
-        </div>
-      ) : status === 'forbidden' ? (
-        <EmptyState
-          title={t('employees.forbidden.title')}
-          description={t('employees.forbidden.sub')}
-        />
-      ) : status === 'error' ? (
-        <EmptyState title={t('employees.error.generic')} />
-      ) : items.length === 0 ? (
-        <EmptyState
-          title={t('employees.empty.title')}
-          description={t('employees.empty.sub')}
-          action={
-            canManage ? (
-              <Button onClick={openChoiceDialog}>{t('employees.actions.add')}</Button>
-            ) : undefined
-          }
-        />
-      ) : (
-        <div className="ui-card employees-table-wrap">
-          <Table>
-            <THead>
-              <TR>
-                <TH>{t('employees.col.code')}</TH>
-                <TH>{t('employees.col.name')}</TH>
-                <TH>{t('employees.col.role')}</TH>
-                <TH>{t('employees.col.status')}</TH>
-                <TH>{t('employees.col.branches')}</TH>
-                <TH>{t('employees.col.contact')}</TH>
-                {canManage ? <TH>{t('employees.col.actions')}</TH> : null}
-              </TR>
-            </THead>
-            <TBody>
-              {items.map((e) => (
-                <TR key={e.id}>
-                  <TD>
-                    <code>{e.employeeCode}</code>
-                  </TD>
-                  <TD>
-                    <strong>{e.fullName}</strong>
-                    {e.hiredAt ? (
-                      <span className="employees-sub">
-                        {t('employees.hiredSince', { date: e.hiredAt })}
-                      </span>
-                    ) : null}
-                  </TD>
-                  <TD>{t(`employees.role.${e.role ?? 'seller'}` as TranslationKey)}</TD>
-                  <TD>
-                    <Badge tone={STATUS_TONE[e.status]}>
-                      {t(`employees.status.${e.status}` as TranslationKey)}
-                    </Badge>
-                  </TD>
-                  <TD>
-                    {e.branchIds.length === 0
-                      ? t('employees.branches.all')
-                      : e.branchIds.map(branchName).join(', ')}
-                  </TD>
-                  <TD>
-                    <span className="employees-sub">{e.email ?? e.phone ?? '—'}</span>
-                  </TD>
-                  {canManage ? (
-                    <TD>
-                      <div className="employees-row-actions">
-                        <Button variant="ghost" onClick={() => openEdit(e)}>
-                          {t('employees.actions.edit')}
-                        </Button>
-                        {e.status === 'invited' ? (
-                          <>
-                            <Button variant="ghost" onClick={() => void handleResend(e)}>
-                              {t('employees.actions.resend')}
-                            </Button>
-                            <Button variant="ghost" onClick={() => void handleRevoke(e)}>
-                              {t('employees.actions.revoke')}
-                            </Button>
-                          </>
-                        ) : e.status === 'deactivated' ? (
-                          <Button variant="ghost" onClick={() => void reactivate(e)}>
-                            {t('employees.actions.activate')}
-                          </Button>
-                        ) : e.status === 'active' ? (
-                          <Button variant="ghost" onClick={() => setConfirmOff(e)}>
-                            {t('employees.actions.deactivate')}
-                          </Button>
+            {status === 'idle' || status === 'loading' ? (
+              <div className="employees-state" aria-busy="true">
+                <Spinner label={t('employees.loading')} />
+              </div>
+            ) : status === 'forbidden' ? (
+              <EmptyState
+                title={t('employees.forbidden.title')}
+                description={t('employees.forbidden.sub')}
+              />
+            ) : status === 'error' ? (
+              <EmptyState title={t('employees.error.generic')} />
+            ) : items.length === 0 ? (
+              <EmptyState title={t('employees.empty.title')} description={t('employees.empty.sub')} />
+            ) : (
+              <div className="ui-card employees-table-wrap">
+                <Table>
+                  <THead>
+                    <TR>
+                      <TH>{t('employees.col.code')}</TH>
+                      <TH>{t('employees.col.name')}</TH>
+                      <TH>{t('employees.col.role')}</TH>
+                      <TH>{t('employees.col.status')}</TH>
+                      <TH>{t('employees.col.branches')}</TH>
+                      <TH>{t('employees.col.contact')}</TH>
+                      {canManage ? <TH>{t('employees.col.actions')}</TH> : null}
+                    </TR>
+                  </THead>
+                  <TBody>
+                    {items.map((e) => (
+                      <TR key={e.id}>
+                        <TD>
+                          <code>{e.employeeCode}</code>
+                        </TD>
+                        <TD>
+                          <strong>{e.fullName}</strong>
+                          {e.hiredAt ? (
+                            <span className="employees-sub">
+                              {t('employees.hiredSince', { date: e.hiredAt })}
+                            </span>
+                          ) : null}
+                        </TD>
+                        <TD>{t(`employees.role.${e.role ?? 'seller'}` as TranslationKey)}</TD>
+                        <TD>
+                          <Badge tone={STATUS_TONE[e.status]}>
+                            {t(`employees.status.${e.status}` as TranslationKey)}
+                          </Badge>
+                        </TD>
+                        <TD>
+                          {e.branchIds.length === 0
+                            ? t('employees.branches.all')
+                            : e.branchIds.map(branchName).join(', ')}
+                        </TD>
+                        <TD>
+                          <span className="employees-sub">{e.email ?? e.phone ?? '—'}</span>
+                        </TD>
+                        {canManage ? (
+                          <TD>
+                            <div className="employees-row-actions">
+                              <Button variant="ghost" onClick={() => openEdit(e)}>
+                                {t('employees.actions.edit')}
+                              </Button>
+                              {e.status === 'invited' ? (
+                                <>
+                                  <Button variant="ghost" onClick={() => void handleResend(e)}>
+                                    {t('employees.actions.resend')}
+                                  </Button>
+                                  <Button variant="ghost" onClick={() => void handleRevoke(e)}>
+                                    {t('employees.actions.revoke')}
+                                  </Button>
+                                </>
+                              ) : e.status === 'deactivated' ? (
+                                <Button variant="ghost" onClick={() => void reactivate(e)}>
+                                  {t('employees.actions.activate')}
+                                </Button>
+                              ) : e.status === 'active' ? (
+                                <Button variant="ghost" onClick={() => setConfirmOff(e)}>
+                                  {t('employees.actions.deactivate')}
+                                </Button>
+                              ) : null}
+                            </div>
+                          </TD>
                         ) : null}
-                      </div>
-                    </TD>
-                  ) : null}
-                </TR>
-              ))}
-            </TBody>
-          </Table>
-        </div>
-      )}
+                      </TR>
+                    ))}
+                  </TBody>
+                </Table>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+      ) : null}
 
       {/* Add Employee Choice Dialog */}
       <Dialog
         open={choiceDialogOpen}
         size="md"
-        onClose={() => setChoiceDialogOpen(false)}
+        onClose={formOnly ? onClose : () => setChoiceDialogOpen(false)}
         title={t('employees.actions.add')}
         footer={
-          <Button variant="secondary" onClick={() => setChoiceDialogOpen(false)}>
+          <Button
+            variant="secondary"
+            onClick={formOnly ? onClose : () => setChoiceDialogOpen(false)}
+          >
             {t('ui.dialog.cancel')}
           </Button>
         }
@@ -633,13 +692,13 @@ export function EmployeesPage() {
       <Dialog
         open={inviteFormOpen}
         size="lg"
-        onClose={() => setInviteFormOpen(false)}
+        onClose={formOnly ? onClose : () => setInviteFormOpen(false)}
         title={t('employees.dialog.inviteTitle')}
         footer={
           <>
             <Button
               variant="secondary"
-              onClick={() => setInviteFormOpen(false)}
+              onClick={formOnly ? onClose : () => setInviteFormOpen(false)}
               disabled={inviteBusy}
             >
               {t('ui.dialog.cancel')}
@@ -726,13 +785,13 @@ export function EmployeesPage() {
       <Dialog
         open={physicalFormOpen}
         size="lg"
-        onClose={() => setPhysicalFormOpen(false)}
+        onClose={formOnly ? onClose : () => setPhysicalFormOpen(false)}
         title={t('employees.dialog.physicalTitle')}
         footer={
           <>
             <Button
               variant="secondary"
-              onClick={() => setPhysicalFormOpen(false)}
+              onClick={formOnly ? onClose : () => setPhysicalFormOpen(false)}
               disabled={physicalBusy}
             >
               {t('ui.dialog.cancel')}
@@ -863,11 +922,13 @@ export function EmployeesPage() {
                 onChange={(e) =>
                   setEditForm((f) => ({
                     ...f,
-                    role: e.target.value as EmployeeAccountRole,
+                    role: e.target.value as EditRole,
                   }))
                 }
                 hint={
-                  editForm.role ? t('employees.form.roleHint') : t('employees.form.roleHintSeller')
+                  editForm.role === 'seller'
+                    ? t('employees.form.roleHintSeller')
+                    : t('employees.form.roleHint')
                 }
                 options={[
                   { value: 'manager', label: t('employees.role.manager') },
@@ -920,6 +981,20 @@ export function EmployeesPage() {
       >
         <p>{t('employees.deactivate.body', { name: confirmOff?.fullName ?? '' })}</p>
       </Dialog>
-    </main>
+    </>
+  );
+
+  return formOnly ? (
+    body
+  ) : (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      size="workspace"
+      title={t('employees.title')}
+      description={t('employees.subtitle')}
+    >
+      {body}
+    </Dialog>
   );
 }
