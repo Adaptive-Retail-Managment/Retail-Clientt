@@ -8,51 +8,51 @@
   color-scheme: light;
 
   /* --- Brand palette (Blue-Teal) -------------------------------------- */
-  --brand-evergreen: #123B5D; /* Primary deep blue — sidebar, structure */
-  --brand-teal: #138A8A; /* Primary teal — actions, highlights */
-  --brand-olive: #1D5F91; /* Secondary blue — complementary accent */
-  --brand-sage: #32A6A0; /* Secondary teal — highlights */
-  --brand-lime: #EAF6F5; /* Light teal background — subtle surfaces */
-  --brand-charcoal: #172B3A; /* Primary text — deep blue-grey */
+  --brand-evergreen: #123b5d; /* Primary deep blue — sidebar, structure */
+  --brand-teal: #138a8a; /* Primary teal — actions, highlights */
+  --brand-olive: #1d5f91; /* Secondary blue — complementary accent */
+  --brand-sage: #32a6a0; /* Secondary teal — highlights */
+  --brand-lime: #eaf6f5; /* Light teal background — subtle surfaces */
+  --brand-charcoal: #172b3a; /* Primary text — deep blue-grey */
   --brand-slate: #657786; /* Secondary text — muted blue-grey */
 
   /* --- Surfaces & text -------------------------------------------------- */
-  --bg: #F5F8FA; /* Neutral background */
-  --bg-secondary: #EAF6F5; /* Light teal background */
-  --surface: #FFFFFF; /* Cards, panels */
-  --surface-muted: #F0F4F6; /* Subtle surface, hover */
-  --surface-elevated: #FFFFFF; /* Popovers, dialogs */
-  --border: #D1D9E0;
+  --bg: #f5f8fa; /* Neutral background */
+  --bg-secondary: #eaf6f5; /* Light teal background */
+  --surface: #ffffff; /* Cards, panels */
+  --surface-muted: #f0f4f6; /* Subtle surface, hover */
+  --surface-elevated: #ffffff; /* Popovers, dialogs */
+  --border: #d1d9e0;
   --text: var(--brand-charcoal);
   --text-secondary: var(--brand-slate);
-  --text-muted: #8B9AA6;
-  --accent-text: #32A6A0;
+  --text-muted: #8b9aa6;
+  --accent-text: #32a6a0;
 
   /* --- Semantic colors --------------------------------------------------- */
   --success: #059669; /* Emerald green */
-  --success-soft: #ECFDF5;
-  --warning: #D97706; /* Amber */
-  --warning-soft: #FEF3C7;
-  --error: #DC2626; /* Red */
-  --error-soft: #FEE2E2;
-  --info: #0284C7; /* Blue */
-  --info-soft: #E0F2FE;
+  --success-soft: #ecfdf5;
+  --warning: #d97706; /* Amber */
+  --warning-soft: #fef3c7;
+  --error: #dc2626; /* Red */
+  --error-soft: #fee2e2;
+  --info: #0284c7; /* Blue */
+  --info-soft: #e0f2fe;
 
   /* --- Industry accents (contextual indicators only) -------------------- */
   --industry-grocery: #059669;
-  --industry-fashion: #7C3AED;
-  --industry-pharmacy: #0284C7;
-  --industry-cosmetics: #DB2777;
+  --industry-fashion: #7c3aed;
+  --industry-pharmacy: #0284c7;
+  --industry-cosmetics: #db2777;
 
   /* --- Sidebar (Deep blue workspace chrome) ----------------------------- */
   --sidebar-bg: var(--brand-evergreen);
-  --sidebar-bg-raised: #1D5F91;
-  --sidebar-text: #EAF6F5;
-  --sidebar-text-muted: #8B9AA6;
-  --sidebar-border: #1D5F91;
+  --sidebar-bg-raised: #1d5f91;
+  --sidebar-text: #eaf6f5;
+  --sidebar-text-muted: #8b9aa6;
+  --sidebar-border: #1d5f91;
   --sidebar-active-bg: rgb(19 138 138 / 22%);
-  --sidebar-active-text: #FFFFFF;
-  --sidebar-active-indicator: #32A6A0;
+  --sidebar-active-text: #ffffff;
+  --sidebar-active-indicator: #32a6a0;
 
   /* --- Topbar ------------------------------------------------------------ */
   --topbar-height: 64px;
@@ -124,24 +124,24 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --bg: #0A1E2E;
-    --bg-secondary: #0D2638;
-    --surface: #122E44;
-    --surface-muted: #1D3F56;
-    --surface-elevated: #1D3F56;
-    --border: #2A4A62;
-    --text: #EAF6F5;
-    --text-secondary: #B8D4E0;
-    --text-muted: #8B9AA6;
-    --accent-text: #32A6A0;
-    --accent-soft: #1D3F56;
-    --success-soft: #0A2A1A;
-    --warning-soft: #2A1F0A;
-    --error-soft: #2A0A0A;
-    --info-soft: #0A1A2A;
+    --bg: #0a1e2e;
+    --bg-secondary: #0d2638;
+    --surface: #122e44;
+    --surface-muted: #1d3f56;
+    --surface-elevated: #1d3f56;
+    --border: #2a4a62;
+    --text: #eaf6f5;
+    --text-secondary: #b8d4e0;
+    --text-muted: #8b9aa6;
+    --accent-text: #32a6a0;
+    --accent-soft: #1d3f56;
+    --success-soft: #0a2a1a;
+    --warning-soft: #2a1f0a;
+    --error-soft: #2a0a0a;
+    --info-soft: #0a1a2a;
     --sidebar-bg: #081826;
-    --sidebar-bg-raised: #1D3F56;
-    --sidebar-border: #1D3F56;
+    --sidebar-bg-raised: #1d3f56;
+    --sidebar-border: #1d3f56;
     --sidebar-active-bg: rgb(19 138 138 / 22%);
     --shadow: none;
   }
@@ -149,24 +149,24 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0A1E2E;
-  --bg-secondary: #0D2638;
-  --surface: #122E44;
-  --surface-muted: #1D3F56;
-  --surface-elevated: #1D3F56;
-  --border: #2A4A62;
-  --text: #EAF6F5;
-  --text-secondary: #B8D4E0;
-  --text-muted: #8B9AA6;
-  --accent-text: #32A6A0;
-  --accent-soft: #1D3F56;
-  --success-soft: #0A2A1A;
-  --warning-soft: #2A1F0A;
-  --error-soft: #2A0A0A;
-  --info-soft: #0A1A2A;
+  --bg: #0a1e2e;
+  --bg-secondary: #0d2638;
+  --surface: #122e44;
+  --surface-muted: #1d3f56;
+  --surface-elevated: #1d3f56;
+  --border: #2a4a62;
+  --text: #eaf6f5;
+  --text-secondary: #b8d4e0;
+  --text-muted: #8b9aa6;
+  --accent-text: #32a6a0;
+  --accent-soft: #1d3f56;
+  --success-soft: #0a2a1a;
+  --warning-soft: #2a1f0a;
+  --error-soft: #2a0a0a;
+  --info-soft: #0a1a2a;
   --sidebar-bg: #081826;
-  --sidebar-bg-raised: #1D3F56;
-  --sidebar-border: #1D3F56;
+  --sidebar-bg-raised: #1d3f56;
+  --sidebar-border: #1d3f56;
   --sidebar-active-bg: rgb(19 138 138 / 22%);
   --shadow: none;
 }

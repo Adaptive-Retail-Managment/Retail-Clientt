@@ -99,8 +99,7 @@ export function ProductImportPage({ embedded = false, onClose }: ProductImportPa
 
   const canManage = can('catalog.manage');
   const isApi = getServiceMode() === 'api';
-  const handleClose =
-    onClose ?? (() => navigate('/app/products-inventory/catalogue'));
+  const handleClose = onClose ?? (() => navigate('/app/products-inventory/catalogue'));
 
   const buildPayload = useCallback(
     (excluded: Set<number>, rowsOverride?: string[][]): ImportValidatePayload | null => {

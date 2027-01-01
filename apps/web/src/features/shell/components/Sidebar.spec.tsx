@@ -83,11 +83,19 @@ describe('Sidebar module structure', () => {
     seedSession('manager');
     renderSidebar();
 
-    for (const name of ['Overview', 'Products & Inventory', 'Stock Operations', 'Reports & Intelligence', 'POS & Sales']) {
+    for (const name of [
+      'Overview',
+      'Products & Inventory',
+      'Stock Operations',
+      'Reports & Intelligence',
+      'POS & Sales',
+    ]) {
       expect(screen.getByRole('link', { name })).toBeInTheDocument();
     }
     expect(screen.queryByRole('link', { name: 'Money Management' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'People & Branch Management' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: 'People & Branch Management' }),
+    ).not.toBeInTheDocument();
   });
 
   it('cashier sees only the pinned POS & Sales entry', () => {

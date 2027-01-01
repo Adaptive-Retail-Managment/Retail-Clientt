@@ -2,7 +2,10 @@ import { Link } from 'react-router-dom';
 import { useMemo } from 'react';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
-import { useBalances, useInventoryService } from '../../products-inventory/hooks/use-products-inventory';
+import {
+  useBalances,
+  useInventoryService,
+} from '../../products-inventory/hooks/use-products-inventory';
 import { availableOf, type StockStatus } from '../../inventory/api/inventory.types';
 import { ActionViewer, ViewerBody } from './ActionViewer';
 

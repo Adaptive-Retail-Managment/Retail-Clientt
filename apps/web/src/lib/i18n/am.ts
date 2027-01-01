@@ -649,7 +649,8 @@ export const am: Record<TranslationKey, string> = {
   'catalog.form.variantSkuAutoHint': 'ለራስ-ሰር ልዩ SKU ለማመንጨት ባዶ ይተውት።',
   'catalog.form.variantArchived': 'የተዘጋጀ',
   'catalog.form.restoreVariant': 'መልስ',
-  'catalog.form.noStockNote': 'ምርት መፍጠር በጭራሽ ክምችት አይጨምርም — መቀበያ ወይም የመጀመሪያ እቃ ቆጠራን በእቃ ክምችት ውስጥ ያስገቡ።',
+  'catalog.form.noStockNote':
+    'ምርት መፍጠር በጭራሽ ክምችት አይጨምርም — መቀበያ ወይም የመጀመሪያ እቃ ቆጠራን በእቃ ክምችት ውስጥ ያስገቡ።',
   'catalog.form.noAttributes': 'ለዚህ ንግድ ገና የዘርፍ ባህሪያት አልተገለጸም።',
   'catalog.form.savedTitle': 'ምርቱ ተፈጥሯል',
   'catalog.form.savedBody': '"{name}" ወደ ካታሎግዎ ተቀምጧል። እስካሁን ክምችት አልተጨመረም።',
@@ -735,8 +736,10 @@ export const am: Record<TranslationKey, string> = {
   'productsInventory.overview.viewAllMovements': 'ሁሉንም እንቅስቃሴዎች ይመልከቱ',
 
   'productsInventory.home.title': 'እቃዎች እና ክምችት',
-  'productsInventory.home.subtitle': 'የእቃ ካታሎግዎን ያስተዳድሩ — እቃዎችን ይመልከቱ፣ አዲሶችን ይጨምሩ እና ያሉትን ዝርዝር ያስመጡ።',
-  'productsInventory.home.stockNote': 'የክምችት መቀበያ፣ ዝውውሮች፣ ማስተካከያዎች እና ቆጠራዎች በእቃ ክምችት ክፍል ውስጥ ይከናወናሉ።',
+  'productsInventory.home.subtitle':
+    'የእቃ ካታሎግዎን ያስተዳድሩ — እቃዎችን ይመልከቱ፣ አዲሶችን ይጨምሩ እና ያሉትን ዝርዝር ያስመጡ።',
+  'productsInventory.home.stockNote':
+    'የክምችት መቀበያ፣ ዝውውሮች፣ ማስተካከያዎች እና ቆጠራዎች በእቃ ክምችት ክፍል ውስጥ ይከናወናሉ።',
   'productsInventory.cards.open': 'ክፈት',
   'productsInventory.cards.catalogue.title': 'የእቃ ካታሎግ',
   'productsInventory.cards.catalogue.desc': 'ሁሉንም የተመዘገቡ እቃዎች በፍለጋ እና ማጣሪያዎች ያስተዳድሩ።',
@@ -3477,30 +3480,24 @@ export const am: Record<TranslationKey, string> = {
 
   // Stock Operations module — five functional cards
   'stockOperations.home.title': 'የእቃ ክምችት ኦፕሬሽኖች',
-  'stockOperations.home.subtitle':
-    'እቃ ይቀበሉ፣ ያንቀሳቅሱ፣ ያስተካክሉ እና ይቆጥሩ። እያንዳንዱ ለውጥ በእቃ መዝገብ ይመዘገባል።',
+  'stockOperations.home.subtitle': 'እቃ ይቀበሉ፣ ያንቀሳቅሱ፣ ያስተካክሉ እና ይቆጥሩ። እያንዳንዱ ለውጥ በእቃ መዝገብ ይመዘገባል።',
   'stockOperations.home.note': 'እያንዳንዱ ኦፕሬሽን ራስ-ሰር የሚመነጭ ማጣቀሻ ቁጥር ያገኛል።',
   'stockOperations.new': 'አዲስ',
   'stockOperations.viewHistory': 'ታሪክ ይመልከቱ',
   'stockOperations.back': 'ተመለስ',
   'stockOperations.noPermission': 'የእቃ ክምችት ኦፕሬሽኖችን የመድረስ ፈቃድ የለዎትም።',
-  'stockOperations.noPermissionBody':
-    'የእቃ ክምችት ኦፕሬሽኖች ለዚህ ንግድ የእቃ ፍቃዶች ያስፈልጋሉ።',
+  'stockOperations.noPermissionBody': 'የእቃ ክምችት ኦፕሬሽኖች ለዚህ ንግድ የእቃ ፍቃዶች ያስፈልጋሉ።',
   'stockOperations.cards.receiving.title': 'እቃ መቀቀል',
-  'stockOperations.cards.receiving.desc':
-    'ወደ ቅርንጫፍ የሚገባ እቃ ይመዝግቡ — ጭነቶች፣ የደንበኛ መመለሻዎች እና መክፈቻ እቃ።',
+  'stockOperations.cards.receiving.desc': 'ወደ ቅርንጫፍ የሚገባ እቃ ይመዝግቡ — ጭነቶች፣ የደንበኛ መመለሻዎች እና መክፈቻ እቃ።',
   'stockOperations.cards.transfers.title': 'የእቃ ማስተላለፊያዎች',
-  'stockOperations.cards.transfers.desc':
-    'በቅርንጫፎች መካከል እቃ ያንቀሳቅሱ በተከታታይ የማጽደቂያ ሥራ ተሂድ።',
+  'stockOperations.cards.transfers.desc': 'በቅርንጫፎች መካከል እቃ ያንቀሳቅሱ በተከታታይ የማጽደቂያ ሥራ ተሂድ።',
   'stockOperations.cards.adjustments.title': 'የእቃ ማስተካከያዎች',
   'stockOperations.cards.adjustments.desc':
     'ለጉዳት፣ ለኪሳራ፣ ለጊዜ ማብቂያ፣ ለውስጣዊ አጠቃቀም ወይም ለውሂብ ማስተካከያ የተመዘገበ እቃ ያስተካክሉ።',
   'stockOperations.cards.counts.title': 'የእቃ ቆጠራ',
-  'stockOperations.cards.counts.desc':
-    'የአካል ቆጠራን ከስርዓት መዝገቦች ጋር ያወዳድሩ፣ ከዚያ ማስተካከያዎችን ያስፈልጉ።',
+  'stockOperations.cards.counts.desc': 'የአካል ቆጠራን ከስርዓት መዝገቦች ጋር ያወዳድሩ፣ ከዚያ ማስተካከያዎችን ያስፈልጉ።',
   'stockOperations.cards.movements.title': 'የእቃ እንቅስቃሴዎች',
-  'stockOperations.cards.movements.desc':
-    'በሙሉ በንግዱ ላይ ያለ የእቃ እንቅስቃሴ ታሪክ።',
+  'stockOperations.cards.movements.desc': 'በሙሉ በንግዱ ላይ ያለ የእቃ እንቅስቃሴ ታሪክ።',
   'stockOperations.receiving.newTitle': 'አዲስ የእቃ መቀበያ',
   'stockOperations.receiving.historyTitle': 'የመቀበያ ታሪክ',
   'stockOperations.receiving.detailTitle': 'የመቀበያ ዝርዝሮች',
@@ -3552,15 +3549,11 @@ export const am: Record<TranslationKey, string> = {
   'stockOperations.counts.confirmBody':
     '{count} እቃዎች ከተመዘገበው እቃ ይለያሉ። ማረጋገጥ ማስተካከያዎችን ወደ እቃ መዝገብ ያስፈልጋል።',
   'stockOperations.counts.pendingTitle': 'ቆጠራ ተልኳል',
-  'stockOperations.counts.pendingBody':
-    'ማጣቀሻ {ref} ለማጽደቅ ተልኳል። ስራ አስፈፃሚ ሲያጸድቅ እቃው ይስተካከላል።',
+  'stockOperations.counts.pendingBody': 'ማጣቀሻ {ref} ለማጽደቅ ተልኳል። ስራ አስፈፃሚ ሲያጸድቅ እቃው ይስተካከላል።',
   'stockOperations.counts.completedTitle': 'ቆጠራ ተረጋግጧል',
-  'stockOperations.counts.completedBody':
-    'ማጣቀሻ {ref} ተረጋግጧል — የእቃ ማስተካከያዎች ወደ መዝገብ ተመዝግበዋል።',
-  'stockOperations.counts.awaitingApproval':
-    'ይህ ቆጠራ ለማጽደቅ ተልኳል። ስራ አስፈፃሚ ሲያጸድቅ እቃው ይስተካከላል።',
-  'stockOperations.counts.error.uncounted':
-    'ከግምገማው በፊት ለእያንዳንዱ እቃ የተቆጠረ ብዛት ያስገቡ።',
+  'stockOperations.counts.completedBody': 'ማጣቀሻ {ref} ተረጋግጧል — የእቃ ማስተካከያዎች ወደ መዝገብ ተመዝግበዋል።',
+  'stockOperations.counts.awaitingApproval': 'ይህ ቆጠራ ለማጽደቅ ተልኳል። ስራ አስፈፃሚ ሲያጸድቅ እቃው ይስተካከላል።',
+  'stockOperations.counts.error.uncounted': 'ከግምገማው በፊት ለእያንዳንዱ እቃ የተቆጠረ ብዛት ያስገቡ።',
   'stockOperations.movements.title': 'የእቃ እንቅስቃሴዎች',
   'stockOperations.movements.subtitle': 'በንግዱ ላይ ያለ እያንዳንዱ የእቃ ለውጥ፣ አዲሱ በመጀመሪያ።',
   'inventory.movement.type.sale': 'ሽያጭ',

@@ -324,7 +324,9 @@ function TransferDetail({
     return <Skeleton height="16rem" />;
   }
   if (transfer.status === 'error' || !tr) {
-    return <EmptyState title={t('inventory.error.title')} description={t('inventory.error.body')} />;
+    return (
+      <EmptyState title={t('inventory.error.title')} description={t('inventory.error.body')} />
+    );
   }
 
   const canApproveAction = tr.status === 'requested' && canApprove;
@@ -513,10 +515,7 @@ export function TransfersPanel({
           {canPhysical && businessId ? (
             <div className="so-panel-toolbar">
               <span />
-              <Button
-                onClick={() => setView('form')}
-                disabled={!profile.data || !products.data}
-              >
+              <Button onClick={() => setView('form')} disabled={!profile.data || !products.data}>
                 {t('stockOperations.new')} {t('inventory.transfer.new')}
               </Button>
             </div>
@@ -524,7 +523,10 @@ export function TransfersPanel({
           {transfers.status === 'loading' || transfers.status === 'idle' ? (
             <Skeleton height="16rem" />
           ) : transfers.status === 'error' ? (
-            <EmptyState title={t('inventory.error.title')} description={t('inventory.error.body')} />
+            <EmptyState
+              title={t('inventory.error.title')}
+              description={t('inventory.error.body')}
+            />
           ) : items.length === 0 ? (
             <EmptyState
               title={t('inventory.transfer.empty')}

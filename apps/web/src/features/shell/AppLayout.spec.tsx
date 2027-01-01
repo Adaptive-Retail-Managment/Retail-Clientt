@@ -81,7 +81,12 @@ describe('AppLayout navigation', () => {
     renderShell();
 
     expect(await screen.findByRole('link', { name: 'Overview' })).toBeInTheDocument();
-    for (const name of ['Products & Inventory', 'Stock Operations', 'Reports & Intelligence', 'POS & Sales']) {
+    for (const name of [
+      'Products & Inventory',
+      'Stock Operations',
+      'Reports & Intelligence',
+      'POS & Sales',
+    ]) {
       expect(screen.getByRole('link', { name })).toBeInTheDocument();
     }
     // Owner-only modules stay hidden (expenses.manage / business.manage).

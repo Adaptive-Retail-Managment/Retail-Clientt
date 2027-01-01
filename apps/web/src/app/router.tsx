@@ -210,7 +210,10 @@ const routes = [
             path: 'products/:productId/edit',
             element: <Navigate to="/app/products-inventory/catalogue/:productId/edit" replace />,
           },
-          { path: 'inventory', element: <Navigate to="/app/products-inventory/catalogue" replace /> },
+          {
+            path: 'inventory',
+            element: <Navigate to="/app/products-inventory/catalogue" replace />,
+          },
           {
             path: 'inventory/stock',
             element: <Navigate to="/app/products-inventory/stock" replace />,

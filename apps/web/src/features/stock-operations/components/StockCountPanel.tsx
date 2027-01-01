@@ -236,7 +236,9 @@ function StockCountWizard({
             key={s}
             className={`so-step${i === stepIndex ? ' so-step--active' : ''}${i < stepIndex ? ' so-step--done' : ''}`}
           >
-            {t(`stockOperations.counts.step.${s === 'start' ? 'branch' : s === 'count' ? 'count' : 'review'}` as TranslationKey)}
+            {t(
+              `stockOperations.counts.step.${s === 'start' ? 'branch' : s === 'count' ? 'count' : 'review'}` as TranslationKey,
+            )}
           </span>
         ))}
       </div>
@@ -280,7 +282,8 @@ function StockCountWizard({
       {step === 'count' && st ? (
         <>
           <p className="muted">
-            {branchName || st.branchId} · {t(`inventory.stocktake.scope.${st.scope}` as TranslationKey)} ·{' '}
+            {branchName || st.branchId} ·{' '}
+            {t(`inventory.stocktake.scope.${st.scope}` as TranslationKey)} ·{' '}
             <Badge tone={stocktakeTone(st.status)}>
               {t(`inventory.stocktake.status.${st.status}` as TranslationKey)}
             </Badge>
@@ -299,8 +302,7 @@ function StockCountWizard({
                 {st.lines.map((line) => {
                   const key = lineKey(line.productId, line.variantId);
                   const countedRaw =
-                    counts[key] ??
-                    (line.countedQty !== undefined ? String(line.countedQty) : '');
+                    counts[key] ?? (line.countedQty !== undefined ? String(line.countedQty) : '');
                   const variance = varianceOf(line.expectedQty, counts[key], line.countedQty);
                   return (
                     <TR key={key}>
@@ -320,9 +322,7 @@ function StockCountWizard({
                             min={0}
                             step={1}
                             value={countedRaw}
-                            onChange={(e) =>
-                              setCounts((c) => ({ ...c, [key]: e.target.value }))
-                            }
+                            onChange={(e) => setCounts((c) => ({ ...c, [key]: e.target.value }))}
                             aria-label={t('inventory.stocktake.enterCountFor', {
                               name: line.productName,
                             })}
@@ -330,9 +330,7 @@ function StockCountWizard({
                           <input
                             className="field__input so-line-note"
                             value={lineNotes[key] ?? line.note ?? ''}
-                            onChange={(e) =>
-                              setLineNotes((n) => ({ ...n, [key]: e.target.value }))
-                            }
+                            onChange={(e) => setLineNotes((n) => ({ ...n, [key]: e.target.value }))}
                             placeholder={t('inventory.stocktake.lineNote')}
                             aria-label={t('inventory.stocktake.lineNoteFor', {
                               name: line.productName,
@@ -394,8 +392,7 @@ function StockCountWizard({
                 {st.lines.map((line) => {
                   const key = lineKey(line.productId, line.variantId);
                   const countedRaw =
-                    counts[key] ??
-                    (line.countedQty !== undefined ? String(line.countedQty) : '');
+                    counts[key] ?? (line.countedQty !== undefined ? String(line.countedQty) : '');
                   const counted = countedRaw.trim() === '' ? undefined : Number(countedRaw);
                   const variance =
                     counted !== undefined && Number.isFinite(counted)
@@ -476,9 +473,7 @@ function StockCountWizard({
         title={t('stockOperations.counts.confirmTitle')}
         size="sm"
       >
-        <p>
-          {t('stockOperations.counts.confirmBody', { count: diffCount })}
-        </p>
+        <p>{t('stockOperations.counts.confirmBody', { count: diffCount })}</p>
         <div className="so-dialog-actions">
           <Button variant="secondary" onClick={() => setConfirmOpen(false)} disabled={busy}>
             {t('inventory.common.back')}
@@ -514,9 +509,18 @@ function StockCountSession({
     return <Skeleton height="16rem" />;
   }
   if (stocktake.status === 'error' || !stocktake.data) {
-    return <EmptyState title={t('inventory.error.title')} description={t('inventory.error.body')} />;
+    return (
+      <EmptyState title={t('inventory.error.title')} description={t('inventory.error.body')} />
+    );
   }
-  return <StockCountWizard businessId={businessId} service={service} existing={stocktake.data} {...rest} />;
+  return (
+    <StockCountWizard
+      businessId={businessId}
+      service={service}
+      existing={stocktake.data}
+      {...rest}
+    />
+  );
 }
 
 type PanelView = 'list' | 'wizard';
@@ -604,7 +608,10 @@ export function StockCountsPanel({
           {stocktakes.status === 'loading' || stocktakes.status === 'idle' ? (
             <Skeleton height="16rem" />
           ) : stocktakes.status === 'error' ? (
-            <EmptyState title={t('inventory.error.title')} description={t('inventory.error.body')} />
+            <EmptyState
+              title={t('inventory.error.title')}
+              description={t('inventory.error.body')}
+            />
           ) : items.length === 0 ? (
             <EmptyState
               title={t('inventory.stocktake.empty')}
@@ -625,11 +632,7 @@ export function StockCountsPanel({
                 </THead>
                 <TBody>
                   {items.map((st) => (
-                    <TR
-                      key={st.id}
-                      className="inv-row-click"
-                      onClick={() => openWizard(st.id)}
-                    >
+                    <TR key={st.id} className="inv-row-click" onClick={() => openWizard(st.id)}>
                       <TD>{st.number ?? st.id}</TD>
                       <TD>{branchName(st.branchId)}</TD>
                       <TD>{t(`inventory.stocktake.scope.${st.scope}` as TranslationKey)}</TD>

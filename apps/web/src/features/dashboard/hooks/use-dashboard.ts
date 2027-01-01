@@ -1,10 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { BusinessContextService, BusinessProfile } from '../api/business-context.service';
-import type {
-  DashboardService,
-  DashboardSummary,
-  RecentSale,
-} from '../api/dashboard.service';
+import type { DashboardService, DashboardSummary, RecentSale } from '../api/dashboard.service';
 
 export type DashboardStatus = 'loading' | 'ready' | 'error';
 

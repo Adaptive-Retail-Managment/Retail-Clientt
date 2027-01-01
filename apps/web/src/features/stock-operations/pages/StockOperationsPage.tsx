@@ -93,8 +93,7 @@ export function StockOperationsPage({
 }) {
   const { t } = useTranslation();
   const { can } = useActivePermissions();
-  const canView =
-    can('inventory.manage') || can('inventory.records') || can('inventory.physical');
+  const canView = can('inventory.manage') || can('inventory.records') || can('inventory.physical');
   const canOperate = can('inventory.physical') || can('inventory.manage');
 
   const [active, setActive] = useState<ActivePanel | null>(() =>

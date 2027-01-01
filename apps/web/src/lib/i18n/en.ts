@@ -237,7 +237,8 @@ export const en = {
   'dashboard.viewer.error': 'Could not load this view.',
   'dashboard.viewer.openSalesHistory': 'Open sales history',
   'dashboard.viewer.openCatalogue': 'Open catalogue',
-  'dashboard.viewer.truncated': 'Showing the first 50 products — open the catalogue for the full list.',
+  'dashboard.viewer.truncated':
+    'Showing the first 50 products — open the catalogue for the full list.',
   'dashboard.sales.title': 'Sales overview',
   'dashboard.sales.subtitle': 'Last {days} days',
   'dashboard.chart.title': 'Daily sales',
@@ -948,7 +949,8 @@ export const en = {
   'productsInventory.tabs.transfers': 'Transfers',
   'productsInventory.tabs.expiry': 'Expiry & quarantine',
 
-  'productsInventory.unified.subtitle': 'Manage your product catalogue and inventory stock in one place.',
+  'productsInventory.unified.subtitle':
+    'Manage your product catalogue and inventory stock in one place.',
   'productsInventory.unified.actions': 'Quick Actions',
   'productsInventory.unified.manageCatalogue': 'Product Catalogue',
   'productsInventory.unified.manageCatalogueDesc': 'Add, edit, and manage products',

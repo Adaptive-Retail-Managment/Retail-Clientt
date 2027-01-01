@@ -40,9 +40,7 @@ const PAGE_SIZE = 8;
 const STOCK_STATUSES: CatalogStockStatus[] = ['in_stock', 'low_stock', 'out_of_stock'];
 
 type ViewerView =
-  | { type: 'list' }
-  | { type: 'detail'; productId: string }
-  | { type: 'edit'; productId: string };
+  { type: 'list' } | { type: 'detail'; productId: string } | { type: 'edit'; productId: string };
 
 interface ProductCatalogueViewerProps {
   open: boolean;
@@ -126,11 +124,13 @@ export function ProductCatalogueViewer({
   const total = catalog.page?.total ?? 0;
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
-  const categoryName = (id?: string) =>
-    catalog.categories.find((c) => c.id === id)?.name ?? '—';
+  const categoryName = (id?: string) => catalog.categories.find((c) => c.id === id)?.name ?? '—';
   const typeLabel = (p: Product) =>
     p.productTypeKey
-      ? catT.productType(p.productTypeKey, productTypes.find((pt) => pt.key === p.productTypeKey)?.name)
+      ? catT.productType(
+          p.productTypeKey,
+          productTypes.find((pt) => pt.key === p.productTypeKey)?.name,
+        )
       : '—';
 
   const handleClose = () => {
@@ -181,9 +181,7 @@ export function ProductCatalogueViewer({
       ) : (
         <div className="catalog-viewer">
           <div className="catalog-viewer__toolbar">
-            <p className="catalog-count">
-              {t('catalog.count', { shown: products.length, total })}
-            </p>
+            <p className="catalog-count">{t('catalog.count', { shown: products.length, total })}</p>
             {canManage && onRequestAdd ? (
               <Button variant="primary" className="btn--sm" onClick={onRequestAdd}>
                 {t('catalog.addProduct')}
@@ -245,7 +243,9 @@ export function ProductCatalogueViewer({
                   <option value="all">{t('catalog.filters.allStockStatuses')}</option>
                   {STOCK_STATUSES.map((s) => (
                     <option key={s} value={s}>
-                      {t(`catalog.stock.${s === 'in_stock' ? 'in' : s === 'low_stock' ? 'low' : 'out'}`)}
+                      {t(
+                        `catalog.stock.${s === 'in_stock' ? 'in' : s === 'low_stock' ? 'low' : 'out'}`,
+                      )}
                     </option>
                   ))}
                 </select>

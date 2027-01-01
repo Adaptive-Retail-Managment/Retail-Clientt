@@ -178,7 +178,8 @@ function NewReceivingDialog({
         notes: notes.trim() || undefined,
         reason: receivingReason,
         supplierReference: supplierReference.trim() || undefined,
-        otherExplanation: receivingReason === 'other' ? otherExplanation.trim() || undefined : undefined,
+        otherExplanation:
+          receivingReason === 'other' ? otherExplanation.trim() || undefined : undefined,
         lines: payload,
       });
       push(

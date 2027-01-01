@@ -139,13 +139,12 @@ describe('DashboardPage — overview structure', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Today's sales/ }));
     const dialog = await screen.findByRole('dialog');
-    expect(
-      within(dialog).getByRole('heading', { name: "Today's sales" }),
-    ).toBeInTheDocument();
+    expect(within(dialog).getByRole('heading', { name: "Today's sales" })).toBeInTheDocument();
     // Follow-up action leads to the real sales history module.
-    expect(
-      within(dialog).getByRole('link', { name: 'Open sales history' }),
-    ).toHaveAttribute('href', '/app/sales');
+    expect(within(dialog).getByRole('link', { name: 'Open sales history' })).toHaveAttribute(
+      'href',
+      '/app/sales',
+    );
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -160,13 +159,12 @@ describe('DashboardPage — overview structure', () => {
     fireEvent.click(screen.getByRole('button', { name: /Total products/ }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('Total products')).toBeInTheDocument();
-    expect(
-      within(dialog).getByRole('link', { name: 'Open catalogue' }),
-    ).toHaveAttribute('href', '/app/products-inventory/catalogue');
-    // Product rows deep-link into the existing catalogue detail pages.
-    await waitFor(() =>
-      expect(within(dialog).getAllByRole('link').length).toBeGreaterThan(1),
+    expect(within(dialog).getByRole('link', { name: 'Open catalogue' })).toHaveAttribute(
+      'href',
+      '/app/products-inventory/catalogue',
     );
+    // Product rows deep-link into the existing catalogue detail pages.
+    await waitFor(() => expect(within(dialog).getAllByRole('link').length).toBeGreaterThan(1));
   });
 
   it('opens the low-stock viewer with a receive-stock follow-up', async () => {
@@ -176,9 +174,10 @@ describe('DashboardPage — overview structure', () => {
     fireEvent.click(screen.getByRole('button', { name: /Low stock/ }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('Low stock')).toBeInTheDocument();
-    expect(
-      within(dialog).getByRole('link', { name: 'Receive Stock' }),
-    ).toHaveAttribute('href', '/app/products-inventory/receiving');
+    expect(within(dialog).getByRole('link', { name: 'Receive Stock' })).toHaveAttribute(
+      'href',
+      '/app/products-inventory/receiving',
+    );
   });
 
   it('opens the out-of-stock viewer', async () => {
@@ -188,9 +187,7 @@ describe('DashboardPage — overview structure', () => {
     fireEvent.click(screen.getByRole('button', { name: /Out of stock/ }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('Out of stock')).toBeInTheDocument();
-    expect(
-      within(dialog).getByRole('link', { name: 'Receive Stock' }),
-    ).toBeInTheDocument();
+    expect(within(dialog).getByRole('link', { name: 'Receive Stock' })).toBeInTheDocument();
   });
 
   it('does not render charts, quick actions, module grids or activity feeds', async () => {
@@ -243,9 +240,7 @@ describe('DashboardPage — overview structure', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Needs attention' }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('Needs attention')).toBeInTheDocument();
-    expect(
-      within(dialog).getAllByRole('link', { name: 'Open' }).length,
-    ).toBeGreaterThan(0);
+    expect(within(dialog).getAllByRole('link', { name: 'Open' }).length).toBeGreaterThan(0);
   });
 
   it('shows the expiry alert only for pharmacy', async () => {
@@ -303,9 +298,7 @@ describe('DashboardPage — states', () => {
     });
     // The header must not unmount — no full-page skeleton flash.
     expect(screen.getByRole('heading', { name: 'Demo Grocery Store' })).toBe(heading);
-    await waitFor(() =>
-      expect(screen.getAllByText('Bole Branch').length).toBeGreaterThan(0),
-    );
+    await waitFor(() => expect(screen.getAllByText('Bole Branch').length).toBeGreaterThan(0));
   });
 
   it('shows an error state with retry when all services fail', async () => {

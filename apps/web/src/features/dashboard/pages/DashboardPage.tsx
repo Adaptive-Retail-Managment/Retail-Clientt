@@ -22,13 +22,7 @@ import { CatalogueViewer } from '../components/CatalogueViewer';
 import { StockStatusViewer } from '../components/StockStatusViewer';
 import { RecentSalesViewer } from '../components/RecentSalesViewer';
 import { AttentionViewer, type AttentionEntry } from '../components/AttentionViewer';
-import {
-  AlertTriangle,
-  ArrowRight,
-  Banknote,
-  Package,
-  XCircle,
-} from 'lucide-react';
+import { AlertTriangle, ArrowRight, Banknote, Package, XCircle } from 'lucide-react';
 import '../dashboard.css';
 
 interface DashboardPageProps {
@@ -312,9 +306,7 @@ export function DashboardPage({ businessContext, dashboard }: DashboardPageProps
       {viewer === 'today' ? (
         <TodaySalesViewer onClose={closeViewer} summary={data.summary} />
       ) : null}
-      {viewer === 'products' ? (
-        <CatalogueViewer onClose={closeViewer} />
-      ) : null}
+      {viewer === 'products' ? <CatalogueViewer onClose={closeViewer} /> : null}
       {viewer === 'low-stock' ? (
         <StockStatusViewer onClose={closeViewer} status="low_stock" count={lowStockCount} />
       ) : null}

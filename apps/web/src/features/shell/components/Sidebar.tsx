@@ -117,7 +117,9 @@ export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate?: () =
           onClick={onNavigate}
           title={collapsed ? label : undefined}
         >
-          <span className="app-sidebar__icon">{NAV_ICONS[item.to] ?? <LayoutDashboard {...ICON_PROPS} />}</span>
+          <span className="app-sidebar__icon">
+            {NAV_ICONS[item.to] ?? <LayoutDashboard {...ICON_PROPS} />}
+          </span>
           <span className="app-sidebar__label">{label}</span>
         </Link>
       </li>

@@ -924,15 +924,18 @@ export class DemoInventoryService implements InventoryService {
       notes: input.notes,
       createdAt: nowIso(),
     };
-    
+
     // Auto-generate reference if not provided (REC-YYYY-000001 format)
     if (!record.reference) {
       const year = new Date().getFullYear();
-      const allRecords = await this.db.getAll<ReceivingRecord>(DEMO_STORES.receivingRecords, businessId);
-      const yearRecords = allRecords.filter(r => r.createdAt.startsWith(`${year}`));
+      const allRecords = await this.db.getAll<ReceivingRecord>(
+        DEMO_STORES.receivingRecords,
+        businessId,
+      );
+      const yearRecords = allRecords.filter((r) => r.createdAt.startsWith(`${year}`));
       record.reference = `REC-${year}-${String(yearRecords.length + 1).padStart(6, '0')}`;
     }
-    
+
     // Add reason and supplier reference to notes for demo storage
     const noteParts = [
       input.reference ? `Ref: ${input.reference}` : null,
@@ -944,7 +947,7 @@ export class DemoInventoryService implements InventoryService {
     if (noteParts.length > 0) {
       record.notes = noteParts.join(' | ');
     }
-    
+
     await this.db.put(DEMO_STORES.receivingRecords, record);
     return record;
   }

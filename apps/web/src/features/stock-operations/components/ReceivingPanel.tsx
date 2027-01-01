@@ -149,7 +149,10 @@ function ReceiptForm({
     [lines],
   );
 
-  const totalQty = payload.reduce((s, l) => s + (Number.isFinite(l.deliveredQty) ? l.deliveredQty : 0), 0);
+  const totalQty = payload.reduce(
+    (s, l) => s + (Number.isFinite(l.deliveredQty) ? l.deliveredQty : 0),
+    0,
+  );
 
   const validate = (): string | null => {
     if (!branchId || payload.length === 0) return t('stockOperations.receiving.error.lines');
@@ -544,10 +547,7 @@ export function ReceivingPanel({
           {canOperate && businessId ? (
             <div className="so-panel-toolbar">
               <span />
-              <Button
-                onClick={() => setView('form')}
-                disabled={!profile.data || !products.data}
-              >
+              <Button onClick={() => setView('form')} disabled={!profile.data || !products.data}>
                 {t('stockOperations.new')} {t('inventory.receiving.new')}
               </Button>
             </div>
@@ -555,7 +555,10 @@ export function ReceivingPanel({
           {records.status === 'loading' || records.status === 'idle' ? (
             <Skeleton height="16rem" />
           ) : records.status === 'error' ? (
-            <EmptyState title={t('inventory.error.title')} description={t('inventory.error.body')} />
+            <EmptyState
+              title={t('inventory.error.title')}
+              description={t('inventory.error.body')}
+            />
           ) : items.length === 0 ? (
             <EmptyState
               title={t('inventory.receiving.noHistory')}

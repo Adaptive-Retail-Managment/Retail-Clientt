@@ -30,13 +30,7 @@ export type ReceivingStatus = 'pending' | 'inspected' | 'completed';
 export type ExpiryReportStatus = 'reported' | 'verified' | 'quarantined' | 'released' | 'disposed';
 
 export type AdjustmentReason =
-  | 'damaged'
-  | 'lost'
-  | 'found'
-  | 'correction'
-  | 'expired'
-  | 'internal_use'
-  | 'other';
+  'damaged' | 'lost' | 'found' | 'correction' | 'expired' | 'internal_use' | 'other';
 
 /** Authoritative per-branch stock position for a product or variant. */
 export interface StockBalance {

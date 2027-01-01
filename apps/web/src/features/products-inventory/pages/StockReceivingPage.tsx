@@ -13,10 +13,22 @@ import { Package, CheckCircle, Clock, PlusCircle } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import '../products-inventory.css';
 
-function ReceivingSummaryCard({ label, value, icon: Icon, tone = 'default' }: { label: string; value: number | string; icon: LucideIcon; tone?: 'default' | 'warning' | 'danger' | 'success' }) {
+function ReceivingSummaryCard({
+  label,
+  value,
+  icon: Icon,
+  tone = 'default',
+}: {
+  label: string;
+  value: number | string;
+  icon: LucideIcon;
+  tone?: 'default' | 'warning' | 'danger' | 'success';
+}) {
   return (
     <div className={`inventory-summary-card inventory-summary-card--${tone}`}>
-      <div className="inventory-summary-card__icon"><Icon /></div>
+      <div className="inventory-summary-card__icon">
+        <Icon />
+      </div>
       <div className="inventory-summary-card__content">
         <div className="inventory-summary-card__value">{value}</div>
         <div className="inventory-summary-card__label">{label}</div>
@@ -105,7 +117,15 @@ export function StockReceivingPage() {
                     <TD>{r.branchId}</TD>
                     <TD>{r.lines.length}</TD>
                     <TD>
-                      <Badge tone={r.status === 'completed' ? 'success' : r.status === 'pending' ? 'warning' : 'info'}>
+                      <Badge
+                        tone={
+                          r.status === 'completed'
+                            ? 'success'
+                            : r.status === 'pending'
+                              ? 'warning'
+                              : 'info'
+                        }
+                      >
                         {r.status}
                       </Badge>
                     </TD>

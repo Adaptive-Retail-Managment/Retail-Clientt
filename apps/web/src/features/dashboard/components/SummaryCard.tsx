@@ -16,7 +16,15 @@ interface SummaryCardProps {
   onOpen?: () => void;
 }
 
-export function SummaryCard({ icon, labelKey, value, hint, loading, to, onOpen }: SummaryCardProps) {
+export function SummaryCard({
+  icon,
+  labelKey,
+  value,
+  hint,
+  loading,
+  to,
+  onOpen,
+}: SummaryCardProps) {
   const { t } = useTranslation();
   const body = (
     <>
@@ -79,11 +87,7 @@ export function DashboardSection({
       <header className="dashboard-section__header">
         <h2>
           {onOpenTitle ? (
-            <button
-              type="button"
-              className="dashboard-section__title-btn"
-              onClick={onOpenTitle}
-            >
+            <button type="button" className="dashboard-section__title-btn" onClick={onOpenTitle}>
               {t(titleKey)}
             </button>
           ) : (

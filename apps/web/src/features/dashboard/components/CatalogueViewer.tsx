@@ -58,7 +58,11 @@ export function CatalogueViewer({ onClose }: CatalogueViewerProps) {
       </ViewerBody>
 
       <div className="viewer-actions">
-        <Link to="/app/products-inventory/catalogue" className="btn btn--secondary" onClick={onClose}>
+        <Link
+          to="/app/products-inventory/catalogue"
+          className="btn btn--secondary"
+          onClick={onClose}
+        >
           {t('dashboard.viewer.openCatalogue')}
         </Link>
       </div>

@@ -52,46 +52,34 @@ export function ProductsInventoryPage() {
           </span>
           <span className="pi-card__body">
             <span className="pi-card__title">{t('productsInventory.cards.catalogue.title')}</span>
-            <span className="pi-card__desc">
-              {t('productsInventory.cards.catalogue.desc')}
-            </span>
+            <span className="pi-card__desc">{t('productsInventory.cards.catalogue.desc')}</span>
           </span>
           <span className="pi-card__action">{t('productsInventory.cards.open')}</span>
         </button>
 
         {canManage ? (
-          <button
-            type="button"
-            className="pi-card"
-            onClick={() => setActive('add')}
-          >
+          <button type="button" className="pi-card" onClick={() => setActive('add')}>
             <span className="pi-card__icon" aria-hidden="true">
               <PackagePlus size={26} strokeWidth={1.8} />
             </span>
             <span className="pi-card__body">
-              <span className="pi-card__title">{t('productsInventory.cards.addProduct.title')}</span>
-              <span className="pi-card__desc">
-                {t('productsInventory.cards.addProduct.desc')}
+              <span className="pi-card__title">
+                {t('productsInventory.cards.addProduct.title')}
               </span>
+              <span className="pi-card__desc">{t('productsInventory.cards.addProduct.desc')}</span>
             </span>
             <span className="pi-card__action">{t('productsInventory.cards.open')}</span>
           </button>
         ) : null}
 
         {canManage ? (
-          <button
-            type="button"
-            className="pi-card"
-            onClick={() => setActive('import')}
-          >
+          <button type="button" className="pi-card" onClick={() => setActive('import')}>
             <span className="pi-card__icon" aria-hidden="true">
               <FileUp size={26} strokeWidth={1.8} />
             </span>
             <span className="pi-card__body">
               <span className="pi-card__title">{t('productsInventory.cards.import.title')}</span>
-              <span className="pi-card__desc">
-                {t('productsInventory.cards.import.desc')}
-              </span>
+              <span className="pi-card__desc">{t('productsInventory.cards.import.desc')}</span>
             </span>
             <span className="pi-card__action">{t('productsInventory.cards.open')}</span>
           </button>
@@ -114,11 +102,7 @@ export function ProductsInventoryPage() {
           description={t('catalog.form.createSubtitle')}
           size="xl"
         >
-          <ProductFormPage
-            embedded
-            onCancel={close}
-            onSaved={() => close()}
-          />
+          <ProductFormPage embedded onCancel={close} onSaved={() => close()} />
         </Dialog>
       ) : null}
 

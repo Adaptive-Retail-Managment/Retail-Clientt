@@ -3,14 +3,40 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { useReportsService, useInventoryReport, useSalesReport } from '../hooks/use-reports';
 import { useWorkspace } from '../../../app/contexts/workspace';
-import { Package, AlertTriangle, XCircle, ShoppingCart, DollarSign, TrendingUp, BarChart3, Brain, ClipboardList, Activity, Lightbulb } from 'lucide-react';
+import {
+  Package,
+  AlertTriangle,
+  XCircle,
+  ShoppingCart,
+  DollarSign,
+  TrendingUp,
+  BarChart3,
+  Brain,
+  ClipboardList,
+  Activity,
+  Lightbulb,
+} from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import '../reports.css';
 
-function SummaryCard({ label, value, icon: Icon, tone = 'default', to }: { label: string; value: number | string; icon: LucideIcon; tone?: 'default' | 'warning' | 'danger' | 'success'; to?: string }) {
+function SummaryCard({
+  label,
+  value,
+  icon: Icon,
+  tone = 'default',
+  to,
+}: {
+  label: string;
+  value: number | string;
+  icon: LucideIcon;
+  tone?: 'default' | 'warning' | 'danger' | 'success';
+  to?: string;
+}) {
   const content = (
     <div className={`reports-summary-card reports-summary-card--${tone}`}>
-      <div className="reports-summary-card__icon"><Icon /></div>
+      <div className="reports-summary-card__icon">
+        <Icon />
+      </div>
       <div className="reports-summary-card__content">
         <div className="reports-summary-card__value">{value}</div>
         <div className="reports-summary-card__label">{label}</div>
@@ -34,7 +60,9 @@ function ActionCard({
 }) {
   return (
     <Link to={to} className="reports-action-card">
-      <div className="reports-action-card__icon"><Icon /></div>
+      <div className="reports-action-card__icon">
+        <Icon />
+      </div>
       <div className="reports-action-card__content">
         <h3 className="reports-action-card__title">{title}</h3>
         <p className="reports-action-card__description">{description}</p>
@@ -48,8 +76,12 @@ export function ReportsUnifiedPage() {
   const { workspace } = useWorkspace();
   const { service, businessId } = useReportsService();
 
-  const inventoryReport = useInventoryReport(service, businessId, { branchId: workspace.activeBranchId ?? undefined });
-  const salesReport = useSalesReport(service, businessId, { branchId: workspace.activeBranchId ?? undefined });
+  const inventoryReport = useInventoryReport(service, businessId, {
+    branchId: workspace.activeBranchId ?? undefined,
+  });
+  const salesReport = useSalesReport(service, businessId, {
+    branchId: workspace.activeBranchId ?? undefined,
+  });
 
   const summary = useMemo(() => {
     const invData = inventoryReport.data;

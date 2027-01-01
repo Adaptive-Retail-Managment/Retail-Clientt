@@ -69,7 +69,11 @@ export const NAV_ITEMS: readonly NavItem[] = [
     to: '/app/reports',
     labelKey: 'nav.reportsIntelligence',
     anyOf: ['reports.view', 'reports.branch', 'ai.insights'],
-    planFeatures: ['subscription.feature.reports', 'subscription.feature.reportsBasic', 'subscription.feature.aiInsights'],
+    planFeatures: [
+      'subscription.feature.reports',
+      'subscription.feature.reportsBasic',
+      'subscription.feature.aiInsights',
+    ],
   },
   {
     // POS & Sales — pinned at the bottom; opens the dedicated POS workspace

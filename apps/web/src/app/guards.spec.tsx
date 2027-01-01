@@ -97,7 +97,10 @@ function tree(entry: string) {
                     element={<div>product-form-stub</div>}
                   />
                   <Route path="products-inventory/stock" element={<div>stock-stub</div>} />
-                  <Route path="products-inventory/stocktakes" element={<div>stocktakes-stub</div>} />
+                  <Route
+                    path="products-inventory/stocktakes"
+                    element={<div>stocktakes-stub</div>}
+                  />
                   <Route path="products-inventory/receiving" element={<div>receiving-stub</div>} />
                   <Route path="stock" element={<div>stock-stub</div>} />
                   <Route path="sales" element={<div>sales-stub</div>} />

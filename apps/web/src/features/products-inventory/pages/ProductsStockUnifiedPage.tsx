@@ -16,7 +16,13 @@ import {
 } from '../../../components/ui';
 import { Package, AlertTriangle, XCircle, Clock, PackageOpen, Boxes } from 'lucide-react';
 import { useWorkspace } from '../../../app/contexts/workspace';
-import { useBusinessProfile, useInventoryService, useBalances, useMovements, useInventorySummary } from '../hooks/use-products-inventory';
+import {
+  useBusinessProfile,
+  useInventoryService,
+  useBalances,
+  useMovements,
+  useInventorySummary,
+} from '../hooks/use-products-inventory';
 import { stockStatusOf, type StockBalance } from '../../inventory/api/inventory.types';
 import type { IndustryId } from '../../onboarding/api/onboarding.service';
 import { SummaryCard } from '../../dashboard/components/SummaryCard';
@@ -201,9 +207,7 @@ export function ProductsStockUnifiedPage() {
       {/* Low Stock Alert */}
       {lowStockData && lowStockData.items.length > 0 && (
         <section className="inventory-alert-section">
-          <h2 className="inventory-section__title">
-            ⚠️ Low Stock Alert
-          </h2>
+          <h2 className="inventory-section__title">⚠️ Low Stock Alert</h2>
           <Card className="inventory-alert-card">
             <Table>
               <THead>
@@ -367,7 +371,8 @@ export function ProductsStockUnifiedPage() {
                       <Badge tone="neutral">{movement.type}</Badge>
                     </TD>
                     <TD className={movement.qtyDelta >= 0 ? 'positive' : 'negative'}>
-                      {movement.qtyDelta >= 0 ? '+' : ''}{movement.qtyDelta}
+                      {movement.qtyDelta >= 0 ? '+' : ''}
+                      {movement.qtyDelta}
                     </TD>
                     <TD>{movement.onHandBefore}</TD>
                     <TD>{movement.onHandAfter}</TD>
@@ -382,7 +387,8 @@ export function ProductsStockUnifiedPage() {
       )}
     </div>
   );
-}function StockStatusBadge({ balance }: { balance: StockBalance }) {
+}
+function StockStatusBadge({ balance }: { balance: StockBalance }) {
   const status = stockStatusOf(balance);
   const tone =
     status === 'in_stock'

@@ -149,14 +149,20 @@ export function BranchAccessUnifiedPage() {
           <Link to="#branches-list" className="branch-action-card">
             <div className="branch-action-card__content">
               <h3 className="branch-action-card__title">{t('branches.unified.manageBranches')}</h3>
-              <p className="branch-action-card__description">{t('branches.unified.manageBranchesDesc')}</p>
+              <p className="branch-action-card__description">
+                {t('branches.unified.manageBranchesDesc')}
+              </p>
             </div>
-            <Badge tone="info" className="branch-action-card__badge">{branches.length}</Badge>
+            <Badge tone="info" className="branch-action-card__badge">
+              {branches.length}
+            </Badge>
           </Link>
           <Link to="/app/settings/branches" className="branch-action-card">
             <div className="branch-action-card__content">
               <h3 className="branch-action-card__title">{t('branches.unified.branchSettings')}</h3>
-              <p className="branch-action-card__description">{t('branches.unified.branchSettingsDesc')}</p>
+              <p className="branch-action-card__description">
+                {t('branches.unified.branchSettingsDesc')}
+              </p>
             </div>
           </Link>
           <Link to="/app/settings" className="branch-action-card">

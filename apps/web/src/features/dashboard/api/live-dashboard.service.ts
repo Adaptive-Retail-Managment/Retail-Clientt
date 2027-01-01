@@ -68,8 +68,7 @@ export class LiveDashboardService implements DashboardService {
             .catch(() => null)
         : Promise.resolve(null);
 
-    const [sales, catSummary, lowBalances, products, pendingPos, expiryCount] =
-      await Promise.all([
+    const [sales, catSummary, lowBalances, products, pendingPos, expiryCount] = await Promise.all([
       fetchAll<Sale>((page) =>
         this.deps.sales.listSales(businessId, {
           branchId: profile.branchId,

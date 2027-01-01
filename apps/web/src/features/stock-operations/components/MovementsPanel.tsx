@@ -31,7 +31,11 @@ import {
   useMovements,
 } from '../../inventory/hooks/use-inventory';
 import type { InventoryService } from '../../inventory/api/inventory.service';
-import type { MovementQuery, StockMovement, StockMovementType } from '../../inventory/api/inventory.types';
+import type {
+  MovementQuery,
+  StockMovement,
+  StockMovementType,
+} from '../../inventory/api/inventory.types';
 import '../../inventory/inventory.css';
 import '../stock-operations.css';
 
@@ -75,7 +79,10 @@ function MovementDetailDialog({
     ],
     [t('inventory.movement.col.sku'), movement.productSku],
     [t('inventory.movement.col.branch'), branchName],
-    [t('inventory.movement.col.type'), t(`inventory.movement.type.${movement.type}` as TranslationKey)],
+    [
+      t('inventory.movement.col.type'),
+      t(`inventory.movement.type.${movement.type}` as TranslationKey),
+    ],
     [t('inventory.movement.col.delta'), String(movement.qtyDelta)],
     [t('inventory.movement.col.before'), String(movement.onHandBefore)],
     [t('inventory.movement.col.after'), String(movement.onHandAfter)],

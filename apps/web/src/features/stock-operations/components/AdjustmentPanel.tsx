@@ -117,11 +117,7 @@ function AdjustmentForm({
 
   const entered = Number(qty);
   const qtyValid = Number.isInteger(entered);
-  const qtyDelta = !balance
-    ? NaN
-    : mode === 'delta'
-      ? entered
-      : entered - balance.onHand;
+  const qtyDelta = !balance ? NaN : mode === 'delta' ? entered : entered - balance.onHand;
   const resulting = balance ? balance.onHand + (Number.isFinite(qtyDelta) ? qtyDelta : 0) : NaN;
   const invalid =
     !balance ||
@@ -325,7 +321,10 @@ function MovementDetailDialog({
     ],
     [t('inventory.movement.col.sku'), movement.productSku],
     [t('inventory.movement.col.branch'), branchName],
-    [t('inventory.movement.col.type'), t(`inventory.movement.type.${movement.type}` as TranslationKey)],
+    [
+      t('inventory.movement.col.type'),
+      t(`inventory.movement.type.${movement.type}` as TranslationKey),
+    ],
     [t('inventory.movement.col.delta'), String(movement.qtyDelta)],
     [t('inventory.movement.col.before'), String(movement.onHandBefore)],
     [t('inventory.movement.col.after'), String(movement.onHandAfter)],
@@ -454,7 +453,10 @@ export function AdjustmentsPanel({
           {movements.status === 'loading' || movements.status === 'idle' ? (
             <Skeleton height="16rem" />
           ) : movements.status === 'error' ? (
-            <EmptyState title={t('inventory.error.title')} description={t('inventory.error.body')} />
+            <EmptyState
+              title={t('inventory.error.title')}
+              description={t('inventory.error.body')}
+            />
           ) : items.length === 0 ? (
             <EmptyState
               title={t('inventory.movements.empty')}
@@ -477,18 +479,12 @@ export function AdjustmentsPanel({
                   </THead>
                   <TBody>
                     {items.map((m) => (
-                      <TR
-                        key={m.id}
-                        className="inv-row-click"
-                        onClick={() => setDetail(m)}
-                      >
+                      <TR key={m.id} className="inv-row-click" onClick={() => setDetail(m)}>
                         <TD>{new Date(m.createdAt).toLocaleString()}</TD>
                         <TD>{m.referenceId ?? '—'}</TD>
                         <TD>
                           {m.productName}
-                          {m.variantName ? (
-                            <span className="muted"> — {m.variantName}</span>
-                          ) : null}
+                          {m.variantName ? <span className="muted"> — {m.variantName}</span> : null}
                         </TD>
                         <TD>{branchName(m.branchId)}</TD>
                         <TD>

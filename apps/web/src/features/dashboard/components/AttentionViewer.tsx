@@ -40,9 +40,7 @@ export function AttentionViewer({ onClose, items }: AttentionViewerProps) {
                 aria-hidden="true"
               />
               <div className="attention-item__main">
-                <p className="attention-item__title">
-                  {t(item.labelKey, { count: item.count })}
-                </p>
+                <p className="attention-item__title">{t(item.labelKey, { count: item.count })}</p>
               </div>
               <Link to={item.to} className="attention-item__link" onClick={onClose}>
                 {t('dashboard.attention.open')}

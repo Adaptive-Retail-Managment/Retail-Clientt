@@ -96,28 +96,36 @@ export function SalesPage() {
               <h3 className="pos-action-card__title">{t('sales.viewSalesHistory')}</h3>
               <p className="pos-action-card__description">{t('sales.viewSalesHistoryDesc')}</p>
             </div>
-            <Badge tone="info" className="pos-action-card__badge">{salesCount}</Badge>
+            <Badge tone="info" className="pos-action-card__badge">
+              {salesCount}
+            </Badge>
           </Link>
           <Link to="#registers" className="pos-action-card">
             <div className="pos-action-card__content">
               <h3 className="pos-action-card__title">{t('sales.manageRegisters')}</h3>
               <p className="pos-action-card__description">{t('sales.manageRegistersDesc')}</p>
             </div>
-            <Badge tone="info" className="pos-action-card__badge">{sessionCount}</Badge>
+            <Badge tone="info" className="pos-action-card__badge">
+              {sessionCount}
+            </Badge>
           </Link>
           <Link to="#pending" className="pos-action-card">
             <div className="pos-action-card__content">
               <h3 className="pos-action-card__title">{t('sales.viewPending')}</h3>
               <p className="pos-action-card__description">{t('sales.viewPendingDesc')}</p>
             </div>
-            <Badge tone={pendingCount > 0 ? 'warning' : 'info'} className="pos-action-card__badge">{pendingCount}</Badge>
+            <Badge tone={pendingCount > 0 ? 'warning' : 'info'} className="pos-action-card__badge">
+              {pendingCount}
+            </Badge>
           </Link>
           <Link to="#exceptions" className="pos-action-card">
             <div className="pos-action-card__content">
               <h3 className="pos-action-card__title">{t('sales.viewExceptions')}</h3>
               <p className="pos-action-card__description">{t('sales.viewExceptionsDesc')}</p>
             </div>
-            <Badge tone={exceptionCount > 0 ? 'danger' : 'info'} className="pos-action-card__badge">{exceptionCount}</Badge>
+            <Badge tone={exceptionCount > 0 ? 'danger' : 'info'} className="pos-action-card__badge">
+              {exceptionCount}
+            </Badge>
           </Link>
         </div>
       </section>
@@ -435,11 +443,7 @@ function PendingTab({
     <section className="ui-card">
       <div className="pos-section-header">
         <h2 className="ui-card__title">Pending Synchronization</h2>
-        <Button
-          variant="primary"
-          disabled={syncing}
-          onClick={handleSyncAll}
-        >
+        <Button variant="primary" disabled={syncing} onClick={handleSyncAll}>
           {syncing ? 'Syncing...' : 'Sync All'}
         </Button>
       </div>
@@ -468,10 +472,7 @@ function PendingTab({
               <TD>{tx.attempts}</TD>
               <TD>
                 <div className="button-group">
-                  <Button
-                    variant="secondary"
-                    onClick={() => setViewId(tx.clientTransactionId)}
-                  >
+                  <Button variant="secondary" onClick={() => setViewId(tx.clientTransactionId)}>
                     View
                   </Button>
                   {(tx.state === 'rejected' || tx.state === 'conflict') && (
@@ -525,13 +526,17 @@ function TransactionDetailDialog({
       <div className="dialog" onClick={(e) => e.stopPropagation()}>
         <div className="dialog__header">
           <h3>Transaction Details</h3>
-          <button className="dialog__close" onClick={onClose}>×</button>
+          <button className="dialog__close" onClick={onClose}>
+            ×
+          </button>
         </div>
         <div className="dialog__body">
           <div className="inv-form">
             <div className="pos-totals__row">
               <span>Transaction ID</span>
-              <span><code>{tx.clientTransactionId}</code></span>
+              <span>
+                <code>{tx.clientTransactionId}</code>
+              </span>
             </div>
             <div className="pos-totals__row">
               <span>Date</span>
@@ -543,7 +548,9 @@ function TransactionDetailDialog({
             </div>
             <div className="pos-totals__row">
               <span>Status</span>
-              <span><SyncStateBadge state={tx.state} /></span>
+              <span>
+                <SyncStateBadge state={tx.state} />
+              </span>
             </div>
             <div className="pos-totals__row">
               <span>Attempts</span>
@@ -558,7 +565,9 @@ function TransactionDetailDialog({
             {tx.serverTransactionId && (
               <div className="pos-totals__row">
                 <span>Server Transaction ID</span>
-                <span><code>{tx.serverTransactionId}</code></span>
+                <span>
+                  <code>{tx.serverTransactionId}</code>
+                </span>
               </div>
             )}
             <div className="pos-totals__row">
@@ -584,9 +593,16 @@ function ExceptionsTab({
   const { push } = useToast();
   const exceptions = useExceptions(service, businessId);
   const [viewId, setViewId] = useState<string | null>(null);
-  const [resolutionDialog, setResolutionDialog] = useState<{ id: string; resolution: 'written_off' | 'stock_replenished' } | null>(null);
+  const [resolutionDialog, setResolutionDialog] = useState<{
+    id: string;
+    resolution: 'written_off' | 'stock_replenished';
+  } | null>(null);
 
-  const handleResolve = async (exceptionId: string, resolution: 'written_off' | 'stock_replenished', notes?: string) => {
+  const handleResolve = async (
+    exceptionId: string,
+    resolution: 'written_off' | 'stock_replenished',
+    notes?: string,
+  ) => {
     if (!businessId) return;
     try {
       await service.resolveException(businessId, exceptionId, { resolution, notes });
@@ -628,7 +644,9 @@ function ExceptionsTab({
         <TBody>
           {exceptions.data.map((e) => (
             <TR key={e.id}>
-              <TD><code>{e.id}</code></TD>
+              <TD>
+                <code>{e.id}</code>
+              </TD>
               <TD>{new Date(e.createdAt).toLocaleString()}</TD>
               <TD>{e.summary}</TD>
               <TD>{e.reason}</TD>
@@ -637,10 +655,7 @@ function ExceptionsTab({
               </TD>
               <TD>
                 <div className="button-group">
-                  <Button
-                    variant="secondary"
-                    onClick={() => setViewId(e.id)}
-                  >
+                  <Button variant="secondary" onClick={() => setViewId(e.id)}>
                     View
                   </Button>
                   {e.status === 'open' && (
@@ -653,7 +668,9 @@ function ExceptionsTab({
                       </Button>
                       <Button
                         variant="secondary"
-                        onClick={() => setResolutionDialog({ id: e.id, resolution: 'stock_replenished' })}
+                        onClick={() =>
+                          setResolutionDialog({ id: e.id, resolution: 'stock_replenished' })
+                        }
                       >
                         Replenish
                       </Button>
@@ -675,7 +692,9 @@ function ExceptionsTab({
         <ResolutionDialog
           exception={exceptions.data.find((e) => e.id === resolutionDialog.id) ?? null}
           resolution={resolutionDialog.resolution}
-          onResolve={(notes) => handleResolve(resolutionDialog.id, resolutionDialog.resolution, notes)}
+          onResolve={(notes) =>
+            handleResolve(resolutionDialog.id, resolutionDialog.resolution, notes)
+          }
           onCancel={() => setResolutionDialog(null)}
         />
       )}
@@ -702,13 +721,17 @@ function ExceptionDetailDialog({
       <div className="dialog" onClick={(e) => e.stopPropagation()}>
         <div className="dialog__header">
           <h3>Exception Details</h3>
-          <button className="dialog__close" onClick={onClose}>×</button>
+          <button className="dialog__close" onClick={onClose}>
+            ×
+          </button>
         </div>
         <div className="dialog__body">
           <div className="inv-form">
             <div className="pos-totals__row">
               <span>Exception ID</span>
-              <span><code>{exception.id}</code></span>
+              <span>
+                <code>{exception.id}</code>
+              </span>
             </div>
             <div className="pos-totals__row">
               <span>Date</span>
@@ -720,7 +743,9 @@ function ExceptionDetailDialog({
             </div>
             <div className="pos-totals__row">
               <span>Product</span>
-              <span>{exception.productName} {exception.variantName ? `(${exception.variantName})` : ''}</span>
+              <span>
+                {exception.productName} {exception.variantName ? `(${exception.variantName})` : ''}
+              </span>
             </div>
             <div className="pos-totals__row">
               <span>Requested Qty</span>
@@ -740,7 +765,9 @@ function ExceptionDetailDialog({
             </div>
             <div className="pos-totals__row">
               <span>Status</span>
-              <span><ExceptionStatusBadge status={exception.status} /></span>
+              <span>
+                <ExceptionStatusBadge status={exception.status} />
+              </span>
             </div>
             {exception.resolution && (
               <div className="pos-totals__row">
@@ -789,11 +816,15 @@ function ResolutionDialog({
       <div className="dialog" onClick={(e) => e.stopPropagation()}>
         <div className="dialog__header">
           <h3>Resolve Exception</h3>
-          <button className="dialog__close" onClick={onCancel}>×</button>
+          <button className="dialog__close" onClick={onCancel}>
+            ×
+          </button>
         </div>
         <div className="dialog__body">
           <div className="inv-form">
-            <p>Resolve exception "{exception.summary}" as {resolutionText}?</p>
+            <p>
+              Resolve exception "{exception.summary}" as {resolutionText}?
+            </p>
             <div className="field">
               <label className="field__label">Resolution Notes</label>
               <textarea
