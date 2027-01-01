@@ -14,7 +14,6 @@ import {
 import type { InventorySummary } from '../../inventory/api/inventory.types';
 import type { IndustryId } from '../../onboarding/api/onboarding.service';
 import { STOCK_METRIC_ORDER, type StockMetric } from '../../inventory/lib/stock-metric-order';
-import { formatETB } from '../../dashboard/lib/format';
 
 function SummaryCard({
   label,
