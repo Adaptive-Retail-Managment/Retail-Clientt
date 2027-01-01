@@ -94,11 +94,13 @@ describe('ProductsInventoryPage', () => {
     renderPage('owner');
     fireEvent.click(screen.getByText('Add Categories'));
 
-    expect(await screen.findByText('Categories', { selector: '.dialog__heading h2, h2' })).toBeInTheDocument();
-    // Seeded demo categories load inside the dialog.
     expect(
-      (await screen.findAllByText('Beverages', {}, { timeout: 8000 })).length,
-    ).toBeGreaterThan(0);
+      await screen.findByText('Categories', { selector: '.dialog__heading h2, h2' }),
+    ).toBeInTheDocument();
+    // Seeded demo categories load inside the dialog.
+    expect((await screen.findAllByText('Beverages', {}, { timeout: 8000 })).length).toBeGreaterThan(
+      0,
+    );
   });
 
   it('opens the category create form from the viewer', async () => {

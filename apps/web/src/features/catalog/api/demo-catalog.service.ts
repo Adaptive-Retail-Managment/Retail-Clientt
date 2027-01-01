@@ -421,9 +421,7 @@ export class DemoCatalogService implements CatalogService {
     }
     const name = input.name.trim();
     if (!name) throw new DemoCatalogError('Category name is required', 'VALIDATION');
-    const siblings = (await this.listCategories(businessId)).filter(
-      (c) => c.id !== categoryId,
-    );
+    const siblings = (await this.listCategories(businessId)).filter((c) => c.id !== categoryId);
     if (siblings.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
       throw new DemoCatalogError('A category with this name already exists', 'DUPLICATE_SKU');
     }
@@ -432,8 +430,7 @@ export class DemoCatalogService implements CatalogService {
       name,
       slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
       // undefined = keep existing parent; null = explicitly clear it.
-      parentId:
-        input.parentId === undefined ? category.parentId : (input.parentId ?? undefined),
+      parentId: input.parentId === undefined ? category.parentId : (input.parentId ?? undefined),
       sortOrder: input.sortOrder ?? category.sortOrder,
     };
     await this.db.put(DEMO_STORES.categories, updated);

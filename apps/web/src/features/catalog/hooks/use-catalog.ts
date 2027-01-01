@@ -32,10 +32,7 @@ export interface CatalogState {
     status: Exclude<ProductStatus, 'draft'>,
   ) => Promise<Product>;
   createCategory: (input: CategoryInput) => Promise<ProductCategory>;
-  updateCategory: (
-    categoryId: string,
-    input: CategoryInput,
-  ) => Promise<ProductCategory>;
+  updateCategory: (categoryId: string, input: CategoryInput) => Promise<ProductCategory>;
   setCategoryArchived: (categoryId: string, archived: boolean) => Promise<void>;
   resetDemoData: () => Promise<void>;
 }

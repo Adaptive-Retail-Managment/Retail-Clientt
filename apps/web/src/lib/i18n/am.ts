@@ -760,8 +760,7 @@ export const am: Record<TranslationKey, string> = {
   'productsInventory.cards.import.title': 'ምርቶችን አስመጣ',
   'productsInventory.cards.import.desc': 'ያለዎትን የእቃ ዝርዝር ለመመዝገብ CSV ወይም ኤክሴል ፋይል ይስቀሉ።',
   'productsInventory.cards.view.title': 'እቃዎችን ይመልከቱ',
-  'productsInventory.cards.view.desc':
-    'ሙሉ የእቃ ካታሎግን በፍለጋ እና ማጣሪያዎች ያስሱ፣ ዝርዝሮችን ይመልከቱ እና ያርትዑ።',
+  'productsInventory.cards.view.desc': 'ሙሉ የእቃ ካታሎግን በፍለጋ እና ማጣሪያዎች ያስሱ፣ ዝርዝሮችን ይመልከቱ እና ያርትዑ።',
 
   'productsInventory.adjustments.title': 'የእቃ ማስተካከያዎች',
   'productsInventory.adjustments.subtitle': 'ክምችት ያሉት ልዩነቶችን በኦዲት መዝገብ አስተካክል።',

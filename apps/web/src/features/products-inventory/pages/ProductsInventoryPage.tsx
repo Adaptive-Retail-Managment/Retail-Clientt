@@ -50,30 +50,22 @@ export function ProductsInventoryPage() {
               <PackagePlus size={26} strokeWidth={1.8} />
             </span>
             <span className="pi-card__body">
-              <span className="pi-card__title">{t('productsInventory.cards.addProduct.title')}</span>
-              <span className="pi-card__desc">
-                {t('productsInventory.cards.addProduct.desc')}
+              <span className="pi-card__title">
+                {t('productsInventory.cards.addProduct.title')}
               </span>
+              <span className="pi-card__desc">{t('productsInventory.cards.addProduct.desc')}</span>
             </span>
             <span className="pi-card__action">{t('productsInventory.cards.open')}</span>
           </button>
         ) : null}
 
-        <button
-          type="button"
-          className="pi-card"
-          onClick={() => setActive('categories')}
-        >
+        <button type="button" className="pi-card" onClick={() => setActive('categories')}>
           <span className="pi-card__icon" aria-hidden="true">
             <FolderTree size={26} strokeWidth={1.8} />
           </span>
           <span className="pi-card__body">
-            <span className="pi-card__title">
-              {t('productsInventory.cards.categories.title')}
-            </span>
-            <span className="pi-card__desc">
-              {t('productsInventory.cards.categories.desc')}
-            </span>
+            <span className="pi-card__title">{t('productsInventory.cards.categories.title')}</span>
+            <span className="pi-card__desc">{t('productsInventory.cards.categories.desc')}</span>
           </span>
           <span className="pi-card__action">{t('productsInventory.cards.open')}</span>
         </button>
@@ -85,9 +77,7 @@ export function ProductsInventoryPage() {
             </span>
             <span className="pi-card__body">
               <span className="pi-card__title">{t('productsInventory.cards.import.title')}</span>
-              <span className="pi-card__desc">
-                {t('productsInventory.cards.import.desc')}
-              </span>
+              <span className="pi-card__desc">{t('productsInventory.cards.import.desc')}</span>
             </span>
             <span className="pi-card__action">{t('productsInventory.cards.open')}</span>
           </button>
@@ -103,9 +93,7 @@ export function ProductsInventoryPage() {
           </span>
           <span className="pi-card__body">
             <span className="pi-card__title">{t('productsInventory.cards.view.title')}</span>
-            <span className="pi-card__desc">
-              {t('productsInventory.cards.view.desc')}
-            </span>
+            <span className="pi-card__desc">{t('productsInventory.cards.view.desc')}</span>
           </span>
           <span className="pi-card__action">{t('productsInventory.cards.open')}</span>
         </button>

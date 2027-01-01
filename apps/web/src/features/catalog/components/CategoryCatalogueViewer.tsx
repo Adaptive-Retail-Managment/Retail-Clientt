@@ -73,10 +73,7 @@ export function CategoryCatalogueViewer({
     return map;
   }, [catalog.page]);
 
-  const nameById = useMemo(
-    () => new Map(categories.map((c) => [c.id, c.name])),
-    [categories],
-  );
+  const nameById = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -308,15 +305,11 @@ function CategoryForm({
   const { push } = useToast();
   const [name, setName] = useState(category?.name ?? '');
   const [parentId, setParentId] = useState(category?.parentId ?? '');
-  const [sortOrder, setSortOrder] = useState(
-    category?.sortOrder ? String(category.sortOrder) : '',
-  );
+  const [sortOrder, setSortOrder] = useState(category?.sortOrder ? String(category.sortOrder) : '');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const parentOptions = categories.filter(
-    (c) => c.status === 'active' && c.id !== category?.id,
-  );
+  const parentOptions = categories.filter((c) => c.status === 'active' && c.id !== category?.id);
 
   const save = async () => {
     const trimmed = name.trim();
