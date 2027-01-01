@@ -118,10 +118,7 @@ export interface FinanceService {
 
   // -- Supplier payable ledger ----------------------------------------------------
   /** Records of amounts owed and payments already made — not tied to POs. */
-  listSupplierLedger(
-    businessId: string,
-    query?: SupplierLedgerQuery,
-  ): Promise<SupplierLedgerPage>;
+  listSupplierLedger(businessId: string, query?: SupplierLedgerQuery): Promise<SupplierLedgerPage>;
   getSupplierLedgerSummary(businessId: string): Promise<SupplierLedgerSummary>;
   /** suppliers.manage — owner-only; payments never exceed recorded owed. */
   createSupplierLedgerEntry(

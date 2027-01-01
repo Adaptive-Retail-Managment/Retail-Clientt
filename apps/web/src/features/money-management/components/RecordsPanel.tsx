@@ -54,13 +54,7 @@ function kindTone(kind: string): 'success' | 'warning' | 'danger' | 'info' | 'ne
   return 'info';
 }
 
-export function RecordsPanel({
-  open,
-  onClose,
-}: {
-  open: boolean;
-  onClose: () => void;
-}) {
+export function RecordsPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   const { service, businessId, canView, businessWide, branchIds } = useFinanceAccess();
 
@@ -144,17 +138,9 @@ export function RecordsPanel({
 
   return (
     <>
-      <Dialog
-        open={open}
-        size="workspace"
-        onClose={onClose}
-        title={t('money.records.title')}
-      >
+      <Dialog open={open} size="workspace" onClose={onClose} title={t('money.records.title')}>
         {!canView ? (
-          <EmptyState
-            title={t('money.noPermission')}
-            description={t('money.noPermissionBody')}
-          />
+          <EmptyState title={t('money.noPermission')} description={t('money.noPermissionBody')} />
         ) : status === 'loading' || status === 'idle' ? (
           <div className="expenses-state" aria-busy="true">
             <Spinner label={t('money.loading')} />
@@ -279,7 +265,11 @@ export function RecordsPanel({
 
             {totalPages > 1 ? (
               <div className="expenses-pager">
-                <Button variant="secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+                <Button
+                  variant="secondary"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => p - 1)}
+                >
                   {t('ui.pagination.prev')}
                 </Button>
                 <span>{t('ui.pagination.page', { page, total: totalPages })}</span>

@@ -42,7 +42,10 @@ function SetWorkspace() {
   return null;
 }
 
-function renderPage(role: AppRole, initialPanel?: 'receiving' | 'transfers' | 'adjustments' | 'counts' | 'movements') {
+function renderPage(
+  role: AppRole,
+  initialPanel?: 'receiving' | 'transfers' | 'adjustments' | 'counts' | 'movements',
+) {
   mockSession = authenticated(role);
   return render(
     <MemoryRouter initialEntries={['/app/products-inventory/stock']}>
@@ -77,9 +80,7 @@ describe('StockOperationsPage', () => {
 
   it('opens the stock movements viewer with seeded ledger history', async () => {
     renderPage('owner');
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Stock Movements — View history' }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Stock Movements — View history' }));
 
     expect(
       await screen.findByText('Stock movements', { selector: '.dialog__heading h2, h2' }),
@@ -134,9 +135,7 @@ describe('StockOperationsPage', () => {
 
   it('shows manage actions to a manager (inventory.physical)', () => {
     renderPage('manager');
-    expect(
-      screen.getByRole('button', { name: 'Stock Receiving — New' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Stock Receiving — New' })).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Stock Movements — View history' }),
     ).toBeInTheDocument();
@@ -144,9 +143,7 @@ describe('StockOperationsPage', () => {
 
   it('denies access without inventory permissions', () => {
     renderPage('cashier');
-    expect(
-      screen.getByText('You do not have access to stock operations.'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('You do not have access to stock operations.')).toBeInTheDocument();
     expect(screen.queryByText('Stock Receiving')).not.toBeInTheDocument();
   });
 

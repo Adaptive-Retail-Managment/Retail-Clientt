@@ -3763,8 +3763,7 @@ export const en = {
   'money.saving': 'Saving…',
   'money.loading': 'Loading…',
   'money.noPermission': 'No access',
-  'money.noPermissionBody':
-    'You do not have permission to manage money records for this business.',
+  'money.noPermissionBody': 'You do not have permission to manage money records for this business.',
   'money.errors.forbidden': 'You do not have permission for this action.',
   'money.errors.notFound': 'Record not found.',
   'money.errors.validation': 'Please check the highlighted fields and try again.',
@@ -3787,11 +3786,9 @@ export const en = {
   'money.cards.suppliers.desc':
     'Track what you owe suppliers and payments already made — no purchase orders.',
   'money.cards.cash.title': 'Cash Management',
-  'money.cards.cash.desc':
-    'Record cash received and paid out outside the POS register.',
+  'money.cards.cash.desc': 'Record cash received and paid out outside the POS register.',
   'money.cards.records.title': 'Financial Records',
-  'money.cards.records.desc':
-    'One read-only place to review all recorded financial activity.',
+  'money.cards.records.desc': 'One read-only place to review all recorded financial activity.',
 
   'money.expenses.title': 'Expenses',
   'money.expenses.historyTitle': 'Expense history',

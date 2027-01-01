@@ -415,19 +415,18 @@ export class ApiFinanceService implements FinanceService {
     form.append('file', file, file.name);
     return toExpense(
       unwrap<ApiExpense>(
-        await apiRequestOrThrow<unknown>(
-          `${base(businessId)}/expenses/${expenseId}/receipt`,
-          { method: 'POST', body: form, timeoutMs: 60000 },
-        ),
+        await apiRequestOrThrow<unknown>(`${base(businessId)}/expenses/${expenseId}/receipt`, {
+          method: 'POST',
+          body: form,
+          timeoutMs: 60000,
+        }),
       ),
     );
   }
 
   async getExpenseReceipt(businessId: string, expenseId: string): Promise<ExpenseReceiptFile> {
     return unwrap<ExpenseReceiptFile>(
-      await apiRequestOrThrow<unknown>(
-        `${base(businessId)}/expenses/${expenseId}/receipt`,
-      ),
+      await apiRequestOrThrow<unknown>(`${base(businessId)}/expenses/${expenseId}/receipt`),
     );
   }
 

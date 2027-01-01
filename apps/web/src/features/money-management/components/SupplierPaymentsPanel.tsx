@@ -240,15 +240,13 @@ export function SupplierPaymentsPanel({
         supplierId: form.supplierId,
         kind: form.kind,
         amount,
-        method: form.kind === 'PAYMENT' ? (form.method as SupplierLedgerInput['method']) : undefined,
+        method:
+          form.kind === 'PAYMENT' ? (form.method as SupplierLedgerInput['method']) : undefined,
         occurredAt: form.occurredAt,
         notes: form.notes.trim() || undefined,
       };
       const created = await service.createSupplierLedgerEntry(businessId, input);
-      push(
-        t('money.suppliers.toastCreated', { reference: created.reference }),
-        'success',
-      );
+      push(t('money.suppliers.toastCreated', { reference: created.reference }), 'success');
       setView('list');
       refresh();
     } catch (err) {
@@ -297,10 +295,7 @@ export function SupplierPaymentsPanel({
         title={t('money.suppliers.title')}
       >
         {!canRead ? (
-          <EmptyState
-            title={t('money.noPermission')}
-            description={t('money.noPermissionBody')}
-          />
+          <EmptyState title={t('money.noPermission')} description={t('money.noPermissionBody')} />
         ) : status === 'loading' || status === 'idle' ? (
           <div className="expenses-state" aria-busy="true">
             <Spinner label={t('money.loading')} />
@@ -447,9 +442,7 @@ export function SupplierPaymentsPanel({
                           </Badge>
                         </TD>
                         <TD>
-                          <span
-                            className={e.kind === 'OWED' ? 'mm-amount--out' : 'mm-amount--in'}
-                          >
+                          <span className={e.kind === 'OWED' ? 'mm-amount--out' : 'mm-amount--in'}>
                             {e.kind === 'OWED' ? '+' : '−'}
                             {formatETB(e.amount)}
                           </span>
@@ -465,7 +458,11 @@ export function SupplierPaymentsPanel({
 
             {totalPages > 1 ? (
               <div className="expenses-pager">
-                <Button variant="secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+                <Button
+                  variant="secondary"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => p - 1)}
+                >
                   {t('ui.pagination.prev')}
                 </Button>
                 <span>{t('ui.pagination.page', { page, total: totalPages })}</span>
@@ -652,11 +649,7 @@ export function SupplierPaymentsPanel({
             />
           </FormSection>
           <div className="mm-dialog-actions">
-            <Button
-              variant="secondary"
-              onClick={() => setSupplierFormOpen(false)}
-              disabled={busy}
-            >
+            <Button variant="secondary" onClick={() => setSupplierFormOpen(false)} disabled={busy}>
               {t('ui.dialog.cancel')}
             </Button>
             <Button type="submit" loading={busy} disabled={busy}>

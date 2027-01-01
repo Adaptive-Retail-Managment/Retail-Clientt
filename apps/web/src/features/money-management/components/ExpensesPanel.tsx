@@ -110,8 +110,7 @@ export function ExpensesPanel({
 }) {
   const { t } = useTranslation();
   const { push } = useToast();
-  const { service, businessId, canManageExpenses, businessWide, branchIds } =
-    useFinanceAccess();
+  const { service, businessId, canManageExpenses, businessWide, branchIds } = useFinanceAccess();
 
   const [view, setView] = useState<'list' | 'form'>(initialView);
   const [search, setSearch] = useState('');
@@ -314,10 +313,7 @@ export function ExpensesPanel({
         title={t('money.expenses.title')}
       >
         {!canManageExpenses ? (
-          <EmptyState
-            title={t('money.noPermission')}
-            description={t('money.noPermissionBody')}
-          />
+          <EmptyState title={t('money.noPermission')} description={t('money.noPermissionBody')} />
         ) : status === 'loading' || status === 'idle' ? (
           <div className="expenses-state" aria-busy="true">
             <Spinner label={t('money.loading')} />
@@ -424,9 +420,7 @@ export function ExpensesPanel({
                           >
                             <strong>{e.title}</strong>
                           </button>
-                          {e.reference ? (
-                            <span className="mm-sub">{e.reference}</span>
-                          ) : null}
+                          {e.reference ? <span className="mm-sub">{e.reference}</span> : null}
                         </TD>
                         <TD>
                           {t(`expenses.category.${e.category.toLowerCase()}` as TranslationKey)}
@@ -434,7 +428,9 @@ export function ExpensesPanel({
                         <TD>{branchName(e.branchId)}</TD>
                         <TD>
                           {e.paymentMethod
-                            ? t(`expenses.method.${e.paymentMethod.toLowerCase()}` as TranslationKey)
+                            ? t(
+                                `expenses.method.${e.paymentMethod.toLowerCase()}` as TranslationKey,
+                              )
                             : '—'}
                         </TD>
                         <TD>
@@ -456,7 +452,11 @@ export function ExpensesPanel({
 
             {totalPages > 1 ? (
               <div className="expenses-pager">
-                <Button variant="secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+                <Button
+                  variant="secondary"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => p - 1)}
+                >
                   {t('ui.pagination.prev')}
                 </Button>
                 <span>{t('ui.pagination.page', { page, total: totalPages })}</span>
@@ -617,9 +617,7 @@ export function ExpensesPanel({
             </div>
             <div>
               <dt>{t('money.expenses.colCategory')}</dt>
-              <dd>
-                {t(`expenses.category.${detail.category.toLowerCase()}` as TranslationKey)}
-              </dd>
+              <dd>{t(`expenses.category.${detail.category.toLowerCase()}` as TranslationKey)}</dd>
             </div>
             <div>
               <dt>{t('money.expenses.colBranch')}</dt>
@@ -639,7 +637,11 @@ export function ExpensesPanel({
             </div>
             <div>
               <dt>{t('money.expenses.colStatus')}</dt>
-              <dd>{t(`expenses.status.${detail.status === 'ACTIVE' ? 'active' : 'voided'}` as TranslationKey)}</dd>
+              <dd>
+                {t(
+                  `expenses.status.${detail.status === 'ACTIVE' ? 'active' : 'voided'}` as TranslationKey,
+                )}
+              </dd>
             </div>
             <div>
               <dt>{t('money.records.reference')}</dt>

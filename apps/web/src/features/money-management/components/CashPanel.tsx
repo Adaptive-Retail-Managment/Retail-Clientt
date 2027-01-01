@@ -102,8 +102,7 @@ export function CashPanel({
 }) {
   const { t } = useTranslation();
   const { push } = useToast();
-  const { service, businessId, canManageExpenses, businessWide, branchIds } =
-    useFinanceAccess();
+  const { service, businessId, canManageExpenses, businessWide, branchIds } = useFinanceAccess();
 
   const [view, setView] = useState<'list' | 'form'>(initialView);
   const [directionFilter, setDirectionFilter] = useState<CashEntryDirection | 'all'>('all');
@@ -219,10 +218,7 @@ export function CashPanel({
         notes: form.notes.trim() || undefined,
       };
       const created = await service.createCashEntry(businessId, input);
-      push(
-        t('money.cash.toastCreated', { reference: created.reference }),
-        'success',
-      );
+      push(t('money.cash.toastCreated', { reference: created.reference }), 'success');
       setView('list');
       refresh();
     } catch (err) {
@@ -243,10 +239,7 @@ export function CashPanel({
         title={t('money.cash.title')}
       >
         {!canManageExpenses ? (
-          <EmptyState
-            title={t('money.noPermission')}
-            description={t('money.noPermissionBody')}
-          />
+          <EmptyState title={t('money.noPermission')} description={t('money.noPermissionBody')} />
         ) : status === 'loading' || status === 'idle' ? (
           <div className="expenses-state" aria-busy="true">
             <Spinner label={t('money.loading')} />
@@ -258,15 +251,11 @@ export function CashPanel({
             <div className="mm-stats">
               <div className="mm-stat">
                 <div className="mm-stat__label">{t('money.cash.cashIn')}</div>
-                <div className="mm-stat__value mm-stat__value--in">
-                  {formatETB(data.totalIn)}
-                </div>
+                <div className="mm-stat__value mm-stat__value--in">{formatETB(data.totalIn)}</div>
               </div>
               <div className="mm-stat">
                 <div className="mm-stat__label">{t('money.cash.cashOut')}</div>
-                <div className="mm-stat__value mm-stat__value--out">
-                  {formatETB(data.totalOut)}
-                </div>
+                <div className="mm-stat__value mm-stat__value--out">{formatETB(data.totalOut)}</div>
               </div>
               <div className="mm-stat">
                 <div className="mm-stat__label">{t('money.cash.netMovement')}</div>
@@ -327,7 +316,10 @@ export function CashPanel({
             </div>
 
             {data.items.length === 0 ? (
-              <EmptyState title={t('money.cash.emptyTitle')} description={t('money.cash.emptySub')} />
+              <EmptyState
+                title={t('money.cash.emptyTitle')}
+                description={t('money.cash.emptySub')}
+              />
             ) : (
               <div className="ui-card mm-scroll-table">
                 <Table>
@@ -363,7 +355,9 @@ export function CashPanel({
                         </TD>
                         <TD>{branchName(c.branchId)}</TD>
                         <TD>
-                          <span className={c.direction === 'IN' ? 'mm-amount--in' : 'mm-amount--out'}>
+                          <span
+                            className={c.direction === 'IN' ? 'mm-amount--in' : 'mm-amount--out'}
+                          >
                             {c.direction === 'IN' ? '+' : '−'}
                             {formatETB(c.amount)}
                           </span>
@@ -378,7 +372,11 @@ export function CashPanel({
 
             {totalPages > 1 ? (
               <div className="expenses-pager">
-                <Button variant="secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+                <Button
+                  variant="secondary"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => p - 1)}
+                >
                   {t('ui.pagination.prev')}
                 </Button>
                 <span>{t('ui.pagination.page', { page, total: totalPages })}</span>
@@ -420,9 +418,7 @@ export function CashPanel({
                   setForm((f) => ({
                     ...f,
                     direction,
-                    reason: nextReasons.includes(f.reason as never)
-                      ? f.reason
-                      : nextReasons[0],
+                    reason: nextReasons.includes(f.reason as never) ? f.reason : nextReasons[0],
                   }));
                 }}
                 options={[

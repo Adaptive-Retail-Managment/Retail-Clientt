@@ -193,9 +193,7 @@ describe('MoneyManagementPage', () => {
     });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
     await waitFor(() => {
-      expect(
-        screen.queryByRole('dialog', { name: 'Record cash entry' }),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByRole('dialog', { name: 'Record cash entry' })).not.toBeInTheDocument();
     });
     expect(await screen.findByText('Net movement')).toBeInTheDocument();
     expect(screen.getAllByText('Cash in').length).toBeGreaterThan(0);

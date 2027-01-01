@@ -93,10 +93,7 @@ export function MoneyManagementPage() {
             <h1>{t('money.home.title')}</h1>
           </div>
         </header>
-        <EmptyState
-          title={t('money.noPermission')}
-          description={t('money.noPermissionBody')}
-        />
+        <EmptyState title={t('money.noPermission')} description={t('money.noPermissionBody')} />
       </div>
     );
   }
@@ -167,11 +164,7 @@ export function MoneyManagementPage() {
         />
       ) : null}
       {active?.panel === 'cash' ? (
-        <CashPanel
-          open
-          onClose={close}
-          initialView={active.action === 'form' ? 'form' : 'list'}
-        />
+        <CashPanel open onClose={close} initialView={active.action === 'form' ? 'form' : 'list'} />
       ) : null}
       {active?.panel === 'records' ? <RecordsPanel open onClose={close} /> : null}
     </div>

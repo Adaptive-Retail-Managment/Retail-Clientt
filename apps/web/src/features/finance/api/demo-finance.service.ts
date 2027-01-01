@@ -418,7 +418,8 @@ export class DemoFinanceService implements FinanceService {
     const dataUrl = await new Promise<string>((resolvePromise, rejectPromise) => {
       const reader = new FileReader();
       reader.onload = () => resolvePromise(String(reader.result));
-      reader.onerror = () => rejectPromise(new DemoFinanceError('Could not read file', 'VALIDATION'));
+      reader.onerror = () =>
+        rejectPromise(new DemoFinanceError('Could not read file', 'VALIDATION'));
       reader.readAsDataURL(file);
     });
 
@@ -1004,9 +1005,7 @@ export class DemoFinanceService implements FinanceService {
         return false;
       return true;
     });
-    const totalIn = filtered
-      .filter((c) => c.direction === 'IN')
-      .reduce((a, c) => a + c.amount, 0);
+    const totalIn = filtered.filter((c) => c.direction === 'IN').reduce((a, c) => a + c.amount, 0);
     const totalOut = filtered
       .filter((c) => c.direction === 'OUT')
       .reduce((a, c) => a + c.amount, 0);
@@ -1030,8 +1029,7 @@ export class DemoFinanceService implements FinanceService {
     if (!this.businessWide() && !(this.actor.branchIds ?? []).includes(input.branchId)) {
       throw new DemoFinanceError('Branch is not accessible', 'FORBIDDEN');
     }
-    if (!(input.amount > 0))
-      throw new DemoFinanceError('Amount must be positive', 'VALIDATION');
+    if (!(input.amount > 0)) throw new DemoFinanceError('Amount must be positive', 'VALIDATION');
     if (!input.reason?.trim()) throw new DemoFinanceError('Reason is required', 'VALIDATION');
     if (input.direction !== 'IN' && input.direction !== 'OUT') {
       throw new DemoFinanceError('Direction must be IN or OUT', 'VALIDATION');
@@ -1067,7 +1065,8 @@ export class DemoFinanceService implements FinanceService {
     return Promise.all(
       entries.map(async (e) => ({
         ...e,
-        supplierName: e.supplierName ?? (await this.supplierNameCached(businessId, e.supplierId, cache)),
+        supplierName:
+          e.supplierName ?? (await this.supplierNameCached(businessId, e.supplierId, cache)),
       })),
     );
   }
@@ -1077,7 +1076,8 @@ export class DemoFinanceService implements FinanceService {
     supplierId: string,
     cache: Map<string, string>,
   ): Promise<string> {
-    if (!cache.has(supplierId)) cache.set(supplierId, await this.supplierName(businessId, supplierId));
+    if (!cache.has(supplierId))
+      cache.set(supplierId, await this.supplierName(businessId, supplierId));
     return cache.get(supplierId)!;
   }
 
@@ -1096,10 +1096,7 @@ export class DemoFinanceService implements FinanceService {
       if (query.supplierId && e.supplierId !== query.supplierId) return false;
       if (kind && e.kind !== kind) return false;
       if (!inRange(e.occurredAt, query.from, query.to)) return false;
-      if (
-        q &&
-        !`${e.reference} ${e.notes ?? ''} ${e.supplierName ?? ''}`.toLowerCase().includes(q)
-      )
+      if (q && !`${e.reference} ${e.notes ?? ''} ${e.supplierName ?? ''}`.toLowerCase().includes(q))
         return false;
       return true;
     });
@@ -1119,13 +1116,13 @@ export class DemoFinanceService implements FinanceService {
     }
     const data = this.businessData(businessId);
     const named = await this.withSupplierNames(businessId, data.supplierLedger);
-    const bySupplier = new Map<
-      string,
-      { supplierName: string; owed: number; paid: number }
-    >();
+    const bySupplier = new Map<string, { supplierName: string; owed: number; paid: number }>();
     for (const e of named) {
-      const cur =
-        bySupplier.get(e.supplierId) ?? { supplierName: e.supplierName ?? e.supplierId, owed: 0, paid: 0 };
+      const cur = bySupplier.get(e.supplierId) ?? {
+        supplierName: e.supplierName ?? e.supplierId,
+        owed: 0,
+        paid: 0,
+      };
       if (e.kind === 'OWED') cur.owed += e.amount;
       else cur.paid += e.amount;
       bySupplier.set(e.supplierId, cur);
@@ -1150,8 +1147,7 @@ export class DemoFinanceService implements FinanceService {
     input: SupplierLedgerInput,
   ): Promise<SupplierLedgerEntry> {
     this.requireSuppliers();
-    if (!(input.amount > 0))
-      throw new DemoFinanceError('Amount must be positive', 'VALIDATION');
+    if (!(input.amount > 0)) throw new DemoFinanceError('Amount must be positive', 'VALIDATION');
     // Verify the supplier belongs to this business.
     const supplier = await this.deps.purchasing.getSupplier(businessId, input.supplierId);
     if (!supplier) throw new DemoFinanceError('Supplier not found', 'NOT_FOUND');
@@ -1263,7 +1259,8 @@ export class DemoFinanceService implements FinanceService {
         currency: 'ETB',
         status: e.status,
         branchId: e.branchId,
-        branchName: e.branchName ?? (e.branchId ? await this.deps.getBranchName?.(e.branchId) : undefined),
+        branchName:
+          e.branchName ?? (e.branchId ? await this.deps.getBranchName?.(e.branchId) : undefined),
         at: `${e.expenseDate}T00:00:00.000Z`,
       });
     }
