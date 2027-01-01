@@ -413,10 +413,39 @@ export class ApiCatalogService implements CatalogService {
       body: {
         name: input.name,
         slug: slugify(input.name),
-        parentId: input.parentId,
+        parentId: input.parentId ?? undefined,
         sortOrder: input.sortOrder ?? 0,
       },
     });
+    const c = unwrap<ApiCategory>(body);
+    return {
+      id: c.id,
+      businessId: c.businessId,
+      parentId: c.parentId ?? undefined,
+      name: c.name,
+      slug: c.slug,
+      sortOrder: c.sortOrder,
+      status: c.status === 'ARCHIVED' ? 'archived' : 'active',
+      archivedAt: c.archivedAt ?? undefined,
+    };
+  }
+
+  async updateCategory(
+    businessId: string,
+    categoryId: string,
+    input: CategoryInput,
+  ): Promise<ProductCategory> {
+    const body = await apiRequestOrThrow<unknown>(
+      `${base(businessId)}/categories/${encodeURIComponent(categoryId)}`,
+      {
+        method: 'PATCH',
+        body: {
+          name: input.name,
+          parentId: input.parentId,
+          sortOrder: input.sortOrder,
+        },
+      },
+    );
     const c = unwrap<ApiCategory>(body);
     return {
       id: c.id,

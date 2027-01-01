@@ -694,6 +694,18 @@ export const am: Record<TranslationKey, string> = {
     'የመደበኛ {industry} {count} ምድቦች እስካሁን በዝርዝርዎ ውስጥ የሉም — በአንድ ጠቅታ ያክሉ።',
   'catalog.categories.addAll': 'ሁሉንም ጨምር',
   'catalog.categories.toast.addedAll': '{count} ምድቦች ተጨምረዋል።',
+  'catalog.categories.viewerTitle': 'ምድቦች',
+  'catalog.categories.formCreate': 'ምድብ ጨምር',
+  'catalog.categories.formEdit': 'ምድብ አርትዕ',
+  'catalog.categories.parent': 'የወላጅ ምድብ',
+  'catalog.categories.noParent': 'የለም (ከፍተኛ ደረጃ)',
+  'catalog.categories.sortOrder': 'የመደርደሪያ ቅደም ተከተል',
+  'catalog.categories.sortOrderInvalid': 'የመደርደሪያ ቅደም ተከተል 0 ወይም ከዚያ በላይ ሙሉ ቁጥር መሆን አለበት።',
+  'catalog.categories.nameRequired': 'የምድብ ስም ያስፈልጋል።',
+  'catalog.categories.searchPlaceholder': 'ምድቦችን ፈልግ…',
+  'catalog.categories.inParent': 'በ{parent}',
+  'catalog.categories.toast.updated': 'ምድብ "{name}" ተዘምኗል።',
+  'catalog.viewer.title': 'የእቃ ካታሎግ',
 
   // -- Unified Products & Inventory -----------------------------------------
   'productsInventory.tabs.label': 'የእቃዎች እና ክምችት ክፍሎች',
@@ -741,12 +753,15 @@ export const am: Record<TranslationKey, string> = {
   'productsInventory.home.stockNote':
     'የክምችት መቀበያ፣ ዝውውሮች፣ ማስተካከያዎች እና ቆጠራዎች በእቃ ክምችት ክፍል ውስጥ ይከናወናሉ።',
   'productsInventory.cards.open': 'ክፈት',
-  'productsInventory.cards.catalogue.title': 'የእቃ ካታሎግ',
-  'productsInventory.cards.catalogue.desc': 'ሁሉንም የተመዘገቡ እቃዎች በፍለጋ እና ማጣሪያዎች ያስተዳድሩ።',
   'productsInventory.cards.addProduct.title': 'ምርት ጨምር',
   'productsInventory.cards.addProduct.desc': 'በዘርፍ-ተስማሚ ቅጽው አዲስ ምርት ይመዝግቡ።',
+  'productsInventory.cards.categories.title': 'ምድቦችን ጨምር',
+  'productsInventory.cards.categories.desc': 'ምርቶችዎ የተደራጁባቸውን ምድቦች ይፍጠሩ እና ያስተዳድሩ።',
   'productsInventory.cards.import.title': 'ምርቶችን አስመጣ',
   'productsInventory.cards.import.desc': 'ያለዎትን የእቃ ዝርዝር ለመመዝገብ CSV ወይም ኤክሴል ፋይል ይስቀሉ።',
+  'productsInventory.cards.view.title': 'እቃዎችን ይመልከቱ',
+  'productsInventory.cards.view.desc':
+    'ሙሉ የእቃ ካታሎግን በፍለጋ እና ማጣሪያዎች ያስሱ፣ ዝርዝሮችን ይመልከቱ እና ያርትዑ።',
 
   'productsInventory.adjustments.title': 'የእቃ ማስተካከያዎች',
   'productsInventory.adjustments.subtitle': 'ክምችት ያሉት ልዩነቶችን በኦዲት መዝገብ አስተካክል።',

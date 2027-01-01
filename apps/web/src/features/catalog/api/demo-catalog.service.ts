@@ -399,7 +399,7 @@ export class DemoCatalogService implements CatalogService {
     const category: ProductCategory = {
       id: `cat-demo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
       businessId,
-      parentId: input.parentId,
+      parentId: input.parentId ?? undefined,
       name,
       slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
       sortOrder: input.sortOrder ?? existing.length + 1,
@@ -407,6 +407,37 @@ export class DemoCatalogService implements CatalogService {
     };
     await this.db.put(DEMO_STORES.categories, category);
     return category;
+  }
+
+  async updateCategory(
+    businessId: string,
+    categoryId: string,
+    input: CategoryInput,
+  ): Promise<ProductCategory> {
+    await this.ensureSeeded();
+    const category = await this.db.get<ProductCategory>(DEMO_STORES.categories, categoryId);
+    if (!category || category.businessId !== businessId) {
+      throw new DemoCatalogError('Category not found', 'NOT_FOUND');
+    }
+    const name = input.name.trim();
+    if (!name) throw new DemoCatalogError('Category name is required', 'VALIDATION');
+    const siblings = (await this.listCategories(businessId)).filter(
+      (c) => c.id !== categoryId,
+    );
+    if (siblings.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
+      throw new DemoCatalogError('A category with this name already exists', 'DUPLICATE_SKU');
+    }
+    const updated: ProductCategory = {
+      ...category,
+      name,
+      slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      // undefined = keep existing parent; null = explicitly clear it.
+      parentId:
+        input.parentId === undefined ? category.parentId : (input.parentId ?? undefined),
+      sortOrder: input.sortOrder ?? category.sortOrder,
+    };
+    await this.db.put(DEMO_STORES.categories, updated);
+    return updated;
   }
 
   async setCategoryArchived(
