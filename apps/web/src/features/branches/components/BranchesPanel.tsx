@@ -337,6 +337,7 @@ export function BranchesPanel({
         }
       >
         <Form
+          data-tour="branch-form"
           onSubmit={(e) => {
             e.preventDefault();
             if (!formBusy) void submitForm();

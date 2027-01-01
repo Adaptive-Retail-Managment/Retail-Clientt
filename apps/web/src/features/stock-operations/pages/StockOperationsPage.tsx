@@ -149,7 +149,7 @@ export function StockOperationsPage({
           const Icon = card.icon;
           const showForm = !card.readOnly && canOperate;
           return (
-            <div key={card.id} className="so-card">
+            <div key={card.id} className="so-card" data-tour={`so-card-${card.id}`}>
               <div className="so-card__head">
                 <span className="so-card__icon" aria-hidden="true">
                   <Icon size={24} strokeWidth={1.8} />

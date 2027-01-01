@@ -1,49 +1,58 @@
 import { useEffect, useState } from 'react';
+import {
+  Building2,
+  CreditCard,
+  Store,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import { useTranslation } from '../../../lib/i18n/i18n';
-import { Alert, Badge, Card, EmptyState, Spinner } from '../../../components/ui';
+import type { TranslationKey } from '../../../lib/i18n/en';
+import { Alert, Badge, Button, EmptyState, SelectField, Spinner } from '../../../components/ui';
 import { apiPlatformOverview, type PlatformOverview } from '../api/platform-admin.service';
+import { PlatformCardGrid, statusTone } from '../components/platform-ui';
+import { BusinessesViewer } from '../components/business-surfaces';
+import { UsersViewer } from '../components/user-surfaces';
+import { SubscriptionsViewer } from '../components/subscription-surfaces';
+import { PaymentsViewer } from '../components/payment-surfaces';
+import { PlatformEventsViewer } from '../components/activity-surfaces';
+import { formatETB } from '../../../lib/format';
 import '../platform-admin.css';
 
 type LoadState = 'loading' | 'ready' | 'error';
+type CardId = 'total' | 'active' | 'suspended' | 'users' | 'subs' | 'revenue';
 
-function statusTone(status: string): 'success' | 'warning' | 'danger' | 'neutral' | 'info' {
-  switch (status) {
-    case 'ACTIVE':
-    case 'PAID':
-    case 'SUCCESS':
-      return 'success';
-    case 'TRIALING':
-    case 'PENDING':
-      return 'info';
-    case 'SUSPENDED':
-    case 'PAST_DUE':
-    case 'FAILED':
-      return 'warning';
-    case 'CANCELLED':
-    case 'EXPIRED':
-    case 'ARCHIVED':
-      return 'danger';
-    default:
-      return 'neutral';
-  }
-}
-
+// Re-exported for legacy imports of the shared status → badge tone mapping.
 export { statusTone };
 
+const INDUSTRY_ORDER = ['GROCERY', 'FASHION', 'PHARMACY', 'COSMETICS'] as const;
+
+function industryLabel(
+  t: (key: TranslationKey, vars?: Record<string, string | number>) => string,
+  type: string,
+): string {
+  const key = `platform.industry.${type}` as TranslationKey;
+  const label = t(key);
+  return label === key ? type : label;
+}
+
 /**
- * Platform Owner overview — every metric is computed server-side from real
- * tables (businesses, users, subscriptions, paid ETB invoices, audit log).
- * Nothing here is fabricated; unavailable series simply render empty states.
+ * Platform Owner overview — six summary cards (each opens a filtered Action
+ * Viewer) plus business growth, industry distribution and recent activity.
+ * All metrics come from the platform overview endpoint; nothing is fabricated.
  */
 export function PlatformOverviewPage() {
   const { t } = useTranslation();
   const [state, setState] = useState<LoadState>('loading');
   const [overview, setOverview] = useState<PlatformOverview | null>(null);
+  const [months, setMonths] = useState<3 | 6 | 12>(6);
+  const [active, setActive] = useState<CardId | 'activity' | null>(null);
+  const close = () => setActive(null);
 
   useEffect(() => {
     let cancelled = false;
     setState('loading');
-    apiPlatformOverview()
+    apiPlatformOverview(months)
       .then((data) => {
         if (cancelled) return;
         setOverview(data);
@@ -55,129 +64,208 @@ export function PlatformOverviewPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [months]);
 
-  if (state === 'loading') {
-    return (
-      <main className="platform-content" aria-busy="true">
-        <Spinner />
-      </main>
-    );
-  }
-  if (state === 'error' || !overview) {
-    return (
-      <main className="platform-content">
-        <Alert tone="danger" title={t('platform.error.title')}>
-          {t('platform.error.body')}
-        </Alert>
-      </main>
-    );
-  }
+  const cards: { id: CardId; icon: LucideIcon; title: string; desc: string; value: string }[] = overview
+    ? [
+        {
+          id: 'total',
+          icon: Store,
+          title: t('platform.overview.card.totalBusinesses'),
+          desc: t('platform.overview.card.totalBusinessesDesc'),
+          value: String(overview.businesses.total),
+        },
+        {
+          id: 'active',
+          icon: Building2,
+          title: t('platform.overview.card.activeBusinesses'),
+          desc: t('platform.overview.card.activeBusinessesDesc'),
+          value: String(overview.businesses.active),
+        },
+        {
+          id: 'suspended',
+          icon: Store,
+          title: t('platform.overview.card.suspendedBusinesses'),
+          desc: t('platform.overview.card.suspendedBusinessesDesc'),
+          value: String(overview.businesses.suspended),
+        },
+        {
+          id: 'users',
+          icon: Users,
+          title: t('platform.overview.card.totalUsers'),
+          desc: t('platform.overview.card.totalUsersDesc'),
+          value: String(overview.users.total),
+        },
+        {
+          id: 'subs',
+          icon: CreditCard,
+          title: t('platform.overview.card.activeSubscriptions'),
+          desc: t('platform.overview.card.activeSubscriptionsDesc'),
+          value: String(overview.subscriptions.byStatus.ACTIVE ?? 0),
+        },
+        {
+          id: 'revenue',
+          icon: CreditCard,
+          title: t('platform.overview.card.verifiedRevenue'),
+          desc: t('platform.overview.card.verifiedRevenueDesc'),
+          value: `${overview.revenue.currency} ${formatETB(overview.revenue.year).replace('ETB ', '')}`,
+        },
+      ]
+    : [];
 
-  const metrics: { label: string; value: string | number }[] = [
-    { label: t('platform.overview.totalBusinesses'), value: overview.businesses.total },
-    { label: t('platform.overview.activeBusinesses'), value: overview.businesses.active },
-    { label: t('platform.overview.suspendedBusinesses'), value: overview.businesses.suspended },
-    { label: t('platform.overview.totalUsers'), value: overview.users.total },
-    { label: t('platform.overview.activeUsers'), value: overview.users.active },
-    { label: t('platform.overview.platformOwners'), value: overview.users.platformOwners },
-    {
-      label: t('platform.overview.activeSubscriptions'),
-      value: overview.subscriptions.byStatus.ACTIVE ?? 0,
-    },
-    {
-      label: t('platform.overview.trialingSubscriptions'),
-      value: overview.subscriptions.byStatus.TRIALING ?? 0,
-    },
-    {
-      label: t('platform.overview.expiredSubscriptions'),
-      value: overview.subscriptions.byStatus.EXPIRED ?? 0,
-    },
-    {
-      label: t('platform.overview.pendingRenewals'),
-      value: overview.subscriptions.pendingRenewals,
-    },
-    {
-      label: t('platform.overview.revenueMonth'),
-      value: `${overview.revenue.currency} ${overview.revenue.month.toLocaleString()}`,
-    },
-    {
-      label: t('platform.overview.revenueYear'),
-      value: `${overview.revenue.currency} ${overview.revenue.year.toLocaleString()}`,
-    },
-  ];
+  const maxGrowth = overview
+    ? Math.max(1, ...overview.registrationsByMonth.map((r) => r.count))
+    : 1;
+  const industryCounts = new Map(
+    (overview?.industries ?? []).map((i) => [i.type, i.count]),
+  );
+  const maxIndustry = Math.max(
+    1,
+    ...INDUSTRY_ORDER.map((type) => industryCounts.get(type) ?? 0),
+  );
 
   return (
-    <main className="platform-content">
+    <div className="page-stack platform-content">
       <header className="page-header">
         <div>
           <h1>{t('platform.overview.title')}</h1>
           <p className="page-header__sub">{t('platform.overview.subtitle')}</p>
         </div>
+        <SelectField
+          label={t('platform.overview.months')}
+          value={String(months)}
+          onChange={(e) => setMonths(Number(e.target.value) as 3 | 6 | 12)}
+          options={[
+            { value: '3', label: t('platform.overview.months3') },
+            { value: '6', label: t('platform.overview.months6') },
+            { value: '12', label: t('platform.overview.months12') },
+          ]}
+        />
       </header>
 
-      <section className="platform-metric-grid" aria-label={t('platform.overview.title')}>
-        {metrics.map((m) => (
-          <Card key={m.label}>
-            <p className="summary-card__label">{m.label}</p>
-            <p className="summary-card__value">{m.value}</p>
-          </Card>
-        ))}
-      </section>
+      {state === 'loading' ? (
+        <div className="pa-state" aria-busy="true">
+          <Spinner label={t('platform.viewer.loading')} />
+        </div>
+      ) : state === 'error' || !overview ? (
+        <Alert tone="danger" title={t('platform.error.title')}>
+          {t('platform.error.body')}
+        </Alert>
+      ) : (
+        <>
+          <PlatformCardGrid
+            cards={cards.map((c) => ({
+              id: c.id,
+              icon: c.icon,
+              title: `${c.title} — ${c.value}`,
+              desc: c.desc,
+            }))}
+            onOpen={(id) => setActive(id as CardId)}
+          />
 
-      <div className="platform-detail-grid">
-        <section className="ui-card platform-section">
-          <header className="platform-section__header">
-            <h2>{t('platform.overview.registrations')}</h2>
-          </header>
-          {overview.registrationsByMonth.length === 0 ? (
-            <EmptyState title={t('platform.overview.noData')} />
-          ) : (
-            <ul>
-              {overview.registrationsByMonth.map((r) => (
-                <li key={r.month}>
-                  {r.month}: {r.count}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+          <div className="pa-grid-2">
+            <section className="ui-card pa-panel">
+              <header className="platform-section__header">
+                <h2>{t('platform.overview.growth')}</h2>
+              </header>
+              {overview.registrationsByMonth.length === 0 ? (
+                <EmptyState title={t('platform.overview.noData')} />
+              ) : (
+                <ul className="pa-bars">
+                  {overview.registrationsByMonth.map((r) => (
+                    <li key={r.month} className="pa-bars__row">
+                      <span className="pa-bars__label">{r.month}</span>
+                      <span className="pa-bars__track">
+                        <span
+                          className="pa-bars__fill"
+                          style={{ width: `${Math.max(4, (r.count / maxGrowth) * 100)}%` }}
+                        />
+                      </span>
+                      <span className="pa-bars__value">{r.count}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
 
-        <section className="ui-card platform-section">
-          <header className="platform-section__header">
-            <h2>{t('platform.overview.industries')}</h2>
-          </header>
-          {overview.industries.length === 0 ? (
-            <EmptyState title={t('platform.overview.noData')} />
-          ) : (
-            <ul>
-              {overview.industries.map((i) => (
-                <li key={i.type}>
-                  {i.type}: {i.count}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
+            <section className="ui-card pa-panel">
+              <header className="platform-section__header">
+                <h2>{t('platform.overview.industries')}</h2>
+              </header>
+              <ul className="pa-bars">
+                {INDUSTRY_ORDER.map((type) => {
+                  const count = industryCounts.get(type) ?? 0;
+                  return (
+                    <li key={type} className="pa-bars__row">
+                      <span className="pa-bars__label">{industryLabel(t, type)}</span>
+                      <span className="pa-bars__track">
+                        <span
+                          className="pa-bars__fill pa-bars__fill--teal"
+                          style={{ width: `${Math.max(4, (count / maxIndustry) * 100)}%` }}
+                        />
+                      </span>
+                      <span className="pa-bars__value">{count}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          </div>
 
-      <section className="ui-card platform-section">
-        <header className="platform-section__header">
-          <h2>{t('platform.overview.recentEvents')}</h2>
-        </header>
-        {overview.recentEvents.length === 0 ? (
-          <EmptyState title={t('platform.overview.noEvents')} />
-        ) : (
-          <ul>
-            {overview.recentEvents.map((e) => (
-              <li key={e.id}>
-                <Badge tone="info">{e.action}</Badge> {e.businessName ?? e.targetType}
-                <span className="platform-muted"> — {new Date(e.occurredAt).toLocaleString()}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </main>
+          <section className="ui-card pa-panel">
+            <header className="platform-section__header">
+              <h2>{t('platform.overview.recentEvents')}</h2>
+              <Button variant="secondary" className="btn--sm" onClick={() => setActive('activity')}>
+                {t('platform.overview.viewAllActivity')}
+              </Button>
+            </header>
+            {overview.recentEvents.length === 0 ? (
+              <EmptyState title={t('platform.overview.noEvents')} />
+            ) : (
+              <ul className="platform-list">
+                {overview.recentEvents.map((e) => (
+                  <li key={e.id}>
+                    <Badge tone="info">{e.action}</Badge>{' '}
+                    {e.businessName ?? e.targetType}
+                    <span className="platform-muted">
+                      {' '}
+                      — {new Date(e.occurredAt).toLocaleString()}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </>
+      )}
+
+      <BusinessesViewer
+        open={active === 'total'}
+        onClose={close}
+        initialStatus={undefined}
+      />
+      <BusinessesViewer
+        open={active === 'active'}
+        onClose={close}
+        initialStatus="ACTIVE"
+      />
+      <BusinessesViewer
+        open={active === 'suspended'}
+        onClose={close}
+        initialStatus="SUSPENDED"
+      />
+      <UsersViewer open={active === 'users'} onClose={close} />
+      <SubscriptionsViewer
+        open={active === 'subs'}
+        onClose={close}
+        initialStatus="ACTIVE"
+      />
+      <PaymentsViewer
+        open={active === 'revenue'}
+        onClose={close}
+        initialStatus="SUCCESS"
+      />
+      <PlatformEventsViewer open={active === 'activity'} onClose={close} />
+    </div>
   );
 }

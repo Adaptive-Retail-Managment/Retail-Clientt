@@ -480,6 +480,7 @@ export function ExpensesPanel({
         title={title}
       >
         <Form
+          data-tour="exp-form"
           onSubmit={(e) => {
             e.preventDefault();
             if (!busy) void submitForm();
@@ -564,7 +565,7 @@ export function ExpensesPanel({
                 value={form.receiptRef}
                 onChange={(e) => setForm((f) => ({ ...f, receiptRef: e.target.value }))}
               />
-              <div className="field">
+              <div className="field" data-tour="exp-receipt">
                 <label className="field__label" htmlFor="expense-receipt-file">
                   {t('money.expenses.formReceiptFile')}
                 </label>

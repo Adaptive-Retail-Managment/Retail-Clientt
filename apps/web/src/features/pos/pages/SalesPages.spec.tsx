@@ -45,7 +45,7 @@ const OWNER: SalesActor & InventoryActor = {
   branchIds: [],
 };
 const CASHIER_SERVICE_ACTOR: SalesActor = {
-  userId: 'demo-cashier',
+  userId: 'demo-user',
   displayName: 'Demo Cashier',
   permissions: ROLE_PERMISSIONS.cashier,
   branchIds: [MAIN, BOLE],

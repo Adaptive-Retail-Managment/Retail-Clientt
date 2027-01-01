@@ -600,7 +600,9 @@
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
+  font-family: inherit;
   font-size: var(--font-size-sm);
+  cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
   flex-shrink: 0;

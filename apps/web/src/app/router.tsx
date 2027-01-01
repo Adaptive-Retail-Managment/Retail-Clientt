@@ -56,6 +56,7 @@ import { BusinessesPage } from '../features/businesses/pages/BusinessesPage';
 import { OnboardingPage } from '../features/onboarding/pages/OnboardingPage';
 import { PaymentInitializePage } from '../features/subscription/pages/PaymentInitializePage';
 import { PaymentReturnPage } from '../features/subscription/pages/PaymentReturnPage';
+import { SubscriptionPage } from '../features/subscription/pages/SubscriptionPage';
 
 // Preserved for API access (hidden from navigation)
 import { PurchasingLayout } from '../features/purchasing/pages/PurchasingLayout';
@@ -66,8 +67,21 @@ import { PurchaseOrderDetailPage } from '../features/purchasing/pages/PurchaseOr
 import { SuppliersPage } from '../features/purchasing/pages/SuppliersPage';
 import { SupplierDetailPage } from '../features/purchasing/pages/SupplierDetailPage';
 
-import { RequireAuth, RequireModuleAccess, RequirePermission } from './guards';
+import {
+  RequireAuth,
+  RequireModuleAccess,
+  RequirePermission,
+  RequirePlatformOwner,
+} from './guards';
 import { POS_PERMISSION } from '../features/shell/nav';
+import { PlatformLayout } from '../features/platform-admin/components/PlatformLayout';
+import { PlatformOverviewPage } from '../features/platform-admin/pages/PlatformOverviewPage';
+import { PlatformBusinessesPage } from '../features/platform-admin/pages/PlatformBusinessesPage';
+import { PlatformUsersPage } from '../features/platform-admin/pages/PlatformUsersPage';
+import { PlatformSubscriptionsPage } from '../features/platform-admin/pages/PlatformSubscriptionsPage';
+import { PlatformPaymentsPage } from '../features/platform-admin/pages/PlatformPaymentsPage';
+import { PlatformActivityPage } from '../features/platform-admin/pages/PlatformActivityPage';
+import { PlatformSettingsPage } from '../features/platform-admin/pages/PlatformSettingsPage';
 
 const routes = [
   {
@@ -328,33 +342,31 @@ const routes = [
           },
           // AI insights now accessed through Reports module
           { path: 'ai-insights', element: <Navigate to="/app/reports" replace /> },
-          // Subscription moved to settings
-          { path: 'subscription', element: <Navigate to="/app/settings/subscription" replace /> },
+          // Subscription & billing — dedicated page (settings section links here)
+          { path: 'subscription', element: <SubscriptionPage /> },
         ],
       },
     ],
   },
-  // Platform admin routes - temporarily disabled
-  // {
-  //   path: '/platform',
-  //   element: (
-  //     <RequireAuth>
-  //       <RequirePlatformOwner>
-  //         <PlatformLayout />
-  //       </RequirePlatformOwner>
-  //     </RequireAuth>
-  //   ),
-  //   children: [
-  //     { index: true, element: <PlatformOverviewPage /> },
-  //     { path: 'businesses', element: <PlatformBusinessesPage /> },
-  //     { path: 'businesses/:businessId', element: <PlatformBusinessDetailPage /> },
-  //     { path: 'users', element: <PlatformUsersPage /> },
-  //     { path: 'subscriptions', element: <PlatformSubscriptionsPage /> },
-  //     { path: 'payments', element: <PlatformPaymentsPage /> },
-  //     { path: 'audit-logs', element: <PlatformAuditLogsPage /> },
-  //     { path: 'settings', element: <PlatformSettingsPage /> },
-  //   ],
-  // },
+  {
+    path: '/platform',
+    element: (
+      <RequireAuth>
+        <RequirePlatformOwner>
+          <PlatformLayout />
+        </RequirePlatformOwner>
+      </RequireAuth>
+    ),
+    children: [
+      { index: true, element: <PlatformOverviewPage /> },
+      { path: 'businesses', element: <PlatformBusinessesPage /> },
+      { path: 'users', element: <PlatformUsersPage /> },
+      { path: 'subscriptions', element: <PlatformSubscriptionsPage /> },
+      { path: 'payments', element: <PlatformPaymentsPage /> },
+      { path: 'activity', element: <PlatformActivityPage /> },
+      { path: 'settings', element: <PlatformSettingsPage /> },
+    ],
+  },
   {
     path: '/pos',
     element: (

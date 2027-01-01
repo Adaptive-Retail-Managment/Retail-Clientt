@@ -1,5 +1,14 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
+import {
+  Activity,
+  Building2,
+  ChevronDown,
+  CreditCard,
+  LayoutGrid,
+  Settings2,
+  Users,
+} from 'lucide-react';
 import { BrandMark } from '../../../components/BrandMark';
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
 import { useTranslation } from '../../../lib/i18n/i18n';
@@ -16,14 +25,60 @@ interface PlatformNavItem {
   end?: boolean;
 }
 
-const PLATFORM_NAV: PlatformNavItem[] = [
-  { to: '/platform', labelKey: 'platform.nav.overview', end: true },
-  { to: '/platform/businesses', labelKey: 'platform.nav.businesses' },
-  { to: '/platform/users', labelKey: 'platform.nav.users' },
-  { to: '/platform/subscriptions', labelKey: 'platform.nav.subscriptions' },
-  { to: '/platform/payments', labelKey: 'platform.nav.payments' },
-  { to: '/platform/audit-logs', labelKey: 'platform.nav.audit' },
-  { to: '/platform/settings', labelKey: 'platform.nav.settings' },
+interface PlatformNavModule {
+  id: string;
+  labelKey: TranslationKey;
+  icon: typeof Activity;
+  items: PlatformNavItem[];
+}
+
+/**
+ * Exactly seven collapsible sidebar modules. Platform administration only —
+ * no business-level modules (POS, Products, Inventory, Money Management).
+ */
+const PLATFORM_MODULES: PlatformNavModule[] = [
+  {
+    id: 'overview',
+    labelKey: 'platform.nav.overview',
+    icon: LayoutGrid,
+    items: [{ to: '/platform', labelKey: 'platform.nav.overviewDash', end: true }],
+  },
+  {
+    id: 'businesses',
+    labelKey: 'platform.nav.businesses',
+    icon: Building2,
+    items: [{ to: '/platform/businesses', labelKey: 'platform.nav.businesses' }],
+  },
+  {
+    id: 'users',
+    labelKey: 'platform.nav.users',
+    icon: Users,
+    items: [{ to: '/platform/users', labelKey: 'platform.nav.users' }],
+  },
+  {
+    id: 'subscriptions',
+    labelKey: 'platform.nav.subscriptions',
+    icon: CreditCard,
+    items: [{ to: '/platform/subscriptions', labelKey: 'platform.nav.subscriptions' }],
+  },
+  {
+    id: 'payments',
+    labelKey: 'platform.nav.payments',
+    icon: CreditCard,
+    items: [{ to: '/platform/payments', labelKey: 'platform.nav.payments' }],
+  },
+  {
+    id: 'activity',
+    labelKey: 'platform.nav.activity',
+    icon: Activity,
+    items: [{ to: '/platform/activity', labelKey: 'platform.nav.activity' }],
+  },
+  {
+    id: 'settings',
+    labelKey: 'platform.nav.settings',
+    icon: Settings2,
+    items: [{ to: '/platform/settings', labelKey: 'platform.nav.settings' }],
+  },
 ];
 
 const ICON_PROPS = {
@@ -38,66 +93,21 @@ const ICON_PROPS = {
   'aria-hidden': true,
 } as const;
 
-/** Decorative icons keyed by nav route — purely presentational. */
-const NAV_ICONS: Record<string, React.ReactNode> = {
-  '/platform': (
-    <svg {...ICON_PROPS}>
-      <rect x="3" y="3" width="7" height="9" rx="1.5" />
-      <rect x="14" y="3" width="7" height="5" rx="1.5" />
-      <rect x="14" y="12" width="7" height="9" rx="1.5" />
-      <rect x="3" y="16" width="7" height="5" rx="1.5" />
-    </svg>
-  ),
-  '/platform/businesses': (
-    <svg {...ICON_PROPS}>
-      <path d="M3 21h18" />
-      <path d="M5 21V7l7-4 7 4v14" />
-      <path d="M9 21v-6h6v6" />
-    </svg>
-  ),
-  '/platform/users': (
-    <svg {...ICON_PROPS}>
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <path d="M22 21v-2a4 4 0 0 0-3-3.9" />
-      <path d="M16 3.1a4 4 0 0 1 0 7.8" />
-    </svg>
-  ),
-  '/platform/subscriptions': (
-    <svg {...ICON_PROPS}>
-      <rect x="2" y="5" width="20" height="14" rx="2" />
-      <path d="M2 10h20" />
-    </svg>
-  ),
-  '/platform/payments': (
-    <svg {...ICON_PROPS}>
-      <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-    </svg>
-  ),
-  '/platform/audit-logs': (
-    <svg {...ICON_PROPS}>
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-      <path d="M14 2v6h6M9 13h6M9 17h6" />
-    </svg>
-  ),
-  '/platform/settings': (
-    <svg {...ICON_PROPS}>
-      <circle cx="12" cy="12" r="3" />
-      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-    </svg>
-  ),
-};
-
 /**
- * Dedicated Platform Owner shell — separate navigation and chrome from the
- * business workspace (/app). Reached only via /platform/* routes guarded by
- * RequirePlatformOwner; every API call is still enforced server-side.
+ * Dedicated Platform Owner shell — seven collapsible modules and separate
+ * chrome from the business workspace (/app). Reached only via /platform/*
+ * routes guarded by RequirePlatformOwner; every API call is still enforced
+ * server-side.
  */
 export function PlatformLayout() {
   const { t } = useTranslation();
   const { session, signOut } = useSession();
   const { openHelpCenter } = useHelp();
   const [navOpen, setNavOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+
+  const toggleModule = (id: string) =>
+    setCollapsed((prev) => ({ ...prev, [id]: !prev[id] }));
 
   return (
     <div className="app-shell platform-shell">
@@ -116,21 +126,51 @@ export function PlatformLayout() {
         </div>
         <nav className="app-sidebar__nav">
           <ul>
-            {PLATFORM_NAV.map((item) => (
-              <li key={item.to}>
-                <NavLink
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) =>
-                    `app-sidebar__link${isActive ? ' app-sidebar__link--active' : ''}`
-                  }
-                  onClick={() => setNavOpen(false)}
-                >
-                  <span className="app-sidebar__icon">{NAV_ICONS[item.to]}</span>
-                  {t(item.labelKey)}
-                </NavLink>
-              </li>
-            ))}
+            {PLATFORM_MODULES.map((mod) => {
+              const Icon = mod.icon;
+              const isCollapsed = !!collapsed[mod.id];
+              const moduleActive = mod.items.some((item) =>
+                item.end ? item.to === '/platform' : false,
+              );
+              return (
+                <li key={mod.id} className="pa-nav-module">
+                  <button
+                    type="button"
+                    className={`app-sidebar__link pa-nav-module__toggle${moduleActive ? ' app-sidebar__link--active' : ''}`}
+                    aria-expanded={!isCollapsed}
+                    onClick={() => toggleModule(mod.id)}
+                  >
+                    <span className="app-sidebar__icon">
+                      <Icon {...ICON_PROPS} />
+                    </span>
+                    <span className="pa-nav-module__label">{t(mod.labelKey)}</span>
+                    <ChevronDown
+                      size={16}
+                      className={`pa-nav-module__chevron${isCollapsed ? ' pa-nav-module__chevron--collapsed' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  {!isCollapsed ? (
+                    <ul className="pa-nav-module__items">
+                      {mod.items.map((item) => (
+                        <li key={item.to}>
+                          <NavLink
+                            to={item.to}
+                            end={item.end}
+                            className={({ isActive }) =>
+                              `app-sidebar__link pa-nav-module__link${isActive ? ' app-sidebar__link--active' : ''}`
+                            }
+                            onClick={() => setNavOpen(false)}
+                          >
+                            {t(item.labelKey)}
+                          </NavLink>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
         </nav>
         <div className="app-sidebar__footer">

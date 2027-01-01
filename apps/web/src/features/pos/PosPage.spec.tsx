@@ -45,7 +45,7 @@ const BRANCHES: Record<string, { branchId: string; branchName: string }[]> = {
 };
 
 const CASHIER: SalesActor = {
-  userId: 'demo-cashier',
+  userId: 'demo-user',
   displayName: 'Demo Cashier',
   permissions: ROLE_PERMISSIONS.cashier,
   branchIds: [MAIN, BOLE],
@@ -77,7 +77,7 @@ let service: SalesService;
 async function setup(actor: SalesActor = CASHIER) {
   mockSession = {
     status: 'authenticated',
-    user: { id: 'demo-cashier', displayName: 'Demo Cashier' },
+    user: { id: 'demo-user', displayName: 'Demo Cashier' },
     memberships: [
       {
         businessId: GROCERY,
@@ -400,7 +400,7 @@ describe('PosPage', () => {
 
     mockSession = {
       status: 'authenticated',
-      user: { id: 'demo-cashier', displayName: 'Demo Cashier' },
+      user: { id: 'demo-user', displayName: 'Demo Cashier' },
       memberships: [
         { businessId: GROCERY, role: 'cashier', branchIds: [MAIN, BOLE] },
         {

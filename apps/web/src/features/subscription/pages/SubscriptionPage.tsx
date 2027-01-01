@@ -71,8 +71,10 @@ function fmtDate(iso: string, locale: string): string {
  * Subscription & billing — owner-only. Shows the current plan, explicit
  * renewal via payment attempts (no auto-billing), plan comparison in ETB,
  * and payment history. Demo mode simulates payment confirmation.
+ * `embedded` renders the same surface inside the topbar plan dialog
+ * (no page header — the dialog supplies the title).
  */
-export function SubscriptionPage() {
+export function SubscriptionPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { t, locale } = useTranslation();
   const { push } = useToast();
   const {
@@ -305,12 +307,14 @@ export function SubscriptionPage() {
   if (!canManage) {
     return (
       <main className="subscription-page">
-        <header className="page-header">
-          <div>
-            <h1>{t('subscription.title')}</h1>
-            <p className="page-header__sub">{t('subscription.subtitle')}</p>
-          </div>
-        </header>
+        {embedded ? null : (
+          <header className="page-header">
+            <div>
+              <h1>{t('subscription.title')}</h1>
+              <p className="page-header__sub">{t('subscription.subtitle')}</p>
+            </div>
+          </header>
+        )}
         <EmptyState
           title={t('subscription.forbidden.title')}
           description={t('subscription.forbidden.sub')}
@@ -321,20 +325,28 @@ export function SubscriptionPage() {
 
   return (
     <main className="subscription-page">
-      <header className="page-header" data-tour="subscription-header">
-        <div>
-          <h1>
-            {t('subscription.title')}
-            <ContextualHelp termId="subscriptionPlan" />
-          </h1>
-          <p className="page-header__sub">{t('subscription.subtitle')}</p>
-        </div>
-        <div className="page-header__actions">
+      {embedded ? (
+        <div className="subscription-embedded__bar">
           <Button variant="ghost" onClick={refresh}>
             {t('reports.filters.refresh')}
           </Button>
         </div>
-      </header>
+      ) : (
+        <header className="page-header" data-tour="subscription-header">
+          <div>
+            <h1>
+              {t('subscription.title')}
+              <ContextualHelp termId="subscriptionPlan" />
+            </h1>
+            <p className="page-header__sub">{t('subscription.subtitle')}</p>
+          </div>
+          <div className="page-header__actions">
+            <Button variant="ghost" onClick={refresh}>
+              {t('reports.filters.refresh')}
+            </Button>
+          </div>
+        </header>
+      )}
 
       {status === 'idle' || status === 'loading' ? (
         <div className="subscription-state" aria-busy="true">

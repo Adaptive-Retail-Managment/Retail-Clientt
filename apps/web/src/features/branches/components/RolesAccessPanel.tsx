@@ -458,6 +458,7 @@ export function RolesAccessPanel({
         }
       >
         <Form
+          data-tour="role-invite-form"
           onSubmit={(e) => {
             e.preventDefault();
             if (!inviteBusy && inviteForm.fullName.trim() && inviteForm.email.trim()) {
@@ -545,6 +546,7 @@ export function RolesAccessPanel({
         }
       >
         <Form
+          data-tour="role-access-form"
           onSubmit={(e) => {
             e.preventDefault();
             if (!accessBusy) void submitAccess();

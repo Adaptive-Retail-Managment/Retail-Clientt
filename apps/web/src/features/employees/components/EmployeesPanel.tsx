@@ -715,6 +715,7 @@ export function EmployeesPanel({
         }
       >
         <Form
+          data-tour="emp-invite-form"
           onSubmit={(e) => {
             e.preventDefault();
             if (!inviteBusy && inviteForm.fullName.trim() && inviteForm.email.trim()) {
@@ -808,6 +809,7 @@ export function EmployeesPanel({
         }
       >
         <Form
+          data-tour="emp-form"
           onSubmit={(e) => {
             e.preventDefault();
             if (!physicalBusy && physicalForm.fullName.trim()) {
@@ -878,6 +880,7 @@ export function EmployeesPanel({
         }
       >
         <Form
+          data-tour="emp-edit-form"
           onSubmit={(e) => {
             e.preventDefault();
             if (!editBusy && editForm.fullName.trim()) {

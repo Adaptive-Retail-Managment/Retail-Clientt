@@ -92,13 +92,13 @@ export function ContextualHelp({ termId }: { termId: string }) {
             </p>
           ) : null}
           {industryTip ? <p className="ctx-help__industry">{industryTip}</p> : null}
-          {def.articleId ? (
+          {def.contentId ? (
             <button
               type="button"
               className="ctx-help__more"
               onClick={() => {
                 setOpen(false);
-                openHelpCenter(def.articleId);
+                openHelpCenter(def.contentId);
               }}
             >
               {t('help.ctx.learnMore')}

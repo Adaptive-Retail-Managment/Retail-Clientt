@@ -33,7 +33,7 @@ export function ReportViewerDialog({
       description={descriptionKey ? t(descriptionKey) : undefined}
       size="workspace"
     >
-      <div className="ri-viewer">{children}</div>
+      <div className="ri-viewer" data-tour="report-viewer">{children}</div>
     </Dialog>
   );
 }

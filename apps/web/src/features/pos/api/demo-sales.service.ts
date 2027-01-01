@@ -16,6 +16,8 @@ import type { Product } from '../../catalog/api/catalog.types';
 import {
   balanceId,
   DemoInventoryError,
+  INVENTORY_SEED_META_KEY,
+  reseedInventorySeed,
   type InventoryActor,
 } from '../../inventory/api/demo-inventory.service';
 import { applyStockDelta, nowIso, productInfoTx, uid } from '../../inventory/api/stock-tx';
@@ -132,6 +134,7 @@ export class DemoSalesService implements SalesService {
   private readonly resolveActor: () => Promise<InventoryActor | null>;
   private readonly queue: OfflineQueue;
   private seeded: Promise<void> | null = null;
+  private inventorySeeded: Promise<void> | null = null;
 
   constructor(
     db: DemoDatabase = getDemoDatabase(),
@@ -156,8 +159,10 @@ export class DemoSalesService implements SalesService {
       .then(async (version) => {
         // Accept the legacy string '1' written before versioning was aligned.
         const stored = typeof version === 'string' ? Number(version) : version;
-        if (stored === DEMO_ENVIRONMENT.seedVersion) return;
-        await this.reseed();
+        if (stored !== DEMO_ENVIRONMENT.seedVersion) await this.reseed();
+        // Sellable/checkout read stockBalances — a cashier can land on /pos
+        // before any inventory page has run, so the till seeds inventory too.
+        await this.ensureInventorySeeded();
       })
       .catch((error) => {
         this.seeded = null;
@@ -173,6 +178,20 @@ export class DemoSalesService implements SalesService {
     await this.db.bulkPut(DEMO_STORES.registerSessions, seed.sessions);
     await this.db.bulkPut(DEMO_STORES.salesReturns, seed.returns);
     await this.db.setMeta(META_SEED_KEY, DEMO_ENVIRONMENT.seedVersion);
+  }
+
+  private ensureInventorySeeded(): Promise<void> {
+    this.inventorySeeded ??= this.db
+      .getMeta<unknown>(INVENTORY_SEED_META_KEY)
+      .then(async (version) => {
+        const stored = typeof version === 'string' ? Number(version) : version;
+        if (stored !== DEMO_ENVIRONMENT.seedVersion) await reseedInventorySeed(this.db);
+      })
+      .catch((error) => {
+        this.inventorySeeded = null;
+        throw error;
+      });
+    return this.inventorySeeded;
   }
 
   async resetDemoData(): Promise<void> {

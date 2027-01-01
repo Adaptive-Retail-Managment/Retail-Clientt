@@ -30,7 +30,7 @@ import {
   type TransferInput,
 } from './inventory.types';
 
-const META_SEED_KEY = 'inventory.seedVersion';
+export const INVENTORY_SEED_META_KEY = 'inventory.seedVersion';
 const DEFAULT_PAGE_SIZE = 10;
 const MAX_PAGE_SIZE = 50;
 const EXPIRING_SOON_DAYS = 90;
@@ -80,6 +80,24 @@ export function balanceId(
   variantId?: string,
 ): string {
   return `${businessId}|${branchId}|${productId}|${variantId ?? '-'}`;
+}
+
+/**
+ * Rebuilds every inventory store from the demo seed and stamps the current
+ * seedVersion. Shared with DemoSalesService — POS sellable/checkout reads
+ * stockBalances, so the till must be able to seed inventory even when no
+ * inventory page has been visited yet (e.g. a cashier landing on /pos).
+ */
+export async function reseedInventorySeed(db: DemoDatabase): Promise<void> {
+  await db.clearStores([...INVENTORY_STORES]);
+  const seed = buildInventorySeed();
+  await db.bulkPut(DEMO_STORES.stockBalances, seed.balances);
+  await db.bulkPut(DEMO_STORES.stockMovements, seed.movements);
+  await db.bulkPut(DEMO_STORES.stocktakes, seed.stocktakes);
+  await db.bulkPut(DEMO_STORES.transfers, seed.transfers);
+  await db.bulkPut(DEMO_STORES.receivingRecords, seed.receivingRecords);
+  await db.bulkPut(DEMO_STORES.expiryReports, seed.expiryReports);
+  await db.setMeta(INVENTORY_SEED_META_KEY, DEMO_ENVIRONMENT.seedVersion);
 }
 
 function uid(prefix: string): string {
@@ -137,7 +155,7 @@ export class DemoInventoryService implements InventoryService {
 
   private ensureSeeded(): Promise<void> {
     this.seeded ??= this.db
-      .getMeta<number>(META_SEED_KEY)
+      .getMeta<number>(INVENTORY_SEED_META_KEY)
       .then(async (version) => {
         if (version === DEMO_ENVIRONMENT.seedVersion) return;
         await this.reseed();
@@ -150,15 +168,7 @@ export class DemoInventoryService implements InventoryService {
   }
 
   private async reseed(): Promise<void> {
-    await this.db.clearStores([...INVENTORY_STORES]);
-    const seed = buildInventorySeed();
-    await this.db.bulkPut(DEMO_STORES.stockBalances, seed.balances);
-    await this.db.bulkPut(DEMO_STORES.stockMovements, seed.movements);
-    await this.db.bulkPut(DEMO_STORES.stocktakes, seed.stocktakes);
-    await this.db.bulkPut(DEMO_STORES.transfers, seed.transfers);
-    await this.db.bulkPut(DEMO_STORES.receivingRecords, seed.receivingRecords);
-    await this.db.bulkPut(DEMO_STORES.expiryReports, seed.expiryReports);
-    await this.db.setMeta(META_SEED_KEY, DEMO_ENVIRONMENT.seedVersion);
+    await reseedInventorySeed(this.db);
   }
 
   async resetDemoData(): Promise<void> {

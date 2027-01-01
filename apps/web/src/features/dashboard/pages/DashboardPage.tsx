@@ -222,7 +222,11 @@ export function DashboardPage({ businessContext, dashboard }: DashboardPageProps
         </div>
       </header>
 
-      <section aria-label={t('dashboard.summary.title')} className="summary-grid">
+      <section
+        aria-label={t('dashboard.summary.title')}
+        className="summary-grid"
+        data-tour="dash-summary"
+      >
         <SummaryCard
           icon={<Banknote />}
           labelKey="dashboard.summary.todaySales"

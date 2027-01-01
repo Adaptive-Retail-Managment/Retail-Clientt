@@ -7,20 +7,65 @@ import type { IndustryId } from '../onboarding/api/onboarding.service';
  */
 export type HelpRole = 'platform_owner' | 'owner' | 'manager' | 'cashier' | 'guest';
 
+/**
+ * Interactive walkthrough ids. Walkthroughs are short, task-focused tours
+ * that highlight real UI controls — they never submit business transactions.
+ */
 export type TourId =
+  // Getting started
   | 'registration'
-  | 'business-setup'
-  | 'business-branches'
-  | 'products-add-import'
-  | 'products-categories-attrs'
-  | 'inventory-stock'
-  | 'suppliers-purchasing'
-  | 'pos-sales'
-  | 'register-session'
-  | 'employees'
-  | 'salaries-expenses'
-  | 'reports'
+  | 'getting-started'
+  | 'switch-business-branch'
+  // Products & inventory
+  | 'add-product'
+  | 'add-category'
+  | 'import-products'
+  | 'product-variants'
+  | 'view-edit-products'
+  // Stock operations
+  | 'receive-stock'
+  | 'opening-stock'
+  | 'transfer-stock'
+  | 'adjust-stock'
+  | 'stock-count'
+  | 'stock-movements'
+  // Money management
+  | 'record-expense'
+  | 'upload-expense-receipt'
+  | 'supplier-payment'
+  | 'partial-payment'
+  | 'cash-movement'
+  // People & branch management
+  | 'add-employee'
+  | 'add-branch'
+  | 'invite-manager'
+  | 'invite-cashier'
+  | 'assign-branch-access'
+  // POS & sales
+  | 'pos-open'
+  | 'pos-search-cart'
+  | 'pos-checkout'
+  | 'pos-receipt'
+  | 'pos-offline-sync'
+  // Reports & intelligence
+  | 'reports-overview'
+  | 'reports-sales'
+  | 'reports-inventory'
+  | 'reports-financial'
   | 'ai-insights'
+  | 'ai-forecast'
+  // Subscription
+  | 'subscription';
+
+/** Walkthrough grouping shown on the Help Center landing page. */
+export type WalkthroughGroup =
+  | 'getting-started'
+  | 'products'
+  | 'stock'
+  | 'money'
+  | 'people'
+  | 'pos'
+  | 'reports'
   | 'subscription';
 
 export type HelpCategory =
@@ -31,8 +76,10 @@ export type HelpCategory =
   | 'pos'
   | 'team'
   | 'finance'
+  | 'reports'
   | 'ai'
   | 'subscription'
+  | 'settings'
   | 'platform'
   | 'troubleshooting';
 
@@ -54,6 +101,13 @@ export interface TourStepDef {
   route?: string;
   /** Stable selector (prefer `[data-tour="..."]`). Missing elements fall back gracefully. */
   target?: string;
+  /**
+   * When true the step keeps polling for the target until it appears
+   * (used after "click this button" instructions that open a dialog).
+   * Without it a missing target degrades to a centered card after a short
+   * timeout so the tour never gets stuck.
+   */
+  waitForTarget?: boolean;
   /** i18n key for the step title. */
   titleKey: string;
   /** i18n key for the step explanation. */
@@ -69,6 +123,8 @@ export interface TourStepDef {
 export interface TourDef {
   id: TourId;
   category: HelpCategory;
+  /** Grouping used by the Walkthroughs section of the Help Center. */
+  group: WalkthroughGroup;
   titleKey: string;
   descriptionKey: string;
   /** Roles allowed to start/see this tour. */
@@ -98,25 +154,82 @@ export interface ContextualHelpDef {
   afterSubmitKey?: string;
   /** Industry-specific guidance keyed by IndustryId. */
   industryTipKeys?: Partial<Record<IndustryId, string>>;
-  /** Optional related Help Center article id. */
-  articleId?: string;
+  /** Optional related Help Center content id (tutorial / faq / troubleshoot). */
+  contentId?: string;
 }
 
-export interface HelpArticleDef {
+/** One numbered step inside a tutorial. */
+export interface TutorialStepDef {
+  titleKey: string;
+  bodyKey: string;
+}
+
+/** Cross-links between help content pieces. */
+export interface HelpContentLink {
+  tutorialId?: string;
+  tourId?: TourId;
+  faqId?: string;
+  troubleshootId?: string;
+}
+
+/**
+ * Detailed learning guide (Tutorials section). Explains how a feature works
+ * without requiring the user to perform it — the linked walkthrough covers
+ * the hands-on version.
+ */
+export interface HelpTutorialDef {
   id: string;
-  category: HelpCategory;
+  /** Module the tutorial belongs to (drives grouping + filtering). */
+  module: HelpCategory;
   titleKey: string;
   summaryKey: string;
-  bodyKey: string;
-  tags: readonly string[];
-  roles: readonly HelpRole[];
+  introKey: string;
+  /** What the feature does. */
+  whatKey: string;
+  /** When to use it. */
+  whenKey: string;
+  /** Short prerequisite statements (rendered as a bullet list). */
+  prerequisiteKeys: readonly string[];
+  /** Numbered step-by-step instructions. */
+  steps: readonly TutorialStepDef[];
+  /** Optional practical example (industry-flavoured where relevant). */
+  exampleKey?: string;
   industryTipKeys?: Partial<Record<IndustryId, string>>;
+  /** Important notes — extra things the user must know. */
+  noteKeys?: readonly string[];
+  /** Common mistakes to avoid. */
+  mistakeKeys?: readonly string[];
+  /** Related tutorial ids (rendered as links). */
+  relatedTutorialIds?: readonly string[];
+  /** Optional connected guided walkthrough. */
+  tourId?: TourId;
+  /** Optional real application screenshots (paths under /help/). */
+  images?: readonly string[];
   /** Optional direct navigation link to the relevant app page. */
   route?: string;
   routeLabelKey?: string;
-  /** Optional connected guided walkthrough. */
-  tourId?: TourId;
+  roles: readonly HelpRole[];
   featured?: boolean;
+}
+
+/**
+ * Structured troubleshooting entry (Troubleshooting section):
+ * problem → possible causes → resolution steps → escalation → related help.
+ */
+export interface HelpTroubleshootDef {
+  id: string;
+  category: HelpCategory;
+  titleKey: string;
+  /** The problem as the user experiences it. */
+  problemKey: string;
+  /** Possible causes (bullet list). */
+  causeKeys: readonly string[];
+  /** Resolution steps (ordered list). */
+  resolutionKeys: readonly string[];
+  /** What to do when the issue continues. */
+  escalateKey: string;
+  roles: readonly HelpRole[];
+  related?: HelpContentLink;
 }
 
 export interface HelpFaqDef {
@@ -125,6 +238,8 @@ export interface HelpFaqDef {
   questionKey: string;
   answerKey: string;
   roles: readonly HelpRole[];
+  /** Optional links to related tutorial / walkthrough / troubleshooting. */
+  related?: HelpContentLink;
 }
 
 export interface HelpStorageState {

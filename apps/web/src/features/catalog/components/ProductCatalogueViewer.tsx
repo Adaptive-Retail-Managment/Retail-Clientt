@@ -183,13 +183,18 @@ export function ProductCatalogueViewer({
           <div className="catalog-viewer__toolbar">
             <p className="catalog-count">{t('catalog.count', { shown: products.length, total })}</p>
             {canManage && onRequestAdd ? (
-              <Button variant="primary" className="btn--sm" onClick={onRequestAdd}>
+              <Button
+                variant="primary"
+                className="btn--sm"
+                data-tour="catalog-add-btn"
+                onClick={onRequestAdd}
+              >
                 {t('catalog.addProduct')}
               </Button>
             ) : null}
           </div>
 
-          <Card className="catalog-filters">
+          <Card className="catalog-filters" data-tour="catalog-filters">
             <div className="catalog-filters__grid">
               <TextField
                 label={t('catalog.filters.search')}

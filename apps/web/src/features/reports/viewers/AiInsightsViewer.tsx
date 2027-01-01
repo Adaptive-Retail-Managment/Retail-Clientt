@@ -234,7 +234,7 @@ function AiInsightsBody() {
             description={t('reports.ai.unavailableBody')}
           />
         ) : (
-          <div className="mm-scroll-table">
+          <div className="mm-scroll-table" data-tour="ai-forecast">
             <Table>
               <THead>
                 <TR>
