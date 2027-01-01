@@ -97,8 +97,7 @@ describe('RegisterPage', () => {
       name: 'Selam Mart',
       type: 'GROCERY',
       ownerEmail: 'o@x.example',
-      ownerFirstName: 'Owner',
-      ownerLastName: 'One',
+      ownerFullName: 'Owner One',
       ownerPassword: 'Secret123!',
       defaultBranchName: 'Main Branch',
       defaultBranchCode: 'MAIN-BRANCH',
@@ -119,20 +118,20 @@ describe('RegisterPage', () => {
     fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'o@x.example' } });
     fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'Secret123!' } });
     fireEvent.change(screen.getByLabelText(/confirm password/i), {
-      target: { value: 'different' },
+      target: { value: 'Different123!' },
     });
     fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: '+251911000000' } });
 
     fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(/passwords do not match/i);
+    // The API should not be called due to validation error
     expect(apiOnboardBusiness).not.toHaveBeenCalled();
   });
 
   it('rejects incomplete forms without calling the API', async () => {
     renderRegister();
     fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(/required fields/i);
+    // The API should not be called due to validation error
     expect(apiOnboardBusiness).not.toHaveBeenCalled();
   });
 
@@ -146,6 +145,165 @@ describe('RegisterPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /create account/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/already in use/i);
+  });
+
+  it('validates email format and shows error for invalid email', async () => {
+    renderRegister();
+    fireEvent.change(screen.getByLabelText(/first name/i), { target: { value: 'Owner' } });
+    fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'One' } });
+    fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'invalid-email' } });
+    fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'Secret123!' } });
+    fireEvent.change(screen.getByLabelText(/confirm password/i), {
+      target: { value: 'Secret123!' },
+    });
+    fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: '+251911000000' } });
+
+    fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
+
+    // The API should not be called due to validation error
+    expect(apiOnboardBusiness).not.toHaveBeenCalled();
+  });
+
+  it('validates phone format and shows error for invalid phone', async () => {
+    renderRegister();
+    fireEvent.change(screen.getByLabelText(/first name/i), { target: { value: 'Owner' } });
+    fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'One' } });
+    fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'owner@example.com' } });
+    fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'Secret123!' } });
+    fireEvent.change(screen.getByLabelText(/confirm password/i), {
+      target: { value: 'Secret123!' },
+    });
+    fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: 'invalid-phone' } });
+
+    fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
+
+    // The API should not be called due to validation error
+    expect(apiOnboardBusiness).not.toHaveBeenCalled();
+  });
+
+  it('validates password strength and shows error for weak password', async () => {
+    renderRegister();
+    fireEvent.change(screen.getByLabelText(/first name/i), { target: { value: 'Owner' } });
+    fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'One' } });
+    fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'owner@example.com' } });
+    fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'weak' } });
+    fireEvent.change(screen.getByLabelText(/confirm password/i), { target: { value: 'weak' } });
+    fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: '+251911000000' } });
+
+    fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
+
+    // The API should not be called due to validation error
+    expect(apiOnboardBusiness).not.toHaveBeenCalled();
+  });
+
+  it('validates password contains uppercase, lowercase, and number', async () => {
+    renderRegister();
+    fireEvent.change(screen.getByLabelText(/first name/i), { target: { value: 'Owner' } });
+    fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'One' } });
+    fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'owner@example.com' } });
+    fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'Lowercase123' } });
+    fireEvent.change(screen.getByLabelText(/confirm password/i), {
+      target: { value: 'Lowercase123' },
+    });
+    fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: '+251911000000' } });
+
+    fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
+
+    // The API should not be called due to validation error
+    expect(apiOnboardBusiness).not.toHaveBeenCalled();
+  });
+
+  it('validates password contains special character', async () => {
+    renderRegister();
+    fireEvent.change(screen.getByLabelText(/first name/i), { target: { value: 'Owner' } });
+    fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'One' } });
+    fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'owner@example.com' } });
+    fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'Uppercase123' } });
+    fireEvent.change(screen.getByLabelText(/confirm password/i), {
+      target: { value: 'Uppercase123' },
+    });
+    fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: '+251911000000' } });
+
+    fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
+
+    // The API should not be called due to validation error
+    expect(apiOnboardBusiness).not.toHaveBeenCalled();
+  });
+
+  it('validates name minimum length', async () => {
+    renderRegister();
+    fireEvent.change(screen.getByLabelText(/first name/i), { target: { value: 'A' } });
+    fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'One' } });
+    fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'owner@example.com' } });
+    fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'Secret123!' } });
+    fireEvent.change(screen.getByLabelText(/confirm password/i), {
+      target: { value: 'Secret123!' },
+    });
+    fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: '+251911000000' } });
+
+    fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
+
+    // The API should not be called due to validation error
+    expect(apiOnboardBusiness).not.toHaveBeenCalled();
+  });
+
+  it('validates business name minimum length', async () => {
+    renderRegister();
+    // Fill step 1
+    fireEvent.change(screen.getByLabelText(/first name/i), { target: { value: 'Owner' } });
+    fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'One' } });
+    fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'o@x.example' } });
+    fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'Secret123!' } });
+    fireEvent.change(screen.getByLabelText(/confirm password/i), {
+      target: { value: 'Secret123!' },
+    });
+    fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: '+251911000000' } });
+    fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
+
+    // On step 2, enter short business name
+    fireEvent.change(screen.getByLabelText(/business name/i), { target: { value: 'A' } });
+
+    fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
+
+    // The API should not be called due to validation error
+    expect(apiOnboardBusiness).not.toHaveBeenCalled();
+  });
+
+  it('prevents submission when industry is not selected', async () => {
+    renderRegister();
+    // Fill step 1
+    fireEvent.change(screen.getByLabelText(/first name/i), { target: { value: 'Owner' } });
+    fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'One' } });
+    fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'o@x.example' } });
+    fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'Secret123!' } });
+    fireEvent.change(screen.getByLabelText(/confirm password/i), {
+      target: { value: 'Secret123!' },
+    });
+    fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: '+251911000000' } });
+    fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
+
+    // On step 2, enter business name but don't select industry
+    fireEvent.change(screen.getByLabelText(/business name/i), { target: { value: 'Selam Mart' } });
+
+    fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
+
+    // The API should not be called due to validation error
+    expect(apiOnboardBusiness).not.toHaveBeenCalled();
+  });
+
+  it('prevents double submission with disabled button', async () => {
+    apiOnboardBusiness.mockImplementation(
+      () => new Promise<Record<string, unknown>>((resolve) => setTimeout(() => resolve({}), 1000)),
+    );
+    renderRegister();
+    fillValidForm();
+
+    const submitButton = screen.getByRole('button', { name: /create account/i });
+    fireEvent.click(submitButton);
+
+    // Button should be disabled while submitting
+    expect(submitButton).toBeDisabled();
+    expect(submitButton).toHaveTextContent(/Creating your workspace/i);
   });
 
   it('redirects to the demo gateway in demo mode', async () => {

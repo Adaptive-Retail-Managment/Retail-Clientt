@@ -117,9 +117,16 @@ const routes = [
     element: <PaymentReturnPage />,
   },
   {
-    // Payment initialization for registration flow — redirects to Chapa checkout.
+    // Payment initialization for registration flow — redirects to Chapa
+    // checkout. Requires an authenticated session: the access token lives
+    // only in memory, so firing before session restore completes would send
+    // the request with no Authorization header and earn a bare 401.
     path: '/payment/initialize',
-    element: <PaymentInitializePage />,
+    element: (
+      <RequireAuth>
+        <PaymentInitializePage />
+      </RequireAuth>
+    ),
   },
   {
     path: '/onboarding',

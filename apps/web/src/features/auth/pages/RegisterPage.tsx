@@ -14,7 +14,7 @@ import {
 import { BrandMark } from '../../../components/BrandMark';
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
 import { ThemeToggle } from '../../../components/ThemeToggle';
-import { PasswordStrength, evaluatePassword } from '../components/PasswordStrength';
+import { PasswordStrength } from '../components/PasswordStrength';
 import { Button, FormGrid, TextField } from '../../../components/ui';
 import {
   branchCodeFor,
@@ -120,6 +120,18 @@ interface FormState {
   branchName: string;
 }
 
+interface FormErrors {
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  password?: string;
+  confirmPassword?: string;
+  phone?: string;
+  businessName?: string;
+  industry?: string;
+  branchName?: string;
+}
+
 const EMPTY_FORM: FormState = {
   firstName: '',
   lastName: '',
@@ -131,6 +143,60 @@ const EMPTY_FORM: FormState = {
   industry: '',
   branchName: 'Main',
 };
+
+const EMPTY_ERRORS: FormErrors = {};
+
+/**
+ * Validation utilities
+ */
+function validateEmail(email: string): string | undefined {
+  if (!email.trim()) return 'Email is required';
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email.trim())) return 'Please enter a valid email address';
+  return undefined;
+}
+
+function validatePhone(phone: string): string | undefined {
+  if (!phone.trim()) return 'Phone number is required';
+  const phoneRegex = /^\+?[0-9]{10,15}$/;
+  const cleaned = phone.trim().replace(/\s+/g, '');
+  if (!phoneRegex.test(cleaned))
+    return 'Please enter a valid phone number (10-15 digits, optional +)';
+  return undefined;
+}
+
+function validatePassword(password: string): string | undefined {
+  if (!password) return 'Password is required';
+  if (password.length < 8) return 'Password must be at least 8 characters';
+  if (password.length > 128) return 'Password must be less than 128 characters';
+  if (!/[A-Z]/.test(password)) return 'Password must contain at least one uppercase letter';
+  if (!/[a-z]/.test(password)) return 'Password must contain at least one lowercase letter';
+  if (!/[0-9]/.test(password)) return 'Password must contain at least one number';
+  if (!/[!@#$%^&*(),.?":{}|<>]/.test(password))
+    return 'Password must contain at least one special character';
+  return undefined;
+}
+
+function validateName(name: string, fieldName: string): string | undefined {
+  if (!name.trim()) return `${fieldName} is required`;
+  if (name.trim().length < 2) return `${fieldName} must be at least 2 characters`;
+  if (name.trim().length > 100) return `${fieldName} must be less than 100 characters`;
+  return undefined;
+}
+
+function validateBusinessName(name: string): string | undefined {
+  if (!name.trim()) return 'Business name is required';
+  if (name.trim().length < 2) return 'Business name must be at least 2 characters';
+  if (name.trim().length > 200) return 'Business name must be less than 200 characters';
+  return undefined;
+}
+
+function validateBranchName(name: string): string | undefined {
+  if (!name.trim()) return 'Branch name is required';
+  if (name.trim().length < 2) return 'Branch name must be at least 2 characters';
+  if (name.trim().length > 200) return 'Branch name must be less than 200 characters';
+  return undefined;
+}
 
 /**
  * Real Platform registration: POST /api/v1/businesses/onboarding registers
@@ -155,6 +221,7 @@ export function RegisterPage() {
   const [conflictKind, setConflictKind] = useState<'email' | 'phone' | 'generic' | null>(null);
   const [emailTaken, setEmailTaken] = useState(false);
   const [phoneTaken, setPhoneTaken] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<FormErrors>(EMPTY_ERRORS);
   // Plan & billing selection lives on step 3 — component state survives
   // back/forward navigation between the three steps.
   const [planId, setPlanId] = useState<string>('growth');
@@ -187,6 +254,8 @@ export function RegisterPage() {
     if (key === 'email' && emailTaken) setEmailTaken(false);
     if (key === 'phone' && phoneTaken) setPhoneTaken(false);
     setForm((f) => ({ ...f, [key]: value }));
+    // Clear field error when user starts typing
+    setFieldErrors((e) => ({ ...e, [key]: undefined }));
   };
 
   const checkFieldAvailability = async (field: 'email' | 'phone') => {
@@ -204,75 +273,94 @@ export function RegisterPage() {
     }
   };
 
-  const goToStep2 = () => {
-    if (
-      !form.firstName.trim() ||
-      !form.lastName.trim() ||
-      !form.email.trim() ||
-      !form.phone.trim() ||
-      !form.password
-    ) {
-      setError(t('auth.register.error.required'));
-      return;
+  const validateStep1 = (): boolean => {
+    const errors: FormErrors = {};
+    errors.firstName = validateName(form.firstName, 'First name');
+    errors.lastName = validateName(form.lastName, 'Last name');
+    errors.email = validateEmail(form.email);
+    errors.phone = validatePhone(form.phone);
+    errors.password = validatePassword(form.password);
+
+    if (form.password && form.confirmPassword) {
+      if (form.password !== form.confirmPassword) {
+        errors.confirmPassword = 'Passwords do not match';
+      }
+    } else if (form.confirmPassword) {
+      errors.confirmPassword = 'Please confirm your password';
     }
-    if (!evaluatePassword(form.password).valid) {
-      setError('Please choose a stronger password that meets all requirements below.');
-      return;
+
+    const hasErrors = Object.values(errors).some((e) => e !== undefined);
+    setFieldErrors(errors);
+
+    if (hasErrors) {
+      setConflictKind(null);
+      setError('Please fix the errors above to continue');
+      return false;
     }
+
     if (emailTaken || phoneTaken) {
       setConflictKind(emailTaken ? 'email' : 'phone');
       setError(t('auth.register.error.conflict'));
-      return;
+      return false;
     }
-    if (form.password !== form.confirmPassword) {
-      setError(t('auth.register.error.mismatch'));
-      return;
+
+    setError(null);
+    setConflictKind(null);
+    return true;
+  };
+
+  const validateStep2 = (): boolean => {
+    const errors: FormErrors = {};
+    errors.businessName = validateBusinessName(form.businessName);
+    errors.industry = !form.industry ? 'Please select an industry' : undefined;
+
+    const hasErrors = Object.values(errors).some((e) => e !== undefined);
+    setFieldErrors(errors);
+
+    if (hasErrors) {
+      setError('Please fix the errors above to continue');
+      return false;
     }
     setError(null);
-    setStep(2);
+    return true;
+  };
+
+  const validateStep3 = (): boolean => {
+    const errors: FormErrors = {};
+    errors.branchName = validateBranchName(form.branchName);
+
+    const hasErrors = Object.values(errors).some((e) => e !== undefined);
+    setFieldErrors(errors);
+
+    if (hasErrors) {
+      setError('Please fix the errors above to continue');
+      return false;
+    }
+    setError(null);
+    return true;
+  };
+
+  const goToStep2 = () => {
+    if (validateStep1()) {
+      setStep(2);
+    }
   };
 
   const goToStep3 = () => {
-    if (!form.businessName.trim() || !form.industry) {
-      setError(t('auth.register.error.required'));
-      return;
+    if (validateStep2()) {
+      // Ensure branch name defaults to "Main" if empty
+      if (!form.branchName.trim()) {
+        setForm((f) => ({ ...f, branchName: 'Main' }));
+      }
+      setStep(3);
     }
-    // Ensure branch name defaults to "Main" if empty
-    if (!form.branchName.trim()) {
-      setForm((f) => ({ ...f, branchName: 'Main' }));
-    }
-    setError(null);
-    setStep(3);
   };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (submitting) return;
 
-    if (
-      !form.firstName.trim() ||
-      !form.lastName.trim() ||
-      !form.email.trim() ||
-      !form.phone.trim() ||
-      !evaluatePassword(form.password).valid ||
-      !form.businessName.trim() ||
-      !form.industry ||
-      !form.branchName.trim()
-    ) {
-      setError(
-        !evaluatePassword(form.password).valid
-          ? 'Please choose a stronger password that meets all requirements below.'
-          : t('auth.register.error.required'),
-      );
-      return;
-    }
-    if (emailTaken || phoneTaken) {
-      setConflictKind(emailTaken ? 'email' : 'phone');
-      setError(t('auth.register.error.conflict'));
-      return;
-    }
-    if (form.password !== form.confirmPassword) {
-      setError(t('auth.register.error.mismatch'));
+    if (!validateStep1() || !validateStep2() || !validateStep3()) {
       return;
     }
 
@@ -283,10 +371,9 @@ export function RegisterPage() {
       const result = await apiOnboardBusiness({
         name: form.businessName.trim(),
         slug: businessSlugFor(form.businessName),
-        type: INDUSTRY_TO_BUSINESS_TYPE[form.industry],
+        type: form.industry ? INDUSTRY_TO_BUSINESS_TYPE[form.industry] : 'GROCERY',
         ownerEmail: form.email.trim(),
-        ownerFirstName: form.firstName.trim(),
-        ownerLastName: form.lastName.trim(),
+        ownerFullName: `${form.firstName.trim()} ${form.lastName.trim()}`,
         ownerPassword: form.password,
         ownerPhone: form.phone.trim().replace(/\s+/g, ''),
         defaultBranchName: form.branchName.trim() || 'Main',
@@ -315,17 +402,24 @@ export function RegisterPage() {
         { replace: true },
       );
     } catch (err) {
-      if (err instanceof ApiHttpError && (err.kind === 'conflict' || err.kind === 'not_found')) {
-        const msg = (err.message ?? '').toLowerCase();
-        setConflictKind(msg.includes('phone') ? 'phone' : msg.includes('email') ? 'email' : 'generic');
-        setError(t('auth.register.error.conflict'));
+      // Handle backend validation errors
+      if (err instanceof ApiHttpError) {
+        if (err.kind === 'conflict' || err.kind === 'not_found') {
+          const msg = (err.message ?? '').toLowerCase();
+          setConflictKind(
+            msg.includes('phone') ? 'phone' : msg.includes('email') ? 'email' : 'generic',
+          );
+          setError(t('auth.register.error.conflict'));
+        } else {
+          setConflictKind(null);
+          setError(err.message || t('auth.register.error.generic'));
+        }
+      } else if (err instanceof ApiRequestError) {
+        setConflictKind(null);
+        setError(t('auth.api.error.unreachable'));
       } else {
         setConflictKind(null);
-        setError(
-          err instanceof ApiRequestError
-            ? t('auth.api.error.unreachable')
-            : t('auth.register.error.generic'),
-        );
+        setError(t('auth.register.error.generic'));
       }
     } finally {
       setSubmitting(false);
@@ -490,6 +584,7 @@ export function RegisterPage() {
                     required
                     value={form.firstName}
                     onChange={(e) => patch('firstName')(e.target.value)}
+                    error={fieldErrors.firstName}
                   />
                   <TextField
                     label="Last Name"
@@ -500,6 +595,7 @@ export function RegisterPage() {
                     required
                     value={form.lastName}
                     onChange={(e) => patch('lastName')(e.target.value)}
+                    error={fieldErrors.lastName}
                   />
                 </FormGrid>
                 <TextField
@@ -511,9 +607,10 @@ export function RegisterPage() {
                   required
                   value={form.phone}
                   error={
-                    phoneTaken
+                    fieldErrors.phone ??
+                    (phoneTaken
                       ? 'This phone number is already registered. Please sign in or use another number.'
-                      : undefined
+                      : undefined)
                   }
                   onChange={(e) => patch('phone')(e.target.value)}
                   onBlur={() => void checkFieldAvailability('phone')}
@@ -527,9 +624,10 @@ export function RegisterPage() {
                   required
                   value={form.email}
                   error={
-                    emailTaken
+                    fieldErrors.email ??
+                    (emailTaken
                       ? 'This email address is already registered. Please sign in or reset your password.'
-                      : undefined
+                      : undefined)
                   }
                   onChange={(e) => patch('email')(e.target.value)}
                   onBlur={() => void checkFieldAvailability('email')}
@@ -543,6 +641,7 @@ export function RegisterPage() {
                     required
                     value={form.password}
                     onChange={(e) => patch('password')(e.target.value)}
+                    error={fieldErrors.password}
                     endAdornment={
                       <button
                         type="button"
@@ -568,6 +667,7 @@ export function RegisterPage() {
                     required
                     value={form.confirmPassword}
                     onChange={(e) => patch('confirmPassword')(e.target.value)}
+                    error={fieldErrors.confirmPassword}
                     endAdornment={
                       <button
                         type="button"
@@ -601,12 +701,18 @@ export function RegisterPage() {
                   required
                   value={form.businessName}
                   onChange={(e) => patch('businessName')(e.target.value)}
+                  error={fieldErrors.businessName}
                 />
 
                 <div className="field">
                   <span className="field__label" id="register-industry-label">
                     {t('auth.register.industry')}
                   </span>
+                  {fieldErrors.industry && (
+                    <p className="field__error" role="alert">
+                      {fieldErrors.industry}
+                    </p>
+                  )}
                   <div
                     className="mm-industry-picker"
                     role="group"
@@ -644,6 +750,7 @@ export function RegisterPage() {
                   hint="Defaults to 'Main' for your first branch"
                   value={form.branchName}
                   onChange={(e) => patch('branchName')(e.target.value)}
+                  error={fieldErrors.branchName}
                 />
 
                 <div className="field">

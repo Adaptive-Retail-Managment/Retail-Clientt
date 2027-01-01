@@ -191,4 +191,48 @@ describe('ApiSubscriptionService', () => {
     await new ApiSubscriptionService(OWNER).cancelPlanChange('biz-1');
     expect(apiCancelPlanChange).toHaveBeenCalledWith('biz-1');
   });
+
+  it('initiatePayment retries with fresh idempotency key on 409 Conflict', async () => {
+    // Mock sessionStorage
+    const mockStorage = new Map<string, string>();
+    const originalSessionStorage = global.sessionStorage;
+    Object.defineProperty(global, 'sessionStorage', {
+      value: {
+        getItem: (key: string) => mockStorage.get(key) ?? null,
+        setItem: (key: string, value: string) => mockStorage.set(key, value),
+        removeItem: (key: string) => mockStorage.delete(key),
+      },
+      writable: true,
+    });
+
+    try {
+      // First call returns 409 Conflict
+      vi.mocked(apiInitializePayment)
+        .mockRejectedValueOnce({ status: 409 } as unknown as Error)
+        .mockResolvedValueOnce({
+          txRef: 'tx-retry',
+          checkoutUrl: null, // Don't redirect in test
+          amount: 499,
+          currency: 'ETB',
+          status: 'PENDING',
+        });
+
+      await new ApiSubscriptionService(OWNER).initiatePayment('biz-1', 'starter', 'monthly');
+      // Should have been called twice: first with 409, second with fresh key
+      expect(apiInitializePayment).toHaveBeenCalledTimes(2);
+      // The second call should have a different idempotency key than the first
+      const firstCall = vi.mocked(apiInitializePayment).mock.calls[0];
+      const secondCall = vi.mocked(apiInitializePayment).mock.calls[1];
+      if (!firstCall || !secondCall) {
+        throw new Error('Expected two calls to apiInitializePayment');
+      }
+      expect(secondCall[0].idempotencyKey).toBeDefined();
+      expect(secondCall[0].idempotencyKey).not.toBe(firstCall[0].idempotencyKey);
+    } finally {
+      Object.defineProperty(global, 'sessionStorage', {
+        value: originalSessionStorage,
+        writable: true,
+      });
+    }
+  });
 });
