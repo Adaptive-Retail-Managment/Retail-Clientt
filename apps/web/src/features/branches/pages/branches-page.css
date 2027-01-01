@@ -1,0 +1,223 @@
+.branches-page {
+  max-width: 1000px;
+}
+
+.branches-quota-warning {
+  margin-bottom: 24px;
+}
+
+.branches-list {
+  display: grid;
+  gap: 16px;
+}
+
+.branches-empty {
+  text-align: center;
+  padding: 48px 24px;
+  color: #666;
+}
+
+.branch-card {
+  position: relative;
+}
+
+.branch-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.branch-card__header h3 {
+  margin: 0 0 4px 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.branch-card__code {
+  font-size: 13px;
+  color: #666;
+  background: #f5f5f5;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.branch-card__info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.branch-card__info dt {
+  font-size: 13px;
+  color: #6b7280;
+  margin-bottom: 4px;
+}
+
+.branch-card__info dd {
+  font-weight: 500;
+  color: #111827;
+}
+
+.branch-card__actions {
+  display: flex;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e5e5;
+}
+
+/* Unified Branch Access Page Styles */
+.branches-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.branches-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.25rem;
+}
+
+.branches-stat-card__value {
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.branches-stat-card__label {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.branches-actions-section {
+  margin-bottom: 2rem;
+}
+
+.branches-actions-section__title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: var(--color-text);
+}
+
+.branches-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.branch-action-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 1.25rem;
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  text-decoration: none;
+  color: var(--color-text);
+  transition: all 0.15s ease;
+  border: 1px solid var(--color-border);
+}
+
+.branch-action-card:hover {
+  border-color: var(--color-primary);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.branch-action-card__content {
+  flex: 1;
+}
+
+.branch-action-card__title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.375rem;
+  color: var(--color-text);
+}
+
+.branch-action-card__description {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  line-height: 1.4;
+}
+
+.branch-action-card__badge {
+  flex-shrink: 0;
+  margin-left: 0.75rem;
+}
+
+.branches-list-section {
+  margin-bottom: 2rem;
+}
+
+.branches-list-section__title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: var(--color-text);
+}
+
+.branches-list-card {
+  padding: 1.5rem;
+}
+
+.branches-list-card__empty {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.branches-list-preview {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.branches-list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+  background: var(--color-surface);
+}
+
+.branches-list-item__name {
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.branch-card__summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: var(--color-surface);
+  border-radius: 0.375rem;
+}
+
+.branch-summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.branch-summary-item__label {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.branch-summary-item__value {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text);
+}

@@ -1073,6 +1073,44 @@ export class DemoSalesService implements SalesService {
     return sale && sale.businessId === businessId ? sale : null;
   }
 
+  async voidSale(businessId: string, saleId: string, reason: string): Promise<Sale> {
+    await this.ensureSeeded();
+    const actor = await this.requireActor(VIEW_PERMS);
+    const sale = await this.db.get<Sale>(DEMO_STORES.sales, saleId);
+    if (!sale || sale.businessId !== businessId) {
+      throw new DemoSalesError('Sale not found', 'NOT_FOUND');
+    }
+    if (sale.status === 'voided') {
+      throw new DemoSalesError('Sale is already voided', 'CONFLICT');
+    }
+    this.assertBranchScope(actor, sale.branchId);
+
+    return this.db.transact([...CHECKOUT_STORES], async (tx) => {
+      // Restore stock for every line
+      for (const item of sale.items) {
+        await applyStockDelta(tx, {
+          businessId,
+          branchId: sale.branchId,
+          productId: item.productId,
+          variantId: item.variantId,
+          qtyDelta: item.qty,
+          type: 'return',
+          reason: `Void: ${reason}`,
+          referenceId: sale.id,
+          referenceType: 'sale',
+          performedBy: actor.displayName,
+        });
+      }
+
+      const voided: Sale = {
+        ...sale,
+        status: 'voided',
+      };
+      tx.put(DEMO_STORES.sales, voided);
+      return voided;
+    });
+  }
+
   // -- returns ---------------------------------------------------------------------------
 
   async listReturns(businessId: string): Promise<SalesReturn[]> {

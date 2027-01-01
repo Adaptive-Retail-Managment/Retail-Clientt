@@ -15,9 +15,11 @@ const apiTarget = 'http://localhost:4000';
  * correct for web production served over https.
  *
  * Meta-policy limitations (CSP spec): `frame-ancestors`, `sandbox` and
- * `report-uri` are ignored in <meta> policies — they are kept here for
- * documentation value and for the http(s) header path in dev, but real
- * clickjacking protection for the packaged app comes from the main-process
+ * `report-uri` are ignored in <meta> policies. `frame-ancestors 'none'` is
+ * therefore NOT emitted here — it is enforced for web production through the
+ * Content-Security-Policy HTTP header configured in vercel.json (a <meta>
+ * delivery triggers a browser warning and provides no protection). For the
+ * packaged app, clickjacking protection comes from the main-process
  * navigation allowlist (will-navigate/will-redirect denial), not CSP.
  *
  * connect-src is limited to 'self' plus the API origins known at build time:
@@ -60,7 +62,6 @@ function cspMetaPlugin(): Plugin {
         `connect-src ${origins.join(' ')}`,
         "object-src 'none'",
         "base-uri 'none'",
-        "frame-ancestors 'none'",
       ].join('; ');
 
       return [

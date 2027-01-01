@@ -1,4 +1,4 @@
-import { getServiceMode, unavailableService } from './service-mode';
+import { getServiceMode } from './service-mode';
 import type { CatalogService } from '../features/catalog/api/catalog.service';
 import { defaultCatalogService } from '../features/catalog/api/demo-catalog.service';
 import { ApiCatalogService } from '../features/catalog/api/api-catalog.service';
@@ -33,13 +33,16 @@ import { ApiDashboardService } from '../features/dashboard/api/api-dashboard.ser
 import { defaultDashboardService } from '../features/dashboard/api/mock-dashboard.service';
 import type { NotificationsService } from '../features/notifications/api/notifications.types';
 import { DemoNotificationsService } from '../features/notifications/api/demo-notifications.service';
+import { ApiNotificationsService } from '../features/notifications/api/api-notifications.service';
 import type { EmployeesService } from '../features/employees/api/employees.types';
 import { DemoEmployeesService } from '../features/employees/api/demo-employees.service';
+import { ApiEmployeesService } from '../features/employees/api/api-employees.service';
 import type { FinanceService } from '../features/finance/api/finance.service';
 import { ApiFinanceService } from '../features/finance/api/api-finance.service';
 import { DemoFinanceService } from '../features/finance/api/demo-finance.service';
 import type { AiInsightsService } from '../features/ai-insights/api/ai-insights.types';
 import { DemoAiInsightsService } from '../features/ai-insights/api/demo-ai-insights.service';
+import { ApiAiInsightsService } from '../features/ai-insights/api/api-ai-insights.service';
 import type { SubscriptionService } from '../features/subscription/api/subscription.types';
 import { DemoSubscriptionService } from '../features/subscription/api/demo-subscription.service';
 import { ApiSubscriptionService } from '../features/subscription/api/api-subscription.service';
@@ -146,7 +149,11 @@ export function createReportsService(actor: ReportsActor): ReportsService {
  */
 export function createDashboardService(actor: ReportsActor): DashboardService {
   const mode = getServiceMode();
-  if (mode === 'api' || mode === 'demo-api') return new ApiDashboardService(actor);
+  if (mode === 'api' || mode === 'demo-api')
+    return new ApiDashboardService(actor, {
+      sales: new ApiSalesService(),
+      inventory: new ApiInventoryService(),
+    });
   const db = getDemoDatabase();
   const inv = new DemoInventoryService(db, actor);
   return new LiveDashboardService({
@@ -164,8 +171,13 @@ export function createDashboardService(actor: ReportsActor): DashboardService {
  */
 export function createNotificationsService(actor: ReportsActor): NotificationsService {
   const mode = getServiceMode();
-  if (mode === 'api' || mode === 'demo-api')
-    return unavailableService<NotificationsService>('ApiNotificationsService');
+  if (mode === 'api' || mode === 'demo-api') {
+    return new ApiNotificationsService({
+      inventory: new ApiInventoryService(),
+      sales: new ApiSalesService(),
+      purchasing: new ApiPurchasingService(),
+    });
+  }
   const db = getDemoDatabase();
   const inv = new DemoInventoryService(db, actor);
   return new DemoNotificationsService(
@@ -187,8 +199,7 @@ export function createNotificationsService(actor: ReportsActor): NotificationsSe
  */
 export function createEmployeesService(actor: ReportsActor): EmployeesService {
   const mode = getServiceMode();
-  if (mode === 'api' || mode === 'demo-api')
-    return unavailableService<EmployeesService>('ApiEmployeesService');
+  if (mode === 'api' || mode === 'demo-api') return new ApiEmployeesService();
   return new DemoEmployeesService(actor);
 }
 
@@ -236,8 +247,15 @@ export function createFinanceService(actor: ReportsActor): FinanceService {
  */
 export function createAiInsightsService(actor: ReportsActor): AiInsightsService {
   const mode = getServiceMode();
-  if (mode === 'api' || mode === 'demo-api')
-    return unavailableService<AiInsightsService>('ApiAiInsightsService');
+  if (mode === 'api' || mode === 'demo-api') {
+    return new ApiAiInsightsService(
+      {
+        inventory: new ApiInventoryService(),
+        sales: new ApiSalesService(),
+      },
+      actor,
+    );
+  }
   const db = getDemoDatabase();
   const inv = new DemoInventoryService(db, actor);
   return new DemoAiInsightsService(

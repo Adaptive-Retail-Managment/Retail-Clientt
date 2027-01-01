@@ -63,6 +63,7 @@ const REASON_TO_API: Record<AdjustmentInput['reason'], string> = {
   lost: 'CORRECTION',
   found: 'FOUND',
   correction: 'CORRECTION',
+  internal_use: 'CORRECTION',
   other: 'CORRECTION',
 };
 
@@ -204,6 +205,8 @@ interface ApiReceipt {
   status: string;
   reference?: string | null;
   notes?: string | null;
+  reason?: string | null;
+  supplierReference?: string | null;
   createdBy?: string | null;
   createdAt: string;
   lines: ApiReceiptLine[];
@@ -292,6 +295,7 @@ function toMovement(m: ApiMovement): StockMovement {
 function toStocktake(s: ApiStocktake): Stocktake {
   return {
     id: s.id,
+    number: s.number,
     businessId: s.businessId,
     branchId: s.branchId,
     status: STOCKTAKE_STATUS[s.status] ?? 'draft',
@@ -320,6 +324,7 @@ function toStocktake(s: ApiStocktake): Stocktake {
 function toTransfer(t: ApiTransfer): StockTransfer {
   return {
     id: t.id,
+    number: t.number,
     businessId: t.businessId,
     fromBranchId: t.fromBranchId,
     toBranchId: t.toBranchId,
@@ -678,6 +683,9 @@ export class ApiInventoryService implements InventoryService {
         })),
         reference: input.reference,
         notes: input.notes,
+        reason: input.reason,
+        supplierReference: input.supplierReference,
+        otherExplanation: input.otherExplanation,
         idempotencyKey: idemKey('grn'),
       },
     );

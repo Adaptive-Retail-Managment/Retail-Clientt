@@ -1,4 +1,4 @@
-/* Management application shell — dark evergreen sidebar + light workspace. */
+/* Management application shell — clean, minimal sidebar + light workspace. */
 
 .app-shell {
   display: flex;
@@ -18,6 +18,7 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  transition: width var(--motion-base);
 }
 
 .app-sidebar__brand {
@@ -35,13 +36,51 @@
   display: grid;
   place-items: center;
   border-radius: var(--radius-md);
-  background: var(--brand-lime);
-  color: var(--brand-evergreen);
+  background: var(--brand-teal);
+  color: #ffffff;
+  overflow: hidden;
 }
 
-.app-sidebar__logo svg {
-  width: 22px;
-  height: 22px;
+.app-sidebar__logo svg,
+.app-sidebar__logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.app-sidebar__brand-text {
+  min-width: 0;
+  max-width: 10rem;
+  overflow: hidden;
+  opacity: 1;
+  transition:
+    max-width var(--motion-base),
+    opacity var(--motion-fast);
+}
+
+.app-sidebar__collapse {
+  margin-inline-start: auto;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--sidebar-border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--sidebar-text-muted);
+  cursor: pointer;
+  transition:
+    color var(--motion-fast),
+    border-color var(--motion-fast),
+    background var(--motion-fast);
+}
+
+.app-sidebar__collapse:hover {
+  color: #fff;
+  border-color: var(--sidebar-bg-raised);
+  background: var(--sidebar-bg-raised);
 }
 
 .app-sidebar__brand strong {
@@ -62,24 +101,14 @@
   padding: var(--space-3) var(--space-3);
 }
 
-.app-sidebar__nav ul {
+.app-sidebar__nav ul,
+.app-sidebar__footer ul {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
-}
-
-.app-sidebar__more summary {
-  cursor: pointer;
-  padding: var(--space-2) var(--space-3);
-  color: var(--sidebar-text-muted);
-  font-size: var(--font-size-sm);
-}
-
-.app-sidebar__more ul {
-  padding-inline-start: var(--space-3);
 }
 
 .app-sidebar__link {
@@ -95,7 +124,8 @@
   position: relative;
   transition:
     background var(--motion-fast),
-    color var(--motion-fast);
+    color var(--motion-fast),
+    gap var(--motion-base);
 }
 
 .app-sidebar__icon {
@@ -103,6 +133,24 @@
   flex: none;
   color: var(--sidebar-text-muted);
   transition: color var(--motion-fast);
+}
+
+.app-sidebar__label {
+  display: inline-block;
+  min-width: 0;
+  max-width: 12rem;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 1;
+  transition:
+    max-width var(--motion-base),
+    opacity var(--motion-fast);
+}
+
+.app-sidebar__footer {
+  flex: none;
+  border-top: 1px solid var(--sidebar-border);
+  padding: var(--space-3);
 }
 
 .app-sidebar__link:hover {
@@ -144,32 +192,44 @@
   background: var(--sidebar-active-indicator);
 }
 
-.app-sidebar__footer {
-  padding: var(--space-3);
-  border-top: 1px solid var(--sidebar-border);
-}
+/* ---------- Collapsed icon rail (desktop only) ---------- */
 
-.app-sidebar__pos {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  text-align: center;
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--brand-lime);
-  color: var(--brand-evergreen);
-  font-weight: 700;
-  text-decoration: none;
-  transition: filter var(--motion-fast);
-}
+@media (min-width: 901px) {
+  .app-sidebar--collapsed {
+    width: var(--sidebar-width-collapsed);
+  }
 
-.app-sidebar__pos .app-sidebar__icon {
-  color: var(--brand-evergreen);
-}
+  .app-sidebar--collapsed .app-sidebar__brand {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-2);
+  }
 
-.app-sidebar__pos:hover {
-  filter: brightness(0.95);
+  .app-sidebar--collapsed .app-sidebar__brand-text {
+    max-width: 0;
+    opacity: 0;
+  }
+
+  .app-sidebar--collapsed .app-sidebar__collapse {
+    margin-inline-start: 0;
+  }
+
+  .app-sidebar--collapsed .app-sidebar__nav,
+  .app-sidebar--collapsed .app-sidebar__footer {
+    padding-inline: var(--space-2);
+  }
+
+  .app-sidebar--collapsed .app-sidebar__link {
+    justify-content: center;
+    gap: 0;
+    padding: var(--space-2);
+  }
+
+  .app-sidebar--collapsed .app-sidebar__label {
+    max-width: 0;
+    opacity: 0;
+  }
 }
 
 /* ---------- Topbar ---------- */
@@ -201,34 +261,6 @@
   background: transparent;
   font-size: 1.3rem;
   padding: var(--space-1) var(--space-2);
-}
-
-.breadcrumbs {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  font-size: var(--font-size-sm);
-  color: var(--text-muted);
-  min-width: 0;
-  overflow: hidden;
-}
-
-.breadcrumbs__item {
-  white-space: nowrap;
-}
-
-.breadcrumbs a {
-  color: var(--text-muted);
-  text-decoration: none;
-}
-
-.breadcrumbs a:hover {
-  color: var(--brand-teal);
-}
-
-.breadcrumbs__sep {
-  margin: 0 var(--space-1);
-  opacity: 0.6;
 }
 
 .app-topbar__tools {
@@ -374,6 +406,12 @@
     transform: translateX(0) !important;
   }
 
+  /* The mobile drawer always renders expanded — collapse is a desktop
+     rail behavior, so the toggle and collapsed metrics stay desktop-only. */
+  .app-sidebar__collapse {
+    display: none;
+  }
+
   .app-shell__scrim {
     display: block;
     position: fixed;
@@ -451,10 +489,6 @@
 
   .context-switcher__select {
     max-width: 7.5rem;
-  }
-
-  .breadcrumbs {
-    font-size: var(--font-size-xs);
   }
 }
 

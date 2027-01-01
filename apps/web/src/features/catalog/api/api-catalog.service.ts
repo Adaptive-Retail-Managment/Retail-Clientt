@@ -207,7 +207,12 @@ export class ApiCatalogService implements CatalogService {
     const params = new URLSearchParams();
     if (query.q) params.set('q', query.q);
     if (query.categoryId) params.set('categoryId', query.categoryId);
+    if (query.productTypeKey) params.set('productTypeKey', query.productTypeKey);
     if (query.status && query.status !== 'all') params.set('status', query.status.toUpperCase());
+    if (query.stockStatus && query.stockStatus !== 'all') {
+      params.set('stockStatus', query.stockStatus);
+    }
+    if (query.branchId) params.set('branchId', query.branchId);
     if (query.sort) params.set('sort', query.sort);
     params.set('page', String(query.page ?? 1));
     params.set('pageSize', String(query.pageSize ?? 20));
@@ -385,21 +390,19 @@ export class ApiCatalogService implements CatalogService {
   }
 
   async listProductReferences(businessId: string): Promise<IndustryProductSeed[]> {
-    const body = await apiRequestOrThrow<unknown>(`${base(businessId)}/product-references`);
+    const body = await apiRequestOrThrow<unknown>(`${base(businessId)}/product-types`);
     const rows = unwrap<
       {
         key: string;
         name: string;
-        categoryKey?: string;
-        productTypeKey?: string;
         sortOrder: number;
       }[]
     >(body);
     return rows.map((r) => ({
       key: r.key,
       name: r.name,
-      categoryKey: r.categoryKey,
-      productTypeKey: r.productTypeKey,
+      categoryKey: undefined,
+      productTypeKey: r.key,
       sortOrder: r.sortOrder,
     }));
   }

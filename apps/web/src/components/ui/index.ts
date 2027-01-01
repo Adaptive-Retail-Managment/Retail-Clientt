@@ -1,5 +1,6 @@
 export { Button, type ButtonProps } from './Button';
 export { TextField, type TextFieldProps } from './TextField';
+export { ValidatedTextField, type ValidatedTextFieldProps } from './ValidatedTextField';
 export { SelectField, type SelectFieldProps, type SelectOption } from './SelectField';
 export { TextAreaField, type TextAreaFieldProps } from './TextAreaField';
 export { CheckboxField, type CheckboxFieldProps } from './CheckboxField';

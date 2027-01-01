@@ -154,6 +154,125 @@
   transform: translateY(-2px);
 }
 
+/* Clickable summary cards navigate with client-side routing. */
+a.summary-card {
+  color: inherit;
+  text-decoration: none;
+}
+
+.dashboard-section__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dashboard-section__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--brand-teal);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.dashboard-section__link:hover {
+  text-decoration: underline;
+}
+
+.dashboard-section__link svg {
+  width: 14px;
+  height: 14px;
+}
+
+.dashboard-section__empty,
+.dashboard-section__notice {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.dashboard-section__notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+/* Recent sales — compact receipt list */
+.recent-sales-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.recent-sale {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) auto auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.recent-sale:last-child {
+  border-bottom: none;
+}
+
+.recent-sale__receipt {
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  color: var(--brand-teal);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.recent-sale__receipt:hover {
+  text-decoration: underline;
+}
+
+.recent-sale__total {
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.recent-sale__time {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.recent-sale__time svg {
+  width: 12px;
+  height: 12px;
+}
+
+@media (max-width: 640px) {
+  .recent-sale {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--space-1);
+  }
+
+  .recent-sale__time {
+    grid-column: 1;
+  }
+
+  .recent-sale .badge {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+}
+
 .summary-card__icon {
   flex: none;
   width: 44px;
@@ -557,4 +676,132 @@
 
 .attention-view-all:hover {
   text-decoration: underline;
+}
+
+/* Action viewers — Overview cards open contextual detail modals. */
+.summary-card--button {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+
+.dashboard-section__title-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.dashboard-section__title-btn:hover {
+  color: var(--brand-teal);
+}
+
+.viewer-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.viewer-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 8rem;
+}
+
+.viewer-stat__label {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.viewer-stat__value {
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.viewer-product-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.viewer-product {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.viewer-product:last-child {
+  border-bottom: none;
+}
+
+.viewer-product__main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.viewer-product__name {
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  color: var(--brand-teal);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.viewer-product__name:hover {
+  text-decoration: underline;
+}
+
+.viewer-product__sku {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.viewer-product__price {
+  flex-shrink: 0;
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.viewer-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.viewer-message {
+  margin: 0;
+  padding: var(--space-4) 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.viewer-loading {
+  padding: var(--space-2) 0;
 }

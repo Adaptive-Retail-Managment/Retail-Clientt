@@ -71,6 +71,69 @@
   justify-content: flex-end;
 }
 
+/* Catalogue action viewer (module dialog) */
+.catalog-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.catalog-viewer__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.catalog-viewer__toolbar .catalog-count {
+  padding: 0;
+  border-top: none;
+}
+
+.catalog-viewer__stock {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.product-cell__link--button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Embedded detail toolbar (inside the catalogue dialog) */
+.catalog-detail__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.catalog-detail__embedded-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.catalog-detail__embedded-actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.catalog-form--embedded {
+  gap: var(--space-3);
+}
+
 /* Product cell */
 .product-cell {
   display: flex;
@@ -735,4 +798,121 @@
   cursor: pointer;
   color: var(--text-muted);
   margin-bottom: var(--space-2);
+}
+
+/* -- Step indicator ------------------------------------------------------ */
+
+.step-indicator {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) 0;
+}
+
+.step-indicator__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.step-indicator__number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--surface-muted);
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+}
+
+.step-indicator__item--active .step-indicator__number {
+  background: var(--brand-teal);
+  color: #fff;
+}
+
+.step-indicator__item--active .step-indicator__label {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.step-indicator__item--completed .step-indicator__number {
+  background: var(--brand-teal);
+  color: #fff;
+}
+
+/* -- Review summary ----------------------------------------------------- */
+
+.review-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.review-summary__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.review-summary__row:last-child {
+  border-bottom: none;
+}
+
+.review-summary__label {
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.review-summary__value {
+  font-weight: 500;
+  text-align: right;
+}
+
+/* -- Form actions ------------------------------------------------------ */
+
+.form-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+/* -- Collapsible details ------------------------------------------------ */
+
+.form-section__details {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.form-section__details summary {
+  cursor: pointer;
+  color: var(--brand-teal);
+  font-weight: 600;
+  margin-bottom: var(--space-3);
+  list-style: none;
+}
+
+.form-section__details summary::-webkit-details-marker {
+  display: none;
+}
+
+.form-section__details summary::before {
+  content: '+';
+  display: inline-block;
+  width: 1em;
+  margin-right: var(--space-1);
+}
+
+.form-section__details[open] summary::before {
+  content: '−';
 }

@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { apiInitializePayment } from '../../../lib/api-payments';
+import { ApiHttpError } from '../../../lib/api-client';
 import { Spinner } from '../../../components/ui';
 import '../subscription.css';
 
@@ -16,6 +17,9 @@ export function PaymentInitializePage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const [state, setState] = useState<State>({ kind: 'loading' });
+  // One user action = one initialize call. Guards against effect re-runs
+  // (StrictMode/remount) sending duplicate requests for the same checkout.
+  const started = useRef(false);
 
   const businessId = params.get('businessId');
   const planCode = params.get('planCode');
@@ -23,10 +27,12 @@ export function PaymentInitializePage() {
   const idempotencyKey = params.get('idempotencyKey');
 
   useEffect(() => {
+    if (started.current) return;
     if (!businessId || !planCode || !billingCycle) {
       setState({ kind: 'error', message: t('payment.initialize.missingParams') });
       return;
     }
+    started.current = true;
 
     apiInitializePayment({
       businessId,
@@ -42,8 +48,17 @@ export function PaymentInitializePage() {
           setState({ kind: 'error', message: t('payment.initialize.noCheckoutUrl') });
         }
       })
-      .catch(() => {
-        setState({ kind: 'error', message: t('payment.initialize.error') });
+      .catch((err) => {
+        // Surface the server's problem-detail message (e.g. "a payment is
+        // already in progress", "plan change scheduled") when present —
+        // it is more actionable than the generic fallback.
+        setState({
+          kind: 'error',
+          message:
+            err instanceof ApiHttpError && err.message
+              ? err.message
+              : t('payment.initialize.error'),
+        });
       });
   }, [businessId, planCode, billingCycle, idempotencyKey, t]);
 

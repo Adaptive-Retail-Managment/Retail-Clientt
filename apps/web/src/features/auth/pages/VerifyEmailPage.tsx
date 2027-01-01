@@ -8,6 +8,7 @@ import { useTranslation } from '../../../lib/i18n/i18n';
 import { ApiHttpError } from '../../../lib/api-client';
 import { apiVerifyEmail } from '../api/verify-email.service';
 import { apiInitializePayment } from '../../../lib/api-payments';
+import { ensureFreshAccessToken } from '../../../lib/api-session';
 import '../auth.css';
 
 export function VerifyEmailPage() {
@@ -40,6 +41,14 @@ export function VerifyEmailPage() {
 
   const startPayment = async () => {
     if (!businessId || !planCode || !idempotencyKey) return;
+    // Never fire initialize without a usable access token — a bare request
+    // would earn a 401. Restores from the refresh cookie when the in-memory
+    // token is missing/expired.
+    const token = await ensureFreshAccessToken();
+    if (!token) {
+      setPaymentError(t('auth.register.payError'));
+      return;
+    }
     try {
       const payment = await apiInitializePayment({
         businessId,

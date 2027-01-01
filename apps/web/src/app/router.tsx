@@ -16,47 +16,37 @@ import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
 import { VerifyEmailPage } from '../features/auth/pages/VerifyEmailPage';
 import { ResendVerificationPage } from '../features/auth/pages/ResendVerificationPage';
+import { AcceptInvitationPage } from '../features/auth/pages/AcceptInvitationPage';
 import { DashboardPage } from '../features/dashboard/pages/DashboardPage';
 import { AppLayout } from '../features/shell/AppLayout';
 import { PosPage } from '../features/pos/PosPage';
 
-import { ProductsPage } from '../features/catalog/pages/ProductsPage';
 import { ProductFormPage } from '../features/catalog/pages/ProductFormPage';
 import { ProductDetailPage } from '../features/catalog/pages/ProductDetailPage';
 import { CategoriesPage } from '../features/catalog/pages/CategoriesPage';
 import { ProductImportPage } from '../features/catalog/pages/ProductImportPage';
 
-import { InventoryLayout } from '../features/inventory/pages/InventoryLayout';
-import { InventoryOverviewPage } from '../features/inventory/pages/InventoryOverviewPage';
-import { StockPage } from '../features/inventory/pages/StockPage';
-import { MovementsPage } from '../features/inventory/pages/MovementsPage';
-import { StocktakesPage } from '../features/inventory/pages/StocktakesPage';
 import { StocktakeDetailPage } from '../features/inventory/pages/StocktakeDetailPage';
-import { TransfersPage } from '../features/inventory/pages/TransfersPage';
 import { TransferDetailPage } from '../features/inventory/pages/TransferDetailPage';
-import { ReceivingPage } from '../features/inventory/pages/ReceivingPage';
-import { ExpiryPage } from '../features/inventory/pages/ExpiryPage';
+
+import { ProductsInventoryLayout } from '../features/products-inventory/pages/ProductsInventoryLayout';
+import { ProductsInventoryPage } from '../features/products-inventory/pages/ProductsInventoryPage';
+import { ProductCataloguePage } from '../features/products-inventory/pages/ProductCataloguePage';
+import { StockOperationsPage } from '../features/stock-operations/pages/StockOperationsPage';
+import { ExpiryPageWrapper } from '../features/products-inventory/pages/ExpiryPage';
 
 import { SalesPage } from '../features/pos/pages/SalesPage';
 import { SaleDetailPage } from '../features/pos/pages/SaleDetailPage';
 
-import { PurchasingLayout } from '../features/purchasing/pages/PurchasingLayout';
-import { PurchasingOverviewPage } from '../features/purchasing/pages/PurchasingOverviewPage';
-import { PurchaseOrdersPage } from '../features/purchasing/pages/PurchaseOrdersPage';
-import { PurchaseOrderFormPage } from '../features/purchasing/pages/PurchaseOrderFormPage';
-import { PurchaseOrderDetailPage } from '../features/purchasing/pages/PurchaseOrderDetailPage';
-import { SuppliersPage } from '../features/purchasing/pages/SuppliersPage';
-import { SupplierDetailPage } from '../features/purchasing/pages/SupplierDetailPage';
-
 import { ReportsLayout } from '../features/reports/pages/ReportsLayout';
+import { ReportsUnifiedPage } from '../features/reports/pages/ReportsUnifiedPage';
 import { ReportsOverviewPage } from '../features/reports/pages/ReportsOverviewPage';
 import { SalesReportPage } from '../features/reports/pages/SalesReportPage';
 import { InventoryReportPage } from '../features/reports/pages/InventoryReportPage';
 import { ProductReportPage } from '../features/reports/pages/ProductReportPage';
-import { PurchasingReportPage } from '../features/reports/pages/PurchasingReportPage';
-import { ProfitLossReportPage } from '../features/reports/pages/ProfitLossReportPage';
 import { BranchComparisonPage } from '../features/reports/pages/BranchComparisonPage';
 import { ActivityReportPage } from '../features/reports/pages/ActivityReportPage';
+import { AiInsightsPage } from '../features/ai-insights/pages/AiInsightsPage';
 import { NotificationsPage } from '../features/notifications/pages/NotificationsPage';
 import { BusinessSettingsLayout } from '../features/settings/components/BusinessSettingsLayout';
 import { ProfileSettings } from '../features/settings/components/ProfileSettings';
@@ -67,15 +57,21 @@ import { BusinessInfoSettings } from '../features/settings/components/BusinessIn
 import { BranchSettings } from '../features/settings/components/BranchSettings';
 import { POSSettings } from '../features/settings/components/POSSettings';
 import { SubscriptionSettings } from '../features/settings/components/SubscriptionSettings';
-import { EmployeesPage } from '../features/employees/pages/EmployeesPage';
-import { SalaryPage } from '../features/employees/pages/SalaryPage';
+import { BranchAccessUnifiedPage } from '../features/branches/pages/BranchAccessUnifiedPage';
 import { ExpensesPage } from '../features/finance/pages/ExpensesPage';
-import { AiInsightsPage } from '../features/ai-insights/pages/AiInsightsPage';
-import { SubscriptionPage } from '../features/subscription/pages/SubscriptionPage';
-import { PaymentInitializePage } from '../features/subscription/pages/PaymentInitializePage';
-import { PaymentReturnPage } from '../features/subscription/pages/PaymentReturnPage';
 import { BusinessesPage } from '../features/businesses/pages/BusinessesPage';
 import { OnboardingPage } from '../features/onboarding/pages/OnboardingPage';
+import { PaymentInitializePage } from '../features/subscription/pages/PaymentInitializePage';
+import { PaymentReturnPage } from '../features/subscription/pages/PaymentReturnPage';
+
+// Preserved for API access (hidden from navigation)
+import { PurchasingLayout } from '../features/purchasing/pages/PurchasingLayout';
+import { PurchasingOverviewPage } from '../features/purchasing/pages/PurchasingOverviewPage';
+import { PurchaseOrdersPage } from '../features/purchasing/pages/PurchaseOrdersPage';
+import { PurchaseOrderFormPage } from '../features/purchasing/pages/PurchaseOrderFormPage';
+import { PurchaseOrderDetailPage } from '../features/purchasing/pages/PurchaseOrderDetailPage';
+import { SuppliersPage } from '../features/purchasing/pages/SuppliersPage';
+import { SupplierDetailPage } from '../features/purchasing/pages/SupplierDetailPage';
 
 import { RequireAuth, RequireModuleAccess, RequirePermission } from './guards';
 import { POS_PERMISSION } from '../features/shell/nav';
@@ -119,14 +115,25 @@ const routes = [
     element: <ResendVerificationPage />,
   },
   {
+    path: '/accept-invitation',
+    element: <AcceptInvitationPage />,
+  },
+  {
     // Chapa browser return URL — verifies server-side, never trusts params.
     path: '/payment/return',
     element: <PaymentReturnPage />,
   },
   {
-    // Payment initialization for registration flow — redirects to Chapa checkout.
+    // Payment initialization for registration flow — redirects to Chapa
+    // checkout. Requires an authenticated session: the access token lives
+    // only in memory, so firing before session restore completes would send
+    // the request with no Authorization header and earn a bare 401.
     path: '/payment/initialize',
-    element: <PaymentInitializePage />,
+    element: (
+      <RequireAuth>
+        <PaymentInitializePage />
+      </RequireAuth>
+    ),
   },
   {
     path: '/onboarding',
@@ -159,29 +166,100 @@ const routes = [
         children: [
           { index: true, element: <DashboardPage /> },
           { path: 'businesses', element: <BusinessesPage /> },
-          { path: 'products', element: <ProductsPage /> },
-          { path: 'products/new', element: <ProductFormPage /> },
-          { path: 'products/import', element: <ProductImportPage /> },
-          { path: 'products/categories', element: <CategoriesPage /> },
-          { path: 'products/:productId', element: <ProductDetailPage /> },
-          { path: 'products/:productId/edit', element: <ProductFormPage /> },
+          // Unified Products & Stock module
+          {
+            path: 'products-inventory',
+            element: <ProductsInventoryLayout />,
+            children: [
+              { index: true, element: <ProductsInventoryPage /> },
+              { path: 'catalogue', element: <ProductCataloguePage /> },
+              { path: 'catalogue/new', element: <ProductFormPage /> },
+              { path: 'catalogue/import', element: <ProductImportPage /> },
+              { path: 'catalogue/categories', element: <CategoriesPage /> },
+              { path: 'catalogue/:productId', element: <ProductDetailPage /> },
+              { path: 'catalogue/:productId/edit', element: <ProductFormPage /> },
+              // Stock Operations module — five cards, all stock-changing
+              // operations live here (receiving included, never under
+              // Products & Inventory proper).
+              { path: 'stock', element: <StockOperationsPage /> },
+              { path: 'movements', element: <StockOperationsPage initialPanel="movements" /> },
+              { path: 'receiving', element: <StockOperationsPage initialPanel="receiving" /> },
+              { path: 'adjustments', element: <StockOperationsPage initialPanel="adjustments" /> },
+              { path: 'stocktakes', element: <StockOperationsPage initialPanel="counts" /> },
+              { path: 'stocktakes/:stocktakeId', element: <StocktakeDetailPage /> },
+              { path: 'transfers', element: <StockOperationsPage initialPanel="transfers" /> },
+              { path: 'transfers/:transferId', element: <TransferDetailPage /> },
+              { path: 'expiry', element: <ExpiryPageWrapper /> },
+            ],
+          },
+          // Legacy redirects for backward compatibility
+          {
+            path: 'products',
+            element: <Navigate to="/app/products-inventory/catalogue" replace />,
+          },
+          {
+            path: 'products/new',
+            element: <Navigate to="/app/products-inventory/catalogue/new" replace />,
+          },
+          {
+            path: 'products/import',
+            element: <Navigate to="/app/products-inventory/catalogue/import" replace />,
+          },
+          {
+            path: 'products/categories',
+            element: <Navigate to="/app/products-inventory/catalogue/categories" replace />,
+          },
+          {
+            path: 'products/:productId',
+            element: <Navigate to="/app/products-inventory/catalogue/:productId" replace />,
+          },
+          {
+            path: 'products/:productId/edit',
+            element: <Navigate to="/app/products-inventory/catalogue/:productId/edit" replace />,
+          },
           {
             path: 'inventory',
-            element: <InventoryLayout />,
-            children: [
-              { index: true, element: <InventoryOverviewPage /> },
-              { path: 'stock', element: <StockPage /> },
-              { path: 'movements', element: <MovementsPage /> },
-              { path: 'stocktakes', element: <StocktakesPage /> },
-              { path: 'stocktakes/:stocktakeId', element: <StocktakeDetailPage /> },
-              { path: 'transfers', element: <TransfersPage /> },
-              { path: 'transfers/:transferId', element: <TransferDetailPage /> },
-              { path: 'receiving', element: <ReceivingPage /> },
-              { path: 'expiry', element: <ExpiryPage /> },
-            ],
+            element: <Navigate to="/app/products-inventory/catalogue" replace />,
+          },
+          {
+            path: 'inventory/stock',
+            element: <Navigate to="/app/products-inventory/stock" replace />,
+          },
+          {
+            path: 'inventory/movements',
+            element: <Navigate to="/app/products-inventory/movements" replace />,
+          },
+          {
+            path: 'inventory/stocktakes',
+            element: <Navigate to="/app/products-inventory/stocktakes" replace />,
+          },
+          { path: 'inventory/stocktakes/:stocktakeId', element: <StocktakeDetailPage /> },
+          {
+            path: 'inventory/transfers',
+            element: <Navigate to="/app/products-inventory/transfers" replace />,
+          },
+          { path: 'inventory/transfers/:transferId', element: <TransferDetailPage /> },
+          {
+            path: 'inventory/receiving',
+            element: <Navigate to="/app/products-inventory/receiving" replace />,
+          },
+          {
+            path: 'inventory/expiry',
+            element: <Navigate to="/app/products-inventory/expiry" replace />,
           },
           { path: 'sales', element: <SalesPage /> },
           { path: 'sales/:saleId', element: <SaleDetailPage /> },
+          // Retired modules - preserved for API access but hidden from UI
+          // Employees now redirects to Branch & Access Management
+          {
+            path: 'employees',
+            element: <Navigate to="/app/branches" replace />,
+          },
+          {
+            path: 'employees/salary',
+            element: <Navigate to="/app/branches" replace />,
+          },
+          // Purchasing and Expenses hidden from navigation but routes preserved for API access
           {
             path: 'purchasing',
             element: <PurchasingLayout />,
@@ -196,20 +274,29 @@ const routes = [
             ],
           },
           {
+            path: 'expenses',
+            element: <ExpensesPage />,
+          },
+          {
             path: 'reports',
             element: <ReportsLayout />,
             children: [
-              { index: true, element: <ReportsOverviewPage /> },
+              { index: true, element: <ReportsUnifiedPage /> },
+              { path: 'overview', element: <ReportsOverviewPage /> },
               { path: 'sales', element: <SalesReportPage /> },
               { path: 'inventory', element: <InventoryReportPage /> },
               { path: 'products', element: <ProductReportPage /> },
-              { path: 'purchasing', element: <PurchasingReportPage /> },
-              { path: 'profit-loss', element: <ProfitLossReportPage /> },
+              // Hide purchasing and profit-loss reports from inventory-focused scope
+              { path: 'purchasing', element: <Navigate to="/app/reports" replace /> },
+              { path: 'profit-loss', element: <Navigate to="/app/reports" replace /> },
               { path: 'branches', element: <BranchComparisonPage /> },
               { path: 'activity', element: <ActivityReportPage /> },
+              { path: 'forecasts', element: <AiInsightsPage /> },
+              { path: 'recommendations', element: <AiInsightsPage /> },
             ],
           },
           { path: 'notifications', element: <NotificationsPage /> },
+          { path: 'branches', element: <BranchAccessUnifiedPage /> },
           {
             path: 'settings',
             element: <BusinessSettingsLayout />,
@@ -225,11 +312,10 @@ const routes = [
               { path: 'subscription', element: <SubscriptionSettings /> },
             ],
           },
-          { path: 'employees', element: <EmployeesPage /> },
-          { path: 'employees/salary', element: <SalaryPage /> },
-          { path: 'expenses', element: <ExpensesPage /> },
-          { path: 'ai-insights', element: <AiInsightsPage /> },
-          { path: 'subscription', element: <SubscriptionPage /> },
+          // AI insights now accessed through Reports module
+          { path: 'ai-insights', element: <Navigate to="/app/reports" replace /> },
+          // Subscription moved to settings
+          { path: 'subscription', element: <Navigate to="/app/settings/subscription" replace /> },
         ],
       },
     ],

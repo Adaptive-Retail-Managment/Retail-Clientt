@@ -29,7 +29,8 @@ export type TransferStatus =
 export type ReceivingStatus = 'pending' | 'inspected' | 'completed';
 export type ExpiryReportStatus = 'reported' | 'verified' | 'quarantined' | 'released' | 'disposed';
 
-export type AdjustmentReason = 'damaged' | 'lost' | 'found' | 'correction' | 'expired' | 'other';
+export type AdjustmentReason =
+  'damaged' | 'lost' | 'found' | 'correction' | 'expired' | 'internal_use' | 'other';
 
 /** Authoritative per-branch stock position for a product or variant. */
 export interface StockBalance {
@@ -119,6 +120,8 @@ export interface StocktakeLine {
 
 export interface Stocktake {
   id: string;
+  /** Backend-generated document number when available (API mode). */
+  number?: string;
   businessId: string;
   branchId: string;
   status: StocktakeStatus;
@@ -144,6 +147,8 @@ export interface TransferLine {
 
 export interface StockTransfer {
   id: string;
+  /** Backend-generated document number when available (API mode). */
+  number?: string;
   businessId: string;
   fromBranchId: string;
   toBranchId: string;
@@ -288,6 +293,9 @@ export interface ReceivingInput {
   /** Links this delivery to a purchase order for quantity rollup. */
   purchaseOrderId?: string;
   notes?: string;
+  reason?: string;
+  supplierReference?: string;
+  otherExplanation?: string;
   lines: {
     productId: string;
     variantId?: string;

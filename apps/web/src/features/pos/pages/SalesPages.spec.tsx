@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useEffect } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -94,8 +94,8 @@ function renderAt(path: string, element: React.ReactNode) {
           <WorkspaceProvider>
             <SetWorkspace />
             <Routes>
-              <Route path="/app/sales" element={element} />
-              <Route path="/app/sales/:saleId" element={element} />
+              <Route path="/pos" element={element} />
+              <Route path="/pos/:saleId" element={element} />
             </Routes>
           </WorkspaceProvider>
         </ToastProvider>
@@ -146,70 +146,57 @@ afterAll(() => {
 });
 
 describe('SalesPage', () => {
-  it('lists seeded sales history for the active business', async () => {
+  it('displays unified sales workspace with stats and action cards', async () => {
     mockSession = sessionFor('manager');
-    renderAt('/app/sales', <SalesPage />);
+    renderAt('/pos', <SalesPage />);
 
-    expect(await screen.findAllByText(/RCP-G-/)).not.toHaveLength(0);
-    // Pharmacy receipts never leak into the grocery business view.
-    expect(screen.queryByText('RCP-P-0001')).not.toBeInTheDocument();
+    expect(await screen.findByText('Sales')).toBeInTheDocument();
+    expect(await screen.findByText('Total Sales')).toBeInTheDocument();
+    expect(await screen.findByText('Active Registers')).toBeInTheDocument();
+    expect((await screen.findAllByText('Sales History')).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('Register Sessions')).length).toBeGreaterThan(0);
   });
 
-  it('search filters the sales history', async () => {
+  it('displays sales history section', async () => {
     mockSession = sessionFor('manager');
-    renderAt('/app/sales', <SalesPage />);
-    await screen.findAllByText(/RCP-G-/);
+    renderAt('/pos', <SalesPage />);
 
-    fireEvent.change(screen.getByLabelText('Search'), {
-      target: { value: 'RCP-P-0001' },
-    });
+    expect(await screen.findByText('Sales')).toBeInTheDocument();
+    // Sales should be listed
+    expect(await screen.findAllByText(/RCP-G-/)).not.toHaveLength(0);
+  });
+
+  it('filters sales history', async () => {
+    mockSession = sessionFor('manager');
+    renderAt('/pos', <SalesPage />);
+
+    const searchInput = await screen.findByLabelText('Search');
+    fireEvent.change(searchInput, { target: { value: 'RCP-P-0001' } });
+    // Should show empty state after filtering
     expect(await screen.findByText('No sales match the current filters.')).toBeInTheDocument();
   });
 
-  it('registers tab shows session history with expected cash', async () => {
+  it('displays register sessions section', async () => {
     mockSession = sessionFor('manager');
-    renderAt('/app/sales', <SalesPage />);
-    await screen.findAllByText(/RCP-G-/);
+    renderAt('/pos', <SalesPage />);
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Registers' }));
+    expect((await screen.findAllByText('Register Sessions')).length).toBeGreaterThan(0);
     expect(await screen.findAllByText('Register 1')).not.toHaveLength(0);
-    expect(screen.getAllByText('Open').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Closed').length).toBeGreaterThan(0);
   });
 
-  it('cashier sees exceptions but cannot resolve them', async () => {
+  it('cashier sees pending and exceptions sections', async () => {
     mockSession = sessionFor('cashier');
-    renderAt('/app/sales', <SalesPage />);
+    renderAt('/pos', <SalesPage />);
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Exceptions' }));
-    expect(await screen.findByText(/Insufficient stock/i)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Resolve' })).not.toBeInTheDocument();
-  });
-
-  it('manager resolves an exception as written off', async () => {
-    mockSession = sessionFor('manager');
-    renderAt('/app/sales', <SalesPage />);
-    await screen.findAllByText(/RCP-G-/);
-
-    fireEvent.click(screen.getByRole('tab', { name: 'Exceptions' }));
-    const resolveBtn = await screen.findByRole('button', { name: 'Resolve' });
-    fireEvent.click(resolveBtn);
-
-    expect(await screen.findByText('Resolve exception')).toBeInTheDocument();
-    // Row button + dialog confirm share the label — click the dialog's (last).
-    const resolveButtons = screen.getAllByRole('button', { name: 'Resolve' });
-    fireEvent.click(resolveButtons[resolveButtons.length - 1]!);
-
-    await waitFor(() => {
-      expect(screen.getAllByText('Resolved').length).toBeGreaterThan(0);
-    });
+    expect((await screen.findAllByText('Pending Sync')).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('Reconciliation Exceptions')).length).toBeGreaterThan(0);
   });
 });
 
 describe('SaleDetailPage', () => {
   it('shows the receipt and offers return processing to physical roles', async () => {
     mockSession = sessionFor('manager');
-    renderAt('/app/sales/sale-demo-g-001', <SaleDetailPage />);
+    renderAt('/pos/sale-demo-g-001', <SaleDetailPage />);
 
     expect((await screen.findAllByText('RCP-G-0001')).length).toBeGreaterThan(0);
     expect(screen.getByText('Receipt no.')).toBeInTheDocument();

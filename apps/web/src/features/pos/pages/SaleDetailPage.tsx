@@ -14,9 +14,14 @@ import { useWorkspace } from '../../../app/contexts/workspace';
 import { formatETB } from '../../dashboard/lib/format';
 import type { Sale } from '../api/sales.types';
 import { useReturns, useSale, useSalesBusinessProfile, useSalesService } from '../hooks/use-sales';
-import { SyncBadge } from './SalesPage';
 import '../pos.css';
 import '../../inventory/inventory.css';
+
+function SyncBadge({ status }: { status: Sale['syncStatus'] }) {
+  const { t } = useTranslation();
+  const tone = status === 'synced' ? 'success' : status === 'pending_sync' ? 'warning' : 'danger';
+  return <Badge tone={tone}>{t(`sales.sync.${status}` as never)}</Badge>;
+}
 
 /**
  * Sale detail — full receipt view (reprintable), return/exchange processing
@@ -24,6 +29,7 @@ import '../../inventory/inventory.css';
  */
 export function SaleDetailPage() {
   const { t } = useTranslation();
+  const { push: toast } = useToast();
   const { saleId } = useParams<{ saleId: string }>();
   const ctx = useSalesService();
   const { workspace } = useWorkspace();
@@ -33,6 +39,9 @@ export function SaleDetailPage() {
   const returns = useReturns(ctx.service, businessId);
   const profile = useSalesBusinessProfile(businessId);
   const [returnOpen, setReturnOpen] = useState(false);
+  const [voidOpen, setVoidOpen] = useState(false);
+  const [voidReason, setVoidReason] = useState('');
+  const [voidBusy, setVoidBusy] = useState(false);
 
   const saleReturns = useMemo(
     () => (returns.data ?? []).filter((r) => r.saleId === saleId),
@@ -73,6 +82,11 @@ export function SaleDetailPage() {
           </p>
         </div>
         <div className="page-header__actions">
+          {ctx.canViewSales && s.status === 'completed' ? (
+            <Button variant="danger" onClick={() => setVoidOpen(true)}>
+              {t('sales.voidSale')}
+            </Button>
+          ) : null}
           {ctx.canPhysical && s.status === 'completed' ? (
             <Button variant="secondary" onClick={() => setReturnOpen(true)}>
               {t('sales.processReturn')}
@@ -212,6 +226,50 @@ export function SaleDetailPage() {
           returns.refresh();
         }}
       />
+
+      <Dialog open={voidOpen} onClose={() => setVoidOpen(false)} title={t('sales.voidSale')}>
+        <div className="dialog__body">
+          <p className="muted">{t('sales.voidConfirm')}</p>
+          <label className="field">
+            <span className="field__label">{t('sales.voidReason')}</span>
+            <input
+              className="field__input"
+              value={voidReason}
+              onChange={(e) => setVoidReason(e.target.value)}
+              placeholder={t('sales.voidReasonPlaceholder')}
+            />
+          </label>
+        </div>
+        <div className="dialog__actions">
+          <Button variant="secondary" onClick={() => setVoidOpen(false)} disabled={voidBusy}>
+            {t('inventory.common.cancel')}
+          </Button>
+          <Button
+            variant="danger"
+            onClick={async () => {
+              if (!voidReason.trim()) {
+                toast(t('sales.voidReasonRequired'), 'info');
+                return;
+              }
+              setVoidBusy(true);
+              try {
+                await ctx.service.voidSale(businessId!, saleId!, voidReason);
+                toast(t('sales.voidSuccess'), 'success');
+                setVoidOpen(false);
+                sale.refresh();
+              } catch (_e) {
+                toast(t('sales.voidError'), 'error');
+              } finally {
+                setVoidBusy(false);
+              }
+            }}
+            disabled={voidBusy}
+            loading={voidBusy}
+          >
+            {t('sales.confirmVoid')}
+          </Button>
+        </div>
+      </Dialog>
     </div>
   );
 }
