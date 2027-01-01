@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { CreditCard } from 'lucide-react';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import type { TranslationKey } from '../../../lib/i18n/en';
 import { useSession } from '../../../app/contexts/session';
@@ -45,6 +46,13 @@ export function PlanIndicator() {
 
   const content = (
     <>
+      <CreditCard
+        width={15}
+        height={15}
+        strokeWidth={1.8}
+        className="app-topbar__plan-icon"
+        aria-hidden="true"
+      />
       <span className="app-topbar__plan-name">{planName}</span>
       {statusKey ? <span className="app-topbar__plan-status">{t(statusKey)}</span> : null}
     </>

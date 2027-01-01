@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { useTranslation } from '../../../lib/i18n/i18n';
 import { useSession, roleHasPermission, type AppRole } from '../../../app/contexts/session';
 import { useWorkspace } from '../../../app/contexts/workspace';
@@ -104,20 +105,13 @@ export function DemoModeDropdown() {
         onClick={() => setIsOpen((v) => !v)}
       >
         {t('shell.demo.badge')}
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+        <ChevronDown
+          width={14}
+          height={14}
+          strokeWidth={2}
           aria-hidden="true"
           className="demo-mode-dropdown__chevron"
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        />
       </button>
 
       {isOpen ? (

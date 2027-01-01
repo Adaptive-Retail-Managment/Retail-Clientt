@@ -402,7 +402,7 @@ export function SalaryPage() {
       {/* Record payment */}
       <Dialog
         open={payTarget !== null}
-        size="md"
+        size="lg"
         onClose={() => setPayTarget(null)}
         title={t('salary.pay.title', { name: payTarget?.employeeName ?? '' })}
         footer={
@@ -480,7 +480,7 @@ export function SalaryPage() {
       {/* New period record */}
       <Dialog
         open={recordOpen}
-        size="md"
+        size="lg"
         onClose={() => setRecordOpen(false)}
         title={t('salary.record.title')}
         footer={
@@ -564,7 +564,7 @@ export function SalaryPage() {
       {/* Salary terms */}
       <Dialog
         open={termsOpen}
-        size="md"
+        size="lg"
         onClose={() => setTermsOpen(false)}
         title={t('salary.terms.title')}
         footer={
@@ -633,7 +633,7 @@ export function SalaryPage() {
       {/* Payment history */}
       <Dialog
         open={viewTarget !== null}
-        size="md"
+        size="workspace"
         onClose={() => setViewTarget(null)}
         title={t('salary.history.title', { name: viewTarget?.employeeName ?? '' })}
         footer={

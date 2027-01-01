@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Minus, Plus, Search, ShoppingCart, Trash2, X } from 'lucide-react';
 import { useTranslation } from '../../lib/i18n/i18n';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 import { ThemeToggle } from '../../components/ThemeToggle';
@@ -603,17 +604,7 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
           >
             <div className="pos-products__bar">
               <span className="pos-toolbar__icon" aria-hidden="true">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="m20 20-3.5-3.5" />
-                </svg>
+                <Search width={18} height={18} strokeWidth={2} />
               </span>
 
               <input
@@ -642,10 +633,36 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
               ) : null}
             </div>
 
+            {categories.length > 1 ? (
+              <div className="pos-categories" role="tablist" aria-label={t('pos.category')}>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={categoryId === ''}
+                  className={`pos-cat-chip${categoryId === '' ? ' pos-cat-chip--active' : ''}`}
+                  onClick={() => setCategoryId('')}
+                >
+                  {t('pos.allCategories')}
+                </button>
+                {categories.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={categoryId === c.id}
+                    className={`pos-cat-chip${categoryId === c.id ? ' pos-cat-chip--active' : ''}`}
+                    onClick={() => setCategoryId(c.id)}
+                  >
+                    {c.name}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+
             {sellable.status === 'loading' || sellable.status === 'idle' ? (
               <div className="pos-grid">
                 {Array.from({ length: 8 }, (_, i) => (
-                  <Skeleton key={i} height="120px" />
+                  <Skeleton key={i} height="74px" />
                 ))}
               </div>
             ) : filtered.length === 0 ? (
@@ -660,7 +677,7 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
                     <li key={key}>
                       <button
                         type="button"
-                        className="pos-card"
+                        className={`pos-card${inCart > 0 ? ' pos-card--in-cart' : ''}`}
                         disabled={item.outOfStock}
                         onClick={() => addItem(item)}
                       >
@@ -668,19 +685,19 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
                           {item.name.trim().slice(0, 2).toUpperCase()}
                         </span>
 
-                        <span className="pos-card__name">
-                          {item.name}
-                          {item.variantName ? ` — ${item.variantName}` : ''}
+                        <span className="pos-card__body">
+                          <span className="pos-card__name">
+                            {item.name}
+                            {item.variantName ? ` — ${item.variantName}` : ''}
+                          </span>
+                          <span className="pos-card__meta">
+                            {item.variantSku ?? item.sku}
+                            {inCart > 0 ? ` · ${t('pos.inCart', { qty: inCart })}` : ''}
+                          </span>
                         </span>
 
-                        <span className="pos-card__meta">
-                          {item.variantSku ?? item.sku}
-                          {inCart > 0 ? ` · ${t('pos.inCart', { qty: inCart })}` : ''}
-                        </span>
-
-                        <span className="pos-card__foot">
+                        <span className="pos-card__aside">
                           <span className="pos-card__price">{formatETB(item.price)}</span>
-
                           {item.outOfStock ? (
                             <Badge tone="danger">{t('pos.outOfStock')}</Badge>
                           ) : item.lowStock ? (
@@ -702,60 +719,98 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
           </section>
 
           <aside className="pos-cart" aria-label={t('pos.cart')} data-tour="pos-cart">
-            <div className="pos-cart__head">
+            <header className="pos-cart__head">
               <h2 className="pos-cart__title">
-                {t('pos.cart')} <span className="pos-cart__count">{itemCount}</span>
+                <ShoppingCart width={18} height={18} strokeWidth={2} aria-hidden="true" />
+                <span>{t('pos.cart')}</span>
+                <span className="pos-cart__count">{itemCount}</span>
               </h2>
 
-              <div className="pos-cart__session" data-tour="pos-register">
-                {ctx.canSell ? (
-                  <>
-                    <Button variant="secondary" onClick={() => setMovementOpen(true)}>
-                      {t('pos.cashInOut')}
-                    </Button>
+              {cart.length > 0 ? (
+                <button
+                  type="button"
+                  className="pos-cart__clear"
+                  onClick={() => {
+                    if (window.confirm(t('pos.clearCartConfirm'))) {
+                      setCart([]);
+                    }
+                  }}
+                >
+                  <Trash2 width={14} height={14} strokeWidth={1.9} aria-hidden="true" />
+                  <span>{t('pos.clearCart')}</span>
+                </button>
+              ) : null}
+            </header>
 
-                    <Button variant="secondary" onClick={() => setHandoverOpen(true)}>
-                      {t('pos.handover')}
-                    </Button>
-
-                    <Button variant="ghost" onClick={() => setCloseOpen(true)}>
-                      {t('pos.closeRegister')}
-                    </Button>
-                  </>
+            {registerSession || ctx.canSell || pendingCount > 0 ? (
+              <div className="pos-cart__ops" data-tour="pos-register">
+                {registerSession ? (
+                  <p className="pos-session muted">
+                    <strong>{registerSession.registerName}</strong> ·{' '}
+                    {t('pos.openedBy', {
+                      name: registerSession.openedByName,
+                    })}
+                    {registerSession.expectedCash !== undefined
+                      ? ` · ${t('pos.expectedCash')}: ${formatETB(registerSession.expectedCash)}`
+                      : ''}
+                  </p>
                 ) : null}
-
-                {pendingCount > 0 ? (
-                  <Button variant="secondary" onClick={() => void handleSync()}>
-                    {t('pos.syncNow')}
-                  </Button>
-                ) : null}
-              </div>
-            </div>
-
-            {registerSession ? (
-              <>
-                <p className="pos-session muted">
-                  {registerSession.registerName} ·{' '}
-                  {t('pos.openedBy', {
-                    name: registerSession.openedByName,
-                  })}
-                  {registerSession.expectedCash !== undefined
-                    ? ` · ${t('pos.expectedCash')}: ${formatETB(registerSession.expectedCash)}`
-                    : ''}
-                </p>
 
                 {isStale ? (
                   <Badge tone="warning">
                     {t('pos.staleSession', { hours: Math.floor(sessionAgeHours) })}
                   </Badge>
                 ) : null}
-              </>
+
+                <div className="pos-cart__session">
+                  {ctx.canSell ? (
+                    <>
+                      <Button
+                        variant="secondary"
+                        className="btn--sm"
+                        onClick={() => setMovementOpen(true)}
+                      >
+                        {t('pos.cashInOut')}
+                      </Button>
+
+                      <Button
+                        variant="secondary"
+                        className="btn--sm"
+                        onClick={() => setHandoverOpen(true)}
+                      >
+                        {t('pos.handover')}
+                      </Button>
+
+                      <Button
+                        variant="ghost"
+                        className="btn--sm"
+                        onClick={() => setCloseOpen(true)}
+                      >
+                        {t('pos.closeRegister')}
+                      </Button>
+                    </>
+                  ) : null}
+
+                  {pendingCount > 0 ? (
+                    <Button
+                      variant="secondary"
+                      className="btn--sm"
+                      onClick={() => void handleSync()}
+                    >
+                      {t('pos.syncNow')}
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
             ) : null}
 
-            {cart.length === 0 ? (
-              <p className="pos-empty">{t('pos.cartEmpty')}</p>
-            ) : (
-              <>
+            <div className="pos-cart__scroll">
+              {cart.length === 0 ? (
+                <div className="pos-empty pos-cart__empty">
+                  <ShoppingCart width={32} height={32} strokeWidth={1.5} aria-hidden="true" />
+                  <p>{t('pos.cartEmpty')}</p>
+                </div>
+              ) : (
                 <ul className="pos-cart__lines">
                   {cart.map((line) => (
                     <li key={line.key} className="pos-line">
@@ -764,7 +819,6 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
                           {line.name}
                           {line.variantName ? ` — ${line.variantName}` : ''}
                         </span>
-
                         <span className="pos-line__price">{formatETB(line.price)}</span>
                       </div>
 
@@ -775,7 +829,7 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
                           aria-label={t('pos.decrease')}
                           onClick={() => changeQty(line.key, -1)}
                         >
-                          −
+                          <Minus width={14} height={14} strokeWidth={2.2} aria-hidden="true" />
                         </button>
 
                         <span className="pos-line__qty">{line.qty}</span>
@@ -787,7 +841,7 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
                           disabled={line.qty >= line.available}
                           onClick={() => changeQty(line.key, 1)}
                         >
-                          +
+                          <Plus width={14} height={14} strokeWidth={2.2} aria-hidden="true" />
                         </button>
 
                         <button
@@ -798,7 +852,7 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
                             setCart((lines) => lines.filter((l) => l.key !== line.key))
                           }
                         >
-                          ×
+                          <X width={15} height={15} strokeWidth={2} aria-hidden="true" />
                         </button>
                       </div>
 
@@ -806,51 +860,40 @@ export function PosPage({ service: serviceProp }: PosPageProps) {
                     </li>
                   ))}
                 </ul>
-
-                <div className="pos-cart__actions">
-                  <Button
-                    variant="ghost"
-                    onClick={() => {
-                      if (window.confirm(t('pos.clearCartConfirm'))) {
-                        setCart([]);
-                      }
-                    }}
-                  >
-                    {t('pos.clearCart')}
-                  </Button>
-                </div>
-              </>
-            )}
-
-            <div className="pos-totals">
-              <div className="pos-totals__row">
-                <span>{t('pos.subtotal')}</span>
-                <span>{formatETB(totals.subtotal)}</span>
-              </div>
-
-              <div className="pos-totals__row">
-                <span>{t('pos.tax')}</span>
-                <span>{formatETB(totals.tax)}</span>
-              </div>
-
-              <div className="pos-totals__row pos-totals__row--total">
-                <span>{t('pos.total')}</span>
-                <span>{formatETB(totals.total)}</span>
-              </div>
+              )}
             </div>
 
-            <Button
-              variant="primary"
-              className="pos-charge"
-              disabled={cart.length === 0 || !ctx.canSell}
-              onClick={() => setCheckoutOpen(true)}
-            >
-              {t('pos.charge', {
-                amount: formatETB(totals.total),
-              })}
-            </Button>
+            <footer className="pos-cart__footer">
+              <div className="pos-totals">
+                <div className="pos-totals__row">
+                  <span>{t('pos.subtotal')}</span>
+                  <span>{formatETB(totals.subtotal)}</span>
+                </div>
 
-            {!ctx.canSell ? <p className="pos-empty">{t('pos.noTillAccess')}</p> : null}
+                <div className="pos-totals__row">
+                  <span>{t('pos.tax')}</span>
+                  <span>{formatETB(totals.tax)}</span>
+                </div>
+
+                <div className="pos-totals__row pos-totals__row--total">
+                  <span>{t('pos.total')}</span>
+                  <span>{formatETB(totals.total)}</span>
+                </div>
+              </div>
+
+              <Button
+                variant="primary"
+                className="pos-charge"
+                disabled={cart.length === 0 || !ctx.canSell}
+                onClick={() => setCheckoutOpen(true)}
+              >
+                {t('pos.charge', {
+                  amount: formatETB(totals.total),
+                })}
+              </Button>
+
+              {!ctx.canSell ? <p className="pos-empty">{t('pos.noTillAccess')}</p> : null}
+            </footer>
           </aside>
         </div>
       )}

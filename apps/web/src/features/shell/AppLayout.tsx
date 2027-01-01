@@ -2,14 +2,15 @@ import { useState } from 'react';
 import { Link, Outlet } from 'react-router-dom';
 import { Bell, Menu } from 'lucide-react';
 import { DemoEnvironmentBanner } from '../../components/DemoEnvironmentBanner';
+import { LanguageSwitcher } from '../../components/LanguageSwitcher';
+import { ThemeToggle } from '../../components/ThemeToggle';
 import { useTranslation } from '../../lib/i18n/i18n';
-import { useSession } from '../../app/contexts/session';
 import { getServiceMode } from '../../lib/service-mode';
 import { Sidebar } from './components/Sidebar';
 import { BusinessContextSwitcher } from './components/BusinessContextSwitcher';
 import { DemoModeDropdown } from './components/DemoModeDropdown';
 import { PlanIndicator } from './components/PlanIndicator';
-import { TopbarToolsDropdown } from './components/TopbarToolsDropdown';
+import { UserAvatarMenu } from './components/UserAvatarMenu';
 import { HelpOverlays } from '../help/components/HelpOverlays';
 import './shell.css';
 
@@ -19,7 +20,6 @@ import './shell.css';
  */
 export function AppLayout() {
   const { t } = useTranslation();
-  const { session, signOut } = useSession();
   const [navOpen, setNavOpen] = useState(false);
 
   return (
@@ -66,19 +66,9 @@ export function AppLayout() {
             >
               <Bell width={18} height={18} strokeWidth={1.75} aria-hidden="true" />
             </Link>
-            <TopbarToolsDropdown />
-            {session.status === 'authenticated' ? (
-              <button type="button" className="app-topbar__user" onClick={signOut}>
-                <span className="app-topbar__avatar" aria-hidden="true">
-                  {(session.user?.displayName ?? '?').trim().charAt(0).toUpperCase()}
-                </span>
-                {session.user?.displayName ?? t('shell.user')}
-              </button>
-            ) : (
-              <Link to="/login" className="app-topbar__user">
-                {t('auth.signIn')}
-              </Link>
-            )}
+            <ThemeToggle />
+            <LanguageSwitcher />
+            <UserAvatarMenu />
           </div>
         </header>
         <main className="app-shell__content">

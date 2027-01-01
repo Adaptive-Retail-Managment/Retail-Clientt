@@ -632,7 +632,7 @@ export function EmployeesPage() {
       {/* Invitation Form Dialog */}
       <Dialog
         open={inviteFormOpen}
-        size="md"
+        size="lg"
         onClose={() => setInviteFormOpen(false)}
         title={t('employees.dialog.inviteTitle')}
         footer={
@@ -725,7 +725,7 @@ export function EmployeesPage() {
       {/* Physical Worker Form Dialog */}
       <Dialog
         open={physicalFormOpen}
-        size="md"
+        size="lg"
         onClose={() => setPhysicalFormOpen(false)}
         title={t('employees.dialog.physicalTitle')}
         footer={
@@ -799,7 +799,7 @@ export function EmployeesPage() {
       {/* Edit Dialog */}
       <Dialog
         open={editFormOpen}
-        size="md"
+        size="lg"
         onClose={() => setEditFormOpen(false)}
         title={t('employees.dialog.editTitle')}
         footer={
