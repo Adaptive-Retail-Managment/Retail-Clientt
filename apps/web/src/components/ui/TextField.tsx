@@ -23,7 +23,10 @@ function shouldAutoCapitalize(
 }
 
 function capitalizeWords(value: string): string {
-  return value.replace(/(^|[\s-])(\p{L})/gu, (_, sep: string, ch: string) => sep + ch.toUpperCase());
+  return value.replace(
+    /(^|[\s-])(\p{L})/gu,
+    (_, sep: string, ch: string) => sep + ch.toUpperCase(),
+  );
 }
 
 export interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {

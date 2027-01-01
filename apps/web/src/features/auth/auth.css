@@ -32,7 +32,12 @@
   color: #fff;
   background:
     radial-gradient(500px 300px at 90% 0%, rgb(50 166 160 / 22%), transparent 55%),
-    linear-gradient(155deg, var(--brand-evergreen) 0%, var(--brand-olive) 62%, var(--brand-teal) 100%);
+    linear-gradient(
+      155deg,
+      var(--brand-evergreen) 0%,
+      var(--brand-olive) 62%,
+      var(--brand-teal) 100%
+    );
   overflow: hidden;
 }
 
