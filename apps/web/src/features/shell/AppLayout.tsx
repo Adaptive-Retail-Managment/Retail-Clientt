@@ -11,6 +11,7 @@ import { DemoModeDropdown } from './components/DemoModeDropdown';
 import { PlanIndicator } from './components/PlanIndicator';
 import { TopbarToolsDropdown } from './components/TopbarToolsDropdown';
 import { HelpOverlays } from '../help/components/HelpOverlays';
+import { useNotifications } from '../notifications/hooks/use-notifications';
 import './shell.css';
 
 /**
@@ -21,6 +22,7 @@ export function AppLayout() {
   const { t } = useTranslation();
   const { session, signOut } = useSession();
   const [navOpen, setNavOpen] = useState(false);
+  const { unreadCount } = useNotifications();
 
   return (
     <div className="app-shell">
@@ -61,7 +63,12 @@ export function AppLayout() {
             <Link
               to="/app/notifications"
               className="app-topbar__icon-btn"
-              aria-label={t('nav.notifications')}
+              aria-label={
+                unreadCount > 0
+                  ? `${t('nav.notifications')} (${unreadCount} unread)`
+                  : t('nav.notifications')
+              }
+              style={{ position: 'relative' }}
             >
               <svg
                 width="18"
@@ -77,6 +84,11 @@ export function AppLayout() {
                 <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
                 <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
               </svg>
+              {unreadCount > 0 ? (
+                <span className="app-topbar__notif-badge" aria-hidden="true">
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>
+              ) : null}
             </Link>
             <TopbarToolsDropdown />
             {session.status === 'authenticated' ? (
